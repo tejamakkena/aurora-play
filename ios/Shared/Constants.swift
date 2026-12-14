@@ -83,6 +83,25 @@ enum AppConstants {
         defaults.set(vendor, forKey: vendorKey)
         return new
     }
+
+    /// This phone's private key for what it saves under `deviceID`
+    /// (games/profiles.py, daily.py, neuropulse.py; utils/owner_keys.py).
+    /// Sent as the `X-Device-Key` header and never shown to anyone else, so
+    /// a player who learns this phone's id in a room still cannot change
+    /// its profile or post scores as it. One key per device id: when the id
+    /// is reminted on a new handset, a new key comes with it.
+    static var deviceKey: String {
+        let key = "rumpus_device_key_\(deviceID)"
+        let defaults = UserDefaults.standard
+        if let existing = defaults.string(forKey: key), !existing.isEmpty {
+            return existing
+        }
+        let new = UUID().uuidString + "-" + UUID().uuidString
+        defaults.set(new, forKey: key)
+        return new
+    }
+
+    static let deviceKeyHeader = "X-Device-Key"
 }
 
 // MARK: - Color(hex:) convenience

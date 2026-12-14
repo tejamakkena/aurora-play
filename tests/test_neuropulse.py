@@ -461,7 +461,9 @@ class TestHTTP:
             f"/api/neuro/leaderboard?date=2026-05-05&device={DEV}").get_json()
         assert [row["name"] for row in body["everyone"]] == ["Teja", "Asha"]
         assert body["everyone"][0]["rank"] == 1
-        assert {row["device"] for row in body["friends"]} == {DEV, OTHER}
+        assert {row["name"] for row in body["friends"]} == {"Teja", "Asha"}
+        assert [row["me"] for row in body["everyone"]] == [True, False]
+        assert all("device" not in row for row in body["everyone"] + body["friends"])
         empty = client.get("/api/neuro/leaderboard?date=2026-05-04").get_json()
         assert empty["everyone"] == [] and empty["friends"] == []
 

@@ -1181,7 +1181,16 @@ def leaderboard(date: str | None = None, device: str = "") -> dict:
             allowed = set()
         allowed.add(device)
         friends = [r for r in rows if r["device"] in allowed]
-    return {"date": date, "everyone": everyone, "friends": friends}
+
+    def public(row: dict) -> dict:
+        # Device ids stay off the public board: they are what a phone saves
+        # under. "me" marks the asking phone's own row instead.
+        out = {k: v for k, v in row.items() if k != "device"}
+        out["me"] = bool(device) and row["device"] == device
+        return out
+
+    return {"date": date, "everyone": [public(r) for r in everyone],
+            "friends": [public(r) for r in friends]}
 
 
 # ---------------------------------------------------------------------------
@@ -1235,6 +1244,9 @@ def neuro_result():
     device = str(body.get("device") or "").strip()
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device"}), 400
+    from utils import owner_keys
+    if not owner_keys.request_allowed(device):
+        return jsonify({"success": False, "error": "not this device's ratings"}), 403
     answers = body.get("answers")
     if not isinstance(answers, list) or len(answers) > 40:
         return jsonify({"success": False, "error": "bad answers"}), 400
@@ -1257,6 +1269,9 @@ def neuro_arcade():
     device = str(body.get("device") or "").strip()
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device"}), 400
+    from utils import owner_keys
+    if not owner_keys.request_allowed(device):
+        return jsonify({"success": False, "error": "not this device's ratings"}), 403
     try:
         try:
             level = int(body.get("level") or 1)

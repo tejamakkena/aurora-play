@@ -2,7 +2,7 @@ import os
 from flask import Flask, render_template, redirect, url_for, session, request, jsonify
 from flask_socketio import SocketIO
 from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
+from utils.client_ip import client_ip
 from config import config
 from functools import wraps
 from google.oauth2 import id_token
@@ -69,7 +69,7 @@ def create_app(config_name='default'):
     # Configurable via RATE_LIMIT environment variable
     limiter = Limiter(
         app=app,
-        key_func=get_remote_address,
+        key_func=client_ip,           # the player's address, not Render's proxy
         default_limits=["200 per day", "50 per hour"],
         storage_uri=app.config.get('RATELIMIT_STORAGE_URL', 'memory://'),
         headers_enabled=app.config.get('RATELIMIT_HEADERS_ENABLED', True)
@@ -144,6 +144,20 @@ def create_app(config_name='default'):
     from games.neuropulse import neuro_bp
     for bp in (profiles_bp, game_night_bp, daily_bp, decks_bp, neuro_bp):
         app.register_blueprint(bp, url_prefix='/api')
+
+    # The app's own calls get limits sized for a game night rather than the
+    # 50-an-hour default: a TV speaks hundreds of host lines a night, and
+    # everyone on the same home Wi-Fi shares one address. The AI addresses
+    # cost money per call, so they get a lower ceiling of their own.
+    limiter.limit(app.config.get('VOICE_RATE_LIMIT', '600 per hour;3000 per day'))(voice_bp)
+    ai_rate_limit = app.config.get('AI_RATE_LIMIT', '60 per hour;300 per day')
+    limiter.limit(ai_rate_limit)(topic_bp)
+    limiter.limit(ai_rate_limit)(travel_items_bp)
+    limiter.limit(ai_rate_limit)(decks_bp)
+    # A phone posts one Daily score a day; a few extra cover a shared Wi-Fi.
+    app.view_functions['daily.daily_score'] = limiter.limit(
+        app.config.get('DAILY_SCORE_RATE_LIMIT', '20 per day'))(
+        app.view_functions['daily.daily_score'])
 
     # Apply rate limiting to all game blueprints (configurable via RATE_LIMIT env var, default: 100/hour)
     game_rate_limit = app.config.get('RATELIMIT_DEFAULT', '100 per hour')

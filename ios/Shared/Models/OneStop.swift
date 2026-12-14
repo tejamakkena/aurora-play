@@ -217,6 +217,9 @@ enum OneStopAPI {
         r.httpMethod = "PUT"
         r.timeoutInterval = 20
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if device == AppConstants.deviceID {
+            r.setValue(AppConstants.deviceKey, forHTTPHeaderField: AppConstants.deviceKeyHeader)
+        }
         r.httpBody = try? JSONSerialization.data(withJSONObject: [
             "name": name, "color": color, "avatar": avatar,
         ])

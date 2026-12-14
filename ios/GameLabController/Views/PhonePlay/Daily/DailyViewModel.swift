@@ -211,6 +211,7 @@ final class DailyViewModel: ObservableObject {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(AppConstants.deviceKey, forHTTPHeaderField: AppConstants.deviceKeyHeader)
         request.timeoutInterval = 10
         request.httpBody = payload
         let post: URLRequest = request
@@ -245,7 +246,10 @@ final class DailyViewModel: ObservableObject {
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let json = try? JSONSerialization.jsonObject(with: data) else { return [] }
-        let raw: Any = (json as? [String: Any])?["scores"]
+        // The server answers {"everyone": [...], "friends": [...]}
+        // (games/daily.py leaderboard); older shapes are still read.
+        let raw: Any = (json as? [String: Any])?["everyone"]
+            ?? (json as? [String: Any])?["scores"]
             ?? (json as? [String: Any])?["leaderboard"]
             ?? json
         let list: [Any] = raw as? [Any] ?? []

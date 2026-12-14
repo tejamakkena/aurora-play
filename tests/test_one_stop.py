@@ -219,7 +219,8 @@ def test_daily_scores_rank_and_dedupe():
     assert daily.submit("device-2", "B", today, 4, 40)
     assert daily.submit("device-3", "C", today, 5, 90)
     board = daily.leaderboard(today)["everyone"]
-    assert [r["device"] for r in board] == ["device-3", "device-2", "device-1"]
+    assert [r["name"] for r in board] == ["C", "B", "A"]
+    assert all("device" not in r for r in board)      # ids stay off the public board
 
 
 def test_daily_rejects_bad_input():
@@ -237,7 +238,7 @@ def test_daily_friends_board():
     daily.submit("dev-y", "Y", today, 4, 30)
     daily.submit("dev-stranger", "S", today, 5, 30)
     friends = daily.leaderboard(today, "dev-x")["friends"]
-    assert [r["device"] for r in friends] == ["dev-y", "dev-x"]
+    assert [r["name"] for r in friends] == ["Y", "X"]
 
 
 # --------------------------------------------------------------------------
