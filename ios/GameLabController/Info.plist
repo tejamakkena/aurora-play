@@ -25,7 +25,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Travel Mode's quizmaster listens to your spoken answers through the microphone so it can hear and grade them.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Your spoken quiz answers are transcribed on-device so the quizmaster can check them.</string>
+	<string>Your spoken quiz answers are turned into text so the quizmaster can check them. This happens on your iPhone when it can, otherwise through Apple's speech service.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_aurora._tcp</string>

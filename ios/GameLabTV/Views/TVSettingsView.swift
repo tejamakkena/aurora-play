@@ -28,7 +28,7 @@ struct TVSettingsView: View {
                     .foregroundColor(.white)
 
                 section("Voice", note: studioVoice
-                        ? "The studio voice reads every line live, with names and fresh questions. It uses the server's voice credits."
+                        ? "The studio voice reads every line live, with names and fresh questions. To do that, the text of each line, including any name you entered, is sent to an AI voice service (OpenAI or ElevenLabs). It uses the server's voice credits."
                         : "Free and works offline: the bundled voice pack, then the Apple TV's own voice for anything the pack does not have.") {
                     Button {
                         studioVoice = false
@@ -142,7 +142,7 @@ struct TVWelcomeGuide: View {
         Step(id: 2, symbol: "moon.stars.fill", title: "Make it a Game Night",
              text: "Game Night plays a lineup of games with one scoreboard. Pick the games, rounds and scoring, or make it a party with a birthday name, a cheer and a host who jokes about every game."),
         Step(id: 3, symbol: "speaker.wave.2.fill", title: "Choose the voice",
-             text: "Offline is free and works without internet. Studio reads every line live, names included, and uses voice credits. Change it any time in Settings."),
+             text: "Offline is free, works without internet and sends nothing. Studio reads every line live, names included, by sending the text to an AI voice service. Change it any time in Settings."),
     ]
 
     var body: some View {

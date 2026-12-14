@@ -36,6 +36,19 @@ name they use in the room (see `docs/GAME_CENTER.md`).
 | Game Center sign-in and entitlement | Added |
 | Security scans, tests, dependency updates | See `SECURITY.md` |
 
+## 1a. How a build reaches App Store Connect (no extra cost)
+
+Builds already work without a Mac. Every push to `main` that touches `ios/`
+runs `.github/workflows/ios-deploy.yml`, which builds both apps on GitHub's
+macOS runners, signs them with the repository secrets and uploads them to
+TestFlight. The last upload was 14 November 2026. The repository is public, so
+these runners cost nothing. The only paid item is the Apple Developer Program
+membership, which is in place. You can also start the workflow by hand from the
+Actions tab ("Run workflow", target `both`).
+
+A build that is in TestFlight is the same build you submit: in App Store
+Connect, open the version page, pick that build and submit it.
+
 ## 2. What only you can do
 
 | Item | Where |
@@ -113,12 +126,17 @@ First release. Play party games on your Apple TV with every phone as a controlle
 ## 4. App Store Connect: Apple TV app
 
 Same name, category, price, URLs, keywords and description. Use this short
-description if you want the TV page to lead with the TV:
+description if you want the TV page to lead with the TV.
+
+Do not write that the TV app needs the iPhone app. Guideline 4.2.3(i) says an
+app must work on its own without installing another app, and it does: the
+`/join/<code>` page behind the TV's QR code offers "Play in your browser"
+(`docs/WEB_CONTROLLER.md`), and the lobby can fill seats with bots.
 
 ```
 Aurora turns your Apple TV into a party. Pick a game or a whole Game Night, then everyone joins with the Aurora Play app on their iPhone: scan the code and play. Trivia, brain battles, Most Likely To, charades, Antakshari, Tambola, Ludo and many more, with a host who shouts, jokes and leads a cheer for the guest of honour.
 
-Aurora needs the free Aurora Play app on at least one iPhone, and an internet connection. Free, no ads, no in-app purchases.
+Phones join by scanning the code on the TV: play straight from the phone's browser with no install, or use the free Aurora Play app for the full set of controllers. Needs an internet connection. Free, no ads, no in-app purchases.
 ```
 
 ## 5. App Privacy ("nutrition label")
@@ -137,20 +155,25 @@ both apps. The same facts are in the privacy manifests and the policy page.
 
 ## 6. Age rating
 
-Answer the questionnaire honestly for what the app contains. Guidance:
+Apple's questionnaire now gives 4+, 9+, 13+, 16+ or 18+ (there is no 12+ any
+more). Answer it for what the app contains:
 
-- Violence, gambling, sexual content, profanity, horror: None. (Poker, Teen Patti
-  and Roulette are play-money games with no real-money gambling.)
-- Alcohol, tobacco or drugs references: check the adult decks (Never Have I Ever,
-  Truth or Dare, Would You Rather). If any prompt mentions drinking, answer
-  "Infrequent/Mild", which makes the app 12+.
-- Mature or suggestive themes: same check. If adult decks contain any, answer
-  "Infrequent/Mild".
-- User-generated content: players type names and topics, shared with the room. Say yes.
-- Generative AI: topic questions and host jokes can be written by an AI model. Say yes.
-- Unrestricted web access: No. Medical or wellness: No.
+- **Simulated gambling: Infrequent.** Poker, Teen Patti and Roulette are betting
+  with play money, which is exactly Apple's definition of simulated gambling
+  ("betting or wagering without using real money"). Answering None here is the
+  most likely way to get a rating rejection. Infrequent gives **13+**; Frequent
+  would give 18+, which does not fit three games out of dozens.
+- **Real-money gambling, contests:** No.
+- **Alcohol, tobacco or drug references:** check the adult decks (Never Have I
+  Ever, Truth or Dare, Would You Rather). If any prompt mentions drinking, answer
+  Infrequent (13+, the same as above).
+- **Mature or suggestive themes, profanity or crude humour:** the same check.
+  Infrequent gives 9+, so it does not change a 13+ app.
+- Violence, horror, sexual content, medical, unrestricted web access: None or No.
+- **User-generated content:** Yes (names and topics are shown to the room).
+- **Generative AI:** Yes (topic questions and some host lines are written by an AI model).
 
-Expect 12+ if the adult decks touch alcohol, otherwise 4+. Do not choose the Kids category.
+Expect **13+**. Do not choose the Kids category.
 
 ## 7. Screenshots
 
@@ -197,7 +220,7 @@ No account or login is needed.
 
 To test on one iPhone with no TV: open the app, tap any game under "Phone Play" (for example Quick 5, Forehead Charades, Lights). These play on the phone alone.
 
-To test the TV games: open Aurora on an Apple TV (or the Apple TV simulator), pick a game, and the TV shows a 6 character room code. In Aurora Play on the iPhone tap Join, type the code, then press Ready on the phone and Start on the TV. A single phone is enough; "Add bot" in the TV lobby fills the other seats.
+To test the TV games: open Aurora on an Apple TV (or the Apple TV simulator), pick a game, and the TV shows a 6 character room code and a QR code. In Aurora Play on the iPhone tap Join, type the code, then press Ready on the phone and Start on the TV. A single phone is enough; "Add bot" in the TV lobby fills the other seats. A phone without the app can also scan the QR code and tap "Play in your browser".
 
 The game server is hosted on a free plan and sleeps when idle. The first request after a long gap can take up to a minute to wake. If a join does not work at once, wait a moment and try again.
 
@@ -207,11 +230,27 @@ Game Center sign-in is optional. Signing in fills in the player name and lists t
 If you can, add a short screen recording link in the notes. Reviewers without a
 TV find the app easier to approve when they can watch the multiplayer flow.
 
+## 8a. Third-party AI (guideline 5.1.2(i))
+
+Since November 2025 Apple asks apps to say clearly when personal data goes to a
+third-party AI and to get permission first. Where the app does that:
+
+- **TV studio voice** (sends host lines, including a birthday name, to OpenAI or
+  ElevenLabs): off by default, turned on in the TV's Settings, and the setting's
+  note now says where the text goes.
+- **Quiz Maker** (sends the typed topic to Google Gemini or OpenAI): a line under
+  the topic field says so before anything is sent.
+- The privacy policy lists both, and the App Privacy answers above cover them.
+
+If App Review still asks, reply with the two screens above.
+
 ## 9. Before you press Submit
 
 1. Move the hosted server off a sleeping free plan for the review window, or keep
-   it awake (Render paid, or a free uptime monitor pinging `/about` every 5
-   minutes). A reviewer who waits a minute and sees "could not reach the room"
+   it awake. The free way: a free uptime monitor (for example UptimeRobot or
+   cron-job.org) requesting `https://gamelab2.onrender.com/about` every 5 minutes.
+   Render's free plan includes 750 hours a month, enough for one service to stay
+   up all month. A reviewer who waits a minute and sees "could not reach the room"
    will reject the build for not working.
 2. TestFlight: install both builds, play one game with two phones, run one Game
    Night, check Game Center sign-in and the Leaderboard button.
