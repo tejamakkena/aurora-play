@@ -5,21 +5,20 @@ the text to paste. No payments are involved: the app is free with no in-app
 purchases, so no Paid Applications agreement, tax or banking forms are needed.
 
 Where this says "paste", the text is final and within Apple's length limits.
-The working name is **Aurora Play**; see "Name" first.
+The working name is **Rumpus**; see "Name" first.
 
-## 0. Name (decide first, everything else repeats it)
+## 0. Name
 
-Today three names exist: the App Store record (Cast Arena), the iPhone home
-screen name (Aurora Play) and the Apple TV name (Aurora). Game Center shows the App
-Store record name. Pick one brand and use it everywhere:
+The app is called **Rumpus** everywhere: under the icon on iPhone and Apple TV,
+in the privacy and support pages, and in the store.
 
-1. App Store Connect, App Information, **Name**: the public name (up to 30
-   characters, must be unique across the App Store).
-2. `CFBundleDisplayName` in `ios/project.yml`: the name under the icon (shorter is
-   fine, e.g. "Aurora Play" on iPhone and "Aurora" on TV).
-3. The privacy policy and support pages say "Aurora Play (iPhone) and Aurora (Apple
-   TV)". Change `templates/privacy.html` and `templates/support.html` if the name
-   changes.
+1. App Store Connect, App Information, **Name**: change the record (it still
+   says Cast Arena) to `Rumpus: TV Party Games` (22 of 30 characters). If Apple
+   says the name is taken, try `Rumpus Party Games`.
+2. `CFBundleDisplayName` in `ios/project.yml` is `Rumpus` for both apps.
+3. Internal identifiers keep their old names on purpose: the bundle IDs, the
+   `auroraplay://` link scheme and the `_aurora._tcp` network service. Changing
+   them would break existing installs and is never shown to players.
 
 A player's name on the TV leaderboard is separate from all of this: it is the
 name they use in the room (see `docs/GAME_CENTER.md`).
@@ -65,8 +64,8 @@ Connect, open the version page, pick that build and submit it.
 
 | Field | Value |
 | --- | --- |
-| Name | Aurora Play |
-| Subtitle (22/30) | Party games on your TV |
+| Name | Rumpus: TV Party Games |
+| Subtitle (25/30) | Trivia, charades and more |
 | Primary category | Games |
 | Game subcategories | Trivia, Family (or Board if offered) |
 | Secondary category | Entertainment |
@@ -94,7 +93,7 @@ party,trivia,family,game night,charades,quiz,tv games,multiplayer,friends,brain,
 **Description** (1618/4000):
 
 ```
-Aurora Play turns your Apple TV into a party. The TV is the board, every phone is a controller, and nobody needs an account. Pick a game, scan the code, play.
+Rumpus turns your Apple TV into a party. The TV is the board, every phone is a controller, and nobody needs an account. Pick a game, scan the code, play.
 
 GAME NIGHT
 Line up as many games as you like with one running scoreboard. Choose the games, the number of rounds and a time limit, pick how points are scored, and let the host run the show. Going to a birthday or an anniversary? Add the guest of honour and the host will shout their name, tell jokes and lead a cheer.
@@ -114,7 +113,7 @@ Sign in with Game Center and your name fills in automatically. The Apple TV keep
 A HOST WITH PERSONALITY
 The TV host speaks every game with jokes and shout-outs. Use the built-in voices for free and offline, or switch to the studio voice for names and fresh questions.
 
-Aurora Play is free, with no ads and no in-app purchases. Phones need an internet connection to join a room.
+Rumpus is free, with no ads and no in-app purchases. Phones need an internet connection to join a room.
 ```
 
 **What's New** (first version):
@@ -134,9 +133,9 @@ app must work on its own without installing another app, and it does: the
 (`docs/WEB_CONTROLLER.md`), and the lobby can fill seats with bots.
 
 ```
-Aurora turns your Apple TV into a party. Pick a game or a whole Game Night, then everyone joins with the Aurora Play app on their iPhone: scan the code and play. Trivia, brain battles, Most Likely To, charades, Antakshari, Tambola, Ludo and many more, with a host who shouts, jokes and leads a cheer for the guest of honour.
+Rumpus turns your Apple TV into a party. Pick a game or a whole Game Night, then everyone scans the code on the TV with their phone and plays. Trivia, brain battles, Most Likely To, charades, Antakshari, Tambola, Ludo and many more, with a host who shouts, jokes and leads a cheer for the guest of honour.
 
-Phones join by scanning the code on the TV: play straight from the phone's browser with no install, or use the free Aurora Play app for the full set of controllers. Needs an internet connection. Free, no ads, no in-app purchases.
+Phones join by scanning the code on the TV: play straight from the phone's browser with no install, or use the free Rumpus app for the full set of controllers. Needs an internet connection. Free, no ads, no in-app purchases.
 ```
 
 ## 5. App Privacy ("nutrition label")
@@ -215,12 +214,12 @@ Suggested shots, in order:
 | Notes | the text below |
 
 ```
-Aurora Play is a party-game controller for an Apple TV app called Aurora.
+Rumpus is a party game for Apple TV, with iPhones as the controllers.
 No account or login is needed.
 
 To test on one iPhone with no TV: open the app, tap any game under "Phone Play" (for example Quick 5, Forehead Charades, Lights). These play on the phone alone.
 
-To test the TV games: open Aurora on an Apple TV (or the Apple TV simulator), pick a game, and the TV shows a 6 character room code and a QR code. In Aurora Play on the iPhone tap Join, type the code, then press Ready on the phone and Start on the TV. A single phone is enough; "Add bot" in the TV lobby fills the other seats. A phone without the app can also scan the QR code and tap "Play in your browser".
+To test the TV games: open Rumpus on an Apple TV (or the Apple TV simulator), pick a game, and the TV shows a 6 character room code and a QR code. In Rumpus on the iPhone tap Join, type the code, then press Ready on the phone and Start on the TV. A single phone is enough; "Add bot" in the TV lobby fills the other seats. A phone without the app can also scan the QR code and tap "Play in your browser".
 
 The game server is hosted on a free plan and sleeps when idle. The first request after a long gap can take up to a minute to wake. If a join does not work at once, wait a moment and try again.
 

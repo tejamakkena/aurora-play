@@ -61,7 +61,7 @@ targets:
     info:
       path: GameLabController/Info.plist
       properties:
-        CFBundleDisplayName: Aurora Play
+        CFBundleDisplayName: Rumpus
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen:
@@ -71,8 +71,8 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSMotionUsageDescription: "Aurora Play uses motion to let you tilt and shake your phone as a game controller."
-        NSLocalNetworkUsageDescription: "Aurora Play connects to the game server on your local network."
+        NSMotionUsageDescription: "Rumpus uses motion to let you tilt and shake your phone as a game controller."
+        NSLocalNetworkUsageDescription: "Rumpus connects to the game server on your local network."
         # Travel Mode's quizmaster (Views/Travel/TravelVoice.swift) records
         # spoken answers and transcribes them with SFSpeechRecognizer. These
         # must live HERE, not only in Info.plist: CI and `fastlane beta` run
@@ -134,10 +134,10 @@ targets:
     info:
       path: GameLabTV/Info.plist
       properties:
-        CFBundleDisplayName: Aurora
+        CFBundleDisplayName: Rumpus
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        NSLocalNetworkUsageDescription: "Aurora connects to the game server on your local network."
+        NSLocalNetworkUsageDescription: "Rumpus connects to the game server on your local network."
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         ITSAppUsesNonExemptEncryption: false

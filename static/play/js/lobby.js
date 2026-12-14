@@ -1,4 +1,4 @@
-/* Aurora Play web controller: the lobby (WaitingView) and teams.
+/* Rumpus web controller: the lobby (WaitingView) and teams.
  *
  * Ports of WaitingView, HostLobbyControls and TeamsViews.swift. Game Night
  * and the make-your-own quiz plug in through AP.lobbyExtras (onestop.js).
@@ -27,9 +27,9 @@
 
   function share(room) {
     var url = inviteLink(room);
-    var text = 'Join my ' + AP.game(room.gameID).name + ' game on Aurora Play. Room code ' + room.code + '.';
+    var text = 'Join my ' + AP.game(room.gameID).name + ' game on Rumpus. Room code ' + room.code + '.';
     if (navigator.share) {
-      navigator.share({ title: 'Join my Aurora Play game', text: text, url: url }).catch(function () { /* cancelled */ });
+      navigator.share({ title: 'Join my Rumpus game', text: text, url: url }).catch(function () { /* cancelled */ });
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () { ui.toast('Invite link copied'); },
         function () { ui.toast(url); });

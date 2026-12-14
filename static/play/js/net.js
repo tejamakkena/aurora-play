@@ -1,4 +1,4 @@
-/* Aurora Play web controller: the /native Socket.IO connection.
+/* Rumpus web controller: the /native Socket.IO connection.
  *
  * The same namespace, events and payloads the iOS controller uses
  * (ios/Shared/Networking/GameMessage.swift), so the server cannot tell this

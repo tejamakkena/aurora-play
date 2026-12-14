@@ -102,7 +102,7 @@ struct TVLobbyView: View {
                     LobbyQRCode(code: room.code, side: 112)
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Open Aurora Play and enter the code, or scan")
+                        Text("Open Rumpus and enter the code, or scan")
                             .font(.system(size: 21, weight: .medium, design: .rounded))
                             .foregroundColor(ShellTheme.textSecondary)
                             .lineLimit(2)
@@ -143,7 +143,7 @@ struct TVLobbyView: View {
 
                 RoomCodeTiles(code: room.code)
 
-                Text("Open Aurora Play and enter the code")
+                Text("Open Rumpus and enter the code")
                     .font(.system(size: 26, weight: .medium, design: .rounded))
                     .foregroundColor(ShellTheme.textSecondary)
 

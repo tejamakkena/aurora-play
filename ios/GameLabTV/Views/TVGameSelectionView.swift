@@ -853,7 +853,7 @@ private struct TVGameHero: View {
 /// of solid depth under a gradient face.
 private struct AuroraLogo: View {
     var body: some View {
-        Text("Aurora")
+        Text("Rumpus")
             .font(ShellTheme.display(60, weight: .black))
             .foregroundStyle(ShellTheme.brandGradient)
             .shadow(color: Color(hex: "3B1C7A"), radius: 0, x: 0, y: 2)

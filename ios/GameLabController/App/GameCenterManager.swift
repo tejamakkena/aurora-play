@@ -4,7 +4,7 @@ import CryptoKit
 
 // MARK: - Game Center sign-in
 //
-// Game Center is the only login Aurora Play has: Apple shows its own prompt,
+// Game Center is the only login Rumpus has: Apple shows its own prompt,
 // the app never sees a password, and a player who says no (or has no Game
 // Center) still plays exactly as before on the device id. Signing in adds
 // two things:

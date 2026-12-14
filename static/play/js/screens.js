@@ -1,4 +1,4 @@
-/* Aurora Play web controller: join, loading, error, rules and results.
+/* Rumpus web controller: join, loading, error, rules and results.
  *
  * Ports of JoinRoomView, LoadingJoinView, ErrorJoinView, RulesInterstitialView
  * (.card layout) and ResultsControllerView from the iOS app.
@@ -117,7 +117,7 @@
         h('div', { class: 'col gap20', style: { padding: '6px 20px 28px' } },
           header, resumeCard, codeCard, nameCard, joinBtn, qr,
           h('div', { class: 'txt-center c-text3', style: { fontSize: '11px' } },
-            'Aurora Play web controller. Some trivia questions come from Open Trivia DB (opentdb.com), CC BY-SA 4.0.'))));
+            'Rumpus web controller. Some trivia questions come from Open Trivia DB (opentdb.com), CC BY-SA 4.0.'))));
   };
 
   // ---- Loading ------------------------------------------------------------

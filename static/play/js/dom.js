@@ -1,4 +1,4 @@
-/* Aurora Play web controller: tiny DOM toolkit.
+/* Rumpus web controller: tiny DOM toolkit.
  *
  * h() builds elements, patch() morphs a live tree into a freshly built one so
  * controllers can simply re-render on every server update (the way SwiftUI

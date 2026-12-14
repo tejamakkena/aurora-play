@@ -138,7 +138,7 @@ struct TVWelcomeGuide: View {
 
     private static let steps: [Step] = [
         Step(id: 1, symbol: "iphone.gen3", title: "Phones are the controllers",
-             text: "Pick a game here. The TV shows a code and a QR. Everyone scans it or opens Aurora Play on their phone and types the code. No accounts, no setup."),
+             text: "Pick a game here. The TV shows a code and a QR. Everyone scans it or opens Rumpus on their phone and types the code. No accounts, no setup."),
         Step(id: 2, symbol: "moon.stars.fill", title: "Make it a Game Night",
              text: "Game Night plays a lineup of games with one scoreboard. Pick the games, rounds and scoring, or make it a party with a birthday name, a cheer and a host who jokes about every game."),
         Step(id: 3, symbol: "speaker.wave.2.fill", title: "Choose the voice",
@@ -147,7 +147,7 @@ struct TVWelcomeGuide: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 40) {
-            Text("WELCOME TO AURORA PLAY")
+            Text("WELCOME TO RUMPUS")
                 .font(ShellTheme.eyebrow(30))
                 .tracking(6)
                 .foregroundColor(.white)
