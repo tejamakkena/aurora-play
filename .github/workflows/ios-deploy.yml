@@ -190,6 +190,22 @@ jobs:
       # When the app crashes under test, XCTest only says "crashed in
       # <external symbol>". Print the crash report itself so the failing
       # frame is in the log, and keep the result bundle for a closer look.
+      # Pictures saved by testCaptureScreens, for a person to look at.
+      - name: Export TV screenshots
+        if: always()
+        run: |
+          mkdir -p tv-screens
+          xcrun xcresulttool export attachments --path TVUITests.xcresult --output-path tv-screens || true
+          ls -la tv-screens || true
+
+      - name: Upload TV screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tv-screenshots
+          path: ios/tv-screens
+          if-no-files-found: ignore
+
       - name: Show tvOS app crash reports
         if: failure()
         run: |
@@ -229,6 +245,81 @@ jobs:
           name: tvos-ui-test-results
           path: ios/TVUITests.xcresult
           retention-days: 7
+
+  # ── iPhone screenshots: real Simulator pictures for a person to look at ─────
+  # Builds the iPhone app for a Simulator, opens it, and saves pictures of
+  # its first screen at normal text size and at the largest accessibility
+  # text size. Not a pass/fail check; the pictures are the result.
+  phone-screens:
+    name: iPhone screenshots (Simulator)
+    runs-on: macos-26
+    if: github.event_name == 'pull_request'
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: ios
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - name: Run Xcode first launch
+        run: sudo xcodebuild -runFirstLaunch
+
+      - name: Install iOS platform
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            sudo xcodebuild -downloadPlatform iOS && exit 0
+            echo "Attempt $attempt failed -- retrying in 20s..."
+            sleep 20
+          done
+          exit 1
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build iPhone app for Simulator
+        run: |
+          xcodebuild build \
+            -project GameLab.xcodeproj \
+            -scheme GameLabController \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Open the app and take pictures
+        run: |
+          set -x
+          mkdir -p phone-screens
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl ui "$DEVICE" appearance dark
+          APP=$(find build/Build/Products -name "*.app" -path "*iphonesimulator*" | head -1)
+          xcrun simctl install "$DEVICE" "$APP"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          xcrun simctl launch "$DEVICE" "$BUNDLE"
+          sleep 12
+          xcrun simctl io "$DEVICE" screenshot phone-screens/phone-1-first-screen.png
+          xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
+          xcrun simctl ui "$DEVICE" content_size accessibility-extra-extra-extra-large
+          xcrun simctl launch "$DEVICE" "$BUNDLE"
+          sleep 12
+          xcrun simctl io "$DEVICE" screenshot phone-screens/phone-2-largest-text.png
+          ls -la phone-screens
+
+      - name: Upload iPhone screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-screenshots
+          path: ios/phone-screens
+          if-no-files-found: ignore
 
   # ── Deploy iOS controller app to TestFlight ─────────────────────────────────
   deploy-ios:

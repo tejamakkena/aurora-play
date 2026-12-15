@@ -765,6 +765,7 @@ struct NightChampionBanner: View {
     let standing: NightStanding
 
     @State private var glow = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 14) {
@@ -795,6 +796,7 @@ struct NightChampionBanner: View {
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
         )
         .onAppear {
+            guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { glow = true }
         }
     }

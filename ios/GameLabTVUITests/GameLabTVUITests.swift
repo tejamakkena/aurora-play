@@ -172,4 +172,32 @@ final class GameLabTVUITests: XCTestCase {
 
         pressAndExpectDebugLabel(.playPause, expectedLabel: "Play/Pause fired: trivia", in: app)
     }
+
+    /// Not a pass/fail check: saves pictures of the TV's first screens so a
+    /// person can look at the real UI from a pull request's CI run, without
+    /// a Mac. CI exports these attachments and uploads them as an artifact.
+    func testCaptureScreens() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-aurora_fresh_start"]
+        app.launch()
+
+        let triviaCard = app.buttons["gameCard_trivia"]
+        _ = triviaCard.waitForExistence(timeout: 30)
+        sleep(2) // let the entrance animations settle
+        attachScreen(named: "tv-1-game-picker")
+
+        // Opening a game creates a room on the live server; the lobby shows
+        // the join code. If the server is slow, the picture shows that too.
+        _ = waitForFocus(on: triviaCard, timeout: 10)
+        remote.press(.select)
+        sleep(8)
+        attachScreen(named: "tv-2-after-picking-trivia")
+    }
+
+    private func attachScreen(named name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 }

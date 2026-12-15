@@ -93,7 +93,7 @@ struct TVRevealBoardView: View {
             }
         }
         .onAppear(perform: reset)
-        .onChange(of: roundKey) { _ in reset() }
+        .onChange(of: roundKey) { _, _ in reset() }
         .onReceive(ticker) { _ in advance() }
     }
 
