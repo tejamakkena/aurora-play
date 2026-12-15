@@ -261,3 +261,15 @@ class TestScanFixes:
         for bad in ([1], {"a": 1}):
             m.handle_action("p0", "vote", {"targetID": bad})
             m.handle_action("p0", "eliminate", {"targetID": bad})
+
+    def test_teen_patti_keeps_a_dropped_phones_hand(self):
+        from games.native_hub.engines.duel import TeenPattiEngine
+        e, roster = make(TeenPattiEngine, "teen_patti", players=2)
+        roster[0].connected = False            # the screen locked; still in the room
+        e.on_player_leave("p0")
+        assert not e.is_over() and "p0" not in e.folded
+        # Away on their own turn for longer than the table waits: the hand is packed.
+        e.turn_index = e.order.index("p0")
+        roster[0].disconnected_at = time.time() - 60
+        e.tick(0.1)
+        assert e.is_over()
