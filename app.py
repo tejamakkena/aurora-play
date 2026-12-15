@@ -145,6 +145,11 @@ def create_app(config_name='default'):
     for bp in (profiles_bp, game_night_bp, daily_bp, decks_bp, neuro_bp):
         app.register_blueprint(bp, url_prefix='/api')
 
+    # Game Center sign-in, checked against Apple's signature (games/gc_auth.py).
+    # Saved scores and profiles need the token it hands back.
+    from games.gc_auth import gc_auth_bp
+    app.register_blueprint(gc_auth_bp, url_prefix='/api/auth')
+
     # The app's own calls get limits sized for a game night rather than the
     # 50-an-hour default: a TV speaks hundreds of host lines a night, and
     # everyone on the same home Wi-Fi shares one address. The AI addresses
@@ -154,6 +159,7 @@ def create_app(config_name='default'):
     limiter.limit(ai_rate_limit)(topic_bp)
     limiter.limit(ai_rate_limit)(travel_items_bp)
     limiter.limit(ai_rate_limit)(decks_bp)
+    limiter.limit(app.config.get('AUTH_RATE_LIMIT', '30 per hour'))(gc_auth_bp)
     # A phone posts one Daily score a day; a few extra cover a shared Wi-Fi.
     app.view_functions['daily.daily_score'] = limiter.limit(
         app.config.get('DAILY_SCORE_RATE_LIMIT', '20 per day'))(

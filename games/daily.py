@@ -69,8 +69,15 @@ def _valid_date(date: str) -> bool:
 MIN_SECONDS = 5.0
 
 
-def submit(device: str, name: str, date: str, score: int, seconds: float) -> bool:
-    """Record a score; False if invalid or already submitted today."""
+def submit(device: str, name: str, date: str, score: int, seconds: float,
+           player: str | None = None) -> bool:
+    """Record a score; False if invalid or already submitted today.
+
+    `player` is the verified Game Center player (games/gc_auth.py). Only
+    scores that carry one are ever shown: a score nobody signed in for is
+    a made-up score."""
+    if not isinstance(player, str) or len(player) != 16:
+        return False
     if not _DEVICE_RE.match(device or "") or not _valid_date(date):
         return False
     if not isinstance(score, int) or isinstance(score, bool) or not 0 <= score <= 5:
@@ -84,10 +91,13 @@ def submit(device: str, name: str, date: str, score: int, seconds: float) -> boo
     with _lock:
         data = _load()
         day = data.setdefault(date, {})
-        if device in day:
-            return False
+        # Drop anything saved before scores needed a Game Center sign-in.
+        for key in [k for k, row in day.items() if not row.get("gc")]:
+            del day[key]
+        if device in day or any(row.get("gc") == player for row in day.values()):
+            return False                    # one try a day, per phone and per player
         day[device] = {"name": " ".join(str(name or "Player").split())[:24] or "Player",
-                       "score": score, "seconds": round(seconds, 1)}
+                       "score": score, "seconds": round(seconds, 1), "gc": player}
         for old in sorted(data)[:-_KEEP_DAYS]:
             data.pop(old, None)
         _save(data)
@@ -95,6 +105,7 @@ def submit(device: str, name: str, date: str, score: int, seconds: float) -> boo
 
 
 def _ranked(rows: dict) -> list[dict]:
+    rows = {d: r for d, r in rows.items() if r.get("gc")}      # verified players only
     ordered = sorted(rows.items(), key=lambda kv: (-kv[1]["score"], kv[1]["seconds"]))
     # Device ids stay off the public board: they are what a phone saves
     # under, so they are kept to the phone that owns them.
@@ -120,12 +131,16 @@ daily_bp = Blueprint("daily", __name__)
 @daily_bp.route("/daily/score", methods=["POST"])
 def daily_score():
     body = request.get_json(force=True, silent=True) or {}
-    from utils import owner_keys
+    from games import gc_auth
     device = str(body.get("device") or "")
-    if _DEVICE_RE.match(device) and not owner_keys.request_allowed(device):
-        return jsonify({"success": False, "error": "not this device's score"}), 403
-    ok = submit(str(body.get("device") or ""), str(body.get("name") or ""),
-                str(body.get("date") or ""), body.get("score"), body.get("seconds"))
+    if not _DEVICE_RE.match(device):
+        return jsonify({"success": False, "error": "bad device"}), 400
+    player, refused = gc_auth.require_player(device)
+    if refused:
+        return refused
+    ok = submit(device, str(body.get("name") or ""),
+                str(body.get("date") or ""), body.get("score"), body.get("seconds"),
+                player=player)
     return jsonify({"success": ok}), (200 if ok else 400)
 
 

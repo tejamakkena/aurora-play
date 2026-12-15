@@ -273,7 +273,15 @@ def register_native_events(socketio):
 
         engine_cls = engine_for(room.game_id)
         resumed = False
+        # A Game Center id is only kept when the phone's sign-in token proves
+        # it (games/gc_auth.py): otherwise anyone could join as someone
+        # else's player and play into their house leaderboard record.
         gc_id = v.gc_id(data.get("gcID"))
+        if gc_id:
+            from games import gc_auth
+            token_player = gc_auth.player_from_token(str(data.get("gcToken") or "")[:1024] or None)
+            if token_player != gc_id:
+                gc_id = None
 
         with room.lock:
             # One seat per phone, even when two phones share a player id

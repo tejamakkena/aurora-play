@@ -211,13 +211,18 @@ final class DailyViewModel: ObservableObject {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(AppConstants.deviceKey, forHTTPHeaderField: AppConstants.deviceKeyHeader)
         request.timeoutInterval = 10
         request.httpBody = payload
         let post: URLRequest = request
         network?.cancel()
         network = Task { [weak self] in
-            _ = try? await URLSession.shared.data(for: post)
+            // Only a signed-in Game Center player's score is kept
+            // (games/gc_auth.py); without a sign-in the score stays on
+            // this phone and the board still loads.
+            var signed = post
+            if await ServerAuth.sign(&signed) {
+                _ = try? await URLSession.shared.data(for: signed)
+            }
             guard let self, self.isActive, !Task.isCancelled else { return }
             let rows = await DailyViewModel.fetchLeaderboard(date: done.date)
             guard self.isActive else { return }

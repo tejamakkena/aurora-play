@@ -385,8 +385,12 @@ class TestStreak:
 # --------------------------------------------------------------------------
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     np.reset_for_tests()
+    # Saves need a Game Center sign-in (games/gc_auth.py, tested in
+    # test_launch_fixes.py); here every request is from one signed-in player.
+    from games import gc_auth
+    monkeypatch.setattr(gc_auth, "request_player", lambda: "0123456789abcdef")
     app, _ = create_app("default")
     return app.test_client()
 

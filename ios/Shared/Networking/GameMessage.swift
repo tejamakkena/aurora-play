@@ -75,6 +75,10 @@ struct JoinRoomPayload: Encodable {
     /// The phone's Game Center player, hashed (GameCenterManager.shared.gcID).
     /// nil for a guest, and then left out of the message entirely.
     var gcID: String? = nil
+    /// The server's Game Center sign-in token (games/gc_auth.py). The server
+    /// only keeps `gcID` when this proves it, so nobody can join as someone
+    /// else's Game Center player.
+    var gcToken: String? = nil
 
     static let launchID = UUID().uuidString
 }

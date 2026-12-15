@@ -54,12 +54,31 @@ class TestValidator:
         assert v.gc_id(bad) is None
 
 
+def token_for(server, player):
+    """The server's Game Center sign-in token for `player` (games/gc_auth.py)."""
+    from games import gc_auth
+    app, _ = server
+    with app.app_context():
+        return gc_auth.issue_token(player)
+
+
 class TestJoin:
     def test_a_game_center_phone_is_marked_in_the_room(self, server):
         tv, code = open_room(server)
-        join(server, code, "Teja", "dev-1", gcID=GOOD)
+        join(server, code, "Teja", "dev-1", gcID=GOOD, gcToken=token_for(server, GOOD))
         players = rooms.get(code).to_json()["players"]
         assert players[0]["gcID"] == GOOD
+
+    def test_an_id_without_its_sign_in_is_dropped(self, server):
+        tv, code = open_room(server)
+        join(server, code, "Teja", "dev-1", gcID=GOOD)
+        assert "gcID" not in rooms.get(code).to_json()["players"][0]
+
+    def test_someone_elses_id_is_dropped(self, server):
+        tv, code = open_room(server)
+        join(server, code, "Faker", "dev-9", gcID=GOOD,
+             gcToken=token_for(server, "fedcba9876543210"))
+        assert "gcID" not in rooms.get(code).to_json()["players"][0]
 
     def test_a_guest_has_no_gc_key_at_all(self, server):
         tv, code = open_room(server)
@@ -79,6 +98,7 @@ class TestJoin:
         assert "gcID" not in rooms.get(code).to_json()["players"][0]
         # The phone signs in to Game Center after joining; its next join_room
         # (same launch, so the same seat) carries the id.
-        join(server, code, "Teja", "dev-1", clientID="launch-1", gcID=GOOD)
+        join(server, code, "Teja", "dev-1", clientID="launch-1", gcID=GOOD,
+             gcToken=token_for(server, GOOD))
         players = rooms.get(code).to_json()["players"]
         assert len(players) == 1 and players[0]["gcID"] == GOOD

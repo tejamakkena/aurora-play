@@ -83,25 +83,25 @@ enum AppConstants {
         defaults.set(vendor, forKey: vendorKey)
         return new
     }
+}
 
-    /// This phone's private key for what it saves under `deviceID`
-    /// (games/profiles.py, daily.py, neuropulse.py; utils/owner_keys.py).
-    /// Sent as the `X-Device-Key` header and never shown to anyone else, so
-    /// a player who learns this phone's id in a room still cannot change
-    /// its profile or post scores as it. One key per device id: when the id
-    /// is reminted on a new handset, a new key comes with it.
-    static var deviceKey: String {
-        let key = "rumpus_device_key_\(deviceID)"
-        let defaults = UserDefaults.standard
-        if let existing = defaults.string(forKey: key), !existing.isEmpty {
-            return existing
-        }
-        let new = UUID().uuidString + "-" + UUID().uuidString
-        defaults.set(new, forKey: key)
-        return new
+// MARK: - Signing saves in as the Game Center player
+
+/// Adds the server's Game Center sign-in token to a save (games/gc_auth.py).
+/// Scores and profiles are only kept for a signed-in Game Center player, so
+/// nobody can post a made-up score. The iPhone app sets `tokenProvider` at
+/// launch (GameCenterManager); without a sign-in there is no token, and the
+/// server refuses the save.
+enum ServerAuth {
+    static var tokenProvider: (() async -> String?)?
+
+    /// Adds the header; false when the player is not signed in.
+    @discardableResult
+    static func sign(_ request: inout URLRequest) async -> Bool {
+        guard let provider = tokenProvider, let token = await provider() else { return false }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        return true
     }
-
-    static let deviceKeyHeader = "X-Device-Key"
 }
 
 // MARK: - Color(hex:) convenience
