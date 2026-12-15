@@ -573,14 +573,21 @@ class SealedAuctionEngine(RoundBasedEngine):
 
 
 class WavelengthEngine(RoundBasedEngine):
-    """One player sees a hidden target on a dial and must describe where it is."""
+    """One player sees a hidden target on a dial and must describe where it is.
+
+    Once the dial is set, every guesser makes a private call on their phone:
+    is the real target to the LEFT or the RIGHT of the dial? A right call
+    scores for that player alone, so nobody sits out the end of the round.
+    """
 
     game_id = "wavelength"
     min_players = 3
     max_players = ROOM_CAP
     total_rounds = 6
     first_phase = "clue"
-    phase_seconds = {"clue": 45, "dial": 45, "reveal": 10}
+    phase_seconds = {"clue": 45, "dial": 45, "call": 12, "reveal": 10}
+    early_phases = ("call",)
+    CALL_POINTS = 100
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -592,6 +599,8 @@ class WavelengthEngine(RoundBasedEngine):
         self.dial = 50
         self.order: list[str] = []
         self.last_points = 0
+        self.calls: dict[str, str] = {}
+        self.call_result: dict | None = None
 
     def start(self, players):
         self.order = [p.id for p in players]
@@ -607,6 +616,8 @@ class WavelengthEngine(RoundBasedEngine):
             self.clue = ""
             self.dial = 50
             self.last_points = 0
+            self.calls = {}
+            self.call_result = None
             if self.order:
                 self.psychic = self.order[(self.round - 1) % len(self.order)]
 
@@ -619,12 +630,17 @@ class WavelengthEngine(RoundBasedEngine):
                 self.advance()
         elif action == "set_dial" and self.phase == "dial" and player_id != self.psychic:
             value = data.get("value")
-            if isinstance(value, int) and 0 <= value <= 100:
+            if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 100:
                 self.dial = value
                 self.submissions[player_id] = value
+        elif action == "call" and self.phase == "call" and player_id != self.psychic:
+            side = data.get("side")
+            if side in ("left", "right"):
+                self.calls[player_id] = side
+                self.submissions[player_id] = side
 
     def everyone_submitted(self):
-        if self.phase != "dial":
+        if self.phase not in ("dial", "call"):
             return super().everyone_submitted()
         guessers = [p for p in self.active_players() if p.id != self.psychic]
         return bool(guessers) and all(p.id in self.submissions for p in guessers)
@@ -634,9 +650,24 @@ class WavelengthEngine(RoundBasedEngine):
             self.submissions = {}
             return "dial"
         if phase == "dial":
+            self.submissions = {}
+            return "call"
+        if phase == "call":
             self._score()
+            self._score_calls()
             return "reveal"
         return None
+
+    def _score_calls(self):
+        if self.target == self.dial:
+            side = None                       # dead on: no call can be right
+        else:
+            side = "left" if self.target < self.dial else "right"
+        right = [pid for pid, c in self.calls.items() if side and c == side]
+        for pid in right:
+            self.award(pid, self.CALL_POINTS)
+        self.call_result = {"side": side, "right": [self.player_name(p) for p in right],
+                            "count": len(self.calls)}
 
     def _score(self):
         distance = abs(self.dial - self.target)
@@ -668,6 +699,8 @@ class WavelengthEngine(RoundBasedEngine):
             "pointsAwarded": self.last_points if self.phase == "reveal" else None,
             "psychicID": self.psychic,
             "psychicName": self.player_name(self.psychic) if self.psychic else "",
+            "callsIn": len(self.calls),
+            "callResult": dict(self.call_result) if self.phase == "reveal" and self.call_result else None,
         })
         return state
 
@@ -684,6 +717,8 @@ class WavelengthEngine(RoundBasedEngine):
             "dial": self.dial,
             "canClue": is_psychic and self.phase == "clue",
             "canDial": not is_psychic and self.phase == "dial",
+            "canCall": not is_psychic and self.phase == "call",
+            "myCall": self.calls.get(player_id, ""),
         })
         return state
 

@@ -54,6 +54,48 @@ private struct OtherPadPill: View {
 
 // MARK: - Snake & Ladder — Shake to Roll
 
+/// While someone else rolls: bet on where their pawn lands. A snake or a
+/// ladder pays 3 call points, a safe square 1.
+struct SnakeLadderBetRow: View {
+    let rollerName: String
+    let myBet: String
+    let callPoints: Int
+    let onBet: (String) -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text("Bet on \(rollerName.isEmpty ? "the next" : rollerName + "'s") roll")
+                .font(.system(size: 15, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+            HStack(spacing: 8) {
+                choice("snake", "Snake", "arrow.down.right", PhonePlayDesign.red)
+                choice("ladder", "Ladder", "arrow.up.right", PhonePlayDesign.green)
+                choice("safe", "Safe", "checkmark", PhonePlayDesign.cyan)
+            }
+            Text(callPoints > 0 ? "Your call points: \(callPoints)" : "Snake or ladder pays 3, safe pays 1")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundColor(PhonePlayDesign.text3)
+        }
+    }
+
+    private func choice(_ key: String, _ title: String, _ symbol: String, _ tint: Color) -> some View {
+        let picked = myBet == key
+        return Button { onBet(key) } label: {
+            VStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 18, weight: .bold))
+                Text(title).font(.system(size: 14, weight: .heavy, design: .rounded))
+            }
+            .foregroundColor(picked ? .black : .white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                .fill(picked ? tint : PhonePlayDesign.surface2))
+        }
+        .buttonStyle(PhonePlayPressStyle())
+        .accessibilityLabel("Bet \(title)")
+    }
+}
+
 struct ShakeToRollControllerView: View {
     let privateData: [String: Any]
     let onAction: (String, [String: Any]) -> Void
@@ -72,6 +114,11 @@ struct ShakeToRollControllerView: View {
     /// The engine says this player just rolled a 6 and goes again
     /// (`SnakeLadderEngine.private_state`'s `rollAgain`).
     private var rollAgain: Bool { (privateData["rollAgain"] as? Bool) ?? false }
+    /// Waiting players bet on the current roll (SnakeLadderEngine "bet").
+    private var canBet: Bool { privateData.bool("canBet") }
+    private var myBet: String { privateData.str("myBet") }
+    private var rollerName: String { privateData.str("rollerName") }
+    private var callPoints: Int { privateData.int("callPoints") }
 
     /// This player's own latest slide event, if their last roll landed on
     /// a snake head or ladder bottom (`SnakeLadderEngine.private_state`).
@@ -120,9 +167,17 @@ struct ShakeToRollControllerView: View {
                         .transition(.scale(scale: 0.8).combined(with: .opacity))
                 }
 
-                OtherPadPill(text: isMyTurn ? "Shake or tap the die to roll!" : "Not your turn…",
-                             systemImage: isMyTurn ? "hand.tap.fill" : "hourglass",
-                             tint: isMyTurn ? PhonePlayDesign.cyan : PhonePlayDesign.text3)
+                if canBet {
+                    SnakeLadderBetRow(rollerName: rollerName, myBet: myBet, callPoints: callPoints) { call in
+                        PhonePlayHaptics.tap()
+                        onAction("bet", ["call": call])
+                    }
+                    .padding(.horizontal, 20)
+                } else {
+                    OtherPadPill(text: isMyTurn ? "Shake or tap the die to roll!" : "Not your turn…",
+                                 systemImage: isMyTurn ? "hand.tap.fill" : "hourglass",
+                                 tint: isMyTurn ? PhonePlayDesign.cyan : PhonePlayDesign.text3)
+                }
 
                 if let pos = privateData["position"] as? Int {
                     Text("Your position: \(pos)")

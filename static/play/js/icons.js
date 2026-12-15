@@ -95,6 +95,7 @@
     'arrow.left': strokePath('M20 12H4M11 5l-7 7 7 7'),
     'arrow.right': strokePath('M4 12h16M13 5l7 7-7 7'),
     'arrow.up.right': strokePath('M7 17L17 7M8 7h9v9'),
+    'arrow.down.right': strokePath('M7 7L17 17M17 8v9H8'),
     'arrow.right.circle.fill': disc() + cut('M7 12h9M12.5 8.5L16 12l-3.5 3.5', 2.2),
     'arrow.left.circle': '<circle cx="12" cy="12" r="9.5"/>' + strokePath('M17 12H7M11.5 8L7.5 12l4 4'),
     'waveform': strokePath('M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4'),

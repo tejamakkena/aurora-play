@@ -366,6 +366,9 @@ struct WavelengthState {
     var target: Int? = nil
     var points: Int? = nil
     var psychicName = ""
+    var callsIn = 0
+    var callSide: String? = nil
+    var callRight: [String] = []
 
     mutating func update(from d: [String: AnyCodable]) {
         base.updateBase(from: d)
@@ -376,6 +379,13 @@ struct WavelengthState {
         dial = d["dial"]?.value as? Int
         target = d["target"]?.value as? Int
         points = d["pointsAwarded"]?.value as? Int
+        callsIn = d["callsIn"]?.value as? Int ?? 0
+        if let r = d["callResult"]?.value as? [String: Any] {
+            callSide = r["side"] as? String
+            callRight = r["right"] as? [String] ?? []
+        } else {
+            callSide = nil; callRight = []
+        }
     }
 }
 
@@ -425,10 +435,22 @@ struct TVWavelengthBoardView: View {
                 }
                 .frame(width: width)
 
+                if vm.state.base.phase == "call" {
+                    Text("Left or right of the dial? Call it on your phone  ·  \(vm.state.callsIn) in")
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .foregroundColor(TVTheme.orange)
+                }
+
                 if let points = vm.state.points {
                     Text(points > 0 ? "+\(points)" : "Missed")
                         .font(.system(size: 46, weight: .heavy, design: .rounded))
                         .foregroundColor(points > 0 ? TVTheme.green : .white.opacity(0.4))
+                    if let side = vm.state.callSide {
+                        Text(vm.state.callRight.isEmpty ? "Nobody called \(side)"
+                             : "\(vm.state.callRight.joined(separator: ", ")) called \(side): +100")
+                            .font(.system(.title3, design: .rounded, weight: .semibold))
+                            .foregroundColor(vm.state.callRight.isEmpty ? .white.opacity(0.5) : TVTheme.orange)
+                    }
                 }
             }
             Spacer()

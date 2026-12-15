@@ -469,6 +469,9 @@ struct WavelengthControllerView: View {
     private var clue: String { privateData.str("clue") }
     private var canClue: Bool { privateData.bool("canClue") }
     private var canDial: Bool { privateData.bool("canDial") }
+    private var canCall: Bool { privateData.bool("canCall") }
+    private var myCall: String { privateData.str("myCall") }
+    private var sharedDial: Int { privateData.int("dial", 50) }
     private var seconds: Int { privateData.int("secondsLeft") }
 
     @State private var clueText = ""
@@ -520,6 +523,22 @@ struct WavelengthControllerView: View {
                         }
                     }
                     .transition(.midPadPop)
+                } else if canCall {
+                    VStack(spacing: 14) {
+                        Text("The dial stopped at \(sharedDial)")
+                            .font(.system(size: 17, weight: .heavy, design: .rounded))
+                            .foregroundColor(.white)
+                        Text("Is the real target left or right of it? A right call is worth 100.")
+                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .foregroundColor(PhonePlayDesign.text2)
+                            .multilineTextAlignment(.center)
+                        HStack(spacing: 10) {
+                            callButton("left", "Left", "arrow.left", PhonePlayDesign.blue)
+                            callButton("right", "Right", "arrow.right", PhonePlayDesign.red)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .transition(.midPadPop)
                 } else if canDial {
                     VStack(spacing: 14) {
                         Text("“\(clue)”")
@@ -553,6 +572,22 @@ struct WavelengthControllerView: View {
             .animation(PhonePlayDesign.pop, value: canClue)
             .animation(PhonePlayDesign.pop, value: canDial)
         }
+    }
+
+    private func callButton(_ key: String, _ title: String, _ symbol: String, _ tint: Color) -> some View {
+        let picked = myCall == key
+        return Button {
+            PhonePlayHaptics.tap()
+            onAction("call", ["side": key])
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                .foregroundColor(picked ? .black : .white)
+                .frame(maxWidth: .infinity).padding(.vertical, 16)
+                .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                    .fill(picked ? tint : PhonePlayDesign.surface2))
+        }
+        .buttonStyle(PhonePlayPressStyle())
     }
 
     private func endLabel(_ text: String, tint: Color, alignment: TextAlignment) -> some View {

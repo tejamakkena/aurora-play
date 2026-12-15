@@ -402,3 +402,77 @@ def test_direct_mode_forwards_the_start_clock_to_the_real_game():
     assert e.inner.began_at == 123.0
     e.scores = {"p0": 4}
     assert e.inner.scores == {"p0": 4}
+
+
+# ==== Second PR: the TV-and-phones audit fixes =================================
+
+class TestSnakeLadderBets:
+    def _engine(self):
+        from games.native_hub.engines.legacy_boards import SnakeLadderEngine, LADDERS
+        e, roster = make(SnakeLadderEngine, "snake_ladder", players=3)
+        return e, LADDERS
+
+    def test_waiting_players_bet_and_a_right_call_pays(self):
+        e, ladders = self._engine()
+        roller = e.current_player_id()
+        others = [p for p in e.order if p != roller]
+        bottom = sorted(ladders)[0]
+        e.positions[roller] = bottom - 2
+        e.handle_action(roller, "bet", {"call": "ladder"})          # roller can't bet
+        e.handle_action(others[0], "bet", {"call": "ladder"})
+        e.handle_action(others[1], "bet", {"call": "snake"})
+        assert e.public_state()["bets"] == {"snake": 1, "ladder": 1, "safe": 0}
+        e.handle_action(roller, "roll", {"value": 2})
+        assert e.call_points[others[0]] == 3 and e.call_points[others[1]] == 0
+        last = e.public_state()["lastBets"]
+        assert last["outcome"] == "ladder" and last["right"] == [e.player_name(others[0])]
+        assert e.bets == {}
+
+    def test_bad_call_ignored_and_ranking_unchanged(self):
+        e, _ = self._engine()
+        other = [p for p in e.order if p != e.current_player_id()][0]
+        e.handle_action(other, "bet", {"call": "rocket"})
+        assert e.bets == {}
+        assert e.private_state(other)["canBet"] is True
+
+
+class TestLudoDefaultTime:
+    def test_ludo_starts_with_twenty_minutes(self):
+        from games.native_hub import options
+        room = RoomRegistry().create("ludo")
+        assert options.time_limit_seconds(room) == 20 * 60
+        room.options = {"minutes": "0"}
+        assert options.time_limit_seconds(room) == 0
+
+
+class TestSpectrumCalls:
+    def _to_call(self):
+        from games.native_hub.engines.midgroup import WavelengthEngine
+        e, _ = make(WavelengthEngine, "wavelength", players=4)
+        e.handle_action(e.psychic, "give_clue", {"clue": "warm"})
+        guessers = [p for p in e.order if p != e.psychic]
+        e.handle_action(guessers[0], "set_dial", {"value": 40})
+        expire(e)
+        assert e.phase == "call"
+        return e, guessers
+
+    def test_right_call_scores_for_that_player(self):
+        e, g = self._to_call()
+        e.target = 70
+        e.handle_action(g[0], "call", {"side": "right"})
+        e.handle_action(g[1], "call", {"side": "left"})
+        e.handle_action(e.psychic, "call", {"side": "right"})      # the psychic knows; ignored
+        before = {p: e.room.player(p).score for p in g}
+        expire(e)
+        assert e.phase == "reveal"
+        r = e.public_state()["callResult"]
+        assert r["side"] == "right" and r["right"] == [e.player_name(g[0])]
+        gain = {p: e.room.player(p).score - before[p] for p in g}
+        assert gain[g[0]] - gain[g[1]] == 100
+
+    def test_call_phase_ends_when_everyone_called(self):
+        e, g = self._to_call()
+        for p in g:
+            e.handle_action(p, "call", {"side": "left"})
+        e.tick(0.1)
+        assert e.phase == "reveal"
