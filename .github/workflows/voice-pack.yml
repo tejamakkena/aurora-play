@@ -90,7 +90,7 @@ jobs:
 
       - name: Attach the audition clips to this run
         if: ${{ inputs.audition }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: voice-audition
           path: audition/

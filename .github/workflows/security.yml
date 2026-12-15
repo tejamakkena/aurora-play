@@ -33,7 +33,7 @@ jobs:
         # Medium severity and up. Every finding is either fixed or carries a
         # reviewed `# nosec <id> - reason` on its line.
         run: bandit -r . -x ./tests,./ios,./static,./node_modules,./docs -ll -f txt -o bandit.txt || (cat bandit.txt; exit 1)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: bandit-report
