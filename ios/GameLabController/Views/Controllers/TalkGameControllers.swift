@@ -930,3 +930,108 @@ struct HotTakesReactBar: View {
         .accessibilityLabel(title)
     }
 }
+
+
+// MARK: - 20 Questions race
+
+/// Race mode: every phone asks its own yes or no questions, an AI answers,
+/// and the first right guess wins the round.
+struct TwentyRaceControllerView: View {
+    let privateData: [String: Any]
+    let onAction: (String, [String: Any]) -> Void
+
+    @State private var question = ""
+    @State private var guess = ""
+
+    private var phase: String { privateData.str("phase", "intro") }
+    private var category: String { privateData.str("category") }
+    private var questionsLeft: Int { privateData.int("questionsLeft") }
+    private var canAsk: Bool { privateData.bool("canAsk") }
+    private var canGuess: Bool { privateData.bool("canGuess") }
+    private var lockedFor: Int { privateData.int("guessLockedFor") }
+    private var guessesLeft: Int { privateData.int("guessesLeft") }
+    private var secret: String { privateData.str("secret") }
+    private var solverName: String { privateData.str("solverName") }
+    private var iSolved: Bool { privateData.bool("iSolved") }
+    private var myAsks: [[String: Any]] { privateData.dicts("myAsks") }
+
+    var body: some View {
+        ControllerShell(title: "20 Questions Race", subtitle: category.isEmpty ? nil : category,
+                        secondsLeft: privateData.int("secondsLeft")) {
+            ScrollView {
+                VStack(spacing: 16) {
+                    switch phase {
+                    case "race": raceView
+                    case "reveal": revealView
+                    default:
+                        WaitingState(systemIcon: "questionmark.bubble.fill", text: "Get ready",
+                                     detail: "Category: \(category). Ask on your phone, first right guess wins.")
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+        }
+    }
+
+    private var raceView: some View {
+        VStack(spacing: 14) {
+            AnswerField(placeholder: "Ask a yes or no question", text: $question, autocapitalize: true)
+            BigButton(title: "Ask (\(questionsLeft) left)", systemImage: "questionmark.circle.fill",
+                      tint: PhonePlayDesign.cyan, enabled: canAsk && question.count >= 3) {
+                onAction("ask", ["text": question])
+                question = ""
+            }
+            ForEach(Array(myAsks.reversed().enumerated()), id: \.offset) { _, a in
+                HStack {
+                    Text(a["question"] as? String ?? "")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white).lineLimit(2)
+                    Spacer()
+                    Text(answerLabel(a["answer"] as? String))
+                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundColor(answerColor(a["answer"] as? String))
+                }
+                .padding(.horizontal, 20)
+            }
+            Divider().padding(.horizontal, 20)
+            AnswerField(placeholder: "I know it! Your guess", text: $guess, autocapitalize: true)
+            BigButton(title: lockedFor > 0 ? "Wrong! Wait \(lockedFor)s" : "Guess (\(guessesLeft) tries)",
+                      systemImage: "bolt.fill", tint: PhonePlayDesign.orange,
+                      enabled: canGuess && lockedFor == 0 && !guess.isEmpty) {
+                onAction("guess", ["text": guess])
+                guess = ""
+            }
+        }
+    }
+
+    private var revealView: some View {
+        VStack(spacing: 12) {
+            Text(iSolved ? "You got it first!" : (solverName.isEmpty ? "Nobody got it" : "\(solverName) got it first"))
+                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                .foregroundColor(iSolved ? PhonePlayDesign.green : .white)
+            Text("It was \(secret)")
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .foregroundColor(PhonePlayDesign.cyan)
+        }
+        .padding(.top, 30)
+    }
+
+    private func answerLabel(_ a: String?) -> String {
+        switch a {
+        case "yes": return "YES"
+        case "no": return "NO"
+        case "sometimes": return "SOMETIMES"
+        case "unsure": return "CAN'T SAY"
+        default: return "…"
+        }
+    }
+
+    private func answerColor(_ a: String?) -> Color {
+        switch a {
+        case "yes": return PhonePlayDesign.green
+        case "no": return PhonePlayDesign.red
+        case "sometimes": return PhonePlayDesign.orange
+        default: return PhonePlayDesign.text3
+        }
+    }
+}

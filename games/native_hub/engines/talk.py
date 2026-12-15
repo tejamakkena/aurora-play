@@ -493,7 +493,8 @@ class HotTakesEngine(RoundBasedEngine):
             "voterCount": len(self.voters()),
             "roundResult": self.round_result if self.phase == "reveal" else None,
             "hostPrompt": self._host_prompt(),
-            "reactions": {side: dict(c) for side, c in self.reactions.items()},
+            # The live reactions to whoever is talking now (empty otherwise).
+            "liveReactions": dict(self.reactions.get(self.speaking_side() or "", {})),
             "reactSeq": self.react_seq,
         })
         return state
@@ -670,6 +671,19 @@ class TwentyQuestionsEngine(RoundBasedEngine):
         "ask": TWENTY_ASK_SECONDS,
         "reveal": TWENTY_REVEAL_SECONDS,
     }
+
+    def __new__(cls, room, broadcaster):
+        # "Race" mode in the lobby: no human Answerer, an AI answers every
+        # phone at once (games/native_hub/engines/twenty_race.py). Without an
+        # AI key on the server the classic game runs instead.
+        if cls is TwentyQuestionsEngine:
+            from games import twenty_ai
+            from games.native_hub import options
+            if options.get(room, "mode") == "race" and twenty_ai.configured():
+                from games.native_hub.engines.twenty_race import TwentyRaceEngine
+                engine = TwentyRaceEngine(room, broadcaster)
+                return engine
+        return super().__new__(cls)
 
     def __init__(self, room, broadcaster) -> None:
         super().__init__(room, broadcaster)

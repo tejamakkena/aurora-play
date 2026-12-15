@@ -400,6 +400,7 @@ RULES: dict[str, dict] = {
             "The Answerer taps Yes, No or Sometimes; every tap uses one of 20 questions.",
             "Tap I know it! to type a guess. Right scores more with questions left; wrong costs points and a question.",
             "The Answerer earns a bonus if the room solves it between questions 10 and 20.",
+            "Race mode (pick it in the lobby): nobody answers. Everyone types questions on their phone, an AI answers, and the first right guess wins.",
         ],
         "controls": "Ask out loud; the Answerer taps answers, everyone else taps I know it! to guess.",
     },

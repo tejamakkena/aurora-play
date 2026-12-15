@@ -65,8 +65,8 @@ struct HotTakesBoardState {
     var voterCount: Int = 0
     var result: HotTakesRoundResult? = nil
     var hostPrompt: String = ""
-    /// Live reactions from the room: side -> kind -> count.
-    var reactions: [String: [String: Int]] = [:]
+    /// Live reactions to the debater talking now: kind -> count.
+    var liveReactions: [String: Int] = [:]
     var reactSeq: Int = 0
 
     mutating func update(from d: [String: AnyCodable]) {
@@ -94,8 +94,7 @@ struct HotTakesBoardState {
         if let v = d["voterCount"]?.value as? Int { voterCount = v }
         result = HotTakesRoundResult.parse(d["roundResult"]?.value)
         if let v = d["hostPrompt"]?.value as? String { hostPrompt = v }
-        let raw = d["reactions"]?.value as? [String: Any] ?? [:]
-        reactions = raw.compactMapValues { ($0 as? [String: Any])?.compactMapValues { $0 as? Int } }
+        liveReactions = (d["liveReactions"]?.value as? [String: Any] ?? [:]).compactMapValues { $0 as? Int }
         if let v = d["reactSeq"]?.value as? Int { reactSeq = v }
     }
 }
@@ -282,7 +281,7 @@ struct TVHotTakesBoardView: View {
                                     debateSecondsLeft: state.debateSecondsLeft,
                                     sideSeconds: max(1, state.sideSeconds))
                 if phase == "for" || phase == "against" {
-                    HotTakesReactionMeter(counts: state.reactions[phase] ?? [:], seq: state.reactSeq)
+                    HotTakesReactionMeter(counts: state.liveReactions, seq: state.reactSeq)
                 }
             }
             .transition(.opacity)

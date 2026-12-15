@@ -489,7 +489,7 @@ class TestHotTakesReactions:
         e.handle_action(listener, "react", {"kind": "fire"})   # too soon: ignored
         e.handle_action(e.for_id, "react", {"kind": "laugh"})   # a debater: ignored
         e.handle_action(listener, "react", {"kind": "kiss"})    # unknown: ignored
-        assert e.public_state()["reactions"]["for"] == {"fire": 1, "laugh": 0, "boo": 0}
+        assert e.public_state()["liveReactions"] == {"fire": 1, "laugh": 0, "boo": 0}
         assert e.private_state(listener)["canReact"] is True
         assert e.private_state(e.for_id)["canReact"] is False
 
@@ -591,3 +591,65 @@ class TestTruthOrDareRatingsAndSecretDares:
         assert e.player_name(author) not in e.public_state()["say"]["text"]
         assert not any("author" in k.lower() or "secret" in k.lower() for k in e.public_state())
         assert e.secret_dares[target] == []
+
+
+class TestTwentyQuestionsRace:
+    def _engine(self, monkeypatch, answers=None):
+        from games import twenty_ai
+        from games.native_hub.engines.talk import TwentyQuestionsEngine
+        from games.native_hub.engines.twenty_race import TwentyRaceEngine
+        monkeypatch.setattr(twenty_ai, "configured", lambda: True)
+        random.seed(3)
+        room = RoomRegistry().create("twenty_questions")
+        room.options = {"mode": "race"}
+        roster = [room.add_player(f"p{i}", f"P{i}", f"s{i}") for i in range(3)]
+        e = TwentyQuestionsEngine(room, _NullBroadcaster())
+        assert isinstance(e, TwentyRaceEngine)
+        e.background = False
+        e.answerer = lambda secret, cat, q: (answers or {}).get(q, "no")
+        room.engine = e
+        room.state = RoomState.PLAYING
+        e.start(roster)
+        expire(e)                                  # intro -> race
+        assert e.phase == "race"
+        return e
+
+    def test_everyone_asks_at_once_and_the_ai_answers(self, monkeypatch):
+        e = self._engine(monkeypatch, {"Does it fly?": "yes"})
+        e.handle_action("p0", "ask", {"text": "Does it fly?"})
+        e.handle_action("p1", "ask", {"text": "Is it big?"})
+        e.handle_action("p0", "ask", {"text": "Too fast?"})      # 2 s gap per phone
+        feed = e.public_state()["feed"]
+        assert [(a["name"], a["answer"]) for a in feed] == [("P0", "yes"), ("P1", "no")]
+        assert e.private_state("p0")["questionsLeft"] == 9
+
+    def test_first_right_guess_wins_and_ends_the_round(self, monkeypatch):
+        e = self._engine(monkeypatch)
+        e.handle_action("p1", "guess", {"text": "definitely wrong"})
+        assert e.private_state("p1")["guessLockedFor"] > 0
+        e.handle_action("p2", "guess", {"text": e.secret.lower()})
+        assert e.phase == "reveal" and e.solver == "p2"
+        assert e.room.player("p2").score == 300 + 20 * 10
+        assert e.public_state()["secret"] == e.secret
+
+    def test_the_secret_stays_off_screens_until_the_reveal(self, monkeypatch):
+        e = self._engine(monkeypatch)
+        assert e.public_state()["secret"] is None
+        assert e.private_state("p0")["secret"] is None
+
+    def test_classic_without_an_ai_key(self, monkeypatch):
+        from games import twenty_ai
+        from games.native_hub.engines.talk import TwentyQuestionsEngine
+        monkeypatch.setattr(twenty_ai, "configured", lambda: False)
+        room = RoomRegistry().create("twenty_questions")
+        room.options = {"mode": "race"}
+        assert type(TwentyQuestionsEngine(room, _NullBroadcaster())) is TwentyQuestionsEngine
+
+
+def test_twenty_ai_parses_and_never_raises(monkeypatch):
+    from games import twenty_ai
+    assert twenty_ai._parse("Yes.") == "yes" and twenty_ai._parse("Maybe") == "sometimes"
+    assert twenty_ai._parse("I cannot say") == "unsure"
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert twenty_ai.answer("Frog", "Animal", "Is it green?") == "unsure"

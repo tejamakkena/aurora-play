@@ -74,6 +74,12 @@ struct TwentyQBoardState {
     var secret: String = ""
     var result: TwentyQRoundResult? = nil
     var hostPrompt: String = ""
+    /// Race mode (games/native_hub/engines/twenty_race.py): an AI answers
+    /// every phone at once and the questions scroll up the TV.
+    var mode: String = "classic"
+    var feed: [(name: String, question: String, answer: String?)] = []
+    var questionsAsked: Int = 0
+    var raceSolverName: String? = nil
 
     mutating func update(from d: [String: AnyCodable]) {
         if let v = d["round"]?.value as? Int { round = v }
@@ -103,6 +109,15 @@ struct TwentyQBoardState {
         secret = d["secret"]?.value as? String ?? ""
         result = TwentyQRoundResult.parse(d["roundResult"]?.value)
         if let v = d["hostPrompt"]?.value as? String { hostPrompt = v }
+        mode = d["mode"]?.value as? String ?? "classic"
+        if mode == "race" {
+            feed = (d["feed"]?.value as? [Any] ?? []).compactMap { raw in
+                guard let e = raw as? [String: Any], let q = e["question"] as? String else { return nil }
+                return (e["name"] as? String ?? "", q, e["answer"] as? String)
+            }
+            questionsAsked = d["questionsAsked"]?.value as? Int ?? 0
+            raceSolverName = d["solverName"]?.value as? String
+        }
     }
 
     static func parseLog(_ value: Any?) -> [TwentyQLogEntry] {
@@ -232,6 +247,15 @@ struct TVTwentyQuestionsBoardView: View {
 
     @ViewBuilder
     private var content: some View {
+        if state.mode == "race" {
+            TwentyRaceStage(state: state, accent: accent)
+        } else {
+            classicContent
+        }
+    }
+
+    @ViewBuilder
+    private var classicContent: some View {
         switch phase {
         case "reveal":
             TwentyQRevealStage(state: state, accent: accent)
@@ -648,6 +672,74 @@ private struct TwentyQRevealStage: View {
             Text("Nobody got it this time")
                 .font(ShellTheme.display(46, weight: .heavy))
                 .foregroundColor(ShellTheme.textSecondary)
+        }
+    }
+}
+
+
+/// Race mode on the TV: the category, then every phone's question and the
+/// AI's answer as they come in, then the secret and who got it first.
+struct TwentyRaceStage: View {
+    let state: TwentyQBoardState
+    let accent: Color
+
+    var body: some View {
+        VStack(spacing: 22) {
+            if state.phase == "reveal" {
+                Text("It was")
+                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .foregroundColor(.white.opacity(0.6))
+                Text(state.secret)
+                    .font(.system(size: 76, weight: .black, design: .rounded))
+                    .foregroundColor(accent)
+                Text(state.raceSolverName.map { "\($0) got it first!" } ?? "Nobody got it this time")
+                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                    .foregroundColor(state.raceSolverName == nil ? .white.opacity(0.6) : TVTheme.green)
+            } else {
+                Text("Category: \(state.category)")
+                    .font(.system(size: 44, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                Text(state.phase == "intro" ? "Ask yes or no questions on your phones. First right guess wins!"
+                                            : "\(state.questionsAsked) questions asked  ·  \(state.secondsLeft)s left")
+                    .font(.system(.title2, design: .rounded, weight: .semibold))
+                    .foregroundColor(.white.opacity(0.6))
+                VStack(spacing: 10) {
+                    ForEach(Array(state.feed.enumerated()), id: \.offset) { _, item in
+                        HStack(spacing: 18) {
+                            Text(item.name).font(.system(.title3, design: .rounded, weight: .bold))
+                                .foregroundColor(accent).frame(width: 180, alignment: .leading).lineLimit(1)
+                            Text(item.question).font(.system(.title3, design: .rounded))
+                                .foregroundColor(.white).lineLimit(1)
+                            Spacer()
+                            Text(label(item.answer))
+                                .font(.system(.title3, design: .rounded, weight: .heavy))
+                                .foregroundColor(color(item.answer))
+                        }
+                        .padding(.horizontal, 24).padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))
+                    }
+                }
+                .frame(maxWidth: 1300)
+            }
+        }
+    }
+
+    private func label(_ answer: String?) -> String {
+        switch answer {
+        case "yes": return "YES"
+        case "no": return "NO"
+        case "sometimes": return "SOMETIMES"
+        case "unsure": return "CAN'T SAY"
+        default: return "thinking…"
+        }
+    }
+
+    private func color(_ answer: String?) -> Color {
+        switch answer {
+        case "yes": return TVTheme.green
+        case "no": return TVTheme.red
+        case "sometimes": return TVTheme.orange
+        default: return .white.opacity(0.5)
         }
     }
 }

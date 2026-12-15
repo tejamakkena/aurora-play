@@ -48,6 +48,13 @@ MENUS["connect4"] = [
      "choices": [["board", "One board, up to 4"], ["tournament", "Winner stays on"]]},
 ]
 
+#: 20 Questions: one player answers out loud (classic), or a race where an AI
+#: answers every phone at once and the first right guess wins.
+MENUS["twenty_questions"] = [
+    {"key": "mode", "label": "Mode", "default": "classic",
+     "choices": [["classic", "One player answers"], ["race", "Race: AI answers everyone"]]},
+]
+
 #: Time limits for real-time score games, in minutes ("0" = play to the end).
 TIME_STEPS = (2, 3, 5, 10)
 #: Games that start with a time limit unless the host picks another, so a
