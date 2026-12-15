@@ -385,8 +385,12 @@ class TestStreak:
 # --------------------------------------------------------------------------
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     np.reset_for_tests()
+    # Saves need a Game Center sign-in (games/gc_auth.py, tested in
+    # test_launch_fixes.py); here every request is from one signed-in player.
+    from games import gc_auth
+    monkeypatch.setattr(gc_auth, "request_player", lambda: "0123456789abcdef")
     app, _ = create_app("default")
     return app.test_client()
 
@@ -461,7 +465,9 @@ class TestHTTP:
             f"/api/neuro/leaderboard?date=2026-05-05&device={DEV}").get_json()
         assert [row["name"] for row in body["everyone"]] == ["Teja", "Asha"]
         assert body["everyone"][0]["rank"] == 1
-        assert {row["device"] for row in body["friends"]} == {DEV, OTHER}
+        assert {row["name"] for row in body["friends"]} == {"Teja", "Asha"}
+        assert [row["me"] for row in body["everyone"]] == [True, False]
+        assert all("device" not in row for row in body["everyone"] + body["friends"])
         empty = client.get("/api/neuro/leaderboard?date=2026-05-04").get_json()
         assert empty["everyone"] == [] and empty["friends"] == []
 

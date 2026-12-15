@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0015">
-  <title>Join {{ code }} - Aurora Play</title>
+  <title>Join {{ code }} - Rumpus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -47,13 +47,13 @@
 </head>
 <body>
   <main>
-    <h1 class="brand">AURORA PLAY</h1>
+    <h1 class="brand">RUMPUS</h1>
     <p class="sub">You're invited to game night on the big screen</p>
 
     <div class="label">ROOM CODE</div>
     <div class="code" id="code">{{ code }}</div>
 
-    <a class="btn primary" id="open" href="{{ app_url }}">Open in Aurora Play</a>
+    <a class="btn primary" id="open" href="{{ app_url }}">Open in Rumpus</a>
     <a class="btn ghost" id="web" href="{{ web_url }}">Play in your browser</a>
     <button class="btn ghost" id="copy" type="button">Copy code</button>
     <div class="copied" id="copied" aria-live="polite"></div>
@@ -62,7 +62,7 @@
       <p><strong>Don't have the app yet?</strong><br>
         Tap <strong>Play in your browser</strong> above to use your phone as the controller right now, no install.<br><br>
       {% if testflight_url %}
-        Install the Aurora Play controller through TestFlight, then come back here.
+        Install the Rumpus controller through TestFlight, then come back here.
       {% else %}
         Ask your host for the TestFlight invite, then come back here.
       {% endif %}
@@ -73,12 +73,12 @@
     </div>
 
     <ol>
-      <li>Open the <strong>Aurora Play</strong> app on your phone.</li>
+      <li>Open the <strong>Rumpus</strong> app on your phone.</li>
       <li>The code fills in automatically. If not, type <strong>{{ code }}</strong>.</li>
       <li>Enter your name and tap <strong>Join Game</strong>.</li>
     </ol>
 
-    <footer>Aurora Play game night - controller for your TV party</footer>
+    <footer>Rumpus game night - controller for your TV party</footer>
   </main>
   <script>
     (function () {

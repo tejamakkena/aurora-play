@@ -92,7 +92,7 @@ platform :ios do
       skip_waiting_for_build_processing: !distribute_external,
       distribute_external: distribute_external,
       groups: [group_name],
-      changelog: ENV["CHANGELOG"] || "Aurora Play controller build #{build_number}"
+      changelog: ENV["CHANGELOG"] || "Rumpus controller build #{build_number}"
     )
   end
 

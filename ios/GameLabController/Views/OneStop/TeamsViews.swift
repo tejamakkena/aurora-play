@@ -165,8 +165,8 @@ struct InviteShareButton: View {
 
     var body: some View {
         ShareLink(item: link,
-                  subject: Text("Join my Aurora Play game"),
-                  message: Text("Join my \(room.gameID.displayName) game on Aurora Play. Room code \(room.code).")) {
+                  subject: Text("Join my Rumpus game"),
+                  message: Text("Join my \(room.gameID.displayName) game on Rumpus. Room code \(room.code).")) {
             Label("Invite", systemImage: "square.and.arrow.up")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(PhonePlayDesign.cyan)

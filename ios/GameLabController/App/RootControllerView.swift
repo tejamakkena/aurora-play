@@ -552,7 +552,8 @@ final class ControllerRootViewModel: ObservableObject {
             playerName: name,
             playerID: playerID,
             isTV: false,
-            gcID: GameCenterManager.shared.gcID
+            gcID: GameCenterManager.shared.gcID,
+            gcToken: GameCenterManager.shared.cachedServerToken
         ))
 
         // Reported directly: the screen got stuck on "Joining room..."
@@ -780,7 +781,8 @@ final class ControllerRootViewModel: ObservableObject {
             playerName: playerName.isEmpty ? "Player" : playerName,
             playerID: playerID,
             isTV: false,
-            gcID: GameCenterManager.shared.gcID
+            gcID: GameCenterManager.shared.gcID,
+            gcToken: GameCenterManager.shared.cachedServerToken
         ))
     }
 

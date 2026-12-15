@@ -2,7 +2,7 @@ import os
 from flask import Flask, render_template, redirect, url_for, session, request, jsonify
 from flask_socketio import SocketIO
 from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
+from utils.client_ip import client_ip
 from config import config
 from functools import wraps
 from google.oauth2 import id_token
@@ -69,7 +69,7 @@ def create_app(config_name='default'):
     # Configurable via RATE_LIMIT environment variable
     limiter = Limiter(
         app=app,
-        key_func=get_remote_address,
+        key_func=client_ip,           # the player's address, not Render's proxy
         default_limits=["200 per day", "50 per hour"],
         storage_uri=app.config.get('RATELIMIT_STORAGE_URL', 'memory://'),
         headers_enabled=app.config.get('RATELIMIT_HEADERS_ENABLED', True)
@@ -144,6 +144,26 @@ def create_app(config_name='default'):
     from games.neuropulse import neuro_bp
     for bp in (profiles_bp, game_night_bp, daily_bp, decks_bp, neuro_bp):
         app.register_blueprint(bp, url_prefix='/api')
+
+    # Game Center sign-in, checked against Apple's signature (games/gc_auth.py).
+    # Saved scores and profiles need the token it hands back.
+    from games.gc_auth import gc_auth_bp
+    app.register_blueprint(gc_auth_bp, url_prefix='/api/auth')
+
+    # The app's own calls get limits sized for a game night rather than the
+    # 50-an-hour default: a TV speaks hundreds of host lines a night, and
+    # everyone on the same home Wi-Fi shares one address. The AI addresses
+    # cost money per call, so they get a lower ceiling of their own.
+    limiter.limit(app.config.get('VOICE_RATE_LIMIT', '600 per hour;3000 per day'))(voice_bp)
+    ai_rate_limit = app.config.get('AI_RATE_LIMIT', '60 per hour;300 per day')
+    limiter.limit(ai_rate_limit)(topic_bp)
+    limiter.limit(ai_rate_limit)(travel_items_bp)
+    limiter.limit(ai_rate_limit)(decks_bp)
+    limiter.limit(app.config.get('AUTH_RATE_LIMIT', '30 per hour'))(gc_auth_bp)
+    # A phone posts one Daily score a day; a few extra cover a shared Wi-Fi.
+    app.view_functions['daily.daily_score'] = limiter.limit(
+        app.config.get('DAILY_SCORE_RATE_LIMIT', '20 per day'))(
+        app.view_functions['daily.daily_score'])
 
     # Apply rate limiting to all game blueprints (configurable via RATE_LIMIT env var, default: 100/hour)
     game_rate_limit = app.config.get('RATELIMIT_DEFAULT', '100 per hour')
@@ -457,7 +477,7 @@ def create_app(config_name='default'):
                 'login_type': 'google'
             }
 
-            print(f"✅ Google login successful: {session['user']['email']}")
+            print("✅ Google login successful")
             return jsonify({'success': True, 'user': session['user']})
         except ValueError as e:
             print(f"❌ Google login error: {e}")
@@ -495,6 +515,33 @@ def create_app(config_name='default'):
     @app.route("/about")
     def about():
         return render_template("about.html")
+
+    # The App Store needs a public privacy policy and a support page. Both are
+    # plain pages with no scripts (templates/privacy.html, support.html). The
+    # contact address comes from SUPPORT_EMAIL so no personal address is baked
+    # into the repository.
+    @app.route("/privacy")
+    def privacy():
+        return render_template("privacy.html", contact=os.environ.get("SUPPORT_EMAIL", ""))
+
+    @app.route("/support")
+    def support():
+        return render_template("support.html", contact=os.environ.get("SUPPORT_EMAIL", ""))
+
+    @app.after_request
+    def security_headers(response):
+        """Cheap, safe browser hardening for the web pages. The native apps
+        ignore these; a CSP is left out on purpose (the browser controller
+        uses inline scripts)."""
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy",
+                                    "camera=(), microphone=(), geolocation=(), payment=()")
+        forwarded = request.headers.get("X-Forwarded-Proto", "")
+        if request.is_secure or forwarded.split(",")[0].strip() == "https":
+            response.headers.setdefault("Strict-Transport-Security", "max-age=15552000")
+        return response
 
     # Error handlers
     @app.errorhandler(404)
@@ -534,5 +581,5 @@ if __name__ == "__main__":
     print("   ✅ Canvas Battle")
     print("   ✅ Four in a Row")
     print()
-    socketio.run(app, debug=debug, use_reloader=debug, host='0.0.0.0', port=5000,
+    socketio.run(app, debug=debug, use_reloader=debug, host='0.0.0.0', port=5000,  # a container listens on all interfaces  # nosec B104
                  allow_unsafe_werkzeug=True)

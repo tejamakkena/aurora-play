@@ -242,7 +242,7 @@ struct PhoneTodayState: Equatable {
         if let pulse = mindGymPulse { parts.append("Mind Gym \(pulse)") }
         if let right = quickCorrect { parts.append("Quick 5: \(right)/5") }
         if wordSeen { parts.append("Word of the Day done") }
-        var text = "Aurora Play, \(day). " + parts.joined(separator: ", ") + "."
+        var text = "Rumpus, \(day). " + parts.joined(separator: ", ") + "."
         if bestStreak > 1 { text += " \(bestStreak)-day streak." }
         return text
     }

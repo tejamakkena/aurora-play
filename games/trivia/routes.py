@@ -59,10 +59,14 @@ def index():
 
 @trivia_bp.route('/generate', methods=['POST'])
 def generate_questions():
-    data = request.json
-    topic = data.get('topic')
-    difficulty = data.get('difficulty', 'medium')
-    count = data.get('count', 5)
+    data = request.get_json(silent=True) or {}
+    # Same caps as the newer quiz addresses: a topic's length, a game's count.
+    topic = " ".join(str(data.get('topic') or '').split())[:80] or 'general knowledge'
+    difficulty = str(data.get('difficulty') or 'medium')[:12]
+    try:
+        count = max(1, min(int(data.get('count', 5)), 20))
+    except (TypeError, ValueError):
+        count = 5
 
     try:
         questions = generate_questions_sync(topic, difficulty, count)

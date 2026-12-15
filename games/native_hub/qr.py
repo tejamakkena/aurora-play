@@ -2,7 +2,7 @@
 
 The TV lobby shows the room code; ``GET /native/qr/<room_code>`` renders a
 scannable QR PNG of ``/join/<room_code>`` on this same server, so a guest's
-camera opens a page that hands the code straight to the Aurora Play app
+camera opens a page that hands the code straight to the Rumpus app
 (``auroraplay://join/<code>`` -- registered in the iOS app's Info.plist)
 and shows it large as a fallback. No room lookup is performed -- the code
 is only validated for shape, so the TV can render it before any phone has

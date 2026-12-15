@@ -1,23 +1,23 @@
 # Game Night Guide
 
-How to run an Aurora (TV) / Aurora Play (phone) party, and what to expect
+How to run a Rumpus party, and what to expect
 from each game.
 
 ## Before people arrive
 
 1. **Wake the server.** The hosted server (`gamelab2.onrender.com`) sleeps
-   after ~15 minutes idle and takes 30-60 s to wake. Open the Aurora app on
+   after ~15 minutes idle and takes 30-60 s to wake. Open the Rumpus app on
    the TV (or visit the URL in a browser) a minute before you start.
-2. **Install Aurora Play** on every phone that will play (TestFlight).
+2. **Install Rumpus** on every phone that will play (TestFlight).
 3. Pick a game on the TV. The lobby shows a room code, a QR code and the
    join link (`<server>/join/<CODE>`).
 
 ## Joining
 
-- **Scan the QR** with the phone camera. The join page opens Aurora Play
+- **Scan the QR** with the phone camera. The join page opens Rumpus
   with the code filled in (`auroraplay://join/<CODE>`); if the app is not
   installed the page shows the code to type.
-- **Or type the code** in Aurora Play. The app remembers each player's name.
+- **Or type the code** in Rumpus. The app remembers each player's name.
 - **Phones can lock.** If a phone sleeps or drops Wi-Fi, it re-joins its
   seat automatically when it comes back -- no need to rejoin by hand. The
   TV does the same after a network blip.
@@ -187,7 +187,7 @@ close race, runaway lead, last place) and closes the night for the champion.
    NATIVE_JOIN_URL_BASE=http://192.168.1.20:5000/join python app.py
    ```
 
-3. **Phones:** on the Aurora Play join screen tap **Server** and enter
+3. **Phones:** on the Rumpus join screen tap **Server** and enter
    `192.168.1.20:5000`, then **Connect**. "Use default" switches back.
 4. **TV:** build the TV app with an `AuroraServerURL` Info.plist value of
    `http://192.168.1.20:5000` (there is no on-TV server field yet). Both apps

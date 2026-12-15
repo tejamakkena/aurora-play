@@ -1,6 +1,6 @@
 # Game Center
 
-Game Center is Aurora Play's only sign-in. There is no account system and no
+Game Center is Rumpus's only sign-in. There is no account system and no
 password. A player who is not signed in plays exactly as before.
 
 ## What is built

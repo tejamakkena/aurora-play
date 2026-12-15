@@ -1,6 +1,6 @@
 # TestFlight: getting the phone controller app into friends' hands
 
-The goal: friends install the **Aurora Play phone controller** (iOS scheme
+The goal: friends install the **Rumpus phone controller** (iOS scheme
 `GameLabController`) on their iPhones via TestFlight. The Apple TV board app
 (`GameLabTV`) stays on your TV; friends only need the iPhone app.
 
@@ -120,7 +120,7 @@ Apple takes ~10–60 minutes to process a build before testers can install it.
 Internal testing is limited to App Store Connect users on your team (up to
 100). Friends go in an **external** group (up to 10,000 testers):
 
-1. App Store Connect → My Apps → Aurora Play → TestFlight tab → **External
+1. App Store Connect → My Apps → Rumpus → TestFlight tab → **External
    Testing** sidebar → `+` to add a group → name it `Friends` (or set
    `TESTFLIGHT_GROUP` to whatever you name it).
 2. Inside the group: Testers → `+` → **Add new testers** → paste your friends'
@@ -144,7 +144,7 @@ Internal testing is limited to App Store Connect users on your team (up to
    TV lobby shows QR → phone camera opens landing page → taps
    "Install the controller app" → opens the TestFlight public link.
 3. On their iPhone, the friend taps the link → installs the **TestFlight**
-   app from the App Store if needed → taps Accept/Install → Aurora Play
+   app from the App Store if needed → taps Accept/Install → Rumpus
    appears. TestFlight auto-updates the app when you ship new builds.
 4. The app's `auroraplay://join/<CODE>` deep link (registered in
    `project.yml`) lets the landing page pre-fill the room code after install

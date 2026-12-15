@@ -158,6 +158,7 @@ def test_trivia_pool_grows_from_open_trivia_db(monkeypatch):
     from games import topic_gen
     q = {"question": "Which gas do plants breathe in?",
          "options": ["Oxygen", "Carbon dioxide", "Helium", "Neon"], "correct_answer": 1}
+    monkeypatch.setattr(cs.random, "choice", lambda seq: 9)      # OpenTDB "General Knowledge"
     monkeypatch.setattr(topic_gen, "_opentdb_batch", lambda topic, cat, count, exclude=(): [q])
     assert cs.refill("mc") == 1
     assert ("General", q["question"], q["options"], 1) in cs.mc_extra("trivia")
@@ -304,3 +305,27 @@ def test_bundled_trivia_library_is_large_valid_and_categorised():
     # the English pool a game draws from is now several times the old 200
     class R: question_history = {}
     assert len(cp.fresh_questions(R(), "en", "trivia")) >= 700
+
+
+def test_new_trivia_always_has_a_category(monkeypatch):
+    """The daily Grow job failed for weeks: OpenTDB questions were stored with
+    no category, which the bundled-library test rejects."""
+    from games import topic_gen
+    q = {"question": "Which gas do plants take in from the air to make food?",
+         "options": ["Oxygen", "Carbon dioxide", "Helium", "Neon"], "correct_answer": 1}
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(cs.random, "choice", lambda seq: 17)
+    monkeypatch.setattr(topic_gen, "_opentdb_batch", lambda topic, cat, count, exclude=(): [q])
+    new = cs.generate("mc", 5)
+    assert new and all(i.get("category") == "Science" for i in new)
+
+
+def test_llm_trivia_without_a_category_gets_general(monkeypatch):
+    q = {"question": "How many players are on the field for one cricket team?",
+         "options": ["9", "10", "11", "12"], "correct_answer": 2}
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setattr(cs.random, "random", lambda: 0.0)
+    monkeypatch.setattr(llm_json, "json_items", lambda prompt, system=None: ([q], "test"))
+    new = cs.generate("mc", 5)
+    assert new and new[0]["category"] == "General"
