@@ -69,6 +69,7 @@ struct HotTakesControllerView: View {
     private var hints: [String] { privateData.strings("hints") }
     private var isSpeaking: Bool { privateData.bool("isSpeaking") }
     private var canVote: Bool { privateData.bool("canVote") }
+    private var canReact: Bool { privateData.bool("canReact") }
     private var hasVoted: Bool { privateData.bool("hasVoted") }
     private var myVote: String? { privateData["myVote"] as? String }
     private var forName: String { privateData.str("forName", "FOR") }
@@ -199,6 +200,12 @@ struct HotTakesControllerView: View {
             HotTakesPadVersus(forName: forName, againstName: againstName,
                               forLabel: forLabel, againstLabel: againstLabel,
                               speaking: phase == "for" ? "for" : (phase == "against" ? "against" : ""))
+            if canReact {
+                HotTakesReactBar { kind in
+                    PhonePlayHaptics.tap()
+                    onAction("react", ["kind": kind])
+                }
+            }
         }
     }
 
@@ -887,5 +894,39 @@ private struct TwentyQPadCategoryCard: View {
         }
         .frame(maxWidth: .infinity)
         .phonePlaySurfaceCard(tint: PhonePlayDesign.cyan)
+    }
+}
+
+
+/// Live reactions while a debater talks: they show up on the TV at once.
+struct HotTakesReactBar: View {
+    let onReact: (String) -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("React live")
+                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .foregroundColor(PhonePlayDesign.text2)
+            HStack(spacing: 10) {
+                button("fire", "flame.fill", "Fire", PhonePlayDesign.orange)
+                button("laugh", "face.smiling.inverse", "Ha", PhonePlayDesign.yellow)
+                button("boo", "hand.thumbsdown.fill", "Boo", PhonePlayDesign.red)
+            }
+        }
+    }
+
+    private func button(_ kind: String, _ symbol: String, _ title: String, _ tint: Color) -> some View {
+        Button { onReact(kind) } label: {
+            VStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 26, weight: .bold))
+                Text(title).font(.system(size: 13, weight: .heavy, design: .rounded))
+            }
+            .foregroundColor(tint)
+            .frame(maxWidth: .infinity).padding(.vertical, 14)
+            .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                .fill(PhonePlayDesign.surface2))
+        }
+        .buttonStyle(PhonePlayPressStyle())
+        .accessibilityLabel(title)
     }
 }

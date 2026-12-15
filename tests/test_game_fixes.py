@@ -476,3 +476,19 @@ class TestSpectrumCalls:
             e.handle_action(p, "call", {"side": "left"})
         e.tick(0.1)
         assert e.phase == "reveal"
+
+
+class TestHotTakesReactions:
+    def test_listeners_react_live_and_debaters_cannot(self):
+        from games.native_hub.engines.talk import HotTakesEngine
+        e, _ = make(HotTakesEngine, "hot_takes", players=4)
+        expire(e)                                   # intro -> for
+        assert e.phase == "for"
+        listener = next(p for p in e.order if p not in (e.for_id, e.against_id))
+        e.handle_action(listener, "react", {"kind": "fire"})
+        e.handle_action(listener, "react", {"kind": "fire"})   # too soon: ignored
+        e.handle_action(e.for_id, "react", {"kind": "laugh"})   # a debater: ignored
+        e.handle_action(listener, "react", {"kind": "kiss"})    # unknown: ignored
+        assert e.public_state()["reactions"]["for"] == {"fire": 1, "laugh": 0, "boo": 0}
+        assert e.private_state(listener)["canReact"] is True
+        assert e.private_state(e.for_id)["canReact"] is False

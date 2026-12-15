@@ -114,7 +114,21 @@
           kids.push(statusCard('hand.raised.fill', 'Get ready to vote', 'Listen to both sides. You will pick the better argument.', C.purple));
           if (prompt) { kids.push(takeCard(prompt)); }
           kids.push(versus(forName, againstName, forLabel, againstLabel, phase === 'for' ? 'for' : (phase === 'against' ? 'against' : '')));
+          if (pd.bool(d, 'canReact')) { kids.push(reactBar()); }
         }
+      }
+
+      function reactBar() {
+        function btn(kind, icon, title, tint) {
+          return h('button', { class: 'col center grow press', style: { gap: '4px', padding: '14px 0', border: 'none',
+              borderRadius: 'var(--r-button)', background: C.surface2, color: tint, fontSize: '13px', fontWeight: 800 },
+              onClick: function () { AP.haptic.tap(); ctx.send('react', { kind: kind }); } }, AP.icon(icon, 26), title);
+        }
+        return h('div', { class: 'col gap8', key: 'react' },
+          h('div', { class: 'c-text2 txt-center', style: { fontSize: '13px', fontWeight: 800 } }, 'React live'),
+          h('div', { class: 'row gap10' },
+            btn('fire', 'flame.fill', 'Fire', C.orange), btn('laugh', 'face.smiling.inverse', 'Ha', C.yellow),
+            btn('boo', 'hand.thumbsdown.fill', 'Boo', C.red)));
       }
 
       function takeCard(text) {

@@ -93,6 +93,10 @@ HOT_TAKES_INTRO_SECONDS = 8
 HOT_TAKES_SWITCH_SECONDS = 3
 HOT_TAKES_VOTE_SECONDS = 20
 HOT_TAKES_REVEAL_SECONDS = 9
+#: Live reactions a listener can send while a debater talks.
+HOT_TAKES_REACTIONS = ("fire", "laugh", "boo")
+#: Seconds between one phone's reactions, so nobody floods the TV.
+HOT_TAKES_REACT_GAP = 0.6
 
 HOT_TAKES_WIN_POINTS = 500
 HOT_TAKES_TIE_POINTS = 250
@@ -169,6 +173,11 @@ class HotTakesEngine(RoundBasedEngine):
         self.debates: dict[str, int] = {}        # player_id -> debates so far
         self.last_side: dict[str, str] = {}      # player_id -> "for" | "against"
         self.faced: dict[frozenset, int] = {}    # pair -> times matched
+        # Live reactions from the room while a debater talks:
+        # {"for"|"against": {"fire"|"laugh"|"boo": count}}.
+        self.reactions: dict[str, dict[str, int]] = {}
+        self.react_seq = 0
+        self.last_react: dict[str, float] = {}
 
     # ---- lifecycle ---------------------------------------------------------
 
@@ -195,6 +204,7 @@ class HotTakesEngine(RoundBasedEngine):
         self.submissions = {}
         self.round_result = None
         self.hints = {}
+        self.reactions = {side: {k: 0 for k in HOT_TAKES_REACTIONS} for side in ("for", "against")}
         if self.for_id:
             self.hints[self.for_id] = random.sample(ARGUMENT_STARTERS["for"], 3)
         if self.against_id:
@@ -286,6 +296,22 @@ class HotTakesEngine(RoundBasedEngine):
             self._vote(player_id, data)
         elif action == "done_speaking":
             self._done_speaking(player_id)
+        elif action == "react":
+            self._react(player_id, data)
+
+    def _react(self, player_id: str, data: dict) -> None:
+        """A listener's live reaction to the debater who is talking now."""
+        side = self.speaking_side()
+        kind = data.get("kind")
+        if side is None or kind not in HOT_TAKES_REACTIONS or not self.is_voter(player_id):
+            return
+        now = time.time()
+        if now - self.last_react.get(player_id, 0.0) < HOT_TAKES_REACT_GAP:
+            return
+        self.last_react[player_id] = now
+        bucket = self.reactions.setdefault(side, {k: 0 for k in HOT_TAKES_REACTIONS})
+        bucket[kind] = bucket.get(kind, 0) + 1
+        self.react_seq += 1
 
     def is_voter(self, player_id: str) -> bool:
         return (player_id not in (self.for_id, self.against_id)
@@ -467,6 +493,8 @@ class HotTakesEngine(RoundBasedEngine):
             "voterCount": len(self.voters()),
             "roundResult": self.round_result if self.phase == "reveal" else None,
             "hostPrompt": self._host_prompt(),
+            "reactions": {side: dict(c) for side, c in self.reactions.items()},
+            "reactSeq": self.react_seq,
         })
         return state
 
@@ -496,6 +524,7 @@ class HotTakesEngine(RoundBasedEngine):
             "forName": self.player_name(self.for_id) if self.for_id else "",
             "againstName": self.player_name(self.against_id) if self.against_id else "",
             "canVote": self.phase == "vote" and self.is_voter(player_id),
+            "canReact": self.speaking_side() is not None and self.is_voter(player_id),
             "hasVoted": player_id in self.votes,
             "myVote": self.votes.get(player_id),
             "roundResult": self.round_result if self.phase == "reveal" else None,
