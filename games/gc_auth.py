@@ -22,6 +22,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import struct
 import threading
 import time
@@ -43,6 +44,35 @@ gc_auth_bp = Blueprint("gc_auth", __name__)
 
 class AuthError(Exception):
     """The signature could not be accepted; the message says why."""
+
+
+# Everything a phone may be told about a refused sign-in. The reply is picked
+# from this list, never taken from the exception itself, so nothing about the
+# server can leak through an error (test_gc_auth_reasons keeps it in sync).
+PUBLIC_REASONS = (
+    "no body",
+    "missing player id",
+    "not this app",
+    "signature is not base64",
+    "salt is not base64",
+    "bad timestamp",
+    "signature is stale",
+    "certificate is not on an Apple address",
+    "certificate address is not plain https",
+    "certificate address is not a certificate",
+    "could not fetch Apple's certificate",
+    "certificate too large",
+    "certificate unreadable",
+    "certificate expired",
+    "unexpected key type",
+    "signature does not match",
+)
+_FALLBACK_REASON = "could not verify the Game Center sign-in"
+
+
+def public_reason(exc: Exception) -> str:
+    text = str(exc)
+    return next((r for r in PUBLIC_REASONS if r == text), _FALLBACK_REASON)
 
 
 # ---------------------------------------------------------------------------
@@ -69,25 +99,52 @@ _cert_cache: dict[str, tuple[float, bytes]] = {}
 _cert_lock = threading.Lock()
 
 
-def _check_cert_url(url: str) -> None:
+# Apple publishes its signing certificates on these two addresses only
+# (production and the sandbox used by development builds).
+_CERT_HOSTS = ("static.gc.apple.com", "sandbox.gc.apple.com")
+_CERT_PATH = re.compile(r"/public-key/[A-Za-z0-9._-]{1,64}\.cer")
+
+
+def _check_cert_url(url: str) -> str:
+    """Return the address to fetch, built from fixed parts, or raise.
+
+    The phone chooses ``publicKeyURL``, so it is never fetched as given: the
+    host must be one of Apple's two, over plain https, and the path a plain
+    certificate file name. The address returned is rebuilt from the fixed host
+    and the checked path."""
     parts = urlsplit(url or "")
-    host = (parts.hostname or "").lower()
-    if parts.scheme != "https" or not (host == "apple.com" or host.endswith(".apple.com")):
-        raise AuthError("certificate is not on an Apple address")
-    if parts.username or parts.password or parts.port not in (None, 443):
+    try:
+        port = parts.port
+    except ValueError:
         raise AuthError("certificate address is not plain https")
-    if not parts.path.endswith(".cer"):
+    host = next((h for h in _CERT_HOSTS if h == (parts.hostname or "").lower()), None)
+    if parts.scheme != "https" or host is None:
+        raise AuthError("certificate is not on an Apple address")
+    if parts.username or parts.password or port not in (None, 443) or parts.query or parts.fragment:
+        raise AuthError("certificate address is not plain https")
+    if not _CERT_PATH.fullmatch(parts.path):
         raise AuthError("certificate address is not a certificate")
+    return "https://" + host + parts.path
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """An Apple address that redirects somewhere else is refused, not followed."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+_opener = urllib.request.build_opener(_NoRedirect)
 
 
 def _download(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "rumpus-server"})
-    with urllib.request.urlopen(req, timeout=_CERT_TIMEOUT) as resp:  # https, apple.com only  # nosec B310
+    with _opener.open(req, timeout=_CERT_TIMEOUT) as resp:  # address checked by _check_cert_url
         return resp.read(_CERT_MAX_BYTES + 1)
 
 
 def _certificate_bytes(url: str) -> bytes:
-    _check_cert_url(url)
+    url = _check_cert_url(url)
     now = time.time()
     with _cert_lock:
         hit = _cert_cache.get(url)
@@ -96,7 +153,8 @@ def _certificate_bytes(url: str) -> bytes:
     try:
         data = _download(url)
     except Exception as exc:
-        raise AuthError(f"could not fetch Apple's certificate: {type(exc).__name__}")
+        current_app.logger.info("Game Center certificate fetch failed: %s", type(exc).__name__)
+        raise AuthError("could not fetch Apple's certificate")
     if len(data) > _CERT_MAX_BYTES:
         raise AuthError("certificate too large")
     with _cert_lock:
@@ -268,6 +326,6 @@ def gamecenter_sign_in():
     try:
         player = verify(body)
     except AuthError as exc:
-        return jsonify({"success": False, "error": str(exc)}), 401
+        return jsonify({"success": False, "error": public_reason(exc)}), 401
     return jsonify({"success": True, "token": issue_token(player), "gcID": player,
                     "expiresIn": TOKEN_MAX_AGE})
