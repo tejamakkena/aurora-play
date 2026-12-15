@@ -2,6 +2,9 @@ import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #endif
+#if canImport(SceneKit)
+import SceneKit
+#endif
 
 // MARK: - Reduce Motion
 
@@ -31,6 +34,16 @@ extension Animation {
         RumpusMotion.reduce ? self : repeatForever(autoreverses: autoreverses)
     }
 }
+
+#if canImport(SceneKit)
+extension SCNAction {
+    /// `SCNAction.repeatForever`, except when Reduce Motion is on: then the
+    /// 3D idle loop (breathing, bobbing, glancing) plays once and stops.
+    static func repeatForeverUnlessReduced(_ action: SCNAction) -> SCNAction {
+        RumpusMotion.reduce ? action : .repeatForever(action)
+    }
+}
+#endif
 
 // MARK: - Larger Text
 
