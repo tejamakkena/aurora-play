@@ -25,7 +25,7 @@ struct TVSettingsView: View {
                 Text("SETTINGS")
                     .font(ShellTheme.eyebrow(28))
                     .tracking(6)
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
 
                 section("Voice", note: studioVoice
                         ? "The studio voice reads every line live, with names and fresh questions. To do that, the text of each line, including any name you entered, is sent to an AI voice service (OpenAI or ElevenLabs). It uses the server's voice credits."
@@ -67,7 +67,7 @@ struct TVSettingsView: View {
                     Label(packClips > 0 ? "\(packClips) lines installed" : "Not installed",
                           systemImage: packClips > 0 ? "checkmark.seal.fill" : "exclamationmark.circle")
                         .font(.system(size: 24, weight: .semibold, design: .rounded))
-                        .foregroundColor(packClips > 0 ? ShellTheme.mint : ShellTheme.textSecondary)
+                        .foregroundStyle(packClips > 0 ? ShellTheme.mint : ShellTheme.textSecondary)
                 }
 
                 section("Server", note: socket.isConnected
@@ -76,7 +76,7 @@ struct TVSettingsView: View {
                     Label(socket.isConnected ? "Connected" : "Reconnecting",
                           systemImage: socket.isConnected ? "wifi" : "wifi.exclamationmark")
                         .font(.system(size: 24, weight: .semibold, design: .rounded))
-                        .foregroundColor(socket.isConnected ? ShellTheme.mint : ShellTheme.pink)
+                        .foregroundStyle(socket.isConnected ? ShellTheme.mint : ShellTheme.pink)
                 }
 
                 HStack(spacing: 20) {
@@ -102,11 +102,11 @@ struct TVSettingsView: View {
             Text(title.uppercased())
                 .font(ShellTheme.eyebrow(20))
                 .tracking(5)
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
             HStack(spacing: 16) { content() }
             Text(note)
                 .font(.system(size: 22, weight: .medium, design: .rounded))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -150,19 +150,19 @@ struct TVWelcomeGuide: View {
             Text("WELCOME TO RUMPUS")
                 .font(ShellTheme.eyebrow(30))
                 .tracking(6)
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
             HStack(alignment: .top, spacing: 30) {
                 ForEach(Self.steps) { step in
                     VStack(alignment: .leading, spacing: 18) {
                         Image(systemName: step.symbol)
                             .font(.system(size: 54, weight: .bold, design: .rounded))
-                            .foregroundColor(ShellTheme.gold)
+                            .foregroundStyle(ShellTheme.gold)
                         Text(step.title)
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                         Text(step.text)
                             .font(.system(size: 24, weight: .medium, design: .rounded))
-                            .foregroundColor(ShellTheme.textSecondary)
+                            .foregroundStyle(ShellTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(30)

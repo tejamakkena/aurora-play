@@ -69,12 +69,12 @@ struct ControllerShell<Content: View>: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                     }
                 }
                 Spacer()
@@ -116,8 +116,8 @@ struct ControllerTimerChip: View {
                 .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text("\(secondsLeft)")
-                .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundColor(tint)
+                .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                .foregroundStyle(tint)
                 .contentTransition(.numericText())
         }
         .frame(width: 46, height: 46)
@@ -138,18 +138,18 @@ struct WaitingState: View {
                                                     PhonePlayDesign.cyan.opacity(0.35)]))
                     .frame(width: 110, height: 110)
                 Image(systemName: systemIcon)
-                    .font(.system(size: 48, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 48, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
             Text(text)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             if let detail {
                 Text(detail)
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .medium, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
         }
@@ -175,20 +175,23 @@ struct BigButton: View {
         }) {
             HStack(spacing: 10) {
                 if let systemImage {
-                    Image(systemName: systemImage).font(.system(size: 19, weight: .bold, design: .rounded))
+                    Image(systemName: systemImage).font(.scaled(size: 19, weight: .bold, design: .rounded))
                 }
-                Text(title).font(.system(size: 19, weight: .heavy, design: .rounded))
+                Text(title).font(.scaled(size: 19, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(enabled ? .white : .white.opacity(0.35))
+            .foregroundStyle(enabled ? Color.white : Color.white.opacity(0.35))
             .shadow(color: .black.opacity(enabled ? 0.25 : 0), radius: 2, y: 1)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(enabled ? PhonePlayDesign.gradient([tint, tint.opacity(0.7)])
-                                  : PhonePlayDesign.gradient([Color.white.opacity(0.08),
-                                                              Color.white.opacity(0.08)]))
-            )
+            .background {
+                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous),
+                                      tint: enabled ? tint : nil) {
+                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                        .fill(enabled ? PhonePlayDesign.gradient([tint, tint.opacity(0.7)])
+                                      : PhonePlayDesign.gradient([Color.white.opacity(0.08),
+                                                                  Color.white.opacity(0.08)]))
+                }
+            }
             .shadow(color: tint.opacity(enabled ? 0.35 : 0), radius: 14, y: 6)
         }
         .buttonStyle(PhonePlayPressStyle())
@@ -206,13 +209,15 @@ struct AnswerField: View {
     var body: some View {
         TextField(placeholder, text: $text)
             .textFieldStyle(.plain)
-            .font(.system(size: 20, weight: .semibold, design: .rounded))
-            .foregroundColor(.white)
+            .font(.scaled(size: 20, weight: .semibold, design: .rounded))
+            .foregroundStyle(Color.white)
             .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface2)
-            )
+            .background {
+                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)) {
+                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                        .fill(PhonePlayDesign.surface2)
+                }
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                     .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
@@ -240,29 +245,32 @@ struct ChoiceRow: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(text)
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(disabled ? .white.opacity(0.3) : .white)
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(disabled ? Color.white.opacity(0.3) : Color.white)
                         .multilineTextAlignment(.leading)
                     if let detail {
                         Text(detail)
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                     }
                 }
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.green)
+                        .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.green)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(selected ? PhonePlayDesign.green.opacity(0.16) : PhonePlayDesign.surface)
-            )
+            .background {
+                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous),
+                                      tint: selected ? PhonePlayDesign.green.opacity(0.35) : nil) {
+                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                        .fill(selected ? PhonePlayDesign.green.opacity(0.16) : PhonePlayDesign.surface)
+                }
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                     .strokeBorder(selected ? PhonePlayDesign.green : Color.white.opacity(0.06),

@@ -100,23 +100,23 @@ private struct TVShowHostCard: View {
                     .frame(width: 84, height: 84)
                 Image(systemName: "mic.fill")
                     .font(.system(size: 38, weight: .bold))
-                    .foregroundColor(.black.opacity(0.85))
+                    .foregroundStyle(Color.black.opacity(0.85))
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("YOUR HOST")
                     .font(ShellTheme.eyebrow(18))
                     .tracking(4)
-                    .foregroundColor(ShellTheme.gold)
+                    .foregroundStyle(ShellTheme.gold)
                 if !line.headline.isEmpty {
                     Text(line.headline)
                         .font(.system(size: 40, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
                 Text(line.text)
                     .font(.system(size: 28, weight: .semibold, design: .rounded))
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)

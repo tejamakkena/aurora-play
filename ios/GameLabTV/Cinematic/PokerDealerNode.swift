@@ -165,17 +165,17 @@ final class PokerDealerNode {
         let breatheIn = SCNAction.scale(by: 1.035, duration: 1.7)
         breatheIn.timingMode = .easeInEaseOut
         let breathe = SCNAction.sequence([breatheIn, breatheIn.reversed()])
-        torsoNode.runAction(.repeatForever(breathe), forKey: "idleBreathe")
+        torsoNode.runAction(.repeatForeverUnlessReduced(breathe), forKey: "idleBreathe")
 
         let swayOut = SCNAction.rotate(by: 0.10, around: SCNVector3(1, 0, 0), duration: 2.1)
         swayOut.timingMode = .easeInEaseOut
         let sway = SCNAction.sequence([swayOut, swayOut.reversed()])
-        leftShoulder.runAction(.repeatForever(sway), forKey: "idleSway")
+        leftShoulder.runAction(.repeatForeverUnlessReduced(sway), forKey: "idleSway")
 
         let glanceOut = SCNAction.rotate(by: 0.22, around: SCNVector3(0, 1, 0), duration: 2.6)
         glanceOut.timingMode = .easeInEaseOut
         let glance = SCNAction.sequence([glanceOut, .wait(duration: 0.4), glanceOut.reversed(), .wait(duration: 0.6)])
-        headPivot.runAction(.repeatForever(glance), forKey: "idleGlance")
+        headPivot.runAction(.repeatForeverUnlessReduced(glance), forKey: "idleGlance")
     }
 
     // MARK: - One-shot gestures (right arm only -- never fights the idle loop)

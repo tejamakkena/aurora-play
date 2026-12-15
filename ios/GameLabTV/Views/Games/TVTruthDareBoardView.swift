@@ -131,10 +131,10 @@ struct TVTruthDareBoardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Truth or Dare")
                     .font(.system(size: 44, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text("\(levelLabel) level")
                     .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
             }
             Spacer()
         }
@@ -155,10 +155,10 @@ struct TVTruthDareBoardView: View {
             VStack(spacing: 18) {
                 Text("Game over")
                     .font(.system(size: 64, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text("Thanks for playing")
                     .font(.system(.title2, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
             }
         }
     }
@@ -167,19 +167,19 @@ struct TVTruthDareBoardView: View {
         VStack(spacing: 26) {
             Text("Add everyone's name on the host phone")
                 .font(.system(size: 54, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
             Text("Pick a level, then press Start. Nobody else needs the app.")
                 .font(.system(.title2, design: .rounded))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundStyle(Color.white.opacity(0.6))
                 .multilineTextAlignment(.center)
             if !state.people.isEmpty {
                 HStack(spacing: 16) {
                     ForEach(state.people) { person in
                         Text(person.name)
                             .font(.system(.title3, design: .rounded, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                             .padding(.horizontal, 22).padding(.vertical, 12)
                             .background(Capsule().fill(Color.white.opacity(0.12)))
                     }
@@ -194,16 +194,16 @@ struct TVTruthDareBoardView: View {
             if !state.lastOutcome.isEmpty {
                 Text(outcomeLine)
                     .font(.system(.title2, design: .rounded, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.55))
+                    .foregroundStyle(Color.white.opacity(0.55))
             }
             Text(state.currentName)
                 .font(.system(size: 110, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
             Text("Truth or dare?")
                 .font(.system(size: 54, weight: .bold, design: .rounded))
-                .foregroundColor(ShellTheme.pink)
+                .foregroundStyle(ShellTheme.pink)
         }
     }
 
@@ -212,20 +212,20 @@ struct TVTruthDareBoardView: View {
             HStack(spacing: 18) {
                 Text(state.currentName)
                     .font(.system(size: 54, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 Text(kindLabel)
                     .font(.system(.title2, design: .rounded, weight: .heavy))
                     .tracking(4)
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 22).padding(.vertical, 8)
                     .background(Capsule().fill(accent))
             }
             TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: accent, padding: 0) {
                 Text(state.prompt)
                     .font(.system(size: 52, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.55)
                     .padding(.horizontal, 64)
@@ -235,19 +235,19 @@ struct TVTruthDareBoardView: View {
             if state.fromFriend {
                 Label("A friend wrote this dare", systemImage: "envelope.fill")
                     .font(.system(.title2, design: .rounded, weight: .heavy))
-                    .foregroundColor(ShellTheme.pink)
+                    .foregroundStyle(ShellTheme.pink)
             }
             if state.phase == "punish" {
                 Text("Caught lying!")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .foregroundColor(TVTheme.red)
+                    .foregroundStyle(TVTheme.red)
             }
             if state.ratingCount > 0, let avg = state.ratingAvg {
                 HStack(spacing: 10) {
-                    Image(systemName: "star.fill").foregroundColor(TVTheme.yellow)
+                    Image(systemName: "star.fill").foregroundStyle(TVTheme.yellow)
                     Text(String(format: "%.1f from %d %@", avg, state.ratingCount,
                                 state.ratingCount == 1 ? "rating" : "ratings"))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                 }
                 .font(.system(.title2, design: .rounded, weight: .bold))
             }
@@ -276,11 +276,11 @@ struct TVTruthDareBoardView: View {
                 HStack(spacing: 10) {
                     Text(person.name)
                         .font(.system(.headline, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                     Text("\(person.score)")
                         .font(.system(.headline, design: .rounded, weight: .bold))
-                        .foregroundColor(ShellTheme.pink)
+                        .foregroundStyle(ShellTheme.pink)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10)
                 .background(Capsule().fill(isCurrent ? ShellTheme.pink.opacity(0.28)

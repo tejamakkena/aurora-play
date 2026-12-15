@@ -22,9 +22,9 @@ struct WordDayRootView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                             .tracking(2)
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .foregroundStyle(PhonePlayDesign.text3)
                             .padding(.top, 4)
 
                         WordDayHeroCard(game: game)
@@ -34,9 +34,9 @@ struct WordDayRootView: View {
                                         tint: PhonePlayDesign.cyan) {
                             HStack(alignment: .top, spacing: 12) {
                                 Text("\"\(game.today.example)\"")
-                                    .font(.system(size: 18, weight: .semibold, design: .serif))
+                                    .font(.scaled(size: 18, weight: .semibold, design: .serif))
                                     .italic()
-                                    .foregroundColor(.white)
+                                    .foregroundStyle(Color.white)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 WordDaySpeakerButton(symbol: "speaker.wave.2.fill", tint: PhonePlayDesign.cyan,
@@ -50,8 +50,8 @@ struct WordDayRootView: View {
                         WordDayInfoCard(label: "Where it comes from", symbol: "scroll.fill",
                                         tint: PhonePlayDesign.yellow) {
                             Text(game.today.origin)
-                                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                .foregroundColor(.white.opacity(0.9))
+                                .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.9))
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -100,24 +100,24 @@ private struct WordDayHeroCard: View {
     var body: some View {
         VStack(spacing: 14) {
             Text(game.today.word)
-                .font(.system(size: 46, weight: .black, design: .serif))
-                .foregroundColor(.white)
+                .font(.scaled(size: 46, weight: .black, design: .serif))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.4)
                 .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
 
             Text(game.today.partOfSpeech)
-                .font(.system(size: 15, weight: .bold, design: .serif))
+                .font(.scaled(size: 15, weight: .bold, design: .serif))
                 .italic()
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundStyle(Color.white.opacity(0.85))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 5)
                 .background(Capsule().fill(Color.black.opacity(0.2)))
 
             Text(game.today.meaning)
-                .font(.system(size: 19, weight: .semibold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 19, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -155,12 +155,12 @@ private struct WordDayPillButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: symbol)
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 16, weight: .bold, design: .rounded))
                     .symbolEffect(.bounce, value: spoken)
                 Text(title)
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(.black)
+            .foregroundStyle(Color.black)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .background(Capsule().fill(Color.white.opacity(0.92)))
@@ -178,8 +178,8 @@ private struct WordDaySpeakerButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(tint)
+                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(tint)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(tint.opacity(0.14)))
                 .symbolEffect(.bounce, value: spoken)
@@ -207,12 +207,12 @@ private struct WordDayInfoCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(tint)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(tint)
                 Text(label.uppercased())
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             content
         }
@@ -236,35 +236,35 @@ private struct WordDayChallengeCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Image(systemName: "target")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.green)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.green)
                 Text("USE IT TODAY")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .foregroundStyle(PhonePlayDesign.text3)
                 Spacer()
                 if game.totalUsed > 0 {
                     Text(game.totalUsed == 1 ? "1 word used" : "\(game.totalUsed) words used")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.green)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.green)
                         .contentTransition(.numericText())
                 }
             }
 
             Text(game.challenge)
-                .font(.system(size: 19, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 19, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .fixedSize(horizontal: false, vertical: true)
 
             if game.usedToday {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.seal.fill")
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.green)
+                        .font(.scaled(size: 26, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.green)
                         .symbolEffect(.bounce, value: celebrate)
                     Text("Done! You used it today.")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.green)
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.green)
                 }
                 .transition(.scale(scale: 0.8).combined(with: .opacity))
             } else {
@@ -305,25 +305,25 @@ private struct WordDayYesterdayCard: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("YESTERDAY'S WORD")
-                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                            .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                             .tracking(2)
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .foregroundStyle(PhonePlayDesign.text3)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(game.yesterday.word)
-                                .font(.system(size: 24, weight: .black, design: .serif))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 24, weight: .black, design: .serif))
+                                .foregroundStyle(Color.white)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)
                             Text(game.yesterday.partOfSpeech)
-                                .font(.system(size: 14, weight: .semibold, design: .serif))
+                                .font(.scaled(size: 14, weight: .semibold, design: .serif))
                                 .italic()
-                                .foregroundColor(PhonePlayDesign.text2)
+                                .foregroundStyle(PhonePlayDesign.text2)
                         }
                     }
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .rotationEffect(.degrees(expanded ? 180 : 0))
                 }
                 .contentShape(Rectangle())
@@ -333,19 +333,19 @@ private struct WordDayYesterdayCard: View {
             if expanded {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(game.yesterday.meaning)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(game.yesterday.origin)
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 14, weight: .medium, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .fixedSize(horizontal: false, vertical: true)
                     Button {
                         game.sayYesterday()
                     } label: {
                         Label("Hear it", systemImage: "speaker.wave.2.fill")
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.purple)
+                            .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.purple)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
                             .background(Capsule().fill(PhonePlayDesign.purple.opacity(0.15)))
@@ -372,8 +372,8 @@ private struct WordDayNextWord: View {
     var body: some View {
         TimelineView(.periodic(from: Date(), by: 1)) { context in
             Text("Next word in \(Self.untilTomorrow(from: context.date))")
-                .font(.system(size: 14, weight: .bold, design: .rounded).monospacedDigit())
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 14, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(PhonePlayDesign.text3)
         }
     }
 

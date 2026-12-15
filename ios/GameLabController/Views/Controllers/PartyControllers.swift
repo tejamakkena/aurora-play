@@ -32,13 +32,13 @@ private struct PartyPadPromptCard: View {
         VStack(spacing: 8) {
             if let label {
                 Text(label.uppercased())
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(accent)
+                    .foregroundStyle(accent)
             }
             Text(text)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(textColor)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(textColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -245,22 +245,22 @@ struct LastTapControllerView: View {
     private var intro: some View {
         VStack(spacing: 14) {
             Text(privateData.str("title").uppercased())
-                .font(.system(size: 40, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 40, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             Text(privateData.str("howTo"))
-                .font(.system(size: 20, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 20, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
             if kind == "colour", let target = privateData["target"] as? [String: Any],
                let name = target["name"] as? String {
                 Text("Find \(name)")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                    .foregroundColor(PartyPadTint.lastTap)
+                    .font(.scaled(size: 26, weight: .bold, design: .rounded))
+                    .foregroundStyle(PartyPadTint.lastTap)
             }
             Text("Get ready…")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .padding(.top, 8)
         }
         .padding(30)
@@ -282,12 +282,12 @@ struct LastTapControllerView: View {
                     .shadow(color: go ? PartyPadTint.lastTap.opacity(0.55) : .clear, radius: 30)
                 VStack(spacing: 6) {
                     Text(go ? "\(privateData.int("myTaps"))" : "READY")
-                        .font(.system(size: go ? 88 : 48, weight: .black, design: .rounded))
-                        .foregroundColor(go ? .black : .white.opacity(0.4))
+                        .font(.scaled(size: go ? 88 : 48, weight: .black, design: .rounded))
+                        .foregroundStyle(go ? Color.black : Color.white.opacity(0.4))
                         .monospacedDigit()
                     Text(go ? "Keep tapping!" : "Tap when it starts")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(go ? .black.opacity(0.6) : PhonePlayDesign.text3)
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(go ? Color.black.opacity(0.6) : PhonePlayDesign.text3)
                 }
             }
             .aspectRatio(1, contentMode: .fit)
@@ -303,8 +303,8 @@ struct LastTapControllerView: View {
         let target = privateData["target"] as? [String: Any]
         return VStack(spacing: 12) {
             Text(headline(target: target))
-                .font(.system(size: 22, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .padding(.top, 8)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                 ForEach(Array(tiles.enumerated()), id: \.offset) { index, tile in
@@ -338,8 +338,8 @@ struct LastTapControllerView: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay(
                     Text(label)
-                        .font(.system(size: 40, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 40, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                 )
                 .opacity(done ? 0.12 : 1)
         }
@@ -372,12 +372,12 @@ struct LastTapControllerView: View {
                 }
                 VStack(spacing: 6) {
                     Text(go ? "TAP!" : "WAIT")
-                        .font(.system(size: 56, weight: .black, design: .rounded))
+                        .font(.scaled(size: 56, weight: .black, design: .rounded))
                         .tracking(3)
-                        .foregroundColor(go ? .black : .white.opacity(0.35))
+                        .foregroundStyle(go ? Color.black : Color.white.opacity(0.35))
                     Text(go ? "Hit it!" : "Tap the moment it turns green")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(go ? .black.opacity(0.6) : PhonePlayDesign.text3)
+                        .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(go ? Color.black.opacity(0.6) : PhonePlayDesign.text3)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 30)
@@ -510,9 +510,9 @@ struct EmojiMovieControllerView: View {
                     // is not blown up to emoji size.
                     Text(composed.isEmpty ? "Tap emoji below" : composed)
                         .font(composed.isEmpty
-                              ? Font.system(size: 17, weight: .semibold, design: .rounded)
-                              : Font.system(size: 40, weight: .regular, design: .rounded))
-                        .foregroundColor(composed.isEmpty ? PhonePlayDesign.text3 : .white)
+                              ? Font.scaled(size: 17, weight: .semibold, design: .rounded)
+                              : Font.scaled(size: 40, weight: .regular, design: .rounded))
+                        .foregroundStyle(composed.isEmpty ? PhonePlayDesign.text3 : Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .padding(.horizontal, 14)
@@ -540,7 +540,7 @@ struct EmojiMovieControllerView: View {
                                 PhonePlayHaptics.tap()
                                 composed += e
                             }) {
-                                Text(e).font(.system(size: 30, weight: .regular, design: .rounded))
+                                Text(e).font(.scaled(size: 30, weight: .regular, design: .rounded))
                                     .frame(maxWidth: .infinity).padding(.vertical, 8)
                                     .background(
                                         RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
@@ -558,8 +558,8 @@ struct EmojiMovieControllerView: View {
                             composed = String(composed.dropLast())
                         }) {
                             Image(systemName: "delete.left")
-                                .font(.system(size: 22, weight: .bold, design: .rounded))
-                                .foregroundColor(.white.opacity(0.85))
+                                .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.85))
                                 .frame(width: 66, height: 60)
                                 .background(
                                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -593,14 +593,14 @@ struct EmojiMovieControllerView: View {
                 ForEach(entries, id: \.index) { entry in
                     VStack(spacing: 10) {
                         Text(entry.emoji)
-                            .font(.system(size: 40, weight: .regular, design: .rounded))
+                            .font(.scaled(size: 40, weight: .regular, design: .rounded))
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                         if entry.isMine {
                             Text("YOUR CLUE")
-                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                                 .tracking(2)
-                                .foregroundColor(PhonePlayDesign.text3)
+                                .foregroundStyle(PhonePlayDesign.text3)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 5)
                                 .background(Capsule().fill(Color.white.opacity(0.07)))
@@ -609,8 +609,8 @@ struct EmojiMovieControllerView: View {
                                 get: { guesses[entry.index] ?? "" },
                                 set: { guesses[entry.index] = $0 }))
                                 .textFieldStyle(.plain)
-                                .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 17, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .submitLabel(.send)
                                 .padding(14)
                                 .background(
@@ -677,7 +677,7 @@ struct NPATControllerView: View {
                     ScrollView {
                         VStack(spacing: 12) {
                             Text(letter)
-                                .font(.system(size: 80, weight: .black, design: .rounded))
+                                .font(.scaled(size: 80, weight: .black, design: .rounded))
                                 .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.cyan,
                                                                            PhonePlayDesign.indigo]))
                                 .phonePlayIdle(dy: 3, scale: 0.03, duration: 1.4)
@@ -712,15 +712,15 @@ struct NPATControllerView: View {
         let filled: Bool = !(values[key] ?? "").trimmingCharacters(in: .whitespaces).isEmpty
         return HStack(spacing: 12) {
             Image(systemName: filled ? "checkmark.circle.fill" : icon)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundColor(filled ? PhonePlayDesign.green : PartyPadTint.npat)
+                .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(filled ? PhonePlayDesign.green : PartyPadTint.npat)
                 .frame(width: 26)
             TextField(label, text: Binding(
                 get: { values[key] ?? "" },
                 set: { values[key] = $0 }))
                 .textFieldStyle(.plain)
-                .font(.system(size: 18, weight: .semibold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 18, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .autocorrectionDisabled()
         }
         .padding(16)
@@ -783,8 +783,8 @@ struct MostLikelyToControllerView: View {
                                         onAction("vote", ["targetID": player.id])
                                     } label: {
                                         Text(player.name)
-                                            .font(.system(size: 18, weight: .heavy, design: .rounded))
-                                            .foregroundColor(.white)
+                                            .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                                            .foregroundStyle(Color.white)
                                             .lineLimit(2)
                                             .minimumScaleFactor(0.7)
                                             .multilineTextAlignment(.center)

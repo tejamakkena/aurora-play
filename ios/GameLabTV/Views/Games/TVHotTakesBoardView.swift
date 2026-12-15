@@ -267,11 +267,11 @@ struct TVHotTakesBoardView: View {
             VStack(spacing: 14) {
                 Image(systemName: "trophy.fill")
                     .font(.system(size: 80, weight: .bold, design: .rounded))
-                    .foregroundColor(TalkPalette.gold)
+                    .foregroundStyle(TalkPalette.gold)
                     .shadow(color: TalkPalette.gold.opacity(0.7), radius: 20)
                 Text("That is a wrap!")
                     .font(ShellTheme.display(46, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
             }
             .transition(.opacity)
         default:
@@ -343,10 +343,10 @@ private struct HotTakesPromptCard: View {
                 Text("THE HOT TAKE")
                     .font(ShellTheme.eyebrow(20))
                     .tracking(6)
-                    .foregroundColor(TalkPalette.forColor)
+                    .foregroundStyle(TalkPalette.forColor)
                 Text(prompt.isEmpty ? " " : prompt)
                     .font(ShellTheme.display(fontSize, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
@@ -391,7 +391,7 @@ private struct HotTakesDebaterPanel: View {
             Text(stance)
                 .font(ShellTheme.eyebrow(22))
                 .tracking(3)
-                .foregroundColor(.black)
+                .foregroundStyle(Color.black)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(color))
@@ -409,7 +409,7 @@ private struct HotTakesDebaterPanel: View {
             .frame(height: 130)
             Text(name.isEmpty ? "Waiting" : name)
                 .font(ShellTheme.display(36, weight: .heavy))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             ZStack {
@@ -417,8 +417,8 @@ private struct HotTakesDebaterPanel: View {
                     Text("TALK NOW")
                         .font(ShellTheme.eyebrow(22))
                         .tracking(5)
-                        .foregroundColor(color)
-                        .phaseAnimator([false, true]) { content, on in
+                        .foregroundStyle(color)
+                        .phaseAnimator(RumpusMotion.loopPhases) { content, on in
                             content.opacity(on ? 1 : 0.45)
                         } animation: { _ in
                             Animation.easeInOut(duration: 0.6)
@@ -457,7 +457,7 @@ private struct HotTakesSoundWaves: View {
     let color: Color
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { timeline in
             Canvas { context, size in
                 let t: Double = timeline.date.timeIntervalSinceReferenceDate
                 let center = CGPoint(x: size.width / 2, y: size.height / 2)
@@ -548,13 +548,13 @@ private struct HotTakesDebateClock: View {
                 Text("\(centerNumber)")
                     .font(ShellTheme.display(120, weight: .black))
                     .monospacedDigit()
-                    .foregroundColor(urgent ? TalkPalette.no : .white)
+                    .foregroundStyle(urgent ? TalkPalette.no : Color.white)
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.default, value: centerNumber)
                 Text(centerLabel)
                     .font(ShellTheme.eyebrow(24))
                     .tracking(6)
-                    .foregroundColor(centerColor)
+                    .foregroundStyle(centerColor)
             }
         }
         .frame(width: size, height: size)
@@ -590,7 +590,7 @@ private struct HotTakesSwitchOverlay: View {
                 if !nextName.isEmpty {
                     Text("\(nextName), you are up")
                         .font(ShellTheme.display(46, weight: .heavy))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                 }
             }
             .scaleEffect(shown ? 1.0 : 0.3)
@@ -616,7 +616,7 @@ private struct HotTakesVoteStatus: View {
             Text("WHO ARGUED BETTER?")
                 .font(ShellTheme.display(34, weight: .black))
                 .tracking(2)
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             TalkTimerRing(secondsLeft: secondsLeft, total: max(1, phaseSeconds),
                           tint: ShellTheme.violet, label: "VOTE", size: 180)
@@ -631,7 +631,7 @@ private struct HotTakesVoteStatus: View {
             }
             Text("\(votesSoFar) of \(voterCount) votes in")
                 .font(ShellTheme.display(28, weight: .bold))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
                 .contentTransition(.numericText())
                 .animation(.default, value: votesSoFar)
         }
@@ -677,7 +677,7 @@ private struct HotTakesRevealBars: View {
         return VStack(spacing: 10) {
             Text("\(grown ? votes : 0)")
                 .font(ShellTheme.display(46, weight: .black))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .contentTransition(.numericText())
             RoundedRectangle(cornerRadius: ShellTheme.buttonRadius, style: .continuous)
                 .fill(LinearGradient(colors: [Color.white.opacity(0.9), color],
@@ -687,7 +687,7 @@ private struct HotTakesRevealBars: View {
             Text(label)
                 .font(ShellTheme.eyebrow(24))
                 .tracking(4)
-                .foregroundColor(color)
+                .foregroundStyle(color)
         }
     }
 
@@ -696,17 +696,17 @@ private struct HotTakesRevealBars: View {
         if result.totalVotes == 0 {
             Text("NO VOTES")
                 .font(ShellTheme.display(44, weight: .black))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
         } else if result.tie {
             Text("DEAD HEAT!")
                 .font(ShellTheme.display(52, weight: .black))
-                .foregroundColor(TalkPalette.gold)
+                .foregroundStyle(TalkPalette.gold)
         } else {
             VStack(spacing: 6) {
                 if result.landslide {
                     Text("LANDSLIDE!")
                         .font(ShellTheme.display(46, weight: .black))
-                        .foregroundColor(.black)
+                        .foregroundStyle(Color.black)
                         .padding(.horizontal, 26)
                         .padding(.vertical, 6)
                         .background(Capsule().fill(TalkPalette.gold))
@@ -715,7 +715,7 @@ private struct HotTakesRevealBars: View {
                 }
                 Text("\(result.winnerName) wins!")
                     .font(ShellTheme.display(40, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
@@ -743,9 +743,9 @@ struct HotTakesReactionMeter: View {
 
     private func item(_ symbol: String, _ count: Int, _ color: Color) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 30, weight: .bold)).foregroundColor(color)
+            Image(systemName: symbol).font(.system(size: 30, weight: .bold)).foregroundStyle(color)
             Text("\(count)").font(.system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit()
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
         }
     }
 }

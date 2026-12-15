@@ -37,9 +37,9 @@ private struct SpokenPhoneEyebrow: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 13, weight: .heavy, design: .rounded))
+            .font(.scaled(size: 13, weight: .heavy, design: .rounded))
             .tracking(2)
-            .foregroundColor(tint)
+            .foregroundStyle(tint)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
@@ -53,7 +53,7 @@ struct SpokenPhoneLetterBadge: View {
 
     var body: some View {
         Text(letter.isEmpty ? "?" : letter)
-            .font(.system(size: size * 0.56, weight: .black, design: .rounded))
+            .font(.scaled(size: size * 0.56, weight: .black, design: .rounded))
             .foregroundStyle(PhonePlayDesign.gradient([Color.white, tint]))
             .frame(width: size, height: size)
             .background(
@@ -85,13 +85,13 @@ struct SpokenPhoneGiantButton: View {
         }) {
             HStack(spacing: 14) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 32, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 32, weight: .heavy, design: .rounded))
                 Text(title)
-                    .font(.system(size: 34, weight: .black, design: .rounded))
+                    .font(.scaled(size: 34, weight: .black, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .shadow(color: Color.black.opacity(0.25), radius: 2, y: 1)
             .frame(maxWidth: .infinity)
             .frame(height: height)
@@ -106,8 +106,8 @@ struct SpokenPhoneGiantButton: View {
             .overlay(alignment: .topTrailing) {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 26, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .padding(12)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -162,13 +162,13 @@ struct SpokenPhoneLetterGrid: View {
         }) {
             VStack(spacing: 0) {
                 Text(letter)
-                    .font(.system(size: 27, weight: .black, design: .rounded))
-                    .foregroundColor(isHard && !isPicked ? PhonePlayDesign.text2 : .white)
+                    .font(.scaled(size: 27, weight: .black, design: .rounded))
+                    .foregroundStyle(isHard && !isPicked ? PhonePlayDesign.text2 : Color.white)
                 if isHard {
                     Text("SKIP")
-                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 9, weight: .heavy, design: .rounded))
                         .tracking(1)
-                        .foregroundColor(PhonePlayDesign.yellow)
+                        .foregroundStyle(PhonePlayDesign.yellow)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -196,8 +196,8 @@ private struct SpokenPhoneLives: View {
         HStack(spacing: 6) {
             ForEach(0..<max(maxLives, 0), id: \.self) { index in
                 Image(systemName: index < lives ? "heart.fill" : "heart")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(index < lives ? PhonePlayDesign.red : Color.white.opacity(0.2))
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(index < lives ? PhonePlayDesign.red : Color.white.opacity(0.2))
             }
         }
         .animation(PhonePlayDesign.pop, value: lives)
@@ -213,14 +213,14 @@ private struct SpokenPhoneNote: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
             Text(text)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Capsule().fill(tint.opacity(0.14)))
@@ -309,21 +309,21 @@ struct AtlasControllerView: View {
             SpokenPhoneEyebrow(text: "Your turn", tint: tint)
             SpokenPhoneLetterBadge(letter: letter, tint: tint, size: 150)
             Text("Say a place starting with \(letter)")
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
             Text("Out loud, to the room. They judge it.")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             Spacer(minLength: 8)
             SpokenPhoneGiantButton(title: "Next", systemImage: "checkmark",
                                    tint: SpokenPhoneStyle.valid, height: 130) {
                 onAction("said", [:])
             }
             Text("Tap once you've said it")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .padding(.bottom, 8)
         }
         .transition(.scale(scale: 0.95).combined(with: .opacity))
@@ -335,8 +335,8 @@ struct AtlasControllerView: View {
             HStack(spacing: 16) {
                 SpokenPhoneLetterBadge(letter: letter, tint: tint, size: 92)
                 Text("Did they say a real place starting with \(letter)?")
-                    .font(.system(size: 19, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 19, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -355,8 +355,8 @@ struct AtlasControllerView: View {
                 onAction("judge", ["verdict": "out"])
             }
             Text(myVote.isEmpty ? "A majority decides" : "Tap the other one to change your mind")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .padding(.bottom, 8)
         }
         .transition(.scale(scale: 0.95).combined(with: .opacity))
@@ -368,8 +368,8 @@ struct AtlasControllerView: View {
                 SpokenPhoneEyebrow(text: "Valid!", tint: SpokenPhoneStyle.valid)
                     .padding(.top, 14)
                 Text("Your place ended with...")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 if spelling {
                     AnswerField(placeholder: "Spell it (optional)", text: $spelled)
                 }
@@ -415,11 +415,11 @@ struct AtlasControllerView: View {
         }) {
             HStack(spacing: 8) {
                 Image(systemName: spelling ? "textformat.abc" : "textformat")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
                 Text(spelling ? "Spelling mode: on" : "Spelling mode for kids: off")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
             }
-            .foregroundColor(spelling ? PhonePlayDesign.yellow : PhonePlayDesign.text2)
+            .foregroundStyle(spelling ? PhonePlayDesign.yellow : PhonePlayDesign.text2)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .background(Capsule().fill(PhonePlayDesign.surface))
@@ -499,24 +499,24 @@ struct AntakshariControllerView: View {
             SpokenPhoneEyebrow(text: "Your team is singing", tint: tint)
             SpokenPhoneLetterBadge(letter: letter, tint: tint, size: 170)
             Text("Sing a song starting with \(letter)")
-                .font(.system(size: 25, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 25, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
             Image(systemName: "music.mic")
-                .font(.system(size: 44, weight: .bold, design: .rounded))
-                .foregroundColor(tint)
+                .font(.scaled(size: 44, weight: .bold, design: .rounded))
+                .foregroundStyle(tint)
                 .phonePlayIdle(dy: 0, scale: 0.12, duration: 0.5)
                 .padding(.top, 6)
             Text("Out loud, together. The other team judges.")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
             if !hintText.isEmpty {
                 Label(hintText, systemImage: "lightbulb.fill")
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.yellow)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.yellow)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
             } else if canHint {
@@ -525,16 +525,16 @@ struct AntakshariControllerView: View {
                     onAction("hint", [:])
                 } label: {
                     Label("Stuck? Get a hint (song scores 1, not 2)", systemImage: "lightbulb.fill")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundColor(.black)
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.black)
                         .padding(.horizontal, 18).padding(.vertical, 12)
                         .background(Capsule().fill(PhonePlayDesign.yellow))
                 }
                 .buttonStyle(PhonePlayPressStyle())
             } else if hintIn > 0 {
                 Text("A hint unlocks in \(hintIn)s")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             Spacer(minLength: 8)
         }
@@ -548,8 +548,8 @@ struct AntakshariControllerView: View {
             HStack(spacing: 16) {
                 SpokenPhoneLetterBadge(letter: letter, tint: PhonePlayDesign.yellow, size: 92)
                 Text("Did they sing a song starting with \(letter)?")
-                    .font(.system(size: 19, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 19, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -564,8 +564,8 @@ struct AntakshariControllerView: View {
                 onAction("judge", ["verdict": "missed"])
             }
             Text("Any player on your team can call it")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .padding(.bottom, 8)
         }
         .transition(.scale(scale: 0.95).combined(with: .opacity))
@@ -577,8 +577,8 @@ struct AntakshariControllerView: View {
                 SpokenPhoneEyebrow(text: "Sang it! +\(lastPoints)", tint: SpokenPhoneStyle.valid)
                     .padding(.top, 14)
                 Text("Your song ended with...")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 SpokenPhoneLetterGrid(tint: tint, suggested: suggested, hard: hardLetters) { picked in
                     onAction("pick_letter", ["letter": picked])
                 }

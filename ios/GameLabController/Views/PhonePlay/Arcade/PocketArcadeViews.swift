@@ -45,15 +45,15 @@ private struct PocketArcadeMenuView: View {
                 VStack(spacing: 18) {
                     VStack(spacing: 8) {
                         Image(systemName: "gamecontroller.fill")
-                            .font(.system(size: 54, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.cyan, PhonePlayDesign.indigo]))
                             .phonePlayIdle(degrees: 5, scale: 0.04, duration: 1.1)
                         Text("Pocket Arcade")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Quick games for one. Beat your best.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 6)
@@ -97,21 +97,21 @@ private struct PocketArcadeGameCard: View {
         } label: {
             HStack(spacing: 16) {
                 Image(systemName: choice.symbol)
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 34, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .frame(width: 64, height: 64)
                     .background(Circle().fill(Color.black.opacity(0.18)))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(choice.title)
-                        .font(.system(size: 22, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 22, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text(choice.blurb)
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(best)
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundColor(.black)
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.black)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(Color.white.opacity(0.9)))
@@ -119,8 +119,8 @@ private struct PocketArcadeGameCard: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "play.fill")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.85))
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,11 +151,11 @@ private struct PocketArcadeCountdownView: View {
             PhonePlayDesign.gradient(game.game.colors).ignoresSafeArea()
             VStack(spacing: 10) {
                 Text(game.game.title)
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.85))
                 Text("\(game.countdown)")
-                    .font(.system(size: 160, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 160, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .id(game.countdown)
                     .transition(.asymmetric(insertion: .scale(scale: 1.8).combined(with: .opacity),
                                             removal: .scale(scale: 0.4).combined(with: .opacity)))
@@ -213,8 +213,8 @@ private struct PocketArcadePlayView: View {
                 game.backToMenu()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.white.opacity(0.08)))
             }
@@ -253,12 +253,12 @@ private struct PocketArcadeStat: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(label)
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
             Text(value)
-                .font(.system(size: 34, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(tint)
+                .font(.scaled(size: 34, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundStyle(tint)
                 .contentTransition(.numericText())
         }
         .frame(minWidth: 80)
@@ -327,8 +327,8 @@ private struct PocketArcadeLightCell: View {
             )
             .overlay(
                 Image(systemName: "lightbulb.max.fill")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.black.opacity(0.55))
+                    .font(.scaled(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.black.opacity(0.55))
                     .opacity(lit ? 1 : 0)
             )
             .shadow(color: lit ? PhonePlayDesign.yellow.opacity(0.8) : .clear, radius: 18)
@@ -367,8 +367,8 @@ private struct PocketArcadeNumberCell: View {
                         : (cleared ? PhonePlayDesign.surface.opacity(0.4) : PhonePlayDesign.surface2))
             .overlay(
                 Text("\(value)")
-                    .font(.system(size: 26, weight: .black, design: .rounded).monospacedDigit())
-                    .foregroundColor(cleared ? PhonePlayDesign.text3.opacity(0.4) : .white)
+                    .font(.scaled(size: 26, weight: .black, design: .rounded).monospacedDigit())
+                    .foregroundStyle(cleared ? PhonePlayDesign.text3.opacity(0.4) : Color.white)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
@@ -419,8 +419,8 @@ private struct PocketArcadeResultView: View {
                 VStack(spacing: 18) {
                     if game.newBest {
                         Label("New best!", systemImage: "trophy.fill")
-                            .font(.system(size: 18, weight: .black, design: .rounded))
-                            .foregroundColor(.black)
+                            .font(.scaled(size: 18, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.black)
                             .padding(.horizontal, 18)
                             .padding(.vertical, 8)
                             .background(Capsule().fill(PhonePlayDesign.yellow))
@@ -430,23 +430,23 @@ private struct PocketArcadeResultView: View {
 
                     VStack(spacing: 4) {
                         Text(scoreText)
-                            .font(.system(size: 90, weight: .black, design: .rounded).monospacedDigit())
+                            .font(.scaled(size: 90, weight: .black, design: .rounded).monospacedDigit())
                             .foregroundStyle(PhonePlayDesign.gradient(game.game.colors))
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                             .scaleEffect(appeared ? 1 : 0.5)
                             .opacity(appeared ? 1 : 0)
                         Text(scoreLabel)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                         if game.game == .lights && game.averageReactionMs > 0 {
                             Text("Average reaction \(game.averageReactionMs) ms, \(game.misses) missed")
-                                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text3)
+                                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text3)
                         }
                         Text(bestText)
-                            .font(.system(size: 15, weight: .heavy, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.yellow)
+                            .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.yellow)
                             .padding(.top, 6)
                     }
                     .padding(.top, 10)

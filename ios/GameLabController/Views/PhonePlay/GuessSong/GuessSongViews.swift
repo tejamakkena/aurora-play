@@ -56,15 +56,15 @@ private struct GuessSongSetupView: View {
                 VStack(spacing: 22) {
                     VStack(spacing: 10) {
                         Image(systemName: "music.mic")
-                            .font(.system(size: 54, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(GuessSongStyle.colors))
                             .phonePlayIdle(degrees: 8, duration: 1.0)
                         Text("Guess the Song")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("A word comes up. Sing any song that fits it: the word in the title, its meaning in the song's language, or the word in the scene. Rain? Tip Tip Barsa Paani!")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 6)
@@ -86,8 +86,8 @@ private struct GuessSongSetupView: View {
                         if !game.oneTeam {
                             ForEach(0..<2, id: \.self) { index in
                                 TextField("Team \(index + 1)", text: $game.teamNames[index])
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                     .padding(14)
                                     .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius,
                                                                  style: .continuous)
@@ -127,8 +127,8 @@ private struct GuessSongSetupView: View {
 
                     Toggle(isOn: $game.soundOn) {
                         Text("Countdown sound")
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
                     }
                     .tint(PhonePlayDesign.pink)
                     .padding(16)
@@ -194,18 +194,18 @@ private struct GuessSongReadyView: View {
 
                     VStack(spacing: 8) {
                         Text("Up next")
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                         Text(game.teamName)
-                            .font(.system(size: 40, weight: .black, design: .rounded))
+                            .font(.scaled(size: 40, weight: .black, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(GuessSongStyle.colors(team: game.team)))
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                         Text(game.oneTeam
                              ? "Turn \(game.turn + 1) of \(game.totalTurns). Whoever holds the phone judges."
                              : "Turn \(game.turn / game.teamCount + 1) of \(game.roundsEach). Hand the phone to the other team: they judge.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 10)
@@ -231,16 +231,16 @@ private struct GuessSongSingingView: View {
         VStack(spacing: 18) {
             HStack {
                 Text(game.teamName)
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
                 Spacer()
                 Text("\(game.turnPoints) pts")
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.yellow)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.yellow)
                 Text(PhonePlayTime.clock(game.secondsLeft))
-                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .font(.scaled(size: 22, weight: .black, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(game.secondsLeft <= 5 ? PhonePlayDesign.red : .white)
+                    .foregroundStyle(game.secondsLeft <= 5 ? PhonePlayDesign.red : Color.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(Color.white.opacity(0.1)))
@@ -253,20 +253,20 @@ private struct GuessSongSingingView: View {
             if let word = game.current {
                 VStack(spacing: 14) {
                     Text("SING A SONG WITH")
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                         .tracking(3)
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .foregroundStyle(PhonePlayDesign.text3)
                     Text(word.word)
-                        .font(.system(size: 64, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 64, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.4)
                         .id(word.word)
                         .transition(.scale(scale: 0.7).combined(with: .opacity))
                     if game.hintShown {
                         Text("\(game.hintLabel): \(word.hint)")
-                            .font(.system(size: 26, weight: .heavy, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.yellow)
+                            .font(.scaled(size: 26, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.yellow)
                             .transition(.opacity)
                     }
                 }
@@ -319,14 +319,14 @@ private struct GuessSongLastWord: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: outcome.sung ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .foregroundColor(outcome.sung ? PhonePlayDesign.green : PhonePlayDesign.red)
+                    .foregroundStyle(outcome.sung ? PhonePlayDesign.green : PhonePlayDesign.red)
                 Text("\(outcome.word.word): songs that fit")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
             }
             Text(outcome.word.songs.joined(separator: "  /  "))
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -348,11 +348,11 @@ private struct GuessSongTurnOverView: View {
                 VStack(spacing: 18) {
                     VStack(spacing: 6) {
                         Text(game.teamName)
-                            .font(.system(size: 30, weight: .black, design: .rounded))
+                            .font(.scaled(size: 30, weight: .black, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(GuessSongStyle.colors(team: game.team)))
                         Text("scored \(game.turnPoints) this turn")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
                     }
                     .padding(.top, 8)
 
@@ -362,8 +362,8 @@ private struct GuessSongTurnOverView: View {
                         }
                         if game.outcomes.isEmpty {
                             Text("Not a single song. The microphone is disappointed.")
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text3)
+                                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text3)
                         }
                     }
 
@@ -394,13 +394,13 @@ private struct GuessSongFinalView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     Image(systemName: "trophy.fill")
-                        .font(.system(size: 60, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 60, weight: .bold, design: .rounded))
                         .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.yellow, PhonePlayDesign.orange]))
                         .phonePlayIdle(dy: 4, scale: 0.05, duration: 1.2)
                         .padding(.top, 10)
                     Text(game.winnerText)
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 34, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                     GuessSongScoreboard(game: game)
                     PhonePlayBigButton(title: "Play again", symbol: "arrow.clockwise",
@@ -426,13 +426,13 @@ private struct GuessSongScoreboard: View {
             ForEach(0..<game.teamCount, id: \.self) { index in
                 VStack(spacing: 4) {
                     Text(game.name(of: index))
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.85))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text("\(game.scores.indices.contains(index) ? game.scores[index] : 0)")
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 34, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .monospacedDigit()
                 }
                 .frame(maxWidth: .infinity)

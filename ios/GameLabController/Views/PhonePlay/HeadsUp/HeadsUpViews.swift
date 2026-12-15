@@ -52,11 +52,11 @@ private struct HeadsUpPickView: View {
                 VStack(spacing: 18) {
                     VStack(spacing: 6) {
                         Text("Pick a deck")
-                            .font(.system(size: 34, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 34, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Hold the phone to your forehead. Your friends act it out.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 8)
@@ -73,11 +73,11 @@ private struct HeadsUpPickView: View {
                         Toggle(isOn: $game.useTilt) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Tilt to answer")
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                 Text("Off: tap Correct and Pass buttons instead")
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                                    .foregroundColor(PhonePlayDesign.text3)
+                                    .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                                    .foregroundStyle(PhonePlayDesign.text3)
                             }
                         }
                         .tint(PhonePlayDesign.orange)
@@ -104,18 +104,18 @@ private struct HeadsUpDeckCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: deck.symbol)
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Spacer(minLength: 0)
                 Text(deck.title)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.leading)
                 Text("\(deck.words.count) cards")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.75))
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.75))
             }
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 140, alignment: .leading)
@@ -147,14 +147,14 @@ private struct HeadsUpReadyView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     Image(systemName: "iphone.landscape")
-                        .font(.system(size: 80, weight: .regular, design: .rounded))
+                        .font(.scaled(size: 80, weight: .regular, design: .rounded))
                         .foregroundStyle(PhonePlayDesign.gradient(game.deck.colors))
                         .phonePlayIdle(tilt: 22, duration: 0.7)
                         .padding(.top, 20)
 
                     Text("Hold it to your forehead")
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 28, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
 
                     if game.useTilt {
@@ -165,8 +165,8 @@ private struct HeadsUpReadyView: View {
                                             subtitle: "Pass", color: PhonePlayDesign.orange)
                         }
                         Text("Bring the phone back to level between cards.")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                             .multilineTextAlignment(.center)
                     } else {
                         HStack(spacing: 12) {
@@ -178,8 +178,8 @@ private struct HeadsUpReadyView: View {
                     }
 
                     Text("Round length")
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                     HStack(spacing: 10) {
                         ForEach(HeadsUpViewModel.lengthOptions, id: \.self) { seconds in
                             let chosen: Bool = game.roundLength == seconds
@@ -188,8 +188,8 @@ private struct HeadsUpReadyView: View {
                                 PhonePlayHaptics.tap()
                             } label: {
                                 Text("\(seconds / 60) min")
-                                    .font(.system(size: 16, weight: .heavy, design: .rounded))
-                                    .foregroundColor(chosen ? .black : .white)
+                                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(chosen ? Color.black : Color.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -200,8 +200,8 @@ private struct HeadsUpReadyView: View {
                         }
                     }
                     Text("Guess as many as you can before time runs out.")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center)
 
                     PhonePlayBigButton(title: "Start", symbol: "play.fill",
@@ -226,14 +226,14 @@ private struct HeadsUpRuleTile: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundColor(color)
+                .font(.scaled(size: 34, weight: .bold, design: .rounded))
+                .foregroundStyle(color)
             Text(title)
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
             Text(subtitle)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 18)
@@ -252,12 +252,12 @@ private struct HeadsUpCountdownView: View {
             PhonePlayDesign.gradient(game.deck.colors).ignoresSafeArea()
             VStack(spacing: 10) {
                 Text("Place on forehead")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.85))
                 ZStack {
                     Text("\(game.countdown)")
-                        .font(.system(size: 160, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 160, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .id(game.countdown)
                         .transition(.asymmetric(insertion: .scale(scale: 1.8).combined(with: .opacity),
                                                 removal: .scale(scale: 0.4).combined(with: .opacity)))
@@ -286,8 +286,8 @@ private struct HeadsUpPlayView: View {
                     playHeader
                     Spacer(minLength: 0)
                     Text(game.word)
-                        .font(.system(size: max(40, shortSide * 0.2), weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: max(40, shortSide * 0.2), weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .minimumScaleFactor(0.3)
@@ -325,16 +325,16 @@ private struct HeadsUpPlayView: View {
                 game.endEarly()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.black.opacity(0.2)))
             }
             .buttonStyle(.plain)
             Spacer()
             Text(PhonePlayTime.clock(game.secondsLeft))
-                .font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(timerColor)
+                .font(.scaled(size: 40, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundStyle(timerColor)
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.easeOut(duration: 0.2), value: game.secondsLeft)
                 .padding(.horizontal, 16)
@@ -342,8 +342,8 @@ private struct HeadsUpPlayView: View {
                 .background(Capsule().fill(Color.black.opacity(0.22)))
             Spacer()
             Text("\(game.correctCount)")
-                .font(.system(size: 22, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(PhonePlayDesign.green.opacity(0.5)))
         }
@@ -359,8 +359,8 @@ private struct HeadsUpPlayView: View {
                     game.markPass()
                 } label: {
                     Label("Pass", systemImage: "forward.fill")
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 18)
                         .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -371,8 +371,8 @@ private struct HeadsUpPlayView: View {
                     game.markCorrect()
                 } label: {
                     Label("Correct", systemImage: "checkmark")
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 18)
                         .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -384,8 +384,8 @@ private struct HeadsUpPlayView: View {
             .padding(.bottom, 16)
         } else if !game.armed && game.flash == nil {
             Text("Hold it level")
-                .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundColor(.white.opacity(0.85))
+                .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.85))
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
                 .background(Capsule().fill(Color.black.opacity(0.25)))
@@ -411,12 +411,12 @@ private struct HeadsUpFlashView: View {
                 .ignoresSafeArea()
             VStack(spacing: 8) {
                 Image(systemName: isCorrect ? "checkmark.circle.fill" : "arrow.uturn.right.circle.fill")
-                    .font(.system(size: max(50, shortSide * 0.18), weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: max(50, shortSide * 0.18), weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .scaleEffect(popped ? 1 : 0.4)
                 Text(isCorrect ? "CORRECT" : "PASS")
-                    .font(.system(size: max(36, shortSide * 0.14), weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: max(36, shortSide * 0.14), weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
         }
         .onAppear {
@@ -441,16 +441,16 @@ private struct HeadsUpSummaryView: View {
                 VStack(spacing: 20) {
                     VStack(spacing: 2) {
                         Text("\(game.correctCount)")
-                            .font(.system(size: 96, weight: .black, design: .rounded))
+                            .font(.scaled(size: 96, weight: .black, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(game.deck.colors))
                             .scaleEffect(appeared ? 1 : 0.5)
                             .opacity(appeared ? 1 : 0)
                         Text(game.correctCount == 1 ? "card guessed" : "cards guessed")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                         Text("\(game.passCount) passed")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                     }
                     .padding(.top, 10)
 
@@ -460,8 +460,8 @@ private struct HeadsUpSummaryView: View {
                         }
                         if game.results.isEmpty {
                             Text("No cards this round")
-                                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text3)
+                                .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text3)
                                 .padding(.vertical, 20)
                         }
                     }
@@ -493,11 +493,11 @@ private struct HeadsUpResultRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: result.correct ? "checkmark.circle.fill" : "arrow.uturn.right.circle.fill")
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(result.correct ? PhonePlayDesign.green : PhonePlayDesign.orange)
+                .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(result.correct ? PhonePlayDesign.green : PhonePlayDesign.orange)
             Text(result.word)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundColor(result.correct ? .white : PhonePlayDesign.text2)
+                .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(result.correct ? Color.white : PhonePlayDesign.text2)
                 .strikethrough(!result.correct, color: PhonePlayDesign.text3)
             Spacer()
         }

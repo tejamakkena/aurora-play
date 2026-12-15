@@ -132,7 +132,7 @@ struct MicClaimBar: View {
                 Button(action: {}) {
                     Image(systemName: mic.isListening ? "mic.fill" : "mic")
                         .font(.system(.title2, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .frame(width: 52, height: 52)
                         .background(Circle().fill(
                             mic.isListening ? PhonePlayDesign.green : Color.white.opacity(0.15)))
@@ -148,18 +148,18 @@ struct MicClaimBar: View {
                     Text(mic.isListening ? "Listening -- you're the mic"
                                          : "You're the mic")
                         .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     if !mic.liveTranscript.isEmpty {
                         Text(mic.liveTranscript)
                             .font(.system(.caption, design: .rounded))
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundStyle(Color.white.opacity(0.6))
                             .lineLimit(1)
                     } else {
                         Text(mic.voiceState == "listen"
                              ? "Hold the button and answer"
                              : "Wait for the question")
                             .font(.system(.caption, design: .rounded))
-                            .foregroundColor(.white.opacity(0.5))
+                            .foregroundStyle(Color.white.opacity(0.5))
                     }
                 }
             } else {
@@ -172,7 +172,7 @@ struct MicClaimBar: View {
                         Text(mic.micPlayerName ?? "Take the mic")
                             .font(.system(.subheadline, design: .rounded, weight: .bold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
                     .background(Capsule().fill(Color.white.opacity(0.12)))

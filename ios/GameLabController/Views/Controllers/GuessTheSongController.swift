@@ -49,38 +49,38 @@ struct GuessTheSongControllerView: View {
         ScrollView {
             VStack(spacing: 16) {
                 Text("NAME A SONG WITH...")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(3)
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded)).tracking(3)
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .padding(.top, 22)
                 Text(word)
-                    .font(.system(size: 52, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 52, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .minimumScaleFactor(0.5).lineLimit(1)
                     .padding(.horizontal, 20)
                 Text(hintLabel.isEmpty ? "the word in the title, or in the scene"
                      : "a song with the word, its meaning, or the word in the scene")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 30)
 
                 if let hint {
                     Text("\(hintLabel.isEmpty ? "Hint" : hintLabel): \(hint)")
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.yellow)
+                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.yellow)
                 }
                 if phase == "verdict" {
                     Text(isJudge ? "Time is up! Your call." : "Time is up! Waiting for \(judgeName)...")
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.orange)
+                        .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.orange)
                 }
 
                 if isJudge {
                     judgePanel
                 } else if isGuesser {
                     Text("\(judgeName) is judging. Say your answers out loud.")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.cyan)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.cyan)
                         .multilineTextAlignment(.center).padding(.horizontal, 30)
                     if canAskHint {
                         Button {
@@ -88,8 +88,8 @@ struct GuessTheSongControllerView: View {
                             onAction("hint", [:])
                         } label: {
                             Label("Stuck? Get the hint (half points)", systemImage: "lightbulb.fill")
-                                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                                .foregroundColor(.black)
+                                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.black)
                                 .padding(.horizontal, 18).padding(.vertical, 12)
                                 .background(Capsule().fill(PhonePlayDesign.yellow))
                         }
@@ -97,8 +97,8 @@ struct GuessTheSongControllerView: View {
                     }
                 } else {
                     Text("Listen in. \(activeTeamName) is guessing.")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center).padding(.horizontal, 30)
                 }
             }
@@ -111,16 +111,16 @@ struct GuessTheSongControllerView: View {
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("ANY OF THESE COUNTS")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(2)
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded)).tracking(2)
+                    .foregroundStyle(PhonePlayDesign.text2)
                 ForEach(answers, id: \.self) { song in
                     Text(song)
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                 }
                 Text("Other songs that fit are fair game too.")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 12, weight: .medium, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -134,8 +134,8 @@ struct GuessTheSongControllerView: View {
                     onAction("hint", [:])
                 } label: {
                     Label("Give the \(hintLabel.isEmpty ? "" : hintLabel + " ")hint (\(hindi))", systemImage: "lightbulb.fill")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.yellow)
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.yellow)
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .overlay(Capsule().strokeBorder(PhonePlayDesign.yellow.opacity(0.5), lineWidth: 1))
                 }
@@ -153,8 +153,8 @@ struct GuessTheSongControllerView: View {
             onAction("judge", ["result": result])
         } label: {
             Label(title, systemImage: symbol)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.black)
                 .frame(maxWidth: .infinity, minHeight: 72)
                 .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous).fill(tint))
         }
@@ -168,37 +168,37 @@ struct GuessTheSongControllerView: View {
         ScrollView {
             VStack(spacing: 14) {
                 Image(systemName: guessed ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .font(.system(size: 64, weight: .bold, design: .rounded))
-                    .foregroundColor(guessed ? PhonePlayDesign.green : PhonePlayDesign.red)
+                    .font(.scaled(size: 64, weight: .bold, design: .rounded))
+                    .foregroundStyle(guessed ? PhonePlayDesign.green : PhonePlayDesign.red)
                     .padding(.top, 28)
                 Text(guessed ? "Good job!" : "Not guessed")
-                    .font(.system(size: 32, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 32, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text(word)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
 
                 if !guessed && !answers.isEmpty {
                     VStack(spacing: 6) {
                         Text("IT COULD HAVE BEEN")
-                            .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(2)
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 12, weight: .heavy, design: .rounded)).tracking(2)
+                            .foregroundStyle(PhonePlayDesign.text2)
                         ForEach(answers, id: \.self) { song in
                             Text(song)
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .multilineTextAlignment(.center)
                         }
                     }
                 }
                 Text(humor)
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.yellow)
+                    .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.yellow)
                     .multilineTextAlignment(.center).padding(.horizontal, 24)
                 if !filler.isEmpty {
                     Text(filler)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center).padding(.horizontal, 30)
                 }
             }

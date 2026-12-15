@@ -62,9 +62,9 @@ struct OneStopChip: View {
             action()
         } label: {
             Text(title)
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
                 .lineLimit(1)
-                .foregroundColor(selected ? .black : PhonePlayDesign.text2)
+                .foregroundStyle(selected ? Color.black : PhonePlayDesign.text2)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
                 .background(
@@ -108,13 +108,13 @@ struct OneStopSecondaryButton: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 Text(title)
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 16, weight: .bold, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundColor(tint.opacity(0.9))
+            .foregroundStyle(tint.opacity(0.9))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .background(

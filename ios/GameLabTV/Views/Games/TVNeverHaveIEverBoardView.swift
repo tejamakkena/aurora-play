@@ -95,7 +95,7 @@ struct TVNeverHaveIEverBoardView: View {
                 statementView
                 Text("\(state.base.submitted.count) of \(max(state.base.players.count, state.base.submitted.count)) answered")
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
+                    .foregroundStyle(Color.white.opacity(0.55))
             }
         default:
             reveal
@@ -106,10 +106,10 @@ struct TVNeverHaveIEverBoardView: View {
         VStack(spacing: 18) {
             Text("NEVER HAVE I EVER...")
                 .font(.system(size: 30, weight: .heavy, design: .rounded)).tracking(8)
-                .foregroundColor(ShellTheme.orange)
+                .foregroundStyle(ShellTheme.orange)
             Text(state.statement)
                 .font(.system(size: 62, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, 120)
@@ -122,14 +122,14 @@ struct TVNeverHaveIEverBoardView: View {
                 VStack(spacing: 10) {
                     Image(systemName: pack.symbol)
                         .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundColor(pack.adult ? ShellTheme.orange : ShellTheme.cyan)
+                        .foregroundStyle(pack.adult ? ShellTheme.orange : ShellTheme.cyan)
                     Text(pack.name)
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Text(pack.adult ? "18+" : pack.blurb)
                         .font(.system(size: 18, weight: .semibold, design: .rounded))
-                        .foregroundColor(pack.adult ? ShellTheme.orange : .white.opacity(0.55))
+                        .foregroundStyle(pack.adult ? ShellTheme.orange : Color.white.opacity(0.55))
                         .lineLimit(2).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 170)
@@ -152,25 +152,25 @@ struct TVNeverHaveIEverBoardView: View {
                     ForEach(Array(state.confessors.prefix(8).enumerated()), id: \.offset) { _, name in
                         Text(name)
                             .font(.system(size: 26, weight: .semibold, design: .rounded))
-                            .foregroundColor(.black)
+                            .foregroundStyle(Color.black)
                             .padding(.horizontal, 18).padding(.vertical, 8)
                             .background(Capsule().fill(ShellTheme.orange))
                     }
                     if state.confessors.count > 8 {
                         Text("+\(state.confessors.count - 8)")
                             .font(.system(size: 26, weight: .semibold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundStyle(Color.white.opacity(0.7))
                     }
                 }
             }
             if let spotlight = state.spotlight {
                 Text("\(spotlight), tell us the story!")
                     .font(.system(size: 36, weight: .heavy, design: .rounded))
-                    .foregroundColor(ShellTheme.gold)
+                    .foregroundStyle(ShellTheme.gold)
             }
             Text(state.verdict)
                 .font(.system(size: 30, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.75))
+                .foregroundStyle(Color.white.opacity(0.75))
         }
     }
 
@@ -178,10 +178,10 @@ struct TVNeverHaveIEverBoardView: View {
         VStack(spacing: 4) {
             Text("\(value)")
                 .font(.system(size: 84, weight: .heavy, design: .rounded))
-                .foregroundColor(tint)
+                .foregroundStyle(tint)
             Text(label)
                 .font(.system(size: 22, weight: .heavy, design: .rounded)).tracking(5)
-                .foregroundColor(.white.opacity(0.55))
+                .foregroundStyle(Color.white.opacity(0.55))
         }
     }
 }

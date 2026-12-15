@@ -34,9 +34,9 @@ private struct MidPadLabel: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 12, weight: .heavy, design: .rounded))
+            .font(.scaled(size: 12, weight: .heavy, design: .rounded))
             .tracking(2)
-            .foregroundColor(color)
+            .foregroundStyle(color)
     }
 }
 
@@ -50,13 +50,13 @@ private struct MidPadPill: View {
         HStack(spacing: 6) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
             }
             Text(text)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(Capsule().fill(tint.opacity(0.14)))
@@ -140,10 +140,10 @@ struct CipherGridControllerView: View {
                             }
                         }) {
                             Text(word)
-                                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                                 .minimumScaleFactor(0.6).lineLimit(2)
                                 .multilineTextAlignment(.center)
-                                .foregroundColor(isRevealed(idx) ? .white.opacity(0.3) : .white)
+                                .foregroundStyle(isRevealed(idx) ? Color.white.opacity(0.3) : Color.white)
                                 .strikethrough(isRevealed(idx), color: .white.opacity(0.3))
                                 .padding(.horizontal, 3)
                                 .frame(maxWidth: .infinity).frame(height: 56)
@@ -169,8 +169,8 @@ struct CipherGridControllerView: View {
                                systemImage: "eye.slash.fill", tint: PhonePlayDesign.orange)
                 } else if !canGuess {
                     Text("Waiting for the other team…")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
                 Spacer(minLength: 0)
             }
@@ -186,13 +186,13 @@ struct CipherGridControllerView: View {
             // Same 1...9 range as the system stepper this replaces.
             HStack(spacing: 14) {
                 Text("Number")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                 Spacer()
                 stepButton("minus", enabled: count > 1) { count = max(1, count - 1) }
                 Text("\(count)")
-                    .font(.system(size: 26, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 26, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .monospacedDigit()
                     .frame(minWidth: 30)
                     .contentTransition(.numericText(value: Double(count)))
@@ -218,8 +218,8 @@ struct CipherGridControllerView: View {
             action()
         }) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(enabled ? .white : .white.opacity(0.25))
+                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(enabled ? Color.white : Color.white.opacity(0.25))
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(enabled ? teamColor.opacity(0.35) : Color.white.opacity(0.06)))
         }
@@ -301,8 +301,8 @@ struct OddOneOutControllerView: View {
                                         onAction("spy_guess", ["location": loc])
                                     }) {
                                         Text(loc)
-                                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                                            .foregroundColor(.white)
+                                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                            .foregroundStyle(Color.white)
                                             .lineLimit(2)
                                             .minimumScaleFactor(0.7)
                                             .multilineTextAlignment(.center)
@@ -330,16 +330,16 @@ struct OddOneOutControllerView: View {
         if isSpy {
             VStack(spacing: 8) {
                 Image(systemName: "eyeglasses")
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 52, weight: .bold, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.red, PhonePlayDesign.pink]))
                     .phonePlayIdle(degrees: 4, duration: 1.2)
                 Text("YOU ARE THE SPY")
-                    .font(.system(size: 24, weight: .black, design: .rounded))
+                    .font(.scaled(size: 24, weight: .black, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(PhonePlayDesign.red)
+                    .foregroundStyle(PhonePlayDesign.red)
                 Text("You don't know the location. Blend in.")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
             .padding(22)
@@ -349,14 +349,14 @@ struct OddOneOutControllerView: View {
             VStack(spacing: 6) {
                 MidPadLabel(text: "The location")
                 Text(location ?? "…")
-                    .font(.system(size: 32, weight: .black, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.cyan)
+                    .font(.scaled(size: 32, weight: .black, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.cyan)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                 Text("Don't say it out loud")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.orange)
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.orange)
             }
             .padding(22)
             .frame(maxWidth: .infinity)
@@ -390,17 +390,17 @@ struct SealedAuctionControllerView: View {
                 VStack(spacing: 6) {
                     MidPadLabel(text: isPower ? "Power lot" : "On the block")
                     Text(lotName)
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("worth \(lotValue * 10) points")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.yellow)
+                        .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.yellow)
                     if hasDouble && !isPower {
                         Text("Your Double Down is ready: win this and it scores double")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.orange)
+                            .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.orange)
                             .multilineTextAlignment(.center)
                     }
                 }
@@ -422,7 +422,7 @@ struct SealedAuctionControllerView: View {
                     VStack(spacing: 18) {
                         VStack(spacing: 10) {
                             Text("\(Int(bid))")
-                                .font(.system(size: 64, weight: .black, design: .rounded))
+                                .font(.scaled(size: 64, weight: .black, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.cyan,
                                                                            PhonePlayDesign.indigo]))
@@ -431,8 +431,8 @@ struct SealedAuctionControllerView: View {
                             Slider(value: $bid, in: 0...Double(max(budget, 1)), step: 1)
                                 .tint(PhonePlayDesign.cyan)
                             Text("of \(budget) remaining")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text3)
+                                .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text3)
                         }
                         .padding(20)
                         .midPadCard()
@@ -504,8 +504,8 @@ struct WavelengthControllerView: View {
                         }
                         .frame(width: 280, height: 42)
                         Text("\(target)")
-                            .font(.system(size: 30, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 30, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                     }
                     .padding(.vertical, 18)
                     .frame(maxWidth: .infinity)
@@ -526,11 +526,11 @@ struct WavelengthControllerView: View {
                 } else if canCall {
                     VStack(spacing: 14) {
                         Text("The dial stopped at \(sharedDial)")
-                            .font(.system(size: 17, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Is the real target left or right of it? A right call is worth 100.")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                         HStack(spacing: 10) {
                             callButton("left", "Left", "arrow.left", PhonePlayDesign.blue)
@@ -542,8 +542,8 @@ struct WavelengthControllerView: View {
                 } else if canDial {
                     VStack(spacing: 14) {
                         Text("“\(clue)”")
-                            .font(.system(size: 24, weight: .heavy, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.yellow)
+                            .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.yellow)
                             .multilineTextAlignment(.center)
                         Slider(value: $dial, in: 0...100, step: 1)
                             .tint(PhonePlayDesign.cyan)
@@ -551,9 +551,9 @@ struct WavelengthControllerView: View {
                                 onAction("set_dial", ["value": Int(v)])
                             }
                         Text("\(Int(dial))")
-                            .font(.system(size: 34, weight: .black, design: .rounded))
+                            .font(.scaled(size: 34, weight: .black, design: .rounded))
                             .monospacedDigit()
-                            .foregroundColor(PhonePlayDesign.cyan)
+                            .foregroundStyle(PhonePlayDesign.cyan)
                             .contentTransition(.numericText(value: dial))
                     }
                     .padding(20)
@@ -581,8 +581,8 @@ struct WavelengthControllerView: View {
             onAction("call", ["side": key])
         } label: {
             Label(title, systemImage: symbol)
-                .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundColor(picked ? .black : .white)
+                .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                .foregroundStyle(picked ? Color.black : Color.white)
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
                 .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                     .fill(picked ? tint : PhonePlayDesign.surface2))
@@ -592,8 +592,8 @@ struct WavelengthControllerView: View {
 
     private func endLabel(_ text: String, tint: Color, alignment: TextAlignment) -> some View {
         Text(text)
-            .font(.system(size: 15, weight: .heavy, design: .rounded))
-            .foregroundColor(tint)
+            .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+            .foregroundStyle(tint)
             .multilineTextAlignment(alignment)
             .lineLimit(2)
             .minimumScaleFactor(0.7)
@@ -626,14 +626,14 @@ struct BollywoodCharadesControllerView: View {
                 if isActor {
                     VStack(spacing: 12) {
                         Image(systemName: "theatermasks.fill")
-                            .font(.system(size: 58, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 58, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.orange,
                                                                        PhonePlayDesign.pink]))
                             .phonePlayIdle(degrees: 5, scale: 0.04, duration: 1.2)
                         MidPadLabel(text: "Act this out")
                         Text(title ?? "…")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.yellow)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.yellow)
                             .multilineTextAlignment(.center)
                             .lineLimit(3)
                             .minimumScaleFactor(0.5)

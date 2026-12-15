@@ -48,17 +48,17 @@ private struct WouldRatherSetupView: View {
                 VStack(spacing: 22) {
                     VStack(spacing: 10) {
                         Image(systemName: "arrow.left.arrow.right")
-                            .font(.system(size: 50, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 50, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(WouldRatherStyle.colors))
                             .phonePlayIdle(dx: 6, duration: 0.8)
                         Text("Would You Rather")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         Text("Two choices, no fence-sitting. Pick a side and argue for it, or pass the phone round for a secret vote.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 6)
@@ -77,15 +77,15 @@ private struct WouldRatherSetupView: View {
                         Text(game.mode == .pick
                              ? "Everyone shouts their answer, then one person taps the winning side."
                              : "Each player taps their side in secret and passes the phone on. Reveal when everyone has voted.")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Text("\(game.poolCount) dilemmas ready")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     PhonePlayAIButton(state: game.aiState, accent: PhonePlayDesign.blue) {
@@ -114,9 +114,9 @@ private struct WouldRatherPlayView: View {
             PhonePlayTopBar(title: "Would You Rather", backTitle: "Setup", onBack: game.backToSetup)
 
             Text("WOULD YOU RATHER")
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
                 .padding(.top, 4)
                 .padding(.bottom, 10)
 
@@ -152,8 +152,8 @@ private struct WouldRatherPlayView: View {
             } else {
                 VStack(spacing: 10) {
                     Text(game.totalVotes == 1 ? "1 vote in" : "\(game.totalVotes) votes in")
-                        .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .contentTransition(.numericText())
                         .animation(PhonePlayDesign.pop, value: game.totalVotes)
                     HStack(spacing: 12) {
@@ -185,8 +185,8 @@ private struct WouldRatherSplitCard: View {
         }
         .overlay(
             Text("OR")
-                .font(.system(size: 20, weight: .black, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 20, weight: .black, design: .rounded))
+                .foregroundStyle(Color.black)
                 .frame(width: 62, height: 62)
                 .background(Circle().fill(Color.white))
                 .overlay(Circle().strokeBorder(PhonePlayDesign.bg, lineWidth: 5))
@@ -234,8 +234,8 @@ private struct WouldRatherHalf: View {
 
                 VStack(spacing: 10) {
                     Text(displayText)
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 28, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.45)
                         .shadow(color: .black.opacity(0.2), radius: 5, y: 2)
@@ -258,8 +258,8 @@ private struct WouldRatherHalf: View {
     private var badge: some View {
         if isPicked {
             Label("Defend it!", systemImage: "checkmark.circle.fill")
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.black)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .background(Capsule().fill(Color.white))
@@ -267,17 +267,17 @@ private struct WouldRatherHalf: View {
         } else if game.mode == .count && game.revealed {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(Int((game.share(side) * 100).rounded()))%")
-                    .font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit())
+                    .font(.scaled(size: 40, weight: .black, design: .rounded).monospacedDigit())
                 Text(game.votes(side) == 1 ? "1 vote" : "\(game.votes(side)) votes")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
                     .opacity(0.85)
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .transition(.scale(scale: 0.6).combined(with: .opacity))
         } else if game.mode == .count {
             Image(systemName: "hand.tap.fill")
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.7))
+                .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.7))
                 .symbolEffect(.bounce, value: bump)
         }
     }

@@ -38,7 +38,7 @@ struct TVPartyWelcomeView: View {
                 Text("WELCOME TO")
                     .font(ShellTheme.eyebrow(28))
                     .tracking(10)
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
                 Text(party.title)
                     .font(.system(size: 96, weight: .heavy, design: .rounded))
                     .foregroundStyle(LinearGradient(colors: [ShellTheme.pink, ShellTheme.orange, ShellTheme.cyan],
@@ -50,7 +50,7 @@ struct TVPartyWelcomeView: View {
                 if !party.cheer.isEmpty {
                     Text(party.cheer)
                         .font(.system(size: 44, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                 }
             }
 
@@ -60,7 +60,7 @@ struct TVPartyWelcomeView: View {
                 }
                 Text(caption)
                     .font(.system(size: 32, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 160)
                     .frame(minHeight: 90)
@@ -89,22 +89,22 @@ struct TVPartyWelcomeView: View {
                 Text("JOIN WITH CODE")
                     .font(ShellTheme.eyebrow(20))
                     .tracking(6)
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                 Text(room.code)
                     .font(.system(size: 64, weight: .heavy, design: .monospaced))
                     .kerning(10)
-                    .foregroundColor(ShellTheme.cyan)
+                    .foregroundStyle(ShellTheme.cyan)
             }
             if !room.players.isEmpty {
                 Text(room.players.map(\.name).joined(separator: "   "))
                     .font(.system(size: 26, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
                     .lineLimit(2)
                     .padding(.horizontal, 120)
             }
             Text("Waiting for the host to begin the party")
                 .font(.system(size: 28, weight: .medium, design: .rounded))
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
             // The host's phone normally does this; the remote can too.
             Button {
                 vm.beginParty()

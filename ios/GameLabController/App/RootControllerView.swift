@@ -53,8 +53,8 @@ struct RootControllerView: View {
                     HStack {
                         Button { showLeaveConfirm = true } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
-                                .foregroundColor(.white.opacity(0.75))
+                                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.75))
                                 .frame(width: 36, height: 36)
                                 .background(Circle().fill(Color.white.opacity(0.08)))
                         }
@@ -82,8 +82,8 @@ struct RootControllerView: View {
                     HStack {
                         Button { showLeaveConfirm = true } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
-                                .foregroundColor(.white.opacity(0.7))
+                                .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.7))
                                 .frame(width: 30, height: 30)
                                 .background(Circle().fill(Color.white.opacity(0.08)))
                         }
@@ -198,20 +198,20 @@ struct LoadingJoinView: View {
                     .frame(width: 120, height: 120)
                     .shadow(color: PhonePlayDesign.cyan.opacity(0.45), radius: 24, y: 8)
                 Image(systemName: "tv.fill")
-                    .font(.system(size: 50, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 50, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .phonePlayIdle(dy: 4, scale: 0.05, duration: 0.9)
             }
             .scaleEffect(appeared ? 1 : 0.6)
             .opacity(appeared ? 1 : 0)
             VStack(spacing: 8) {
                 Text("Joining room" + String(repeating: ".", count: dotCount))
-                    .font(.system(size: 26, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 26, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .onReceive(timer) { _ in dotCount = (dotCount + 1) % 4 }
                 Text("Finding your seat at the TV")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             ProgressView().tint(PhonePlayDesign.cyan)
             Spacer()
@@ -232,11 +232,11 @@ struct TVOfflineBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
             Text("Lost the TV. Waiting for it to come back...")
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 14, weight: .heavy, design: .rounded))
         }
-        .foregroundColor(.black)
+        .foregroundStyle(Color.black)
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
         .background(Capsule().fill(PhonePlayDesign.yellow))
@@ -273,21 +273,21 @@ struct ErrorJoinView: View {
                     .frame(width: 112, height: 112)
                     .shadow(color: PhonePlayDesign.red.opacity(0.45), radius: 22, y: 8)
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 48, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 48, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .phonePlayIdle(degrees: 5, duration: 0.8)
             }
             .scaleEffect(appeared ? 1 : 0.6)
             .opacity(appeared ? 1 : 0)
             VStack(spacing: 8) {
                 Text(title)
-                    .font(.system(size: 26, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 26, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
                 Text(detail)
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 17, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -849,8 +849,8 @@ private struct NightCheerButton: View {
                 OneStopEvents.cheer(roomCode: room.code)
             } label: {
                 Label(title, systemImage: "megaphone.fill")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 12)
                     .frame(height: 30)
                     .background(Capsule().fill(PhonePlayDesign.pink.opacity(0.85)))

@@ -635,14 +635,14 @@ private struct TShowTopBar: View {
             HStack(spacing: 10) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundColor(TShowPalette.gold)
+                    .foregroundStyle(TShowPalette.gold)
                 Text("TRIVIA")
                     .font(.system(size: 44, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text("SHOWDOWN")
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .tracking(4)
-                    .foregroundColor(TShowPalette.stageInk)
+                    .foregroundStyle(TShowPalette.stageInk)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(TShowPalette.gold))
@@ -650,7 +650,7 @@ private struct TShowTopBar: View {
             Text(progress)
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundStyle(Color.white.opacity(0.85))
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
                 .background(Capsule().fill(Color.white.opacity(0.12)))
@@ -693,7 +693,7 @@ private struct TShowTimer: View {
                 .animation(.linear(duration: 1.0), value: fraction)
             Text("\(seconds)")
                 .font(.system(size: size * 0.4, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.default, value: seconds)
         }
@@ -718,7 +718,7 @@ private struct TShowTitleCard: View {
                 ForEach(Array(letters.enumerated()), id: \.offset) { index, letter in
                     Text(letter)
                         .font(.system(size: 170, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .shadow(color: TShowPalette.tile(index).opacity(0.9), radius: 0, x: 0, y: 10)
                         .shadow(color: Color.black.opacity(0.4), radius: 16, x: 0, y: 18)
                         .scaleEffect(shown ? 1 : 0.2)
@@ -731,7 +731,7 @@ private struct TShowTitleCard: View {
             Text("SHOWDOWN")
                 .font(.system(size: 54, weight: .black, design: .rounded))
                 .tracking(14)
-                .foregroundColor(TShowPalette.stageInk)
+                .foregroundStyle(TShowPalette.stageInk)
                 .padding(.horizontal, 44)
                 .padding(.vertical, 14)
                 .background(Capsule().fill(TShowPalette.gold))
@@ -741,7 +741,7 @@ private struct TShowTitleCard: View {
                 .animation(.spring(response: 0.55, dampingFraction: 0.6).delay(0.6), value: shown)
             Text(subtitle)
                 .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundStyle(Color.white.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .opacity(shown ? 1 : 0)
                 .animation(.easeOut(duration: 0.5).delay(1.0), value: shown)
@@ -771,10 +771,10 @@ private struct TShowDoorsStage: View {
                 VStack(spacing: 6) {
                     Text(revealing ? "THE CATEGORY IS" : "PICK A DOOR!")
                         .font(.system(size: 64, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     Text(revealing ? state.chosenCategory : "Vote on your phone")
                         .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .foregroundColor(revealing ? TShowPalette.gold : .white.opacity(0.75))
+                        .foregroundStyle(revealing ? TShowPalette.gold : Color.white.opacity(0.75))
                 }
                 if !revealing {
                     TShowTimer(seconds: state.secondsLeft, total: max(state.phaseSeconds, 1),
@@ -838,10 +838,10 @@ private struct TShowDoor: View {
             VStack(spacing: compact ? 8 : 18) {
                 Image(systemName: "sparkles")
                     .font(.system(size: compact ? 40 : 70, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text(door.name)
                     .font(.system(size: compact ? 38 : 50, weight: .black, design: .rounded))
-                    .foregroundColor(TShowPalette.stageInk)
+                    .foregroundStyle(TShowPalette.stageInk)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.5)
                     .lineLimit(3)
@@ -863,7 +863,7 @@ private struct TShowDoor: View {
                 if compact {
                     Text("\(door.id + 1)")
                         .font(.system(size: 70, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                 } else {
                     RoundedRectangle(cornerRadius: ShellTheme.buttonRadius, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.35), lineWidth: 5)
@@ -871,12 +871,12 @@ private struct TShowDoor: View {
                         .overlay(
                             Text("\(door.id + 1)")
                                 .font(.system(size: 96, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
+                                .foregroundStyle(Color.white)
                         )
                 }
                 Text(door.name)
                     .font(.system(size: compact ? 34 : 40, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.5)
                     .lineLimit(2)
@@ -906,7 +906,7 @@ private struct TShowDoor: View {
                 .animation(.spring(), value: door.votes)
         }
         .font(.system(size: 30, weight: .black, design: .rounded))
-        .foregroundColor(TShowPalette.stageInk)
+        .foregroundStyle(TShowPalette.stageInk)
         .padding(.horizontal, 22)
         .padding(.vertical, 10)
         .background(Capsule().fill(Color.white))
@@ -942,10 +942,10 @@ private struct TShowPowerPickStage: View {
                 VStack(spacing: 6) {
                     Text("POWER UP!")
                         .font(.system(size: 72, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     Text("On your phone: throw a power at a rival, or raise a shield")
                         .font(.system(size: 30, weight: .bold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundStyle(Color.white.opacity(0.8))
                 }
                 TShowTimer(seconds: state.secondsLeft, total: max(state.phaseSeconds, 1),
                            tint: TVTheme.cyan, size: 110)
@@ -961,14 +961,14 @@ private struct TShowPowerPickStage: View {
                                      isLit: true)
                             .offset(y: bob ? -12 : 12)
                             .animation(.easeInOut(duration: 1.1)
-                                .repeatForever(autoreverses: true)
+                                .repeatForeverUnlessReduced(autoreverses: true)
                                 .delay(0.2 * Double(index)), value: bob)
                         Text(card.name)
                             .font(.system(size: 40, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                         Text(card.detail)
                             .font(.system(size: 22, weight: .semibold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundStyle(Color.white.opacity(0.7))
                             .multilineTextAlignment(.center)
                             .frame(width: 280)
                     }
@@ -996,7 +996,7 @@ private struct TShowPowerRevealStage: View {
         VStack(spacing: 22) {
             Text("POWERS UNLEASHED!")
                 .font(.system(size: 64, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .padding(.bottom, 10)
             ForEach(visible) { event in
                 TShowPowerBanner(event: event)
@@ -1007,7 +1007,7 @@ private struct TShowPowerRevealStage: View {
             if events.count > visible.count {
                 Text("+\(events.count - visible.count) more")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundStyle(Color.white.opacity(0.7))
             }
         }
         .task {
@@ -1033,7 +1033,7 @@ private struct TShowPowerBanner: View {
                          accent: color, size: 84, isLit: true)
             Text(TShowPalette.eventLine(event))
                 .font(.system(size: 42, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Spacer(minLength: 0)
@@ -1081,7 +1081,7 @@ private struct TShowQuestionStage: View {
                                size: 140)
                     Text("\(state.answeredIDs.count)/\(state.players.count) locked")
                         .font(.system(size: 24, weight: .bold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundStyle(Color.white.opacity(0.75))
                 }
                 .frame(width: 180)
             }
@@ -1116,7 +1116,7 @@ private struct TShowHostPlate: View {
                     .tracking(4)
                     .lineLimit(1)
             }
-            .foregroundColor(TShowPalette.stageInk)
+            .foregroundStyle(TShowPalette.stageInk)
             .padding(.horizontal, 22)
             .padding(.vertical, 8)
             .background(Capsule().fill(TShowPalette.gold))
@@ -1242,12 +1242,12 @@ private struct TShowAnswerTile: View {
                     Circle().fill(Color.white)
                     Image(systemName: TShowPalette.shape(index))
                         .font(.system(size: height * 0.22, weight: .black, design: .rounded))
-                        .foregroundColor(color)
+                        .foregroundStyle(color)
                 }
                 .frame(width: height * 0.6, height: height * 0.6)
                 Text(text)
                     .font(.system(size: fontSize, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                     .shadow(color: Color.black.opacity(0.3), radius: 2, x: 0, y: 2)
@@ -1256,7 +1256,7 @@ private struct TShowAnswerTile: View {
                 if isCorrect {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.system(size: height * 0.42, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
@@ -1283,7 +1283,7 @@ private struct TShowAnswerTile: View {
                 if pickers.count > 5 {
                     Text("+\(pickers.count - 5)")
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .padding(.leading, 20)
                 }
             }
@@ -1335,7 +1335,7 @@ private struct TShowPod: View {
                     } else {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .foregroundColor(TShowPalette.hotPink)
+                            .foregroundStyle(TShowPalette.hotPink)
                             .transition(.scale)
                     }
                 } else if !hits.isEmpty {
@@ -1343,7 +1343,7 @@ private struct TShowPod: View {
                         ForEach(Array(hits.enumerated()), id: \.offset) { _, power in
                             Image(systemName: TShowPalette.powerSymbol(power))
                                 .font(.system(size: 22, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
+                                .foregroundStyle(Color.white)
                                 .padding(7)
                                 .background(Circle().fill(TShowPalette.powerColor(power)))
                         }
@@ -1356,12 +1356,12 @@ private struct TShowPod: View {
                 .shellHop(trigger: hop, height: 34)
             Text(player.name)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .frame(maxWidth: size + 40)
             Text("\(player.score)")
                 .font(.system(size: 26, weight: .black, design: .rounded))
-                .foregroundColor(TShowPalette.gold)
+                .foregroundStyle(TShowPalette.gold)
                 .contentTransition(.numericText(value: Double(player.score)))
                 .animation(.easeOut(duration: 0.8), value: player.score)
         }
@@ -1390,7 +1390,7 @@ private struct TShowCountUp: View {
     var body: some View {
         Text("+\(shown)")
             .font(.system(size: 30, weight: .black, design: .rounded))
-            .foregroundColor(TShowPalette.stageInk)
+            .foregroundStyle(TShowPalette.stageInk)
             .padding(.horizontal, 14)
             .padding(.vertical, 5)
             .background(Capsule().fill(TVTheme.green))
@@ -1432,10 +1432,10 @@ private struct TShowStandingsStage: View {
             VStack(spacing: 4) {
                 Text("STANDINGS")
                     .font(.system(size: 70, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text(heading)
                     .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundColor(TShowPalette.gold)
+                    .foregroundStyle(TShowPalette.gold)
             }
             ZStack(alignment: .top) {
                 ForEach(players) { player in
@@ -1451,7 +1451,7 @@ private struct TShowStandingsStage: View {
             if hidden > 0 {
                 Text(hidden == 1 ? "and 1 more player" : "and \(hidden) more players")
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
             }
         }
         .task {
@@ -1474,25 +1474,25 @@ private struct TShowStandingRow: View {
         HStack(spacing: 22) {
             Text("\(player.rank)")
                 .font(.system(size: height * 0.45, weight: .black, design: .rounded))
-                .foregroundColor(player.rank == 1 ? TShowPalette.stageInk : .white)
+                .foregroundStyle(player.rank == 1 ? TShowPalette.stageInk : Color.white)
                 .frame(width: height * 0.8, height: height * 0.8)
                 .background(Circle().fill(player.rank == 1 ? TShowPalette.gold : Color.white.opacity(0.15)))
             ShellAvatarToken(id: player.id, name: player.name, size: height * 0.78,
                              isHost: player.isHost, isBot: player.isBot)
             Text(player.name)
                 .font(.system(size: height * 0.4, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
             if settled && movement != 0 {
                 Image(systemName: movement > 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
                     .font(.system(size: height * 0.4, weight: .bold, design: .rounded))
-                    .foregroundColor(movement > 0 ? TVTheme.green : TShowPalette.hotPink)
+                    .foregroundStyle(movement > 0 ? TVTheme.green : TShowPalette.hotPink)
                     .transition(.scale.combined(with: .opacity))
             }
             Spacer(minLength: 0)
             Text("\(player.score)")
                 .font(.system(size: height * 0.45, weight: .black, design: .rounded))
-                .foregroundColor(TShowPalette.gold)
+                .foregroundStyle(TShowPalette.gold)
         }
         .padding(.horizontal, 26)
         .frame(height: height)
@@ -1517,7 +1517,7 @@ private struct TShowFinaleStage: View {
             VStack(spacing: 20) {
                 Text("THE FINAL CLIMB")
                     .font(.system(size: 76, weight: .black, design: .rounded))
-                    .foregroundColor(TShowPalette.gold)
+                    .foregroundStyle(TShowPalette.gold)
                     .shadow(color: TShowPalette.goldWarm.opacity(0.8), radius: 0, x: 0, y: 6)
                 HStack(spacing: 18) {
                     ShellChip(systemImage: "arrow.up", text: "Right answer: climb a rung", tint: TVTheme.green)
@@ -1662,14 +1662,14 @@ private struct TShowClimber: View {
                         if atTop {
                             Image(systemName: "crown.fill")
                                 .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
-                                .foregroundColor(TShowPalette.gold)
+                                .foregroundStyle(TShowPalette.gold)
                                 .offset(y: -size * 0.42)
                         }
                     }
                 if move != 0 {
                     Image(systemName: move > 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
                         .font(.system(size: size * 0.38, weight: .bold, design: .rounded))
-                        .foregroundColor(move > 0 ? TVTheme.green : TShowPalette.hotPink)
+                        .foregroundStyle(move > 0 ? TVTheme.green : TShowPalette.hotPink)
                         .background(Circle().fill(Color.white).padding(3))
                         .offset(x: size * 0.18, y: -size * 0.12)
                         .transition(.scale)
@@ -1677,7 +1677,7 @@ private struct TShowClimber: View {
             }
             Text(player.name)
                 .font(.system(size: max(16, size * 0.24), weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .padding(.horizontal, 8)
                 .background(Capsule().fill(Color.black.opacity(0.45)))
@@ -1716,7 +1716,7 @@ private struct TShowWinnerStage: View {
                         .overlay(alignment: .top) {
                             Image(systemName: "crown.fill")
                                 .font(.system(size: 110, weight: .bold, design: .rounded))
-                                .foregroundColor(TShowPalette.gold)
+                                .foregroundStyle(TShowPalette.gold)
                                 .shadow(color: TShowPalette.goldWarm, radius: 14)
                                 .offset(y: -110)
                         }
@@ -1727,7 +1727,7 @@ private struct TShowWinnerStage: View {
                 .opacity(shown ? 1 : 0)
                 Text("\(winner.name) wins the show!")
                     .font(.system(size: 80, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .shadow(color: TShowPalette.magenta, radius: 0, x: 0, y: 6)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -1738,16 +1738,16 @@ private struct TShowWinnerStage: View {
                     HStack(spacing: 14) {
                         Text("\(index + 1)")
                             .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(index == 0 ? TShowPalette.gold : .white.opacity(0.8))
+                            .foregroundStyle(index == 0 ? TShowPalette.gold : Color.white.opacity(0.8))
                         ShellAvatarToken(id: player.id, name: player.name, size: 56, isBot: player.isBot)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(player.name)
                                 .font(.system(size: 24, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .foregroundStyle(Color.white)
                                 .lineLimit(1)
                             Text("\(player.score) pts")
                                 .font(.system(size: 20, weight: .bold, design: .rounded))
-                                .foregroundColor(TShowPalette.gold)
+                                .foregroundStyle(TShowPalette.gold)
                         }
                     }
                     .padding(.horizontal, 18)

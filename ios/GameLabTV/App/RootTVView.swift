@@ -131,7 +131,7 @@ struct RootTVView: View {
             if let notice = vm.notice {
                 Text(notice)
                     .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 36).padding(.vertical, 16)
                     .background(Capsule().fill(ShellTheme.gold))
                     .padding(.top, 40)

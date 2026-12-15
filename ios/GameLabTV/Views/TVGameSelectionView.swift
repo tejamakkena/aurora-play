@@ -156,7 +156,7 @@ struct TVGameSelectionView: View {
             if let debugLastInput {
                 Text(debugLastInput)
                     .font(.system(size: 44, weight: .heavy, design: .rounded))
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .padding(40)
                     .background(TVTheme.yellow)
                     .accessibilityIdentifier("debugLastInput")
@@ -195,7 +195,7 @@ struct TVGameSelectionView: View {
 
             Text("Pick a game")
                 .font(ShellTheme.display(28, weight: .semibold))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
 
             Capsule()
                 .fill(ShellTheme.brandGradient)
@@ -213,7 +213,7 @@ struct TVGameSelectionView: View {
                             .font(ShellTheme.display(28, weight: .heavy))
                         Text("A playlist, one scoreboard")
                             .font(.system(size: 17, weight: .medium, design: .rounded))
-                            .foregroundColor(Color.white.opacity(0.8))
+                            .foregroundStyle(Color.white.opacity(0.8))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -272,19 +272,19 @@ struct TVGameSelectionView: View {
                     .shadow(color: socket.isConnected ? TVTheme.green : TVTheme.red, radius: 5)
                     .opacity(socket.isConnected ? 1 : (isPulsing ? 1 : 0.3))
                     .onAppear {
-                        withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
+                        withAnimation(.easeInOut(duration: 0.9).repeatForeverUnlessReduced(autoreverses: true)) {
                             isPulsing = true
                         }
                     }
                 Text(socket.isConnected ? "Server connected" : "Reconnecting…")
                     .font(.system(.caption, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
 
                 // Build stamp -- which commit this build came from, so a
                 // glance at the TV answers "is this running the new code?".
                 Text(BuildStamp.displayString)
                     .font(.system(.caption2, design: .rounded))
-                    .foregroundColor(.white.opacity(0.3))
+                    .foregroundStyle(Color.white.opacity(0.3))
                     .padding(.top, 2)
             }
         }
@@ -674,7 +674,7 @@ private struct TVGameCard: View {
         VStack(spacing: 12) {
             Text(game.displayName)
                 .font(.system(size: 26, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
@@ -682,7 +682,7 @@ private struct TVGameCard: View {
 
             Text("\(game.playerRangeText) players")
                 .font(.system(size: 19, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(isFocused ? 0.9 : 0.6))
+                .foregroundStyle(Color.white.opacity(isFocused ? 0.9 : 0.6))
                 .lineLimit(1)
                 .shadow(color: .black.opacity(0.6), radius: 3, y: 1)
         }
@@ -723,7 +723,7 @@ private struct TVGameCard: View {
     private var categoryGlyph: some View {
         Image(systemName: style.symbol)
             .font(.system(size: 16, weight: .bold, design: .rounded))
-            .foregroundColor(.white.opacity(isFocused ? 0.95 : 0.6))
+            .foregroundStyle(Color.white.opacity(isFocused ? 0.95 : 0.6))
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .background { Capsule().fill(Color.black.opacity(0.3)) }
@@ -756,10 +756,10 @@ private struct TVGameCard: View {
             return
         }
         hopTrigger += 1
-        withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
+        withAnimation(.easeInOut(duration: 2.4).repeatForeverUnlessReduced(autoreverses: true)) {
             halo = true
         }
-        withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true)) {
+        withAnimation(.easeInOut(duration: 3.2).repeatForeverUnlessReduced(autoreverses: true)) {
             sway = true
         }
     }
@@ -780,7 +780,7 @@ private struct TVGameHero: View {
                          accent: style.accent,
                          size: 150,
                          isLit: true)
-                .phaseAnimator([false, true]) { content, phase in
+                .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                     content
                         .rotation3DEffect(.degrees(phase ? 16 : -16),
                                           axis: (x: 0, y: 1, z: 0),
@@ -797,11 +797,11 @@ private struct TVGameHero: View {
                         .tracking(4)
                 }
                 .font(ShellTheme.eyebrow(20))
-                .foregroundColor(style.accent)
+                .foregroundStyle(style.accent)
 
                 Text(game.displayName)
                     .font(ShellTheme.display(58))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .shadow(color: style.accent.opacity(0.5), radius: 16)
@@ -827,11 +827,11 @@ private struct TVGameHero: View {
             VStack(spacing: 10) {
                 Image(systemName: "play.circle.fill")
                     .font(.system(size: 54, weight: .bold, design: .rounded))
-                    .foregroundColor(style.accent)
+                    .foregroundStyle(style.accent)
                     .shadow(color: style.accent.opacity(0.7), radius: 12)
                 Text("Select to play")
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             }
         }
         .padding(.horizontal, 40)
@@ -883,7 +883,7 @@ private struct GameBadge: View {
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(.caption2, design: .rounded, weight: .bold))
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(width: 22, height: 22)
             .background(Circle().fill(color.opacity(0.85)))
     }

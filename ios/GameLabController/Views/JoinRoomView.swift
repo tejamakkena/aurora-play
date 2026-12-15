@@ -65,8 +65,8 @@ struct JoinRoomView: View {
 
                     // Build stamp -- which commit this build came from.
                     Text(BuildStamp.displayString)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .padding(.bottom, 24)
                 }
                 .padding(.horizontal, 20)
@@ -103,8 +103,8 @@ struct JoinRoomView: View {
                 onClose()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.75))
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.75))
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(Color.white.opacity(0.08)))
             }
@@ -116,8 +116,8 @@ struct JoinRoomView: View {
                     .fill(socket.isConnected ? PhonePlayDesign.green : PhonePlayDesign.red)
                     .frame(width: 8, height: 8)
                 Text(socket.isConnected ? "Server connected" : "Reconnecting...")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
@@ -136,19 +136,19 @@ struct JoinRoomView: View {
                     .frame(width: 92, height: 92)
                     .shadow(color: PhonePlayDesign.cyan.opacity(0.4), radius: 18, y: 8)
                 Image(systemName: "tv.fill")
-                    .font(.system(size: 42, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 42, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .phonePlayIdle(dy: 3, degrees: 3, duration: 1.3)
             }
             Text("Play on TV")
-                .font(.system(size: 34, weight: .black, design: .rounded))
+                .font(.scaled(size: 34, weight: .black, design: .rounded))
                 .foregroundStyle(
                     LinearGradient(colors: [PhonePlayDesign.cyan, PhonePlayDesign.indigo, PhonePlayDesign.purple],
                                    startPoint: .leading, endPoint: .trailing)
                 )
             Text("Your phone becomes the controller")
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .scaleEffect(appeared ? 1 : 0.9)
         .opacity(appeared ? 1 : 0)
@@ -159,13 +159,13 @@ struct JoinRoomView: View {
             PhonePlaySectionLabel(text: "Room code")
             TextField("", text: $code)
                 .placeholder(when: code.isEmpty) {
-                    Text("ABC123").foregroundColor(.white.opacity(0.18))
+                    Text("ABC123").foregroundStyle(Color.white.opacity(0.18))
                 }
-                .font(.system(size: 38, weight: .black, design: .monospaced))
+                .font(.scaled(size: 38, weight: .black, design: .monospaced))
                 .multilineTextAlignment(.center)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .focused($focusedField, equals: .code)
                 .submitLabel(.next)
                 .onSubmit { focusedField = .name }
@@ -187,8 +187,8 @@ struct JoinRoomView: View {
                 .animation(shakeCode ? .default.repeatCount(4, autoreverses: true).speed(8) : .default,
                            value: shakeCode)
             Text("It is on the TV screen, under the QR code")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
         }
         .phonePlaySurfaceCard()
     }
@@ -205,11 +205,11 @@ struct JoinRoomView: View {
             TextField("", text: $name)
                 .placeholder(when: name.isEmpty) {
                     Text("Enter name")
-                        .foregroundColor(.white.opacity(0.25))
+                        .foregroundStyle(Color.white.opacity(0.25))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .textInputAutocapitalization(.words)
                 .focused($focusedField, equals: .name)
                 .submitLabel(.join)
@@ -239,8 +239,8 @@ struct JoinRoomView: View {
     private var qrHint: some View {
         HStack(spacing: 14) {
             Image(systemName: "qrcode.viewfinder")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: 52, height: 52)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -249,11 +249,11 @@ struct JoinRoomView: View {
                 .phonePlayIdle(scale: 0.05, duration: 1.2)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Scan the QR instead")
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text("Point your Camera app at the QR code on the TV. The code fills in here by itself.")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -271,8 +271,8 @@ struct JoinRoomView: View {
                 withAnimation(PhonePlayDesign.smooth) { showServer.toggle() }
             } label: {
                 Label("Server: \(AppConstants.serverURL.host ?? "?")", systemImage: "server.rack")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             .buttonStyle(.plain)
 
@@ -280,7 +280,7 @@ struct JoinRoomView: View {
                 VStack(spacing: 12) {
                     TextField("e.g. 192.168.1.20:5000", text: $serverText)
                         .font(.callout.monospaced())
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)

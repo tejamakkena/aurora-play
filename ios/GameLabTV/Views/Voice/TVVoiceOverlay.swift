@@ -12,11 +12,11 @@ struct TVVoiceOverlay: View {
             HStack(spacing: 8) {
                 Image(systemName: host.micPlayerID == nil
                       ? "mic.slash.fill" : "mic.fill")
-                    .foregroundColor(host.micPlayerID == nil ? TVTheme.text3 : TVTheme.green)
+                    .foregroundStyle(host.micPlayerID == nil ? TVTheme.text3 : TVTheme.green)
                 Text(host.micPlayerName.map { "\($0)'s phone" }
                      ?? "No mic -- claim it on your phone")
                     .font(.system(.callout, design: .rounded))
-                    .foregroundColor(.white.opacity(0.75))
+                    .foregroundStyle(Color.white.opacity(0.75))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -26,7 +26,7 @@ struct TVVoiceOverlay: View {
             if host.voiceState != "idle" {
                 Text(stateLabel)
                     .font(.system(.headline, design: .rounded))
-                    .foregroundColor(stateColor)
+                    .foregroundStyle(stateColor)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Capsule().fill(Color.black.opacity(0.55)))
@@ -36,7 +36,7 @@ struct TVVoiceOverlay: View {
             if !host.liveTranscript.isEmpty && host.voiceState == "listen" {
                 Text("“\(host.liveTranscript)”")
                     .font(.system(.title3, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(2)
                     .padding(.horizontal, 16)
@@ -50,8 +50,8 @@ struct TVVoiceOverlay: View {
             if let verdict = host.lastVerdict {
                 Text(verdict)
                     .font(.system(.headline, design: .rounded))
-                    .foregroundColor(host.lastVerdictCorrect == true
-                                     ? TVTheme.green : .white.opacity(0.85))
+                    .foregroundStyle(host.lastVerdictCorrect == true
+                                     ? TVTheme.green : Color.white.opacity(0.85))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Capsule().fill(Color.black.opacity(0.55)))

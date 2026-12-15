@@ -128,11 +128,11 @@ struct NeuroPulseRootView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "chart.bar.fill")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 13, weight: .bold, design: .rounded))
                     Text("Progress")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 14, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(.white.opacity(0.75))
+                .foregroundStyle(Color.white.opacity(0.75))
                 .padding(.vertical, 8)
                 .padding(.horizontal, 12)
                 .background(Capsule().fill(Color.white.opacity(0.08)))
@@ -185,8 +185,8 @@ private struct NeuroRunnerView: View {
             NeuroFeedbackCard(step: step, correct: correct, onNext: game.nextNow)
         } else if game.phase == .flash {
             Text("Watch closely")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 18)
         } else {
@@ -216,11 +216,11 @@ private struct NeuroRunnerView: View {
     private func hintCard(_ text: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "lightbulb.fill")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.yellow)
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.yellow)
             Text(text)
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -275,19 +275,19 @@ private struct NeuroStepHeader: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: NeuroDiscipline.symbol(step.discipline))
-                .font(.system(size: 17, weight: .bold, design: .rounded))
-                .foregroundColor(NeuroStyle.tint(step.discipline))
+                .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                .foregroundStyle(NeuroStyle.tint(step.discipline))
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(PhonePlayDesign.surface))
             VStack(alignment: .leading, spacing: 2) {
                 Text(game.disciplineName)
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text("Level \(step.level) of 10  -  Step \(step.index + 1) of \(game.totalSteps)")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -325,8 +325,8 @@ private struct NeuroCountdownRing: View {
                     .rotationEffect(.degrees(-90))
                     .padding(2)
                 Text(fraction >= 1 ? "-" : "\(left)")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundColor(fraction >= 1 ? PhonePlayDesign.text3 : .white)
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(fraction >= 1 ? PhonePlayDesign.text3 : Color.white)
             }
         }
         .accessibilityHidden(true)
@@ -343,14 +343,14 @@ private struct NeuroPromptCard: View {
         VStack(spacing: 12) {
             if step.kind == "stroop", !step.visual.word.isEmpty {
                 Text(step.visual.word.uppercased())
-                    .font(.system(size: 46, weight: .black, design: .rounded))
-                    .foregroundColor(NeuroStyle.ink(step.visual.ink))
+                    .font(.scaled(size: 46, weight: .black, design: .rounded))
+                    .foregroundStyle(NeuroStyle.ink(step.visual.ink))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
             Text(step.prompt)
-                .font(.system(size: promptSize, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: promptSize, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(step.kind == "liars_row" ? .leading : .center)
                 .minimumScaleFactor(0.6)
                 .fixedSize(horizontal: false, vertical: true)
@@ -419,8 +419,8 @@ private struct NeuroVisualPanel: View {
         HStack(spacing: 10) {
             ForEach(Array(step.visual.flashDigits.enumerated()), id: \.offset) { pair in
                 Text("\(pair.element)")
-                    .font(.system(size: 36, weight: .black, design: .rounded).monospacedDigit())
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 36, weight: .black, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Color.white)
                     .frame(width: 44, height: 56)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -436,7 +436,7 @@ private struct NeuroVisualPanel: View {
         let run = step.visual.flashLetters
         let index = min(max(0, game.flashLetterIndex), max(0, run.count - 1))
         return Text(run.isEmpty ? "" : run[index])
-            .font(.system(size: 92, weight: .black, design: .rounded))
+            .font(.scaled(size: 92, weight: .black, design: .rounded))
             .foregroundStyle(PhonePlayDesign.gradient(NeuroStyle.colors))
             .frame(maxWidth: .infinity)
             .frame(height: 140)
@@ -447,9 +447,9 @@ private struct NeuroVisualPanel: View {
     private var target: some View {
         VStack(spacing: 8) {
             Text("THIS SHAPE")
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
             BrainShapeView(cells: step.visual.targetBrainCells,
                            color: NeuroStyle.tint(step.discipline), depth: 2)
                 .frame(height: 110)
@@ -535,14 +535,14 @@ private struct NeuroOptionCard: View {
             VStack(spacing: 8) {
                 HStack(spacing: 8) {
                     Text(letter)
-                        .font(.system(size: 13, weight: .black, design: .rounded))
-                        .foregroundColor(picked ? .black : tint)
+                        .font(.scaled(size: 13, weight: .black, design: .rounded))
+                        .foregroundStyle(picked ? Color.black : tint)
                         .frame(width: 26, height: 26)
                         .background(Circle().fill(picked ? Color.white : Color.white.opacity(0.1)))
                     if shape.isEmpty {
                         Text(text)
-                            .font(.system(size: tall ? 19 : 18, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: tall ? 19 : 18, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .lineLimit(3)
                             .minimumScaleFactor(0.6)
                             .multilineTextAlignment(.leading)
@@ -593,8 +593,8 @@ struct NeuroNumberArea: View {
     var body: some View {
         VStack(spacing: 12) {
             Text(typed.isEmpty ? " " : typed)
-                .font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(.white)
+                .font(.scaled(size: 40, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity)
@@ -627,13 +627,13 @@ struct NeuroNumberArea: View {
             Group {
                 if let title {
                     Text(title)
-                        .font(.system(size: 28, weight: .heavy, design: .rounded).monospacedDigit())
+                        .font(.scaled(size: 28, weight: .heavy, design: .rounded).monospacedDigit())
                 } else if let symbol {
                     Image(systemName: symbol)
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 22, weight: .bold, design: .rounded))
                 }
             }
-            .foregroundColor(accent ? (enabled ? .black : .white.opacity(0.3)) : .white)
+            .foregroundStyle(accent ? (enabled ? .black : .white.opacity(0.3)) : Color.white)
             .frame(maxWidth: .infinity)
             .frame(height: 56)
             .background(
@@ -665,11 +665,11 @@ private struct NeuroMoveChips: View {
             ForEach(Array(moves.enumerated()), id: \.offset) { pair in
                 HStack(spacing: 6) {
                     Text("\(pair.offset + 1)")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PhonePlayDesign.text3)
                     Text(pair.element)
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -718,8 +718,8 @@ private struct NeuroGridArea: View {
             }
             if mode == .answer {
                 Text("\(tapped.count) of \(step.gridAnswerCount) tapped")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
         }
         .padding(14)
@@ -810,19 +810,19 @@ private struct NeuroBreatheArea: View {
                     .animation(.easeInOut(duration: game.breathPhaseSeconds), value: game.breathPhase)
                 VStack(spacing: 4) {
                     Text(label)
-                        .font(.system(size: 21, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 21, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("\(game.breathSecondsLeft)")
-                        .font(.system(size: 34, weight: .black, design: .rounded).monospacedDigit())
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 34, weight: .black, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.white)
                         .contentTransition(.numericText())
                 }
             }
             .frame(height: 240)
 
             Text("Round \(game.breathCycle) of \(game.breathCycles)")
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
 
             PhonePlayGhostButton(title: "Skip", symbol: "forward.fill") {
                 game.skipRest()
@@ -854,8 +854,8 @@ private struct NeuroReflectArea: View {
                     game.toggleGuideVoice()
                 } label: {
                     Image(systemName: game.guideVoiceOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .frame(width: 40, height: 40)
                         .background(Circle().fill(PhonePlayDesign.surface))
                 }
@@ -867,7 +867,7 @@ private struct NeuroReflectArea: View {
                 Circle()
                     .strokeBorder(PhonePlayDesign.green.opacity(0.18), lineWidth: 2)
                 Image(systemName: "leaf.fill")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 44, weight: .bold, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.gradient(NeuroStyle.calm))
                     .phonePlayIdle(dy: 4, degrees: 4, duration: 2.2)
             }
@@ -880,8 +880,8 @@ private struct NeuroReflectArea: View {
                         game.tapReflectItem()
                     } label: {
                         Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 40, weight: .bold, design: .rounded))
-                            .foregroundColor(done ? PhonePlayDesign.green : PhonePlayDesign.text3)
+                            .font(.scaled(size: 40, weight: .bold, design: .rounded))
+                            .foregroundStyle(done ? PhonePlayDesign.green : PhonePlayDesign.text3)
                             .scaleEffect(done ? 1.1 : 1)
                     }
                     .buttonStyle(PhonePlayPressStyle())
@@ -891,14 +891,14 @@ private struct NeuroReflectArea: View {
             .animation(PhonePlayDesign.pop, value: game.reflectCount)
 
             Text(cue)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
                 .frame(minHeight: 44)
 
             Text(PhonePlayTime.clock(game.reflectSecondsLeft))
-                .font(.system(size: 22, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 22, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundStyle(PhonePlayDesign.text3)
                 .contentTransition(.numericText())
 
             PhonePlayBigButton(title: "Done", symbol: "checkmark",
@@ -937,22 +937,22 @@ private struct NeuroFeedbackCard: View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                    .foregroundColor(tint)
+                    .font(.scaled(size: 26, weight: .bold, design: .rounded))
+                    .foregroundStyle(tint)
                 Text(title)
-                    .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 22, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Spacer(minLength: 0)
             }
             if graded, !correct, !step.answer.isEmpty {
                 HStack(spacing: 6) {
                     Text("Answer")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                         .tracking(1)
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .foregroundStyle(PhonePlayDesign.text3)
                     Text(step.answer)
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
@@ -960,8 +960,8 @@ private struct NeuroFeedbackCard: View {
             }
             if !step.explain.isEmpty {
                 Text(step.explain)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -999,16 +999,16 @@ struct NeuroStreakBadge: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "flame.fill")
-                .font(.system(size: large ? 28 : 18, weight: .bold))
+                .font(.scaled(size: large ? 28 : 18, weight: .bold))
                 .foregroundStyle(PhonePlayDesign.gradient(NeuroStyle.flame))
                 .symbolEffect(.bounce, value: bump)
             Text("\(streak)")
-                .font(.system(size: large ? 32 : 20, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: large ? 32 : 20, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .contentTransition(.numericText())
             Text(streak == 1 ? "day" : "day streak")
-                .font(.system(size: large ? 16 : 13, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: large ? 16 : 13, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .padding(.horizontal, large ? 20 : 14)
         .padding(.vertical, large ? 12 : 9)
@@ -1051,8 +1051,8 @@ private struct NeuroResultsView: View {
                 }
                 if summary.alreadyPlayed {
                     Text("Today's ratings were already counted. This run was just for fun.")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -1072,17 +1072,17 @@ private struct NeuroResultsView: View {
     private var pulseBlock: some View {
         VStack(spacing: 4) {
             Text("TODAY'S PULSE")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
             Text("\(shownPulse)")
-                .font(.system(size: 84, weight: .black, design: .rounded).monospacedDigit())
+                .font(.scaled(size: 84, weight: .black, design: .rounded).monospacedDigit())
                 .foregroundStyle(PhonePlayDesign.gradient(NeuroStyle.colors))
                 .contentTransition(.numericText())
                 .scaleEffect(appeared ? 1 : 0.6)
             Text("\(summary.correct) of \(max(summary.graded, 1)) right in \(PhonePlayTime.clock(game.finishedSeconds))")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
         }
         .padding(.top, 6)
     }
@@ -1093,19 +1093,19 @@ private struct NeuroResultsView: View {
             ForEach(summary.movedDisciplines, id: \.self) { key in
                 HStack(spacing: 10) {
                     Image(systemName: NeuroDiscipline.symbol(key))
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(NeuroStyle.tint(key))
+                        .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(NeuroStyle.tint(key))
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(PhonePlayDesign.surface2))
                     Text(summary.displayName(key))
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Spacer(minLength: 4)
                     Text("\(summary.ratings[key] ?? 0)")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PhonePlayDesign.text2)
                     NeuroDeltaChip(delta: summary.deltas[key] ?? 0)
                 }
             }
@@ -1120,11 +1120,11 @@ private struct NeuroResultsView: View {
     private var improvedBlock: some View {
         HStack(spacing: 10) {
             Image(systemName: "arrow.up.right.circle.fill")
-                .font(.system(size: 24, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.green)
+                .font(.scaled(size: 24, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.green)
             Text("You improved most in \(summary.displayName(summary.improvedMost))")
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -1197,8 +1197,8 @@ struct NeuroDeltaChip: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 14, weight: .heavy, design: .rounded).monospacedDigit())
-            .foregroundColor(tint)
+            .font(.scaled(size: 14, weight: .heavy, design: .rounded).monospacedDigit())
+            .foregroundStyle(tint)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Capsule().fill(tint.opacity(0.16)))

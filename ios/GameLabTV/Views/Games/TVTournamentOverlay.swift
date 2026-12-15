@@ -82,12 +82,12 @@ struct TVTournamentOverlay: View {
         VStack {
             HStack(spacing: 18) {
                 Text("Match \(state.match) of \(state.totalMatches)")
-                    .foregroundColor(TVTheme.orange)
+                    .foregroundStyle(TVTheme.orange)
                 Text("\(state.challenger) vs \(state.champion)")
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 if !state.upNext.isEmpty {
                     Text("Next: \(state.upNext[0])")
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundStyle(Color.white.opacity(0.6))
                 }
             }
             .font(.system(size: 26, weight: .bold, design: .rounded))
@@ -105,35 +105,35 @@ struct TVTournamentOverlay: View {
             VStack(spacing: 26) {
                 Text("Winner stays on · Match \(state.match) of \(state.totalMatches)")
                     .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundColor(TVTheme.orange)
+                    .foregroundStyle(TVTheme.orange)
                 if state.phase == "predict" {
                     HStack(spacing: 50) {
                         side(name: state.challenger, label: "Challenger", picks: state.picksForChallenger)
                         Text("vs")
                             .font(.system(size: 44, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundStyle(Color.white.opacity(0.6))
                         side(name: state.champion,
                              label: state.streak > 0 ? "Champion · \(state.streak) win streak" : "Champion",
                              picks: state.picksForChampion)
                     }
                     Text("Everyone else: pick the winner on your phone · \(state.secondsLeft)s")
                         .font(.system(size: 30, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundStyle(Color.white.opacity(0.75))
                 } else {
                     Text(state.lastDraw ? "It's a draw! \(state.champion) stays on."
                          : "\(state.lastWinner) wins and stays on!")
                         .font(.system(size: 60, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                     Text(state.goodCalls.isEmpty ? "Nobody called it."
                          : "Called it: \(state.goodCalls.joined(separator: ", "))")
                         .font(.system(size: 32, weight: .semibold, design: .rounded))
-                        .foregroundColor(TVTheme.orange)
+                        .foregroundStyle(TVTheme.orange)
                         .lineLimit(2)
                     if !state.upNext.isEmpty {
                         Text("Up next: \(state.upNext.joined(separator: ", "))")
                             .font(.system(size: 28, weight: .semibold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.65))
+                            .foregroundStyle(Color.white.opacity(0.65))
                     }
                 }
             }
@@ -146,15 +146,15 @@ struct TVTournamentOverlay: View {
             Text(label.uppercased())
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundStyle(Color.white.opacity(0.6))
             Text(name)
                 .font(.system(size: 64, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Text("\(picks) backing")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundColor(TVTheme.orange)
+                .foregroundStyle(TVTheme.orange)
         }
         .frame(minWidth: 380)
     }

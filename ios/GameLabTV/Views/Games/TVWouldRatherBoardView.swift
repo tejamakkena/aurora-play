@@ -75,13 +75,13 @@ struct TVWouldRatherBoardView: View {
             Spacer(minLength: 12)
             Text("Would you rather...")
                 .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.55))
+                .foregroundStyle(Color.white.opacity(0.55))
             HStack(spacing: 28) {
                 half(label: "A", text: state.a, percent: state.aPercent, names: state.aNames,
                      colors: [TVTheme.blue, ShellTheme.violet])
                 Text("or")
                     .font(.system(size: 36, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                 half(label: "B", text: state.b, percent: state.bPercent, names: state.bNames,
                      colors: [TVTheme.orange, TVTheme.red])
             }
@@ -92,7 +92,7 @@ struct TVWouldRatherBoardView: View {
             } else if !isReveal {
                 Text("\(state.votesSoFar) of \(max(state.base.players.count, state.votesSoFar)) have voted")
                     .font(.system(size: 28, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
+                    .foregroundStyle(Color.white.opacity(0.55))
             }
             Spacer(minLength: 12)
             TVScoreStrip(players: state.base.players)
@@ -112,20 +112,20 @@ struct TVWouldRatherBoardView: View {
             Text(label)
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
                 .tracking(4)
-                .foregroundColor(.white.opacity(0.8))
+                .foregroundStyle(Color.white.opacity(0.8))
             Text(text)
                 .font(.system(size: 46, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.55)
                 .frame(maxHeight: .infinity)
             if isReveal {
                 Text("\(percent)%")
                     .font(.system(size: 76, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text(names.isEmpty ? "Nobody" : names.joined(separator: ", "))
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
             }
@@ -144,13 +144,13 @@ struct TVWouldRatherBoardView: View {
         VStack(spacing: 10) {
             Text("\(state.defenders.joined(separator: ", ")), defend your pick!")
                 .font(.system(size: 40, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
             Text("Convinced: \(state.convinced) of \(state.listeners)")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundColor(TVTheme.orange)
+                .foregroundStyle(TVTheme.orange)
         }
         .padding(.horizontal, 60)
         .padding(.vertical, 18)

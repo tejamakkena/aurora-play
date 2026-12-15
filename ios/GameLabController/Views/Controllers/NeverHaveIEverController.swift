@@ -63,25 +63,25 @@ struct NeverHaveIEverControllerView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: pack["symbol"] as? String ?? "questionmark")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                    .foregroundColor(adult ? PhonePlayDesign.orange : PhonePlayDesign.cyan)
+                    .font(.scaled(size: 26, weight: .bold, design: .rounded))
+                    .foregroundStyle(adult ? PhonePlayDesign.orange : PhonePlayDesign.cyan)
                     .frame(width: 36)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(pack["name"] as? String ?? "")
-                            .font(.system(size: 17, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white)
                         if adult {
                             Text("18+")
-                                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                .foregroundColor(.black)
+                                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.black)
                                 .padding(.horizontal, 7).padding(.vertical, 2)
                                 .background(Capsule().fill(PhonePlayDesign.orange))
                         }
                     }
                     Text(pack["blurb"] as? String ?? "")
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 Spacer(minLength: 0)
             }
@@ -97,12 +97,12 @@ struct NeverHaveIEverControllerView: View {
     private var answerPad: some View {
         VStack(spacing: 18) {
             Text("Never have I ever...")
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.orange)
+                .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.orange)
                 .padding(.top, 20)
             Text(statement)
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, 24)
@@ -128,10 +128,10 @@ struct NeverHaveIEverControllerView: View {
             onAction("answer", ["choice": choice])
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 30, weight: .bold, design: .rounded))
-                Text(title).font(.system(size: 30, weight: .heavy, design: .rounded))
+                Image(systemName: symbol).font(.scaled(size: 30, weight: .bold, design: .rounded))
+                Text(title).font(.scaled(size: 30, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(.black)
+            .foregroundStyle(Color.black)
             .frame(maxWidth: .infinity, minHeight: 110)
             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous).fill(tint))
         }

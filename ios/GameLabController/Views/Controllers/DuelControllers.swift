@@ -14,15 +14,15 @@ private struct DuelHint: View {
         HStack(spacing: 8) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
             }
             Text(text)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Capsule().fill(tint.opacity(0.14)))
@@ -44,8 +44,8 @@ private struct DuelArrowButton: View {
             action()
         }) {
             Image(systemName: icon)
-                .font(.system(size: min(30, height * 0.4), weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: min(30, height * 0.4), weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: width, height: height)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -120,8 +120,8 @@ struct DefuseControllerView: View {
             ForEach(0..<3, id: \.self) { i in
                 let hit: Bool = i < strikes
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
-                    .foregroundColor(hit ? .white : .white.opacity(0.2))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundStyle(hit ? Color.white : Color.white.opacity(0.2))
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(hit ? PhonePlayDesign.red : PhonePlayDesign.surface))
                     .shadow(color: hit ? PhonePlayDesign.red.opacity(0.5) : .clear, radius: 8)
@@ -148,8 +148,8 @@ struct DefuseControllerView: View {
                         }) {
                             HStack(spacing: 14) {
                                 Text("\(i + 1)")
-                                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                                    .foregroundColor(PhonePlayDesign.text3)
+                                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(PhonePlayDesign.text3)
                                     .frame(width: 26)
                                 Capsule()
                                     .fill(wireColor(w))
@@ -161,8 +161,8 @@ struct DefuseControllerView: View {
                                     Image(systemName: "scissors")
                                     Text("CUT")
                                 }
-                                .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
                                 .background(Capsule().fill(PhonePlayDesign.red.opacity(0.85)))
@@ -187,8 +187,8 @@ struct DefuseControllerView: View {
                         .frame(width: 150, height: 150)
                         .shadow(color: wireColor(colour).opacity(0.45), radius: 20, y: 8)
                         .overlay(Text(module["label"] as? String ?? "")
-                            .font(.system(size: 20, weight: .heavy, design: .rounded))
-                            .foregroundColor(colour == "white" ? .black : .white))
+                            .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                            .foregroundStyle(colour == "white" ? Color.black : Color.white))
                         .phonePlayIdle(scale: 0.03, duration: 1.2)
                     HStack(spacing: 12) {
                         PhonePlayBigButton(title: "TAP", symbol: "hand.tap.fill",
@@ -214,8 +214,8 @@ struct DefuseControllerView: View {
                             onAction("symbol", ["index": i])
                         }) {
                             Text(s)
-                                .font(.system(size: 46, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 46, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 22)
                                 .background(
@@ -242,12 +242,12 @@ struct DefuseControllerView: View {
         VStack(spacing: 14) {
             VStack(spacing: 6) {
                 Text("DEFUSAL MANUAL")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                     .tracking(3)
-                    .foregroundColor(PhonePlayDesign.cyan)
+                    .foregroundStyle(PhonePlayDesign.cyan)
                 Text("You can't see the bomb. Read this out loud.")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 20)
@@ -255,8 +255,8 @@ struct DefuseControllerView: View {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(manual, id: \.self) { line in
                     Text(line)
-                        .font(.system(size: 16, weight: .medium, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 16, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -352,8 +352,8 @@ struct BattleshipControllerView: View {
                                 .overlay {
                                     if result == "hit" {
                                         Image(systemName: "xmark")
-                                            .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                            .foregroundColor(.white)
+                                            .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                                            .foregroundStyle(Color.white)
                                     } else if result == "miss" {
                                         Circle()
                                             .fill(Color.white.opacity(0.55))
@@ -430,12 +430,12 @@ struct HeistEscapeControllerView: View {
                                           : PhonePlayDesign.surface2)
                                 if cell == position {
                                     Image(systemName: "person.fill")
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                                        .foregroundStyle(Color.white)
                                 } else if cell == exitCell {
                                     Image(systemName: "door.left.hand.open")
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                                        .foregroundStyle(Color.white)
                                 }
                             }
                             .aspectRatio(1, contentMode: .fit)
@@ -559,12 +559,12 @@ struct LudoControllerView: View {
                     }) {
                         VStack(spacing: 6) {
                             Text(die > 0 ? "\(die)" : "–")
-                                .font(.system(size: 76, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 76, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .contentTransition(.numericText())
                             Text(canRoll ? "Tap to roll" : "Rolled")
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
-                                .foregroundColor(.white.opacity(0.75))
+                                .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.75))
                         }
                         .frame(width: 180, height: 180)
                         .background(
@@ -663,8 +663,8 @@ struct TeenPattiControllerView: View {
                                                 .strokeBorder(Color.white.opacity(0.25), lineWidth: 2)
                                         )
                                         .overlay(Text("?")
-                                            .font(.system(size: 34, weight: .black, design: .rounded))
-                                            .foregroundColor(.white.opacity(0.75)))
+                                            .font(.scaled(size: 34, weight: .black, design: .rounded))
+                                            .foregroundStyle(Color.white.opacity(0.75)))
                                         .frame(width: 74, height: 106)
                                         .shadow(color: PhonePlayDesign.purple.opacity(0.35), radius: 10, y: 5)
                                         .rotationEffect(.degrees(fanAngle(i, of: 3)))
@@ -675,11 +675,11 @@ struct TeenPattiControllerView: View {
                                 ForEach(Array(cards.enumerated()), id: \.offset) { i, c in
                                     VStack(spacing: 2) {
                                         Text(label(c.rank))
-                                            .font(.system(size: 30, weight: .heavy, design: .rounded))
+                                            .font(.scaled(size: 30, weight: .heavy, design: .rounded))
                                         Text(c.suit)
-                                            .font(.system(size: 24, weight: .regular, design: .rounded))
+                                            .font(.scaled(size: 24, weight: .regular, design: .rounded))
                                     }
-                                    .foregroundColor(c.suit == "♥" || c.suit == "♦"
+                                    .foregroundStyle(c.suit == "♥" || c.suit == "♦"
                                                      ? GamePieceColors.cardRedInk
                                                      : GamePieceColors.cardBlackInk)
                                     .frame(width: 74, height: 106)

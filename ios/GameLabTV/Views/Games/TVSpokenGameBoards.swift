@@ -114,7 +114,7 @@ struct SpokenTimerRing: View {
                 Text("SEC")
                     .font(ShellTheme.eyebrow(18))
                     .tracking(4)
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             }
         }
         .frame(width: size, height: size)
@@ -147,7 +147,7 @@ struct SpokenVerdictFlash: View {
                     if !detail.isEmpty {
                         Text(detail)
                             .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .foregroundColor(Color.white.opacity(0.85))
+                            .foregroundStyle(Color.white.opacity(0.85))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                     }
@@ -201,7 +201,7 @@ private struct SpokenBanner: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
         .background { Capsule().fill(tint.opacity(0.16)) }
@@ -362,10 +362,10 @@ struct TVAtlasBoardView: View {
                 Text("ATLAS")
                     .font(ShellTheme.eyebrow(22))
                     .tracking(6)
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                 Text("Say a place out loud")
                     .font(ShellTheme.display(40))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
             }
             Spacer()
             if state.spelling {
@@ -386,7 +386,7 @@ struct TVAtlasBoardView: View {
                 Text(letterCaption)
                     .font(ShellTheme.eyebrow(26))
                     .tracking(6)
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
                 TVHeroLetter(letter: state.letter, palette: palette, tileSize: 290)
                 if let skip = state.skipped {
                     SpokenBanner(systemImage: "forward.fill", text: skip.caption, tint: ShellTheme.gold)
@@ -429,15 +429,15 @@ struct TVAtlasBoardView: View {
                     Text(speakerEyebrow)
                         .font(ShellTheme.eyebrow(22))
                         .tracking(5)
-                        .foregroundColor(ShellTheme.cyan)
+                        .foregroundStyle(ShellTheme.cyan)
                     Text(state.currentName.isEmpty ? "Get ready" : state.currentName)
                         .font(ShellTheme.display(56))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text(speakerPrompt)
                         .font(.system(size: 28, weight: .semibold, design: .rounded))
-                        .foregroundColor(ShellTheme.textSecondary)
+                        .foregroundStyle(ShellTheme.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -473,7 +473,7 @@ struct TVAtlasBoardView: View {
             if state.votesNeeded > 0 {
                 Text("\(state.votesNeeded) taps decide it")
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             }
         }
     }
@@ -482,10 +482,10 @@ struct TVAtlasBoardView: View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundColor(tint)
+                .foregroundStyle(tint)
             Text(label)
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .frame(width: 110, alignment: .leading)
             TVPopNumber(value: count, size: 44, color: tint)
         }
@@ -504,7 +504,7 @@ struct TVAtlasBoardView: View {
                         if stop.id != state.chain.last?.id {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 22, weight: .bold, design: .rounded))
-                                .foregroundColor(palette.accent.opacity(0.6))
+                                .foregroundStyle(palette.accent.opacity(0.6))
                         }
                     }
                 }
@@ -605,23 +605,23 @@ private struct SpokenAtlasStopView: View {
             HStack(spacing: 8) {
                 Text(stop.letter)
                     .font(ShellTheme.display(34))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Image(systemName: "arrow.right")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                 Text(stop.endLetter.isEmpty ? "?" : stop.endLetter)
                     .font(ShellTheme.display(34))
-                    .foregroundColor(ShellTheme.gold)
+                    .foregroundStyle(ShellTheme.gold)
             }
             if !stop.place.isEmpty {
                 Text(stop.place)
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
             }
             Text(stop.isSeed ? "Start" : stop.name)
                 .font(.system(size: 18, weight: .semibold, design: .rounded))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
                 .lineLimit(1)
         }
         .padding(.horizontal, 22)
@@ -657,14 +657,14 @@ private struct SpokenAtlasPod: View {
                 .scaleEffect(player.isSpeaker ? 1.12 : 1.0)
             Text(player.name)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             HStack(spacing: 4) {
                 ForEach(0..<max(maxLives, 0), id: \.self) { index in
                     Image(systemName: index < player.lives ? "heart.fill" : "heart")
                         .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(index < player.lives ? SpokenTVStyle.out : Color.white.opacity(0.25))
+                        .foregroundStyle(index < player.lives ? SpokenTVStyle.out : Color.white.opacity(0.25))
                 }
             }
         }
@@ -676,7 +676,7 @@ private struct SpokenAtlasPod: View {
                 Text("OUT")
                     .font(ShellTheme.eyebrow(18))
                     .tracking(3)
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background { Capsule().fill(SpokenTVStyle.out) }
@@ -842,10 +842,10 @@ struct TVAntakshariBoardView: View {
                 Text("ANTAKSHARI")
                     .font(ShellTheme.eyebrow(22))
                     .tracking(6)
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                 Text("Sing it out loud")
                     .font(ShellTheme.display(40))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
             }
             Spacer()
             ShellChip(systemImage: "flag.checkered", text: "First to \(state.target)", tint: ShellTheme.gold)
@@ -876,7 +876,7 @@ struct TVAntakshariBoardView: View {
             Text(centerCaption)
                 .font(ShellTheme.eyebrow(26))
                 .tracking(5)
-                .foregroundColor(singingColor)
+                .foregroundStyle(singingColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             HStack(spacing: 40) {
@@ -1046,13 +1046,13 @@ private struct SpokenTeamPanel: View {
                 Text(roleText)
                     .font(ShellTheme.eyebrow(18))
                     .tracking(4)
-                    .foregroundColor(isOnTurn ? Color.black : color)
+                    .foregroundStyle(isOnTurn ? Color.black : color)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 6)
                     .background { Capsule().fill(isOnTurn ? color : color.opacity(0.15)) }
                 Text(team.name)
                     .font(ShellTheme.display(36))
-                    .foregroundColor(color)
+                    .foregroundStyle(color)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 TVPopNumber(value: team.score, size: 120, color: .white)
@@ -1067,13 +1067,13 @@ private struct SpokenTeamPanel: View {
                     ForEach(Array(team.members.prefix(5).enumerated()), id: \.offset) { _, name in
                         Text(name)
                             .font(.system(size: 22, weight: .semibold, design: .rounded))
-                            .foregroundColor(ShellTheme.textSecondary)
+                            .foregroundStyle(ShellTheme.textSecondary)
                             .lineLimit(1)
                     }
                     if team.members.count > 5 {
                         Text("+\(team.members.count - 5) more")
                             .font(.system(size: 20, weight: .semibold, design: .rounded))
-                            .foregroundColor(ShellTheme.textTertiary)
+                            .foregroundStyle(ShellTheme.textTertiary)
                     }
                 }
             }
@@ -1112,18 +1112,18 @@ private struct SpokenSongTurnChip: View {
             Circle().fill(color).frame(width: 14, height: 14)
             Text(turn.letter)
                 .font(ShellTheme.display(32))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
             if turn.result == "sang" {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                 Text(turn.endLetter.isEmpty ? "?" : turn.endLetter)
                     .font(ShellTheme.display(32))
-                    .foregroundColor(ShellTheme.gold)
+                    .foregroundStyle(ShellTheme.gold)
             }
             Image(systemName: resultSymbol)
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
-                .foregroundColor(resultColor)
+                .foregroundStyle(resultColor)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
@@ -1142,7 +1142,7 @@ private struct SpokenBeatBars: View {
     let tint: Color
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { timeline in
             let t: Double = timeline.date.timeIntervalSinceReferenceDate
             HStack(alignment: .bottom, spacing: 10) {
                 ForEach(0..<12, id: \.self) { index in

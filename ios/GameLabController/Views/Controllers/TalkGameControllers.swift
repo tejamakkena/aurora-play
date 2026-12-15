@@ -35,17 +35,17 @@ private struct TalkPadStatusCard: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 42, weight: .bold, design: .rounded))
+                .font(.scaled(size: 42, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient([tint, .white]))
                 .phonePlayIdle(dy: 3, scale: 0.03, duration: 1.4)
             Text(title)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             if let detail {
                 Text(detail)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
         }
@@ -175,8 +175,8 @@ struct HotTakesControllerView: View {
                 HotTakesPadPromptCard(prompt: prompt)
             }
             Text(hasVoted ? "Vote counted. Tap the other side to change it." : "Who argued better?")
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(hasVoted ? PhonePlayDesign.green : .white)
+                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(hasVoted ? PhonePlayDesign.green : Color.white)
                 .frame(maxWidth: .infinity)
             HotTakesPadVoteButton(side: "FOR", name: forName, stance: forLabel,
                                   colors: TalkPad.forColors,
@@ -247,25 +247,25 @@ private struct HotTakesPadSideCard: View {
     var body: some View {
         VStack(spacing: 10) {
             Text("YOU ARGUE")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(.white.opacity(0.8))
+                .foregroundStyle(Color.white.opacity(0.8))
             Text(side)
-                .font(.system(size: 52, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 52, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
             if !stance.isEmpty {
                 Text(stance)
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(colors.first ?? .white)
+                    .foregroundStyle(colors.first ?? .white)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(Color.white))
             }
             Text(prompt)
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
         }
@@ -285,16 +285,16 @@ private struct HotTakesPadSpeakingCard: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: "waveform")
-                .font(.system(size: 48, weight: .bold, design: .rounded))
+                .font(.scaled(size: 48, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient(colors))
                 .symbolEffect(.variableColor.iterative, options: .repeating)
             Text("You are on! Talk out loud")
-                .font(.system(size: 24, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 24, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             Text("Look at the room, not the phone.")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 22)
@@ -312,12 +312,12 @@ private struct HotTakesPadHints: View {
             ForEach(Array(hints.enumerated()), id: \.offset) { pair in
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "quote.opening")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(tint)
+                        .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(tint)
                         .padding(.top, 2)
                     Text(pair.element)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(14)
@@ -336,12 +336,12 @@ private struct HotTakesPadPromptCard: View {
     var body: some View {
         VStack(spacing: 6) {
             Text("THE HOT TAKE")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(PhonePlayDesign.orange)
+                .foregroundStyle(PhonePlayDesign.orange)
             Text(prompt)
-                .font(.system(size: 20, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -361,8 +361,8 @@ private struct HotTakesPadVersus: View {
             column(side: "FOR", name: forName, label: forLabel,
                    colors: TalkPad.forColors, active: speaking == "for")
             Text("VS")
-                .font(.system(size: 18, weight: .black, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 18, weight: .black, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
             column(side: "AGAINST", name: againstName, label: againstLabel,
                    colors: TalkPad.againstColors, active: speaking == "against")
         }
@@ -373,17 +373,17 @@ private struct HotTakesPadVersus: View {
                         colors: [Color], active: Bool) -> some View {
         VStack(spacing: 4) {
             Text(side)
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(colors.first ?? .white)
+                .foregroundStyle(colors.first ?? .white)
             Text(name)
-                .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(label)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
@@ -417,19 +417,19 @@ private struct HotTakesPadVoteButton: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(side) - \(stance)")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .tracking(1.5)
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundStyle(Color.white.opacity(0.85))
                     Text(name)
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 28, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                 }
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 22)
@@ -554,8 +554,8 @@ struct TwentyQuestionsControllerView: View {
         } else {
             Text(questionsLeft > 0 ? "Question \(min(questionsUsed + 1, maxQuestions)) of \(maxQuestions)"
                                    : "Out of questions")
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .frame(maxWidth: .infinity)
             TwentyQPadAnswerButton(title: "YES", symbol: "checkmark", colors: TalkPad.yesColors,
                                    enabled: !answerLocked) { answer("yes") }
@@ -609,8 +609,8 @@ struct TwentyQuestionsControllerView: View {
                     }
                 }
                 Text("A wrong guess costs \(penalty) points and a question.")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
@@ -629,10 +629,10 @@ struct TwentyQuestionsControllerView: View {
     private var guessBox: some View {
         VStack(spacing: 12) {
             PhonePlaySectionLabel(text: "Your guess")
-            TextField("", text: $guessText, prompt: Text("Type it here").foregroundColor(.white.opacity(0.3)))
+            TextField("", text: $guessText, prompt: Text("Type it here").foregroundStyle(Color.white.opacity(0.3)))
                 .textFieldStyle(.plain)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .padding(16)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -686,12 +686,12 @@ struct TwentyQuestionsControllerView: View {
         let secretText: String = secret.isEmpty ? (result?["secret"] as? String ?? "") : secret
         VStack(spacing: 8) {
             Text("IT WAS")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(.white.opacity(0.8))
+                .foregroundStyle(Color.white.opacity(0.8))
             Text(secretText)
-                .font(.system(size: 38, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 38, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.5)
         }
@@ -728,36 +728,36 @@ private struct TwentyQPadSecretCard: View {
         VStack(spacing: 10) {
             HStack {
                 Text("YOUR SECRET")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                     .tracking(3)
-                    .foregroundColor(.white.opacity(0.85))
+                    .foregroundStyle(Color.white.opacity(0.85))
                 Spacer()
                 Button {
                     PhonePlayHaptics.tap()
                     onToggle()
                 } label: {
                     Image(systemName: hidden ? "eye.fill" : "eye.slash.fill")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .padding(8)
                         .background(Circle().fill(Color.white.opacity(0.18)))
                 }
                 .buttonStyle(PhonePlayPressStyle())
             }
             Text(category.uppercased())
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(.white.opacity(0.75))
+                .foregroundStyle(Color.white.opacity(0.75))
             Text(secret.isEmpty ? "..." : secret)
-                .font(.system(size: 40, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 40, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.5)
                 .blur(radius: hidden ? 14 : 0)
                 .animation(PhonePlayDesign.smooth, value: hidden)
             Text(hidden ? "Tap the eye to peek" : "Do not let anyone see this")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.7))
+                .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.7))
         }
         .frame(maxWidth: .infinity)
         .padding(20)
@@ -784,11 +784,11 @@ private struct TwentyQPadAnswerButton: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
-                    .font(.system(size: 26, weight: .black, design: .rounded))
+                    .font(.scaled(size: 26, weight: .black, design: .rounded))
                 Text(title)
-                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .font(.scaled(size: 30, weight: .black, design: .rounded))
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 24)
@@ -818,11 +818,11 @@ private struct TwentyQPadTallyRow: View {
             if let lastAnswer {
                 HStack(spacing: 8) {
                     Text("Last answer")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                     Text(lastAnswer.uppercased())
-                        .font(.system(size: 14, weight: .black, design: .rounded))
-                        .foregroundColor(.black)
+                        .font(.scaled(size: 14, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.black)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(TalkPad.verdictColor(lastAnswer)))
@@ -835,14 +835,14 @@ private struct TwentyQPadTallyRow: View {
     private func chip(_ label: String, _ count: Int, _ color: Color) -> some View {
         VStack(spacing: 2) {
             Text("\(count)")
-                .font(.system(size: 24, weight: .black, design: .rounded))
-                .foregroundColor(color)
+                .font(.scaled(size: 24, weight: .black, design: .rounded))
+                .foregroundStyle(color)
                 .contentTransition(.numericText())
                 .animation(PhonePlayDesign.pop, value: count)
             Text(label)
-                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 10, weight: .heavy, design: .rounded))
                 .tracking(1)
-                .foregroundColor(PhonePlayDesign.text2)
+                .foregroundStyle(PhonePlayDesign.text2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -866,16 +866,16 @@ private struct TwentyQPadCategoryCard: View {
     var body: some View {
         VStack(spacing: 12) {
             Text("CATEGORY")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(PhonePlayDesign.cyan)
+                .foregroundStyle(PhonePlayDesign.cyan)
             Text(category.isEmpty ? "?" : category)
-                .font(.system(size: 36, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 36, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .minimumScaleFactor(0.6)
             Text("\(answererName) knows the answer")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             if !intro {
                 HStack(spacing: 3) {
                     ForEach(0..<maxQuestions, id: \.self) { i in
@@ -886,8 +886,8 @@ private struct TwentyQPadCategoryCard: View {
                 }
                 .animation(PhonePlayDesign.pop, value: questionsUsed)
                 Text(questionsLeft == 1 ? "1 question left" : "\(questionsLeft) questions left")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(questionsLeft <= 5 ? PhonePlayDesign.red : .white)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(questionsLeft <= 5 ? PhonePlayDesign.red : Color.white)
                     .contentTransition(.numericText())
                     .animation(PhonePlayDesign.pop, value: questionsLeft)
             }
@@ -905,8 +905,8 @@ struct HotTakesReactBar: View {
     var body: some View {
         VStack(spacing: 8) {
             Text("React live")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             HStack(spacing: 10) {
                 button("fire", "flame.fill", "Fire", PhonePlayDesign.orange)
                 button("laugh", "face.smiling.inverse", "Ha", PhonePlayDesign.yellow)
@@ -918,10 +918,10 @@ struct HotTakesReactBar: View {
     private func button(_ kind: String, _ symbol: String, _ title: String, _ tint: Color) -> some View {
         Button { onReact(kind) } label: {
             VStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 26, weight: .bold))
-                Text(title).font(.system(size: 13, weight: .heavy, design: .rounded))
+                Image(systemName: symbol).font(.scaled(size: 26, weight: .bold))
+                Text(title).font(.scaled(size: 13, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(tint)
+            .foregroundStyle(tint)
             .frame(maxWidth: .infinity).padding(.vertical, 14)
             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                 .fill(PhonePlayDesign.surface2))
@@ -984,12 +984,12 @@ struct TwentyRaceControllerView: View {
             ForEach(Array(myAsks.reversed().enumerated()), id: \.offset) { _, a in
                 HStack {
                     Text(a["question"] as? String ?? "")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white).lineLimit(2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white).lineLimit(2)
                     Spacer()
                     Text(answerLabel(a["answer"] as? String))
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundColor(answerColor(a["answer"] as? String))
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(answerColor(a["answer"] as? String))
                 }
                 .padding(.horizontal, 20)
             }
@@ -1007,11 +1007,11 @@ struct TwentyRaceControllerView: View {
     private var revealView: some View {
         VStack(spacing: 12) {
             Text(iSolved ? "You got it first!" : (solverName.isEmpty ? "Nobody got it" : "\(solverName) got it first"))
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .foregroundColor(iSolved ? PhonePlayDesign.green : .white)
+                .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                .foregroundStyle(iSolved ? PhonePlayDesign.green : Color.white)
             Text("It was \(secret)")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.cyan)
+                .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.cyan)
         }
         .padding(.top, 30)
     }

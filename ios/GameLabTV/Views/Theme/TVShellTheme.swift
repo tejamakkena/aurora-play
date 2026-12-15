@@ -433,7 +433,7 @@ struct ShellChip: View {
                 .font(.system(size: 21, weight: .semibold, design: .rounded))
                 .lineLimit(1)
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
         .background {
@@ -479,7 +479,7 @@ struct ShellIconOrb: View {
                               lineWidth: max(1.5, size * 0.02))
             Image(systemName: symbol)
                 .font(.system(size: size * 0.44, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .shadow(color: Color.black.opacity(0.35), radius: 2, x: 0, y: size * 0.03)
                 .shadow(color: accent.opacity(isLit ? 0.9 : 0), radius: size * 0.12)
         }
@@ -523,7 +523,7 @@ struct ShellAvatarToken: View {
                 .strokeBorder(Color.white.opacity(0.45), lineWidth: max(1.5, size * 0.025))
             Text(ShellTheme.initials(for: name))
                 .font(.system(size: size * 0.38, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .shadow(color: Color.black.opacity(0.35), radius: 2, x: 0, y: 2)
@@ -534,7 +534,7 @@ struct ShellAvatarToken: View {
             if isHost {
                 Image(systemName: "crown.fill")
                     .font(.system(size: size * 0.24, weight: .bold, design: .rounded))
-                    .foregroundColor(ShellTheme.gold)
+                    .foregroundStyle(ShellTheme.gold)
                     .shadow(color: ShellTheme.gold.opacity(0.7), radius: 6)
                     .offset(y: -size * 0.24)
             }
@@ -562,7 +562,7 @@ private struct ShellTokenBadge: View {
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(size: size * 0.5, weight: .heavy, design: .rounded))
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(width: size, height: size)
             .background { Circle().fill(color) }
             .overlay { Circle().strokeBorder(Color.white.opacity(0.8), lineWidth: 2) }
@@ -582,10 +582,10 @@ struct ShellGhostToken: View {
                               style: StrokeStyle(lineWidth: 2, dash: [8, 8]))
             Image(systemName: "person.fill")
                 .font(.system(size: size * 0.32, weight: .semibold, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.18))
+                .foregroundStyle(Color.white.opacity(0.18))
         }
         .frame(width: size, height: size)
-        .phaseAnimator([false, true]) { content, phase in
+        .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
             content
                 .scaleEffect(phase ? 1.0 : 0.92)
                 .opacity(phase ? 0.9 : 0.5)
@@ -708,7 +708,7 @@ private struct ShellShineBand: View {
         GeometryReader { proxy in
             // 30 fps is plenty for a soft band; uncapped it redrew at the
             // display's full rate even while resting offscreen.
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { context in
                 ShellShineStripe(intensity: intensity)
                     .frame(width: proxy.size.width * 0.5, height: proxy.size.height * 1.8)
                     .rotationEffect(.degrees(18))
@@ -872,7 +872,7 @@ private struct ShellPrimaryButtonBody: View {
     var body: some View {
         configuration.label
             .font(ShellTheme.display(32, weight: .bold))
-            .foregroundColor(isEnabled ? Color.black : Color.white.opacity(0.55))
+            .foregroundStyle(isEnabled ? Color.black : Color.white.opacity(0.55))
             .padding(.horizontal, 52)
             .padding(.vertical, 24)
             .frame(minWidth: 380)
@@ -933,13 +933,21 @@ private struct ShellGlassButtonBody: View {
     var body: some View {
         configuration.label
             .font(ShellTheme.display(fontSize, weight: .semibold))
-            .foregroundColor(isFocused ? Color.black : Color.white.opacity(isEnabled ? 0.85 : 0.35))
+            .foregroundStyle(isFocused ? Color.black : Color.white.opacity(isEnabled ? 0.85 : 0.35))
             .padding(.horizontal, 30)
             .padding(.vertical, 16)
             .background {
-                ZStack {
-                    Capsule().fill(Color.white.opacity(isFocused ? 0.95 : 0.08))
-                    Capsule().strokeBorder(Color.white.opacity(isFocused ? 0 : 0.22), lineWidth: 1.2)
+                if isFocused {
+                    Capsule().fill(Color.white.opacity(0.95))
+                } else {
+                    // Small and few per screen, so real glass is cheap here,
+                    // unlike the big panels (see ShellGlassCard).
+                    RumpusGlassBackground(shape: Capsule()) {
+                        ZStack {
+                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 1.2)
+                        }
+                    }
                 }
             }
             .compositingGroup()
@@ -982,10 +990,16 @@ private struct ShellPillButtonBody: View {
     var body: some View {
         configuration.label
             .font(.system(size: 24, weight: .semibold, design: .rounded))
-            .foregroundColor(textColor)
+            .foregroundStyle(textColor)
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
-            .background { Capsule().fill(fill) }
+            .background {
+                if isFocused || isSelected {
+                    Capsule().fill(fill)
+                } else {
+                    RumpusGlassBackground(shape: Capsule()) { Capsule().fill(fill) }
+                }
+            }
             .overlay {
                 Capsule().strokeBorder(accent.opacity(isSelected && !isFocused ? 0.9 : 0), lineWidth: 1.5)
             }

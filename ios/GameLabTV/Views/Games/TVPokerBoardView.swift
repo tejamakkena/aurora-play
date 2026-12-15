@@ -1036,7 +1036,7 @@ private struct PKTFeltPrint: View {
             Image(systemName: "suit.spade.fill")
                 .font(.system(size: 26, weight: .bold, design: .rounded))
         }
-        .foregroundColor(PKTColors.gold.opacity(0.22))
+        .foregroundStyle(PKTColors.gold.opacity(0.22))
         .rotation3DEffect(.degrees(58), axis: (x: 1, y: 0, z: 0), anchor: .center, perspective: 0.55)
         .allowsHitTesting(false)
     }
@@ -1088,14 +1088,14 @@ private struct PKTCardFace: View {
                     Image(systemName: PKTSuit.symbol(parts.suit))
                         .font(.system(size: width * 0.22, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(ink)
+                .foregroundStyle(ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.leading, width * 0.09)
                 .padding(.top, width * 0.06)
 
                 Image(systemName: PKTSuit.symbol(parts.suit))
                     .font(.system(size: width * 0.5, weight: .bold, design: .rounded))
-                    .foregroundColor(ink)
+                    .foregroundStyle(ink)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(width * 0.1)
             }
@@ -1140,7 +1140,7 @@ private struct PKTCardBack: View {
                 .padding(width * 0.07)
             Image(systemName: "suit.spade.fill")
                 .font(.system(size: width * 0.3, weight: .bold, design: .rounded))
-                .foregroundColor(PKTColors.gold)
+                .foregroundStyle(PKTColors.gold)
                 .shadow(color: Color.black.opacity(0.5), radius: 2)
         }
         .frame(width: width, height: height)
@@ -1302,7 +1302,7 @@ private struct PKTHandNamePill: View {
     var body: some View {
         Text(text)
             .font(.system(size: 20, weight: .heavy, design: .rounded))
-            .foregroundColor(isWinner ? Color.black : Color.white)
+            .foregroundStyle(isWinner ? Color.black : Color.white)
             .lineLimit(1)
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
@@ -1428,7 +1428,7 @@ private struct PKTCountingText: View, Animatable {
         Text(PKTFormat.chips(Int(value.rounded())))
             .font(.system(size: size, weight: .heavy, design: .rounded))
             .monospacedDigit()
-            .foregroundColor(color)
+            .foregroundStyle(color)
             .lineLimit(1)
     }
 }
@@ -1447,7 +1447,7 @@ private struct PKTPotView: View {
                 Text("POT")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .tracking(5)
-                    .foregroundColor(PKTColors.gold.opacity(0.85))
+                    .foregroundStyle(PKTColors.gold.opacity(0.85))
                 PKTCountingText(value: Double(amount), size: 50, color: Color.white)
                     .animation(.easeOut(duration: 0.9), value: amount)
                     .shadow(color: PKTColors.gold.opacity(0.35), radius: 10)
@@ -1642,7 +1642,7 @@ private struct PKTNamePlate: View {
         return VStack(spacing: 2) {
             Text(name)
                 .font(.system(size: 25, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: 230)
@@ -1658,7 +1658,7 @@ private struct PKTNamePlate: View {
                     Text(tag.text)
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
                         .tracking(1)
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(tag.color))
@@ -1690,7 +1690,7 @@ private struct PKTButtonBadge: View {
     var body: some View {
         Text(label)
             .font(.system(size: label.count > 1 ? 14 : 18, weight: .black, design: .rounded))
-            .foregroundColor(ink)
+            .foregroundStyle(ink)
             .frame(width: 36, height: 36)
             .background(Circle().fill(fill))
             .overlay(Circle().strokeBorder(Color.black.opacity(0.25), lineWidth: 2).padding(3))
@@ -1707,7 +1707,7 @@ private struct PKTActiveRing: View {
             .fill(RadialGradient(colors: [color.opacity(0.55), color.opacity(0)],
                                  center: .center, startRadius: 40, endRadius: 78))
             .frame(width: 156, height: 156)
-            .phaseAnimator([false, true]) { content, phase in
+            .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                 content
                     .scaleEffect(phase ? 1.08 : 0.94)
                     .opacity(phase ? 1 : 0.6)
@@ -1758,7 +1758,7 @@ private struct PKTTitleBlock: View {
         HStack(spacing: 18) {
             Image(systemName: "suit.spade.fill")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundColor(PKTColors.ink)
+                .foregroundStyle(PKTColors.ink)
                 .frame(width: 60, height: 60)
                 .background(Circle().fill(LinearGradient(colors: [Color(hex: "fde68a"), PKTColors.gold],
                                                          startPoint: .top, endPoint: .bottom)))
@@ -1767,10 +1767,10 @@ private struct PKTTitleBlock: View {
                 Text("POKER")
                     .font(.system(size: 38, weight: .black, design: .rounded))
                     .tracking(4)
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text(subtitle)
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
             }
         }
     }
@@ -1802,7 +1802,7 @@ private struct PKTStreetTracker: View {
                 Text(street.label)
                     .font(.system(size: 17, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(i == current ? PKTColors.ink : Color.white.opacity(i < current ? 0.7 : 0.3))
+                    .foregroundStyle(i == current ? PKTColors.ink : Color.white.opacity(i < current ? 0.7 : 0.3))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .background(
@@ -1847,7 +1847,7 @@ private struct PKTCalloutBanner: View {
                 .shadow(color: accent, radius: 6)
             Text(callout.text)
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -1874,7 +1874,7 @@ private struct PKTAllInFlash: View {
                 .shadow(color: Color.black.opacity(0.8), radius: 6, x: 0, y: 4)
             Text(amount > 0 ? "\(name)  |  \(PKTFormat.chips(amount))" : name)
                 .font(.system(size: 36, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(PKTColors.red.opacity(0.85)))
@@ -1902,13 +1902,13 @@ private struct PKTWinnerBanner: View {
         VStack(spacing: 4) {
             Text(headline)
                 .font(.system(size: 40, weight: .black, design: .rounded))
-                .foregroundColor(PKTColors.ink)
+                .foregroundStyle(PKTColors.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(detail.uppercased())
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(PKTColors.ink.opacity(0.75))
+                .foregroundStyle(PKTColors.ink.opacity(0.75))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -1971,7 +1971,7 @@ private struct PKTScoreboard: View {
             Text(title)
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
                 .tracking(6)
-                .foregroundColor(PKTColors.gold)
+                .foregroundStyle(PKTColors.gold)
                 .padding(.bottom, 6)
             ForEach(Array(ranked.enumerated()), id: \.element.id) { i, seat in
                 row(rank: i + 1, seat: seat)
@@ -1981,7 +1981,7 @@ private struct PKTScoreboard: View {
             if let footer = footerLine {
                 Text(footer)
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, 8)
             }
@@ -2007,34 +2007,34 @@ private struct PKTScoreboard: View {
         return HStack(spacing: 18) {
             Text("\(rank)")
                 .font(.system(size: 26, weight: .black, design: .rounded))
-                .foregroundColor(rank == 1 ? PKTColors.gold : Color.white.opacity(0.45))
+                .foregroundStyle(rank == 1 ? PKTColors.gold : Color.white.opacity(0.45))
                 .frame(width: 34)
             ShellAvatarToken(id: seat.id, name: seat.name, size: 44)
             Text(seat.name)
                 .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundColor(seat.chips > 0 ? .white : Color.white.opacity(0.4))
+                .foregroundStyle(seat.chips > 0 ? Color.white : Color.white.opacity(0.4))
                 .lineLimit(1)
             if isWinner {
                 Image(systemName: "crown.fill")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundColor(PKTColors.gold)
+                    .foregroundStyle(PKTColors.gold)
             }
             Spacer(minLength: 12)
             if let delta, delta != 0 {
                 Text(delta > 0 ? "+\(PKTFormat.chips(delta))" : "-\(PKTFormat.chips(-delta))")
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(delta > 0 ? PKTColors.mint : Color(hex: "fb7185"))
+                    .foregroundStyle(delta > 0 ? PKTColors.mint : Color(hex: "fb7185"))
             }
             if seat.buyIns > 1 {
                 Text("\(seat.buyIns)x in")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
             }
             Text(seat.chips > 0 ? PKTFormat.chips(seat.chips) : (rebuys ? "BROKE" : "OUT"))
                 .font(.system(size: 30, weight: .black, design: .rounded))
                 .monospacedDigit()
-                .foregroundColor(seat.chips > 0 ? .white : Color.white.opacity(0.4))
+                .foregroundStyle(seat.chips > 0 ? Color.white : Color.white.opacity(0.4))
                 .frame(minWidth: 120, alignment: .trailing)
         }
         .padding(.horizontal, 18)

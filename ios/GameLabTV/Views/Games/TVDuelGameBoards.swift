@@ -628,27 +628,27 @@ struct TVDefuseBoardView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Defuse").font(.system(size: 38, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                         Text("\(vm.state.defuserName) holds the bomb — everyone else has the manual")
-                            .font(.system(.headline, design: .rounded)).foregroundColor(.white.opacity(0.55))
+                            .font(.system(.headline, design: .rounded)).foregroundStyle(Color.white.opacity(0.55))
                     }
                     Spacer()
                     HStack(spacing: 8) {
                         ForEach(0..<vm.state.maxStrikes, id: \.self) { i in
-                            Image(systemName: "xmark").font(.system(.title, design: .rounded, weight: .bold)).foregroundColor(.white.opacity(0.7))
-                                .foregroundColor(i < vm.state.strikes ? TVTheme.red : .white.opacity(0.2))
+                            Image(systemName: "xmark").font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(Color.white.opacity(0.7))
+                                .foregroundStyle(i < vm.state.strikes ? TVTheme.red : Color.white.opacity(0.2))
                         }
                     }
                     Text(String(format: "%d:%02d", vm.state.secondsLeft / 60, vm.state.secondsLeft % 60))
                         .font(.system(size: 62, weight: .heavy, design: .monospaced))
-                        .foregroundColor(vm.state.secondsLeft < 30 ? TVTheme.red : TVTheme.green)
+                        .foregroundStyle(vm.state.secondsLeft < 30 ? TVTheme.red : TVTheme.green)
                         .shadow(color: .black.opacity(0.8), radius: 6)
                 }
                 .padding(.horizontal, 70).padding(.top, 44)
 
                 if !vm.state.finished {
                     Text("MODULE \(vm.state.moduleIndex + 1) OF \(vm.state.moduleCount)")
-                        .font(.system(.caption, design: .rounded, weight: .bold)).tracking(4).foregroundColor(.white.opacity(0.65))
+                        .font(.system(.caption, design: .rounded, weight: .bold)).tracking(4).foregroundStyle(Color.white.opacity(0.65))
                         .padding(.top, 18)
                 }
 
@@ -656,10 +656,10 @@ struct TVDefuseBoardView: View {
 
                 if vm.state.finished {
                     VStack(spacing: 16) {
-                        Image(systemName: vm.state.won ? "heart.fill" : "burst.fill").font(.system(size: 120, weight: .regular, design: .rounded)).foregroundColor(vm.state.won ? TVTheme.green : TVTheme.red)
+                        Image(systemName: vm.state.won ? "heart.fill" : "burst.fill").font(.system(size: 120, weight: .regular, design: .rounded)).foregroundStyle(vm.state.won ? TVTheme.green : TVTheme.red)
                         Text(vm.state.won ? "DEFUSED" : "BOOM")
                             .font(.system(size: 64, weight: .heavy, design: .rounded)).tracking(6)
-                            .foregroundColor(vm.state.won ? TVTheme.green : TVTheme.red)
+                            .foregroundStyle(vm.state.won ? TVTheme.green : TVTheme.red)
                             .shadow(color: .black.opacity(0.7), radius: 10)
                     }
                 }
@@ -668,7 +668,7 @@ struct TVDefuseBoardView: View {
                 HStack(spacing: 16) {
                     ForEach(vm.state.log, id: \.self) { entry in
                         Text(entry).font(.system(.callout, design: .rounded))
-                            .foregroundColor(entry.hasPrefix("Strike") ? TVTheme.red : TVTheme.green)
+                            .foregroundStyle(entry.hasPrefix("Strike") ? TVTheme.red : TVTheme.green)
                     }
                 }
                 .padding(.bottom, 40)
@@ -834,14 +834,14 @@ private struct BattleshipFleetCard: View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(isTarget ? "UNDER FIRE" : "FLEET").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                    .foregroundColor(isTarget ? TVTheme.ocean.accent2 : TVTheme.textSecondary)
-                Text(ownerName).font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(.white)
+                    .foregroundStyle(isTarget ? TVTheme.ocean.accent2 : TVTheme.textSecondary)
+                Text(ownerName).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
                     .lineLimit(1).truncationMode(.tail)
             }
             Spacer()
             TVPopNumber(value: sunk, size: 40, color: TVTheme.ocean.accent)
             Text(sunk == 1 ? "ship sunk" : "ships sunk").font(.system(.callout, design: .rounded))
-                .foregroundColor(TVTheme.textSecondary)
+                .foregroundStyle(TVTheme.textSecondary)
         }
     }
 
@@ -904,7 +904,7 @@ private struct BattleshipCell: View {
                 .shadow(color: Color(hex: "f97316").opacity(0.9), radius: size * 0.3)
             Image(systemName: "flame.fill")
                 .font(.system(size: size * 0.36, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
         }
     }
 
@@ -921,7 +921,7 @@ private struct BattleshipCell: View {
 /// A slow diagonal glint sweeping across the water.
 private struct OceanSheen: View {
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { timeline in
             GeometryReader { geo in
                 let t: Double = timeline.date.timeIntervalSinceReferenceDate
                 let phase: CGFloat = CGFloat((t * 0.12).truncatingRemainder(dividingBy: 1))
@@ -973,10 +973,10 @@ struct TVHeistEscapeBoardView: View {
             Spacer()
             if vm.state.finished {
                 VStack(spacing: 16) {
-                    Image(systemName: vm.state.won ? "party.popper.fill" : "exclamationmark.triangle.fill").font(.system(size: 120, weight: .regular, design: .rounded)).foregroundColor(vm.state.won ? TVTheme.yellow : TVTheme.red)
+                    Image(systemName: vm.state.won ? "party.popper.fill" : "exclamationmark.triangle.fill").font(.system(size: 120, weight: .regular, design: .rounded)).foregroundStyle(vm.state.won ? TVTheme.yellow : TVTheme.red)
                     Text(vm.state.won ? "ESCAPED" : "CAUGHT")
                         .font(.system(size: 60, weight: .heavy, design: .rounded)).tracking(5)
-                        .foregroundColor(vm.state.won ? TVTheme.green : TVTheme.red)
+                        .foregroundStyle(vm.state.won ? TVTheme.green : TVTheme.red)
                 }
             } else {
                 // The maze itself is never drawn — only where the team has been.
@@ -989,9 +989,9 @@ struct TVHeistEscapeBoardView: View {
                                       : vm.state.trail.contains(cell) ? TVTheme.cyan.opacity(0.2)
                                       : Color.white.opacity(0.05))
                             if cell == vm.state.position {
-                                Image(systemName: "person.fill").font(.system(size: 40, weight: .regular, design: .rounded)).foregroundColor(.white)
+                                Image(systemName: "person.fill").font(.system(size: 40, weight: .regular, design: .rounded)).foregroundStyle(Color.white)
                             } else if cell == vm.state.exitCell {
-                                Image(systemName: "door.left.hand.open").font(.system(size: 34, weight: .regular, design: .rounded)).foregroundColor(.white)
+                                Image(systemName: "door.left.hand.open").font(.system(size: 34, weight: .regular, design: .rounded)).foregroundStyle(Color.white)
                             }
                         }
                         .frame(width: 90, height: 90)
@@ -1391,11 +1391,11 @@ private struct LudoTrackCell: View {
             if isStar {
                 Image(systemName: "star.fill")
                     .font(.system(size: cell * 0.6, weight: .regular, design: .rounded))
-                    .foregroundColor(Color(hex: "b8860b").opacity(0.4))
+                    .foregroundStyle(Color(hex: "b8860b").opacity(0.4))
             }
             Text("\(abs + 1)")
                 .font(.system(size: cell * 0.32, weight: .bold, design: .rounded))
-                .foregroundColor(startColor == nil ? Color(hex: "1a2340") : .white)
+                .foregroundStyle(startColor == nil ? Color(hex: "1a2340") : Color.white)
         }
         .frame(width: cell * 0.94, height: cell * 0.94)
         .position(x: (CGFloat(c.col) + 0.5) * cell, y: (CGFloat(c.row) + 0.5) * cell)
@@ -1416,7 +1416,7 @@ private struct LudoHomeRunCell: View {
                 .fill(color.opacity(0.92))
             Text("\(step + 1)")
                 .font(.system(size: cell * 0.3, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
         }
         .frame(width: cell * 0.94, height: cell * 0.94)
         .position(x: (CGFloat(c.col) + 0.5) * cell, y: (CGFloat(c.row) + 0.5) * cell)
@@ -1438,7 +1438,7 @@ private struct LudoDestinationRing: View {
             .opacity(pulse ? 1.0 : 0.6)
             .position(x: p.x * cell, y: p.y * cell)
             .onAppear {
-                withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
+                withAnimation(.easeInOut(duration: 0.6).repeatForeverUnlessReduced(autoreverses: true)) {
                     pulse = true
                 }
             }
@@ -1533,18 +1533,18 @@ private struct LudoSidePanel: View {
                let seat = state.seats.first(where: { $0.seat == cs }) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("TURN").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundStyle(Color.white.opacity(0.5))
                     HStack(spacing: 12) {
                         Circle().fill(colors[cs % 4]).frame(width: 26, height: 26)
-                        Text(seat.name).font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(.white)
+                        Text(seat.name).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
                         Spacer()
                         Text(state.rolled ? "\(state.die)" : "-")
                             .font(.system(size: 44, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                     }
                     Text(state.rolled ? "Pick a token - highlighted on the board"
                                       : "Roll the dice on your phone")
-                        .font(.system(.callout, design: .rounded)).foregroundColor(.white.opacity(0.6))
+                        .font(.system(.callout, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
                 }
                 .padding(20)
                 .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius)
@@ -1559,7 +1559,7 @@ private struct LudoSidePanel: View {
                     Circle().fill(colors[seat.seat % 4]).frame(width: 22, height: 22)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(seat.name).font(.system(.headline, design: .rounded))
-                            .foregroundColor(active ? .white : .white.opacity(0.55))
+                            .foregroundStyle(active ? Color.white : Color.white.opacity(0.55))
                         HStack(spacing: 6) {
                             ForEach(0..<4, id: \.self) { i in
                                 let v = i < seat.tokens.count ? seat.tokens[i] : -1
@@ -1573,9 +1573,9 @@ private struct LudoSidePanel: View {
                     Spacer()
                     Text("\(done)/4")
                         .font(.system(size: 30, weight: .heavy, design: .rounded))
-                        .foregroundColor(active ? .white : .white.opacity(0.55))
+                        .foregroundStyle(active ? Color.white : Color.white.opacity(0.55))
                     Text("HOME").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2)
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundStyle(Color.white.opacity(0.45))
                 }
                 .padding(.horizontal, 20).padding(.vertical, 14)
                 .background(RoundedRectangle(cornerRadius: ShellTheme.chipRadius)
@@ -1594,8 +1594,8 @@ private struct LudoWinnerBanner: View {
     var body: some View {
         VStack(spacing: 10) {
             Text("WINNER").font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                .foregroundColor(.white.opacity(0.7))
-            Text(name).font(.system(size: 64, weight: .heavy, design: .rounded)).foregroundColor(.white)
+                .foregroundStyle(Color.white.opacity(0.7))
+            Text(name).font(.system(size: 64, weight: .heavy, design: .rounded)).foregroundStyle(Color.white)
         }
         .padding(.horizontal, 70).padding(.vertical, 36)
         .background(RoundedRectangle(cornerRadius: ShellTheme.cardRadius).fill(.black.opacity(0.78))
@@ -1735,7 +1735,7 @@ private struct TPChipBadge: View {
             HStack(spacing: 14) {
                 chip
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(label).font(.system(.caption, design: .rounded, weight: .bold)).tracking(3).foregroundColor(TVTheme.textSecondary)
+                    Text(label).font(.system(.caption, design: .rounded, weight: .bold)).tracking(3).foregroundStyle(TVTheme.textSecondary)
                     TVPopNumber(value: value, size: 40, color: color)
                 }
             }
@@ -1792,10 +1792,10 @@ private struct TPSeatCard: View {
             VStack(spacing: 12) {
                 fan
                 Text(name).font(.system(.title3, design: .rounded, weight: .bold))
-                    .foregroundColor(folded ? Color.white.opacity(0.35) : Color.white)
+                    .foregroundStyle(folded ? Color.white.opacity(0.35) : Color.white)
                     .lineLimit(1).truncationMode(.tail)
                 HStack(spacing: 8) {
-                    Image(systemName: "circle.hexagongrid.fill").foregroundColor(TVTheme.gold)
+                    Image(systemName: "circle.hexagongrid.fill").foregroundStyle(TVTheme.gold)
                     TVPopNumber(value: chips, size: 28, color: Color(hex: "fde68a"), glow: false)
                 }
                 badge
@@ -1824,13 +1824,13 @@ private struct TPSeatCard: View {
 
     @ViewBuilder private var badge: some View {
         if folded {
-            Text("FOLDED").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundColor(TVTheme.textTertiary)
+            Text("FOLDED").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundStyle(TVTheme.textTertiary)
         } else if blind {
-            Text("BLIND").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundColor(TVTheme.orange)
+            Text("BLIND").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundStyle(TVTheme.orange)
         } else if stake > 0 {
-            Text("IN FOR \(stake)").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundColor(TVTheme.textSecondary)
+            Text("IN FOR \(stake)").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundStyle(TVTheme.textSecondary)
         } else {
-            Text("SEEN").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundColor(TVTheme.textSecondary)
+            Text("SEEN").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2).foregroundStyle(TVTheme.textSecondary)
         }
     }
 }
@@ -1852,7 +1852,7 @@ private struct TPCardBack: View {
                 .padding(width * 0.14)
             Image(systemName: "suit.diamond.fill")
                 .font(.system(size: width * 0.34, weight: .regular, design: .rounded))
-                .foregroundColor(TVTheme.gold.opacity(0.85))
+                .foregroundStyle(TVTheme.gold.opacity(0.85))
         }
         .frame(width: width, height: height)
         .shadow(color: Color.black.opacity(0.45), radius: 6, x: 0, y: 4)
@@ -1888,7 +1888,7 @@ private struct TPCardFace: View {
                                      startPoint: .top, endPoint: .bottom))
             RoundedRectangle(cornerRadius: width * 0.12, style: .continuous)
                 .strokeBorder(Color.black.opacity(0.12), lineWidth: 1)
-            Text(suit).font(.system(size: width * 0.5, weight: .regular, design: .rounded)).foregroundColor(ink)
+            Text(suit).font(.system(size: width * 0.5, weight: .regular, design: .rounded)).foregroundStyle(ink)
             corner
         }
         .frame(width: width, height: height)
@@ -1900,7 +1900,7 @@ private struct TPCardFace: View {
             Text(label).font(.system(size: width * 0.27, weight: .heavy, design: .rounded))
             Text(suit).font(.system(size: width * 0.2, weight: .regular, design: .rounded))
         }
-        .foregroundColor(ink)
+        .foregroundStyle(ink)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(width * 0.08)
     }
@@ -1960,9 +1960,9 @@ private struct TPShowdownRow: View {
     private var nameLabel: some View {
         HStack(spacing: 10) {
             if isWinner {
-                Image(systemName: "crown.fill").foregroundColor(TVTheme.gold)
+                Image(systemName: "crown.fill").foregroundStyle(TVTheme.gold)
             }
-            Text(name).font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(.white)
+            Text(name).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
                 .lineLimit(1).truncationMode(.tail)
         }
         .frame(width: 280, alignment: .leading)
@@ -1971,7 +1971,7 @@ private struct TPShowdownRow: View {
     private var rankPill: some View {
         Text(rankName.uppercased())
             .font(.system(.headline, design: .rounded, weight: .heavy)).tracking(2)
-            .foregroundColor(isWinner ? Color.black : TVTheme.gold)
+            .foregroundStyle(isWinner ? Color.black : TVTheme.gold)
             .padding(.horizontal, 18).padding(.vertical, 10)
             .background(Capsule().fill(isWinner ? TVTheme.gold : TVTheme.gold.opacity(0.14)))
     }

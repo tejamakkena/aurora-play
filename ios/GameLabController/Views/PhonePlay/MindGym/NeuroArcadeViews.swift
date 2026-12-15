@@ -35,8 +35,8 @@ struct NeuroArcadeShelf: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: game.symbol)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .frame(width: 46, height: 46)
                     .background(
                         RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
@@ -44,18 +44,18 @@ struct NeuroArcadeShelf: View {
                     )
                 VStack(alignment: .leading, spacing: 3) {
                     Text(game.title)
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text(subtitle(game: game, stats: stats))
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 6)
                 Text(ready ? "Rated run" : "Practice")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                    .foregroundColor(ready ? .black : PhonePlayDesign.text2)
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                    .foregroundStyle(ready ? Color.black : PhonePlayDesign.text2)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .background(
@@ -221,16 +221,16 @@ private struct NeuroArcadeIntro: View {
             VStack(spacing: 18) {
                 VStack(spacing: 12) {
                     Image(systemName: flow.game.symbol)
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 34, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .frame(width: 76, height: 76)
                         .background(Circle().fill(PhonePlayDesign.gradient(flow.game.colors)))
                     Text(flow.game.title)
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 28, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text(flow.game.blurb)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -241,13 +241,13 @@ private struct NeuroArcadeIntro: View {
                     ForEach(Array(flow.game.howTo.enumerated()), id: \.offset) { pair in
                         HStack(alignment: .top, spacing: 10) {
                             Text("\(pair.offset + 1)")
-                                .font(.system(size: 13, weight: .heavy, design: .rounded).monospacedDigit())
-                                .foregroundColor(.black)
+                                .font(.scaled(size: 13, weight: .heavy, design: .rounded).monospacedDigit())
+                                .foregroundStyle(Color.black)
                                 .frame(width: 22, height: 22)
                                 .background(Circle().fill(Color.white.opacity(0.9)))
                             Text(pair.element)
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }
@@ -263,8 +263,8 @@ private struct NeuroArcadeIntro: View {
                 Text(flow.practice
                      ? "Today's rated run is done. This one is for practice and will not change your rating."
                      : "Your first run each day moves your \(NeuroDiscipline.name(flow.game.discipline, names: [:])) rating.")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -301,19 +301,19 @@ private struct NeuroArcadeResult: View {
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 2) {
                         Text("\(percent)")
-                            .font(.system(size: 54, weight: .black, design: .rounded).monospacedDigit())
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 54, weight: .black, design: .rounded).monospacedDigit())
+                            .foregroundStyle(Color.white)
                         Text("score")
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                     }
                 }
                 .frame(width: 170, height: 170)
                 .padding(.top, 16)
 
                 Text(flow.detail)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 6)
@@ -358,11 +358,11 @@ private struct NeuroArcadeResult: View {
     private func chip(symbol: String, text: String, tint: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
             Text(text)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(Capsule().fill(tint.opacity(0.14)))
@@ -443,13 +443,13 @@ private struct ProbePlayView: View {
     private var header: some View {
         VStack(spacing: 6) {
             Text(stage == .probing ? "Probe the machine" : "Now predict")
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
             Text(stage == .probing
                  ? "Probe \(min(samples.count + 1, ProbeEngine.maxProbes)) of \(ProbeEngine.maxProbes). Type a number from 0 to 99."
                  : "Type what the machine gives for \(testInput).")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 4)
@@ -458,21 +458,21 @@ private struct ProbePlayView: View {
     private var machine: some View {
         HStack(spacing: 14) {
             Text(stage == .predicting ? "\(testInput)" : (typed.isEmpty ? "?" : typed))
-                .font(.system(size: 34, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(.white)
+                .font(.scaled(size: 34, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundStyle(Color.white)
                 .frame(minWidth: 70)
             Image(systemName: "arrow.right")
-                .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
             Image(systemName: "gearshape.2.fill")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.cyan)
+                .font(.scaled(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.cyan)
             Image(systemName: "arrow.right")
-                .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
             Text(stage == .predicting ? (typed.isEmpty ? "?" : typed) : "?")
-                .font(.system(size: 34, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(PhonePlayDesign.cyan)
+                .font(.scaled(size: 34, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundStyle(PhonePlayDesign.cyan)
                 .frame(minWidth: 70)
         }
         .padding(16)
@@ -489,18 +489,18 @@ private struct ProbePlayView: View {
             ForEach(Array(samples.enumerated()), id: \.offset) { pair in
                 HStack(spacing: 10) {
                     Text("\(pair.offset + 1)")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .frame(width: 18)
                     Text("\(pair.element.input)")
-                        .font(.system(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.white)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                     Text("\(pair.element.output)")
-                        .font(.system(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(PhonePlayDesign.cyan)
+                        .font(.scaled(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PhonePlayDesign.cyan)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 12)
@@ -664,11 +664,11 @@ private struct DriftPlayView: View {
         VStack(spacing: 18) {
             VStack(spacing: 4) {
                 Text("Sorted \(run.trials)")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 22, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Color.white)
                 Text(message)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             .padding(.top, 6)
 
@@ -683,8 +683,8 @@ private struct DriftPlayView: View {
 
             VStack(spacing: 10) {
                 Text("This card goes on...")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                 DriftCardView(card: run.card, size: 34)
                     .id(run.trials)
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
@@ -703,8 +703,8 @@ private struct DriftPlayView: View {
             VStack(spacing: 8) {
                 DriftCardView(card: reference, size: 15)
                 Text("Pile \(pile + 1)")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)

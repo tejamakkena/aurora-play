@@ -164,8 +164,8 @@ struct PhonePlayHomeView: View {
                     }
 
                     Text("Phone games work offline. No TV or Wi-Fi needed.")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
@@ -308,15 +308,15 @@ private struct PhonePlayGameCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top) {
                     Image(systemName: info.symbol)
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 34, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
                         .phonePlayIdle(dy: 3, degrees: 4, duration: 1.4 + Double(index) * 0.15)
                     Spacer(minLength: 4)
                     if let text = badge {
                         Text(text)
-                            .font(.system(size: 11, weight: .heavy, design: .rounded))
-                            .foregroundColor(.black)
+                            .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.black)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .padding(.horizontal, 8)
@@ -326,19 +326,19 @@ private struct PhonePlayGameCard: View {
                 }
                 Spacer(minLength: 0)
                 Text(info.title)
-                    .font(.system(size: wide ? 26 : 23, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: wide ? 26 : 23, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(info.blurb)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(info.minutes.isEmpty ? info.players : "\(info.players)  \u{00B7}  \(info.minutes)")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.65))
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.65))
             }
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: wide ? 150 : 180, alignment: .topLeading)

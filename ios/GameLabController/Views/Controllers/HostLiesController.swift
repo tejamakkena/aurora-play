@@ -55,8 +55,8 @@ struct HostLiesControllerView: View {
                     VStack(spacing: 12) {
                         list(selectable: false)
                         Text("Ask \(subject) questions out loud. Voting opens soon.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.horizontal, 20)
@@ -65,8 +65,8 @@ struct HostLiesControllerView: View {
                 if canVote {
                     VStack(spacing: 12) {
                         Text("Tap the lie")
-                            .font(.system(size: 18, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .padding(.top, 10)
                         list(selectable: true)
                     }
@@ -87,8 +87,8 @@ struct HostLiesControllerView: View {
         ScrollView {
             VStack(spacing: 12) {
                 Text("Write three things about yourself. Two true, one lie. Tap Lie on the fake one.")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
                     .padding(.top, 10)
                 ForEach(0..<3, id: \.self) { i in
@@ -99,8 +99,8 @@ struct HostLiesControllerView: View {
                             lie = i
                         } label: {
                             Text(lie == i ? "This is my lie" : "Mark as lie")
-                                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
                                 .background(Capsule().fill(lie == i ? PhonePlayDesign.red

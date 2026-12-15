@@ -50,15 +50,15 @@ private struct SpySetupView: View {
                 VStack(spacing: 22) {
                     VStack(spacing: 10) {
                         Image(systemName: "binoculars.fill")
-                            .font(.system(size: 54, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(SpyStyle.colors))
                             .symbolEffect(.pulse)
                         Text("Who is the Spy?")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Everyone sees the same place except one player, the spy. Ask each other questions to find them. The spy wins by blending in or guessing the place.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 6)
@@ -111,8 +111,8 @@ private struct SpyChoiceChip: View {
             action()
         } label: {
             Text(title)
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(selected ? .white : PhonePlayDesign.text2)
+                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(selected ? Color.white : PhonePlayDesign.text2)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(
@@ -162,35 +162,35 @@ private struct SpySecretCard: View {
         VStack(spacing: 14) {
             if isSpy {
                 Image(systemName: "eye.slash.fill")
-                    .font(.system(size: 54, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.red)
+                    .font(.scaled(size: 54, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.red)
                 Text("You are the")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                 Text("SPY")
-                    .font(.system(size: 64, weight: .black, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.red)
+                    .font(.scaled(size: 64, weight: .black, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.red)
                 Text("Blend in and work out the location")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             } else {
                 Image(systemName: "mappin.and.ellipse")
-                    .font(.system(size: 50, weight: .bold, design: .rounded))
-                    .foregroundColor(SpyStyle.accent2)
+                    .font(.scaled(size: 50, weight: .bold, design: .rounded))
+                    .foregroundStyle(SpyStyle.accent2)
                 Text("LOCATION")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
                     .tracking(3)
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .foregroundStyle(PhonePlayDesign.text3)
                 Text(location)
-                    .font(.system(size: 42, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 42, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                 Text("Find the spy without giving the place away")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
         }
@@ -221,14 +221,14 @@ private struct SpyDiscussView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     Text("Ask questions")
-                        .font(.system(size: 30, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 30, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .padding(.top, 6)
 
                     if game.names.indices.contains(game.firstAsker) {
                         Text("\(game.names[game.firstAsker]) asks first")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(SpyStyle.accent2)
+                            .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(SpyStyle.accent2)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                             .background(Capsule().fill(SpyStyle.accent2.opacity(0.14)))
@@ -244,13 +244,13 @@ private struct SpyDiscussView: View {
                             .animation(.linear(duration: 1), value: game.secondsLeft)
                         VStack(spacing: 4) {
                             Text(PhonePlayTime.clock(game.secondsLeft))
-                                .font(.system(size: 60, weight: .black, design: .rounded).monospacedDigit())
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 60, weight: .black, design: .rounded).monospacedDigit())
+                                .foregroundStyle(Color.white)
                                 .contentTransition(.numericText(countsDown: true))
                                 .animation(.easeOut(duration: 0.25), value: game.secondsLeft)
                             Text(game.paused ? "Paused" : "left to talk")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text2)
+                                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text2)
                         }
                     }
                     .frame(width: 240, height: 240)
@@ -317,8 +317,8 @@ private struct SpyLocationsSheet: View {
             ScrollView {
                 VStack(spacing: 14) {
                     Text(title)
-                        .font(.system(size: 22, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 22, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .padding(.top, 20)
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(SpyLocations.all, id: \.self) { place in
@@ -326,8 +326,8 @@ private struct SpyLocationsSheet: View {
                                 onPick?(place)
                             } label: {
                                 Text(place)
-                                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
@@ -361,11 +361,11 @@ private struct SpyVoteView: View {
                 VStack(spacing: 20) {
                     VStack(spacing: 6) {
                         Text("Who is the spy?")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Agree as a group, then tap your suspect.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                     }
                     .padding(.top, 6)
 
@@ -407,13 +407,13 @@ private struct SpySuspectButton: View {
         } label: {
             VStack(spacing: 8) {
                 Text(String(name.prefix(1)).uppercased())
-                    .font(.system(size: 24, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 24, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .frame(width: 52, height: 52)
                     .background(Circle().fill(selected ? PhonePlayDesign.red : PhonePlayDesign.surface2))
                 Text(name)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
@@ -448,20 +448,20 @@ private struct SpyResultView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     Text(headline)
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .foregroundColor(headlineColor)
+                        .font(.scaled(size: 34, weight: .black, design: .rounded))
+                        .foregroundStyle(headlineColor)
                         .multilineTextAlignment(.center)
                         .padding(.top, 6)
 
                     if let guess = game.guess {
                         Text(guessLine(guess))
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     } else if !game.spyCaught {
                         Text("You accused \(game.accusedName), who knew the place.")
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
 
@@ -470,18 +470,18 @@ private struct SpyResultView: View {
 
                     if game.spyCaught && game.guess == nil {
                         Text("Last chance: \(game.spyName), name the location to steal the win.")
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.yellow)
+                            .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.yellow)
                             .multilineTextAlignment(.center)
                     }
 
                     if showPlace {
                         HStack(spacing: 10) {
                             Image(systemName: "mappin.and.ellipse")
-                                .foregroundColor(SpyStyle.accent2)
+                                .foregroundStyle(SpyStyle.accent2)
                             Text("The location was \(game.location)")
-                                .font(.system(size: 19, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 19, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.white)
                         }
                         .padding(.horizontal, 18)
                         .padding(.vertical, 14)
@@ -543,8 +543,8 @@ private struct SpyResultView: View {
             .fill(PhonePlayDesign.gradient(SpyStyle.colors))
             .overlay(
                 Image(systemName: "questionmark")
-                    .font(.system(size: 80, weight: .black, design: .rounded))
-                    .foregroundColor(.white.opacity(0.9))
+                    .font(.scaled(size: 80, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.9))
             )
     }
 
@@ -558,17 +558,17 @@ private struct SpyResultView: View {
             .overlay(
                 VStack(spacing: 8) {
                     Text("THE SPY WAS")
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                         .tracking(3)
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .foregroundStyle(PhonePlayDesign.text3)
                     Text(game.spyName)
-                        .font(.system(size: 46, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 46, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Image(systemName: "eye.slash.fill")
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.red)
+                        .font(.scaled(size: 30, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.red)
                 }
                 .padding(20)
             )

@@ -82,8 +82,8 @@ struct NightPartyForm: View {
                 TextField(label, text: $settings.honoree)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
                         .fill(Color.white.opacity(0.08)))
@@ -92,8 +92,8 @@ struct NightPartyForm: View {
                 TextField("Say it as (optional), e.g. Ven-kut", text: $settings.honoreeSaid)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
                         .fill(Color.white.opacity(0.06)))
@@ -102,7 +102,7 @@ struct NightPartyForm: View {
                     chips(NightPartySettings.accents, selected: settings.accent) { settings.accent = $0 }
                     Text("Automatic says common Indian names, like Venkat or Teja, the Indian way. The TV also does a cheer on request.")
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.55))
                 }
             }
             section("HOST STYLE") {
@@ -119,7 +119,7 @@ struct NightPartyForm: View {
                     HStack(spacing: 8) {
                         Text("Rounds")
                             .font(.system(.caption, design: .rounded))
-                            .foregroundColor(.white.opacity(0.55))
+                            .foregroundStyle(Color.white.opacity(0.55))
                         ForEach(NightPartySettings.roundChoices, id: \.self) { rounds in
                             OneStopChip(title: "\(rounds)", selected: settings.nhieRounds == rounds,
                                         tint: PhonePlayDesign.orange) {
@@ -135,9 +135,9 @@ struct NightPartyForm: View {
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundStyle(Color.white.opacity(0.5))
             content()
         }
     }
@@ -165,12 +165,12 @@ struct NightBeginPartyRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(party.title)
-                .font(.system(size: 20, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
             if isHost {
                 Text("The TV is showing the welcome screen. Begin when the guests are in.")
                     .font(.system(.caption, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                 OneStopPrimaryButton(title: "Begin the party", systemImage: "party.popper.fill",
                                      colors: OneStopTheme.nightGradient, enabled: true) {
                     OneStopEvents.beginParty(roomCode: room.code)
@@ -178,7 +178,7 @@ struct NightBeginPartyRow: View {
             } else {
                 Text("Waiting for the host to begin the party")
                     .font(.system(.caption, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
             }
         }
     }
