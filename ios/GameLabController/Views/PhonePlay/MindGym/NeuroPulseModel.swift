@@ -664,6 +664,9 @@ struct NeuroLeaderRow: Equatable, Identifiable {
     let correct: Int
     let streak: Int
     let rank: Int
+    /// The server marks the asking phone's own row; device ids are no
+    /// longer on the public board (games/neuropulse.py leaderboard).
+    let me: Bool
 
     var id: String { device.isEmpty ? "\(rank)-\(name)" : device }
 
@@ -674,9 +677,10 @@ struct NeuroLeaderRow: Equatable, Identifiable {
         correct = NeuroJSON.int(json["correct"])
         streak = NeuroJSON.int(json["streak"])
         rank = NeuroJSON.int(json["rank"])
+        me = (json["me"] as? Bool) ?? false
     }
 
-    var isMe: Bool { device == AppConstants.deviceID }
+    var isMe: Bool { me || (!device.isEmpty && device == AppConstants.deviceID) }
 }
 
 // MARK: - Scoring, mirrored from the server

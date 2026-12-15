@@ -16,7 +16,8 @@ def isolated_content_service(tmp_path, monkeypatch):
     for var, name in (("PROFILES_PATH", "profiles.json"),
                       ("DAILY_SCORES_PATH", "daily_scores.json"),
                       ("DECKS_CACHE_PATH", "decks_cache.json"),
-                      ("NEURO_PATH", "neuropulse.json")):
+                      ("NEURO_PATH", "neuropulse.json"),
+                      ("GC_OWNERS_PATH", "gc_owners.json")):
         monkeypatch.setenv(var, str(tmp_path / name))
     content_service.reset_for_tests()
     yield

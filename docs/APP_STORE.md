@@ -53,6 +53,7 @@ Connect, open the version page, pick that build and submit it.
 | Item | Where |
 | --- | --- |
 | Set `SUPPORT_EMAIL` on Render (a dedicated address, not a personal one) | Render, Environment |
+| Set `SECRET_KEY` on Render to a long random value, so Game Center sign-ins survive a restart | Render, Environment |
 | Redeploy Render so `/privacy` and `/support` exist | Render |
 | Check both URLs open in a browser | `https://gamelab2.onrender.com/privacy` and `/support` |
 | Fill in App Information, pricing, privacy answers, age rating | Sections 3 to 6 below |

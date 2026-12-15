@@ -75,6 +75,7 @@ enum NeuroAPI {
         request.httpMethod = "POST"
         request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        await ServerAuth.sign(&request)
         request.httpBody = payload
         guard let reply = await send(request) else { return nil }
         return NeuroSummary(json: reply)
@@ -107,6 +108,7 @@ enum NeuroAPI {
         request.httpMethod = "POST"
         request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        await ServerAuth.sign(&request)
         request.httpBody = payload
         guard let reply = await send(request) else { return nil }
         return NeuroArcadeOutcome(json: reply)

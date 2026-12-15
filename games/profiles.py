@@ -186,6 +186,10 @@ def profile_get(device):
 def profile_put(device):
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device id"}), 400
+    from games import gc_auth
+    _player, refused = gc_auth.require_player(device)
+    if refused:
+        return refused
     body = request.get_json(force=True, silent=True) or {}
     return jsonify({"success": True, "profile": update(device, body)})
 

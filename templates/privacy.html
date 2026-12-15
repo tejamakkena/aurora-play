@@ -32,9 +32,11 @@ the app and its server handle.</p>
   <li><strong>A random device ID.</strong> The app makes it on first launch. It is not your
       advertising ID and cannot be linked to you outside this app. It lets the app
       remember your profile and rejoin your seat after a dropped connection.</li>
-  <li><strong>Game Center.</strong> If you are signed in, the app sends a short one-way hash
-      of your Game Center player ID so a TV can recognise you between games. Apple's own
-      ID is never sent to us.</li>
+  <li><strong>Game Center.</strong> If you are signed in, the app sends your Game Center player
+      ID with a signature Apple makes for it, so the server can check that scores really
+      come from you. The server checks the signature and keeps only a short one-way hash
+      of the ID, which also lets a TV recognise you between games. Apple's own ID is not
+      stored. Scores are only saved for signed-in players.</li>
   <li><strong>Your results.</strong> Games played, wins, scores, daily challenge scores, and
       the device IDs of people you played with (for friends boards).</li>
   <li><strong>Things you type to create content.</strong> A quiz topic or a party name, for

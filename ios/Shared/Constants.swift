@@ -85,6 +85,25 @@ enum AppConstants {
     }
 }
 
+// MARK: - Signing saves in as the Game Center player
+
+/// Adds the server's Game Center sign-in token to a save (games/gc_auth.py).
+/// Scores and profiles are only kept for a signed-in Game Center player, so
+/// nobody can post a made-up score. The iPhone app sets `tokenProvider` at
+/// launch (GameCenterManager); without a sign-in there is no token, and the
+/// server refuses the save.
+enum ServerAuth {
+    static var tokenProvider: (() async -> String?)?
+
+    /// Adds the header; false when the player is not signed in.
+    @discardableResult
+    static func sign(_ request: inout URLRequest) async -> Bool {
+        guard let provider = tokenProvider, let token = await provider() else { return false }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        return true
+    }
+}
+
 // MARK: - Color(hex:) convenience
 
 extension Color {

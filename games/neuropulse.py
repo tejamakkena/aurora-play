@@ -969,6 +969,7 @@ def profile(device: str) -> dict:
 
 def record_session(device: str, answers: list, date: str | None = None,
                    name: str = "", seconds: int = 0, mood: int = 0,
+                   player: str | None = None,
                    zen_seconds: int = 0) -> dict:
     """Rate a finished session and return the new standing.
 
@@ -982,6 +983,8 @@ def record_session(device: str, answers: list, date: str | None = None,
     with _lock:
         data = _load()
         entry = _entry(data, device)
+        if player:
+            entry["gc"] = player          # a verified Game Center player (gc_auth)
         if name:
             entry["name"] = str(name)[:24]
         already = date in entry.get("days", {})
@@ -1157,8 +1160,8 @@ def leaderboard(date: str | None = None, device: str = "") -> dict:
         rows = []
         for key, entry in data["devices"].items():
             day = (entry.get("days") or {}).get(date)
-            if not isinstance(day, dict):
-                continue
+            if not isinstance(day, dict) or not entry.get("gc"):
+                continue                  # only signed-in players are ranked
             rows.append({
                 "device": key,
                 "name": entry.get("name") or "Player",
@@ -1181,7 +1184,16 @@ def leaderboard(date: str | None = None, device: str = "") -> dict:
             allowed = set()
         allowed.add(device)
         friends = [r for r in rows if r["device"] in allowed]
-    return {"date": date, "everyone": everyone, "friends": friends}
+
+    def public(row: dict) -> dict:
+        # Device ids stay off the public board: they are what a phone saves
+        # under. "me" marks the asking phone's own row instead.
+        out = {k: v for k, v in row.items() if k != "device"}
+        out["me"] = bool(device) and row["device"] == device
+        return out
+
+    return {"date": date, "everyone": [public(r) for r in everyone],
+            "friends": [public(r) for r in friends]}
 
 
 # ---------------------------------------------------------------------------
@@ -1235,6 +1247,10 @@ def neuro_result():
     device = str(body.get("device") or "").strip()
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device"}), 400
+    from games import gc_auth
+    _player, refused = gc_auth.require_player(device)
+    if refused:
+        return refused
     answers = body.get("answers")
     if not isinstance(answers, list) or len(answers) > 40:
         return jsonify({"success": False, "error": "bad answers"}), 400
@@ -1245,6 +1261,7 @@ def neuro_result():
         seconds=int(body.get("seconds") or 0),
         mood=int(body.get("mood") or 0),
         zen_seconds=int(body.get("zenSeconds") or 0),
+        player=_player,
     )
     out["success"] = True
     return jsonify(out)
@@ -1257,6 +1274,10 @@ def neuro_arcade():
     device = str(body.get("device") or "").strip()
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device"}), 400
+    from games import gc_auth
+    _player, refused = gc_auth.require_player(device)
+    if refused:
+        return refused
     try:
         try:
             level = int(body.get("level") or 1)
