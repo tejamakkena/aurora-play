@@ -205,6 +205,7 @@ struct PhonePlayIdleMotion: ViewModifier {
     var duration: Double = 1.4
 
     @State private var on: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
@@ -213,6 +214,8 @@ struct PhonePlayIdleMotion: ViewModifier {
             .scaleEffect(on ? 1 + scale : 1 - scale)
             .offset(x: on ? dx : -dx, y: on ? dy : -dy)
             .onAppear {
+                // Idle wobble is decoration; skip it when Reduce Motion is on.
+                guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: duration).repeatForever(autoreverses: true)) {
                     on = true
                 }
@@ -457,8 +460,12 @@ struct PhonePlayNamesEditor: View {
                 Image(systemName: "minus.circle.fill")
                     .font(.system(size: 22, weight: .regular, design: .rounded))
                     .foregroundColor(.white.opacity(0.35))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(.vertical, -11) // bigger tap area, same row height
+            .accessibilityLabel("Remove")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -492,8 +499,12 @@ struct PhonePlayNamesEditor: View {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: 30, weight: .regular, design: .rounded))
                     .foregroundColor(canAdd ? accent : .white.opacity(0.2))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(.vertical, -7) // bigger tap area, same row height
+            .accessibilityLabel("Add")
             .disabled(!canAdd)
         }
         .padding(.horizontal, 14)

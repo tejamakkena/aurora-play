@@ -415,7 +415,7 @@ struct TVRouletteBoardView: View {
         .background(feltBackground.ignoresSafeArea())
         .onAppear { vm.bind(roomCode: room.code) }
         .onReceive(audioTicker) { now in wheel.advanceAudio(at: now) }
-        .onChange(of: vm.state.isSpinning) { spinning in
+        .onChange(of: vm.state.isSpinning) { _, spinning in
             if spinning, let pending = vm.state.pendingResult {
                 wheel.beginSpin(result: pending,
                                 duration: vm.state.spinRemaining > 0
@@ -426,7 +426,7 @@ struct TVRouletteBoardView: View {
         // Keyed on the round counter, not on lastResult: the same number
         // coming up twice in a row is a perfectly ordinary outcome, and
         // watching the value itself would silently skip the second one.
-        .onChange(of: vm.state.round) { _ in
+        .onChange(of: vm.state.round) { _, _ in
             if let result = vm.state.lastResult { wheel.settle(result: result) }
         }
     }

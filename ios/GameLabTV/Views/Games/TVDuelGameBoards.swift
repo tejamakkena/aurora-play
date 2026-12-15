@@ -676,13 +676,13 @@ struct TVDefuseBoardView: View {
         }
         .offset(x: shakeOffset)
         .onAppear { vm.bind(roomCode: room.code) }
-        .onChange(of: vm.state.strikes) { newValue in
+        .onChange(of: vm.state.strikes) { _, newValue in
             if newValue > previousStrikes && !vm.state.finished {
                 triggerStrikeFeedback()
             }
             previousStrikes = newValue
         }
-        .onChange(of: vm.state.finished) { finished in
+        .onChange(of: vm.state.finished) { _, finished in
             guard finished else { return }
             if vm.state.won {
                 triggerFlash(color: TVTheme.green, peak: 0.5, fadeDuration: 1.4)
@@ -1268,7 +1268,7 @@ struct TVLudoBoardView: View {
             TVScoreStrip(players: vm.state.players)
         }
         .onAppear { vm.bind(roomCode: room.code) }
-        .onChange(of: tokenSignature) { _ in
+        .onChange(of: tokenSignature) { _, _ in
             animator.ingest(seats: vm.state.seats.map { ($0.seat, $0.tokens) })
         }
         .overlay {

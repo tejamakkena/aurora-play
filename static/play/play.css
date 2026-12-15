@@ -52,6 +52,14 @@ html, body {
 
 body { display: flex; justify-content: center; }
 
+/* Pinch zoom stays available for players who need it; this only stops
+   double-tap zoom from firing when someone taps a button quickly. */
+html, button, input, textarea, [role="button"] { touch-action: manipulation; }
+
+/* Keyboard and switch users can see where they are. */
+:focus-visible { outline: 3px solid var(--yellow, #ffd23f); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
 button { font: inherit; color: inherit; }
 input, textarea { font: inherit; color: inherit; }
 
@@ -657,4 +665,15 @@ input, textarea { font: inherit; color: inherit; }
   z-index: 70; display: none; padding: 9px 16px; border-radius: 999px;
   background: var(--yellow, #ffd60a); color: #000; font-size: 14px; font-weight: 800;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); pointer-events: none; white-space: nowrap;
+}
+
+/* Players who turn on Reduce Motion get still screens: no idle wobble,
+   no pulsing, no slide-ins. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -156,14 +156,14 @@ struct TVConnect4BoardView: View {
         .onAppear { vm.bind(roomCode: room.code) }
         // Timed to land when the disc itself visually reaches the bottom
         // of its fall, not the instant the server tells us about it.
-        .onChange(of: vm.justDropped?.counter) { _ in
+        .onChange(of: vm.justDropped?.counter) { _, _ in
             guard let drop = vm.justDropped else { return }
             let delay = connect4DropDuration(forRow: drop.row)
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 SoundPlayer.shared.play(.connect4Drop)
             }
         }
-        .onChange(of: vm.state.winner) { newWinner in
+        .onChange(of: vm.state.winner) { _, newWinner in
             guard newWinner != nil else { return }
             SoundPlayer.shared.play(.winFanfare)
         }
@@ -440,8 +440,8 @@ private struct Connect4DiscSlot: View {
             displayedCell = cell
             animatedToken = dropToken
         }
-        .onChange(of: cell) { _ in sync() }
-        .onChange(of: dropToken) { _ in sync() }
+        .onChange(of: cell) { _, _ in sync() }
+        .onChange(of: dropToken) { _, _ in sync() }
     }
 
     /// Reconciles the shown disc with `cell`/`dropToken`. Safe whichever of
