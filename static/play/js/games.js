@@ -27,7 +27,6 @@
     npat:              ['Name Place Animal Thing', 'a.circle.fill', 2, 20, false],
     antakshari:        ['Antakshari', 'music.note', 2, 20, false],
     most_likely_to:    ['Most Likely To', 'hand.thumbsup.fill', 3, 20, false],
-    brain_battle:      ['Brain Battle', 'brain', 2, 12, false],
     host_lies:         ['Two Truths and a Lie', 'theatermasks.fill', 3, 20, true],
     would_rather:      ['Would You Rather', 'arrow.left.arrow.right', 2, 20, false],
     never_have_i_ever: ['Never Have I Ever', 'hand.raised.fill', 2, 20, true],
@@ -53,7 +52,7 @@
     brick_breaker: 'Brick Breaker', simon_says: 'Simon Says', memory: 'Memory',
     digit_guess: 'Digit Guess', hot_grid: 'Hot Grid', stock_panic: 'Stock Panic',
     kbc: 'KBC Hot Seat', story_chain: 'Story Chain',
-    atlas: 'Atlas', emoji_movie: 'Emoji Charades'
+    atlas: 'Atlas', emoji_movie: 'Emoji Charades', brain_battle: 'Brain Battle'
   };
 
   AP.game = function (id) {

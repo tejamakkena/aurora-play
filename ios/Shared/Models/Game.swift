@@ -393,6 +393,8 @@ enum GameID: String, Codable, CaseIterable {
         .memory, .digitGuess, .hotGrid, .stockPanic,
         .kbc, .storyChain,
         .atlas, .emojiMovie,
+        // Folded into Trivia as the Brain Teasers category (Dec 2026).
+        .brainBattle,
     ]
 
     /// Games shown in the apps.

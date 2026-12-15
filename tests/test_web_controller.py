@@ -19,7 +19,7 @@ RETIRED = {
     "twenty48", "brick_breaker", "simon_says", "memory", "digit_guess",
     "hot_grid", "stock_panic", "kbc", "story_chain",
     # Hidden after the Rumpus game review; the engines stay for a quick return.
-    "atlas", "emoji_movie",
+    "atlas", "emoji_movie", "brain_battle",
 }
 
 

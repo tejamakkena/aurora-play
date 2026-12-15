@@ -36,7 +36,6 @@ from games.native_hub import scoring
 #: balanced night.
 CATALOG: dict[str, dict] = {
     "trivia":             {"minutes": 10, "kids": True,  "tags": ["quiz"]},
-    "brain_battle":       {"minutes": 12, "kids": True,  "tags": ["quiz", "brain"]},
     "most_likely_to":     {"minutes": 8,  "kids": False, "tags": ["social"]},
     "truth_or_dare":      {"minutes": 15, "kids": False, "tags": ["social"]},
     "would_rather":       {"minutes": 8,  "kids": False, "tags": ["social"]},
