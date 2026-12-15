@@ -28,6 +28,7 @@ RULES: dict[str, dict] = {
         "objective": "Win the quiz show: score big, then reach the top of the Final Climb.",
         "rules": [
             "Vote for a category door on your phone before each round.",
+            "The Brain Teasers door swaps facts for puzzles: sequences, quick maths, logic and word games.",
             "Every second question, throw a power at a rival (Freeze, Scramble or Fog) or raise a Shield.",
             "Right answers score 500 points plus up to 500 more for speed.",
             "In the Final Climb, right answers climb a rung and wrong ones slip one.",

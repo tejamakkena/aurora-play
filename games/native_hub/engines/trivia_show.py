@@ -63,6 +63,30 @@ POWER_IDS = {p["id"] for p in POWERS}
 #: with questions left. It deals a mixed set.
 MIXED_CATEGORY = "Surprise Mix"
 
+#: Brain Battle's puzzles, folded into Trivia as one more category door: the
+#: same four buttons and speed scoring, with sequences, quick maths, logic,
+#: analogies and word puzzles in place of facts (games/brain_puzzles.py).
+BRAIN_CATEGORY = "Brain Teasers"
+BRAIN_KINDS = ("sequence", "math", "logic", "calendar", "analogy", "odd_word",
+               "chain", "missing", "letters", "anagram", "clock")
+BRAIN_QUESTIONS = 12
+
+
+def brain_questions(count: int = BRAIN_QUESTIONS, rng: random.Random | None = None) -> list[tuple]:
+    """Generated puzzles as trivia questions: (category, text, choices, answer index)."""
+    from games import brain_puzzles as bp
+    rng = rng or random.Random()
+    out: list[tuple] = []
+    for i, puzzle in enumerate(bp.mix(count, 3, kinds=BRAIN_KINDS, rng=rng)):
+        puzzle_level = 2 + i // 3                 # warms up, then gets harder
+        if puzzle_level != 3:
+            puzzle = bp.make(puzzle["kind"], puzzle_level, rng)
+        options = puzzle.get("options") or []
+        if len(options) != 4 or puzzle["answer"] not in options:
+            continue
+        out.append((BRAIN_CATEGORY, puzzle["prompt"], list(options), options.index(puzzle["answer"])))
+    return out
+
 
 class TriviaEngine(NativeGameEngine):
     game_id = "trivia"
@@ -250,6 +274,8 @@ class TriviaEngine(NativeGameEngine):
         pack = getattr(self.room, "content_pack", "en") or "en"
         self._pack = pack
         pool = list(fresh_questions(self.room, pack, "trivia"))
+        if pack == "en":
+            pool += brain_questions()
         random.shuffle(pool)
         # De-duplicate by question text so nothing repeats in a session.
         seen: set[str] = set()
@@ -285,6 +311,10 @@ class TriviaEngine(NativeGameEngine):
         random.shuffle(rich)
         last = set(getattr(self, "_last_offer", []))
         rich.sort(key=lambda c: c in last)           # fresh ones first, order otherwise random
+        if BRAIN_CATEGORY in rich:
+            # The puzzle door stays on offer while it has questions left.
+            rich.remove(BRAIN_CATEGORY)
+            rich.insert(random.randrange(min(doors, len(rich) + 1)), BRAIN_CATEGORY)
         offer = rich[:doors]
         if len(offer) < doors:
             thin = [c for c, n in counts.items() if c not in offer and n > 0]
