@@ -668,6 +668,49 @@ struct GenericTapControllerView: View {
 
 // MARK: - Results views
 
+/// "Loved it" / "Skip next time": one tap after every game, so the owner
+/// learns which games land at real parties. Counts only (games/feedback.py).
+struct GameFeedbackRow: View {
+    let verdict: String?
+    let tally: FeedbackTally?
+    let onPick: (String) -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(verdict == nil ? "Play this again?" : "Thanks! Tap again to change it")
+                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .foregroundColor(PhonePlayDesign.text2)
+            HStack(spacing: 10) {
+                pill("love", title: "Loved it", symbol: "heart.fill", tint: PhonePlayDesign.pink,
+                     count: tally?.love)
+                pill("skip", title: "Skip next time", symbol: "forward.fill", tint: PhonePlayDesign.text3,
+                     count: tally?.skip)
+            }
+        }
+    }
+
+    private func pill(_ key: String, title: String, symbol: String, tint: Color, count: Int?) -> some View {
+        let picked = verdict == key
+        return Button { onPick(key) } label: {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                Text(title)
+                if let count, count > 0 { Text("\(count)").monospacedDigit().opacity(0.8) }
+            }
+            .font(.system(size: 15, weight: .heavy, design: .rounded))
+            .foregroundColor(picked ? .black : .white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                    .fill(picked ? tint : PhonePlayDesign.surface2)
+            )
+        }
+        .buttonStyle(PhonePlayPressStyle())
+        .accessibilityLabel(title)
+    }
+}
+
 struct ResultsControllerView: View {
     let room: Room
     let onLeave: () -> Void
@@ -675,6 +718,8 @@ struct ResultsControllerView: View {
 
     @EnvironmentObject private var vm: ControllerRootViewModel
     @State private var appeared = false
+    /// This phone's after-game tap, "love" or "skip", for this results screen.
+    @State private var myVerdict: String? = nil
 
     private var myID: String { vm.playerID }
     /// The game's own ranking (server-side), so a game that only knows its
@@ -799,6 +844,13 @@ struct ResultsControllerView: View {
             }
 
             Spacer(minLength: 8)
+
+            GameFeedbackRow(verdict: myVerdict, tally: room.feedback) { verdict in
+                PhonePlayHaptics.tap()
+                myVerdict = verdict
+                vm.sendFeedback(verdict)
+            }
+            .padding(.horizontal, 20).padding(.bottom, 12)
 
             // Rematch. start_game is host-or-TV-only server-side, so this
             // mirrors the lobby's host gating (see WaitingView/HostLobbyControls):

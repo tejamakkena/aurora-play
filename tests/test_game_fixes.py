@@ -329,3 +329,76 @@ class TestSealedAuction:
         e, _ = self._engine()
         e.handle_action("p0", "bid", {"amount": True})
         assert "p0" not in e.submissions
+
+
+# ---- After-game "Loved it" / "Skip next time" ---------------------------------
+
+class TestGameFeedback:
+    def _room(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("GAME_FEEDBACK_PATH", str(tmp_path / "fb.json"))
+        room = RoomRegistry().create("trivia")
+        room.add_player("p0", "P0", "s0"); room.add_player("p1", "P1", "s1")
+        room.state = RoomState.RESULTS
+        return room
+
+    def test_counts_and_change_of_mind(self, tmp_path, monkeypatch):
+        from games import feedback
+        room = self._room(tmp_path, monkeypatch)
+        assert feedback.record(room, "p0", "love")
+        assert feedback.record(room, "p1", "skip")
+        assert not feedback.record(room, "p1", "skip")      # same tap twice
+        assert feedback.record(room, "p1", "love")          # changed mind
+        assert feedback.tally(room) == {"love": 2, "skip": 0}
+        assert feedback.summary()["trivia"] == {"love": 2, "skip": 0}
+        assert room.to_json()["feedback"] == {"love": 2, "skip": 0}
+
+    def test_bad_verdict_ignored(self, tmp_path, monkeypatch):
+        from games import feedback
+        room = self._room(tmp_path, monkeypatch)
+        assert not feedback.record(room, "p0", "meh")
+        assert feedback.summary() == {}
+
+    def test_no_feedback_outside_results(self, tmp_path, monkeypatch):
+        room = self._room(tmp_path, monkeypatch)
+        room.state = RoomState.LOBBY
+        assert room.to_json()["feedback"] is None
+
+
+def test_game_feedback_socket_end_to_end(tmp_path, monkeypatch):
+    """A seated phone's tap on results reaches the room; a stranger's doesn't."""
+    from app import create_app
+    from utils.room_manager import rooms
+    from games import feedback
+    monkeypatch.setenv("GAME_FEEDBACK_PATH", str(tmp_path / "fb.json"))
+    rooms.clear()
+    app, socketio = create_app("default")
+    ns = "/native"
+    tv = socketio.test_client(app, namespace=ns)
+    tv.emit("create_room", {"gameID": "trivia", "hostName": "TV", "hostID": "tv-1"}, namespace=ns)
+    code = [e for e in tv.get_received(ns) if e["name"] == "room_updated"][-1]["args"][0]["code"]
+    phone = socketio.test_client(app, namespace=ns)
+    phone.emit("join_room", {"roomCode": code, "playerName": "Ana", "playerID": "ana-1",
+                             "isTV": False}, namespace=ns)
+    room = rooms.get(code)
+    # Before results, a tap does nothing.
+    phone.emit("game_feedback", {"roomCode": code, "playerID": "ana-1", "verdict": "love"}, namespace=ns)
+    assert room.feedback == {}
+    room.state = RoomState.RESULTS
+    phone.emit("game_feedback", {"roomCode": code, "playerID": "ana-1", "verdict": "love"}, namespace=ns)
+    assert room.feedback == {"ana-1": "love"}
+    stranger = socketio.test_client(app, namespace=ns)
+    stranger.emit("game_feedback", {"roomCode": code, "playerID": "ana-1", "verdict": "skip"}, namespace=ns)
+    assert room.feedback == {"ana-1": "love"}
+    assert feedback.summary()["trivia"]["love"] == 1
+    client = app.test_client()
+    assert client.get("/api/feedback").get_json()["games"]["trivia"]["love"] == 1
+
+
+def test_direct_mode_forwards_the_start_clock_to_the_real_game():
+    from games.native_hub.engines.tournament import Connect4Tournament
+    e, _ = make(Connect4Tournament, "connect4", players=2)
+    assert e.mode == "direct"
+    e.began_at = 123.0
+    assert e.inner.began_at == 123.0
+    e.scores = {"p0": 4}
+    assert e.inner.scores == {"p0": 4}

@@ -96,7 +96,7 @@ class TestCreateRoom:
         assert set(room) == {"code", "gameID", "players", "state", "phase",
                                "contentPack", "topic", "botsAllowed",
                                "usesContentPack", "micPlayerID", "night", "teams", "options", "tvConnected",
-                               "results", "timeEndsAt", "resume"}
+                               "results", "timeEndsAt", "resume", "feedback"}
         assert room["gameID"] == "trivia" and room["state"] == "lobby"
         assert len(room["code"]) == 6
 
@@ -159,7 +159,7 @@ class TestJoinRoom:
         # TVLobbyView builds a range from players.count to maxPlayers, which
         # traps if the server ever reports more players than the cap.
         app, socketio = server
-        code, _ = open_room(app, socketio, tv, "battleship", players=2)
+        code, _ = open_room(app, socketio, tv, "ludo", players=4)
         extra = socketio.test_client(app, namespace=NS)
         extra.emit("join_room", {"roomCode": code, "playerName": "Third",
                                  "playerID": "dev-3", "isTV": False}, namespace=NS)

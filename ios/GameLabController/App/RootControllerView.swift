@@ -602,6 +602,13 @@ final class ControllerRootViewModel: ObservableObject {
         socket.emit(.startGame, payload: ["roomCode": room.code])
     }
 
+    /// "Loved it" / "Skip next time" on the results screen (games/feedback.py).
+    func sendFeedback(_ verdict: String) {
+        guard case .results(let room) = screen else { return }
+        socket.emit(.gameFeedback, payload: ["roomCode": room.code, "playerID": playerID,
+                                             "verdict": verdict])
+    }
+
     func sendAction(action: String, data: [String: Any]) {
         guard case .playing(let room, var current) = screen else { return }
         socket.emit(.gameAction, payload: GameActionPayload(

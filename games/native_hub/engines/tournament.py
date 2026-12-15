@@ -92,6 +92,10 @@ class TournamentEngine(NativeGameEngine):
             self.inner.began_at = self.began_at
             self.inner.time_limit = self.time_limit
             self.inner.start(players)
+            # Reads and writes of the game's own fields (scores, order...) go
+            # to the real game from here on.
+            for name in ("scores", "phase", "deadline", "began_at", "time_limit"):
+                self.__dict__.pop(name, None)
             return
         self.mode = "tournament"
         ids = [p.id for p in players]
@@ -101,6 +105,15 @@ class TournamentEngine(NativeGameEngine):
         self.queue = ids[1:]
         self.total_matches = max(1, len(ids) - 1)
         self._next_challenger()
+
+    def __setattr__(self, name, value):
+        d = self.__dict__
+        inner = d.get("inner")
+        if (d.get("mode") == "direct" and inner is not None and name not in d
+                and hasattr(inner, name)):
+            setattr(inner, name, value)
+        else:
+            object.__setattr__(self, name, value)
 
     def __getattr__(self, name):
         # Direct mode: anything this wrapper doesn't define belongs to the real
@@ -255,6 +268,7 @@ class TournamentEngine(NativeGameEngine):
         state = self.inner.public_state() if self.inner is not None and self.phase != "predict" else {}
         state["players"] = self._scoreboard()
         state["tournament"] = self._tournament()
+        state["timeLeft"] = self.time_left()
         return state
 
     def private_state(self, player_id):

@@ -134,7 +134,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .wouldYouRather: return "Would You Rather"
         case .hotPotato:      return "Hot Potato"
         case .pointAt:        return "Point at Them"
-        case .daily:          return "Daily Brain"
+        case .daily:          return "Quick 5"
         case .wordOfDay:      return "Word of the Day"
         case .arcade:         return "Puzzles & Arcade"
         case .mindGym:        return "Mind Gym"

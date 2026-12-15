@@ -285,6 +285,24 @@
           p.scoreText ? h('div', { class: 'num', style: { fontSize: '18px', fontWeight: 900 } }, p.scoreText) : null);
       }));
 
+    // One tap after every game: which games land at real parties.
+    var fb = S.feedback && S.feedback.room === room.code && S.feedback.results === room.results ? S.feedback.verdict : null;
+    var tally = room.feedback || {};
+    function fbPill(key, title, icon, tint, count) {
+      var picked = fb === key;
+      return h('button', { class: 'row grow press', style: { justifyContent: 'center', gap: '6px', padding: '12px 0',
+          borderRadius: 'var(--r-button)', border: 'none', fontSize: '15px', fontWeight: 800,
+          background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff' },
+          onClick: function () { A.sendFeedback(key); } },
+        AP.icon(icon, 16), title, count > 0 ? h('span', { class: 'num', style: { opacity: 0.8 } }, String(count)) : null);
+    }
+    var feedbackRow = h('div', { class: 'col gap8', style: { padding: '0 20px 12px' } },
+      h('div', { class: 'c-text2 txt-center', style: { fontSize: '13px', fontWeight: 800 } },
+        fb ? 'Thanks! Tap again to change it' : 'Play this again?'),
+      h('div', { class: 'row', style: { gap: '10px' } },
+        fbPill('love', 'Loved it', 'heart.fill', C.pink, tally.love || 0),
+        fbPill('skip', 'Skip next time', 'forward.fill', C.text3, tally.skip || 0)));
+
     var host = AP.isHost();
     var footer;
     if (room.night && AP.nightResultsPanel) {
@@ -299,6 +317,7 @@
 
     return h('div', { class: 'screen' },
       h('div', { class: 'scroll' }, header, callout, board),
+      feedbackRow,
       footer,
       h('div', { style: { padding: '0 20px calc(28px + var(--safe-bottom))' } },
         ui.ghostButton({ title: 'Leave Room', icon: 'arrow.left.circle', onClick: A.leaveRoom })));

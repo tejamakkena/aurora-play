@@ -240,7 +240,7 @@ class TestOverSockets:
         by_id = {g["id"]: g for g in body["games"]}
         assert by_id["herd"]["fits"] is True
         assert any(o["key"] == "rounds" for o in by_id["herd"]["options"])
-        assert by_id["connect4"]["options"] == []
+        assert [o["key"] for o in by_id["connect4"]["options"]] == ["mode"]
         assert [m["id"] for m in body["pointModes"]] == ["classic", "fair", "comeback"]
 
     def test_the_default_picker_is_unchanged_in_shape(self, server):

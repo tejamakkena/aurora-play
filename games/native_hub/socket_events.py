@@ -673,6 +673,31 @@ def register_native_events(socketio):
             room.touch()
         push_room(socketio, room)
 
+    @socketio.on("game_feedback", namespace=NAMESPACE)
+    def handle_game_feedback(data):
+        """A phone taps "Loved it" or "Skip next time" on the results screen."""
+        from games import feedback
+        data = v.as_dict(data)
+        sid = request.sid
+        if _rate_limited(sid):
+            return
+        code = v.room_code(data.get("roomCode"))
+        pid = v.player_id(data.get("playerID"))
+        verdict = data.get("verdict")
+        room = rooms.get(code) if code else None
+        if room is None or pid is None or not isinstance(verdict, str):
+            return
+        with room.lock:
+            if room.state is not RoomState.RESULTS:
+                return
+            actor = room.player(pid)
+            if actor is None or actor.sid != sid:
+                return
+            if not feedback.record(room, pid, verdict):
+                return
+            room.touch()
+        push_room(socketio, room)
+
     @socketio.on("end_night", namespace=NAMESPACE)
     def handle_end_night(data):
         data = v.as_dict(data)

@@ -15,7 +15,7 @@ struct DailyRootView: View {
         ZStack {
             PhonePlayDesign.bg.ignoresSafeArea()
             VStack(spacing: 0) {
-                PhonePlayTopBar(title: "Daily Brain", backTitle: "Games", onBack: onExit)
+                PhonePlayTopBar(title: "Quick 5", backTitle: "Games", onBack: onExit)
                 Group {
                     switch game.stage {
                     case .intro:

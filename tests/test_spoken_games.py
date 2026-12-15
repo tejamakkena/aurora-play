@@ -66,14 +66,14 @@ class TestWiring:
         assert ENGINES["antakshari"] is AntakshariEngine
 
     def test_catalog_entries(self):
-        assert game_night.CATALOG["atlas"] == {
-            "minutes": 8, "kids": True, "tags": ["words", "geography"]}
+        # Atlas is hidden after the Rumpus game review: kept in code, out of the picker.
+        assert "atlas" not in game_night.CATALOG
         assert game_night.CATALOG["antakshari"] == {
             "minutes": 15, "kids": False, "tags": ["music"]}
 
-    def test_atlas_is_offered_in_kids_mode_and_antakshari_is_not(self):
+    def test_hidden_atlas_and_antakshari_are_not_offered_in_kids_mode(self):
         ids = {g["id"] for g in game_night.pick_games(4, kids=True)}
-        assert "atlas" in ids
+        assert "atlas" not in ids
         assert "antakshari" not in ids
 
     @pytest.mark.parametrize("game_id", ["atlas", "antakshari"])

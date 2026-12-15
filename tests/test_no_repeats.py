@@ -136,7 +136,7 @@ GAMES = {
     "herd": lambda e: _rounds(e, "answer", lambda x: x.prompt),
     "most_likely_to": lambda e: _rounds(e, "vote", lambda x: x.prompt),
     "bluff_it": lambda e: _rounds(e, "write", lambda x: x.prompt),
-    "sealed_auction": lambda e: _rounds(e, "bid", lambda x: x.lot[0]),
+    "sealed_auction": lambda e: [k for k in _rounds(e, "bid", lambda x: x.lot[0] if x.power is None else None) if k],
     "bollywood_charades": lambda e: _rounds(e, "act", lambda x: x.title),
     "wavelength": lambda e: _rounds(e, "clue", lambda x: tuple(x.spectrum)),
     "would_rather": lambda e: _rounds(e, "vote", lambda x: x.a + "|" + x.b),

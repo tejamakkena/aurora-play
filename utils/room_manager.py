@@ -122,6 +122,13 @@ def _resume_blob(room):
         return None
 
 
+def _feedback_json(room):
+    if room.state is not RoomState.RESULTS:
+        return None
+    votes = list(room.feedback.values())
+    return {"love": votes.count("love"), "skip": votes.count("skip")}
+
+
 def _time_ends_at(room):
     engine = room.engine
     if (engine is None or room.state is not RoomState.PLAYING or room.phase != "play"
@@ -197,6 +204,9 @@ class Room:
     #: The last finished game's ranking (broadcast.final_results): what every
     #: results screen shows, in order. Sent only while state is RESULTS.
     results: list = field(default_factory=list)
+    #: After-game taps on the results screen, {playerID: "love" | "skip"}
+    #: (games/feedback.py). Cleared each time a game finishes.
+    feedback: dict = field(default_factory=dict)
     #: The Game Night show host's lines (games/show_host.py): queued here,
     #: sent once each as a ``host_line`` event (broadcast.flush_host_lines).
     host_queue: list = field(default_factory=list)
@@ -259,6 +269,8 @@ class Room:
             "resume": _resume_blob(self),
             # Additive: the final ranking, best first, while on results.
             "results": list(self.results) if self.state is RoomState.RESULTS else None,
+            # Additive: the after-game "Loved it" / "Skip next time" count.
+            "feedback": _feedback_json(self),
         }
 
     # ---- mutations (callers hold self.lock) --------------------------------
