@@ -149,13 +149,17 @@
       var phase = pd.str(d, 'phase', 'bid');
       var myBid = typeof d.myBid === 'number' ? Math.trunc(d.myBid) : null;
       var round = pd.int(d, 'round');
+      var isPower = pd.str(d, 'power') !== '';
+      var hasDouble = pd.bool(d, 'hasDouble');
       if (round !== trackedRound) { trackedRound = round; bid = 0; }
 
       var lot = h('div', { class: 'px20', style: { paddingTop: '14px' } },
         kit.card(C.yellow, { cls: 'col center gap6 txt-center', style: { padding: '20px' } },
-          kit.label('On the block'),
+          kit.label(isPower ? 'Power lot' : 'On the block'),
           h('div', { style: { fontSize: '24px', fontWeight: 800, lineHeight: 1.2 } }, lotName),
-          h('div', { style: { fontSize: '15px', fontWeight: 700, color: C.yellow } }, 'worth ' + (lotValue * 10) + ' points')));
+          h('div', { style: { fontSize: '15px', fontWeight: 700, color: C.yellow } }, 'worth ' + (lotValue * 10) + ' points'),
+          (hasDouble && !isPower) ? h('div', { style: { fontSize: '13px', fontWeight: 600, color: C.orange } },
+            'Your Double Down is ready: win this and it scores double') : null));
 
       var content;
       if (phase !== 'bid') {

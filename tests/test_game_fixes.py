@@ -273,3 +273,59 @@ class TestScanFixes:
         roster[0].disconnected_at = time.time() - 60
         e.tick(0.1)
         assert e.is_over()
+
+
+# ---- Sealed Auction: power lots and a lowest-first reveal --------------------
+
+class TestSealedAuction:
+    def _engine(self):
+        from games.native_hub.engines.midgroup import SealedAuctionEngine
+        return make(SealedAuctionEngine, "sealed_auction", players=3)
+
+    def _bid(self, e, amounts):
+        for i, amt in enumerate(amounts):
+            e.handle_action(f"p{i}", "bid", {"amount": amt})
+        expire(e)
+
+    def test_bids_revealed_lowest_first(self):
+        e, _ = self._engine()
+        self._bid(e, [30, 10, 20])
+        r = e.public_state()["result"]
+        assert [b["amount"] for b in r["bids"]] == [10, 20, 30]
+        assert r["order"] == "ascending"
+        assert r["winnerID"] == "p0"
+
+    def test_every_third_lot_is_a_power_lot(self):
+        e, _ = self._engine()
+        powers = []
+        for _ in range(6):
+            powers.append(e.power)
+            self._bid(e, [1, 0, 0])
+            expire(e)  # reveal -> next bid
+        assert powers[2] is not None and powers[5] is not None
+        assert powers[0] is None and powers[1] is None
+
+    def test_steal_takes_from_richest_rival(self):
+        e, _ = self._engine()
+        e.power = "steal"; e.lot = ("Pickpocket", 2)
+        e.budgets = {"p0": 50, "p1": 90, "p2": 40}
+        self._bid(e, [10, 0, 0])
+        assert e.budgets == {"p0": 55, "p1": 75, "p2": 40}
+        assert "steals 15" in e.last_result["effect"]
+
+    def test_double_down_doubles_next_normal_lot(self):
+        e, _ = self._engine()
+        e.power = "double"; e.lot = ("Double Down", 2)
+        self._bid(e, [5, 0, 0])
+        assert "p0" in e.doubled
+        expire(e)
+        e.power = None; e.lot = ("A pet dragon", 9)
+        before = e.room.player("p0").score
+        self._bid(e, [5, 0, 0])
+        assert e.room.player("p0").score - before == 180
+        assert e.last_result["doubled"] is True and "p0" not in e.doubled
+
+    def test_bool_bid_ignored(self):
+        e, _ = self._engine()
+        e.handle_action("p0", "bid", {"amount": True})
+        assert "p0" not in e.submissions
