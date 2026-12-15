@@ -73,6 +73,8 @@ class MafiaEngine(NativeGameEngine):
             return
         role = self.roles.get(player_id)
         target = data.get("targetID")
+        if not isinstance(target, str):
+            target = None
 
         if self.phase == "night":
             if action == "eliminate" and role == "mafia" and target in self.alive and self.alive[target]:
@@ -278,6 +280,8 @@ class RajaMantriEngine(NativeGameEngine):
         if player_id != self.sipahi_id:
             return
         target = data.get("targetID")
+        if not isinstance(target, str):
+            target = None
         if target not in self.roles or target == player_id:
             return
         self._resolve_accusation(target)

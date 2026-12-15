@@ -337,11 +337,20 @@
           h('div', { class: 'txt-center c-text2', style: { fontWeight: 800 } }, 'or'),
           side('b', b, [C.orange, C.red]),
           my ? h('div', { class: 'txt-center c-text2', style: { fontWeight: 600 } }, 'Locked in. Waiting for everyone...') : null);
+      } else if (phase === 'defend' && pd.bool(d, 'amDefender')) {
+        content = AP.waiting('def', 'mic.fill', 'Defend your pick out loud!',
+          'You picked ' + (pd.str(d, 'defendSide') === 'a' ? a : b) + '. Win them over.');
+      } else if (phase === 'defend' && pd.bool(d, 'canConvince')) {
+        var done = pd.bool(d, 'hasConvinced');
+        content = centered('conv',
+          h('div', { class: 'txt-center', style: { fontWeight: 900, fontSize: '20px' } }, 'Did they win you over?'),
+          ui.ctlButton({ title: done ? "You're convinced" : 'Convinced me', icon: 'hand.thumbsup.fill', tint: C.orange,
+            enabled: !done, onClick: function () { AP.haptic.tap(); ctx.send('convinced', {}); } }));
       } else {
         var r = d.reveal || {};
-        content = AP.waiting('rev', 'chart.bar.fill', 'A ' + (r.aPercent || 0) + '%  |  B ' + (r.bPercent || 0) + '%', 'Look at the TV and defend your side');
+        content = AP.waiting('rev', 'chart.bar.fill', 'A ' + (r.aPercent || 0) + '%  |  B ' + (r.bPercent || 0) + '%', 'See how the room split on the TV');
       }
-      return ui.shell({ title: 'Would You Rather', subtitle: phase === 'vote' ? 'Pick a side' : 'The room has split',
+      return ui.shell({ title: 'Would You Rather', subtitle: phase === 'vote' ? 'Pick a side' : (phase === 'defend' ? 'Defend your pick' : 'The room has split'),
         secondsLeft: pd.int(d, 'secondsLeft') }, body([content]));
     };
   };

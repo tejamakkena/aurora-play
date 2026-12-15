@@ -58,7 +58,8 @@ def force_turn(engine, pid):
 
 class TestSeating:
     def test_player_bounds(self):
-        assert ENGINES["connect4"] is Connect4Engine
+        # The room-facing engine is the winner-stays-on wrapper; the board game inside is unchanged.
+        assert ENGINES["connect4"].inner_cls is Connect4Engine
         assert Connect4Engine.min_players == 2
         assert Connect4Engine.max_players == 4
 

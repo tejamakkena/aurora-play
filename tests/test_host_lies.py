@@ -37,7 +37,9 @@ def to_vote(engine):
 
 
 def test_registered_and_bank_is_clean():
-    assert ENGINES["host_lies"] is HostLiesEngine
+    # Retired from the registry: Two Truths and a Lie now plays under this id.
+    assert HostLiesEngine.game_id == "host_lies"
+    assert ENGINES["host_lies"] is not HostLiesEngine
     assert len(H.FACTS) >= 70
     assert len({f[0] for f in H.FACTS}) == len(H.FACTS)
     for true, false, why in H.FACTS:

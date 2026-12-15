@@ -231,28 +231,37 @@ struct AuctionState {
     var base = RoundBoardState()
     var lotName = ""
     var lotValue = 0
+    var power: String? = nil
     var bids: [(name: String, amount: Int)] = []
     var winnerName: String? = nil
     var tied = false
+    var effect: String? = nil
+    var doubled = false
     var budgets: [(name: String, budget: Int)] = []
 
     mutating func update(from d: [String: AnyCodable]) {
         base.updateBase(from: d)
         if let v = d["lotName"]?.value as? String { lotName = v }
         if let v = d["lotValue"]?.value as? Int { lotValue = v }
+        power = d["power"]?.value as? String
         budgets = (d["budgets"]?.value as? [Any] ?? []).compactMap {
             guard let b = $0 as? [String: Any] else { return nil }
             return (b["name"] as? String ?? "", b["budget"] as? Int ?? 0)
         }
-        if let r = d["result"]?.value as? [String: Any] {
+        if let r = d["result"]?.value as? [String: Any], !r.isEmpty {
             winnerName = r["winnerName"] as? String
             tied = r["tied"] as? Bool ?? false
-            bids = (r["bids"] as? [Any] ?? []).compactMap {
+            effect = r["effect"] as? String
+            doubled = r["doubled"] as? Bool ?? false
+            var list: [(name: String, amount: Int)] = (r["bids"] as? [Any] ?? []).compactMap {
                 guard let b = $0 as? [String: Any] else { return nil }
                 return (b["name"] as? String ?? "", b["amount"] as? Int ?? 0)
             }
+            // Older servers sent highest first; the reveal always runs lowest first.
+            if (r["order"] as? String) != "ascending" { list.reverse() }
+            bids = list
         } else {
-            bids = []; winnerName = nil; tied = false
+            bids = []; winnerName = nil; tied = false; effect = nil; doubled = false
         }
     }
 }
@@ -260,6 +269,11 @@ struct AuctionState {
 struct TVSealedAuctionBoardView: View {
     let room: Room
     @StateObject private var vm = TVBoardModel(initial: AuctionState()) { $0.update(from: $1) }
+    /// How many bids the reveal has shown so far, lowest first.
+    @State private var shown = 0
+    @State private var revealTask: Task<Void, Never>? = nil
+
+    private var allShown: Bool { shown >= vm.state.bids.count }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -270,8 +284,9 @@ struct TVSealedAuctionBoardView: View {
             Spacer()
             VStack(spacing: 26) {
                 VStack(spacing: 8) {
-                    Text("LOT").font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                        .foregroundColor(.white.opacity(0.4))
+                    Text(vm.state.power == nil ? "LOT" : "POWER LOT")
+                        .font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
+                        .foregroundColor(vm.state.power == nil ? .white.opacity(0.4) : TVTheme.orange)
                     Text(vm.state.lotName).font(.system(size: 54, weight: .bold, design: .rounded))
                         .foregroundColor(.white).multilineTextAlignment(.center)
                     Text("worth \(vm.state.lotValue * 10) points")
@@ -283,30 +298,60 @@ struct TVSealedAuctionBoardView: View {
                         .font(.system(.title2, design: .rounded)).foregroundColor(.white.opacity(0.45))
                 } else {
                     VStack(spacing: 10) {
-                        ForEach(Array(vm.state.bids.enumerated()), id: \.offset) { i, b in
+                        ForEach(Array(vm.state.bids.prefix(shown).enumerated()), id: \.offset) { i, b in
+                            let isTop = allShown && i == vm.state.bids.count - 1 && !vm.state.tied
                             HStack {
                                 Text(b.name).font(.system(.title3, design: .rounded)).foregroundColor(.white)
                                 Spacer()
                                 Text("\(b.amount)").font(.system(.title2, design: .rounded, weight: .bold))
-                                    .foregroundColor(i == 0 && !vm.state.tied ? TVTheme.green : .white.opacity(0.5))
+                                    .foregroundColor(isTop ? TVTheme.green : .white.opacity(0.6))
                             }
                             .padding(.horizontal, 28).padding(.vertical, 12)
                             .background(RoundedRectangle(cornerRadius: 10)
-                                .fill(i == 0 && !vm.state.tied ? TVTheme.green.opacity(0.15)
-                                                               : .white.opacity(0.05)))
+                                .fill(isTop ? TVTheme.green.opacity(0.15) : .white.opacity(0.05)))
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
-                        if vm.state.tied {
-                            Text("Tied — nobody wins the lot")
-                                .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.orange)
+                        if allShown {
+                            if vm.state.tied {
+                                Text("Tied, so nobody wins the lot")
+                                    .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.orange)
+                            } else if let w = vm.state.winnerName {
+                                Text(vm.state.doubled ? "\(w) wins, and it scores double!" : "\(w) wins the lot!")
+                                    .font(.system(.title2, design: .rounded, weight: .heavy)).foregroundColor(TVTheme.green)
+                            }
+                            if let effect = vm.state.effect {
+                                Text(effect)
+                                    .font(.system(.title3, design: .rounded, weight: .semibold)).foregroundColor(TVTheme.orange)
+                            }
+                        } else {
+                            Text("next bid…")
+                                .font(.system(.title3, design: .rounded)).foregroundColor(.white.opacity(0.35))
                         }
                     }
                     .padding(.horizontal, 260)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: shown)
                 }
             }
             Spacer()
             TVScoreStrip(players: vm.state.base.players, highlight: vm.state.base.submitted)
         }
         .onAppear { vm.bind(roomCode: room.code) }
+        .onChange(of: vm.state.bids.count) { _, count in startReveal(count) }
+        .onDisappear { revealTask?.cancel() }
+    }
+
+    /// One bid every second, lowest first, so the room hears the winner last.
+    private func startReveal(_ count: Int) {
+        revealTask?.cancel()
+        shown = 0
+        guard count > 0 else { return }
+        revealTask = Task { @MainActor in
+            for i in 1...count {
+                try? await Task.sleep(nanoseconds: i == count ? 1_500_000_000 : 900_000_000)
+                if Task.isCancelled { return }
+                shown = i
+            }
+        }
     }
 }
 

@@ -24,6 +24,7 @@ enum ClientEvent: String {
     case nextGame       = "next_game"
     case endNight       = "end_night"
     case cheer          = "cheer"
+    case gameFeedback   = "game_feedback"    // phone, on results: "love" or "skip"
     case restoreSeen    = "restore_seen"     // TV -> server: questions this family has already seen
     case restoreRoom    = "restore_room"     // TV -> server: bring my room back after a restart            // the TV cheers for the guest of honour
     case beginParty     = "begin_party"     // host (or TV): lift the Game Night welcome screen

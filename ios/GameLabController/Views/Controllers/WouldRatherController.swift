@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Controller for the TV game Would You Rather: tap A or B.
+/// Controller for the TV game Would You Rather: tap A or B. When the room
+/// splits unevenly, the smaller side defends its pick out loud and everyone
+/// else can tap "Convinced me".
 /// Server side: games/native_hub/engines/would_rather.py.
 struct WouldRatherControllerView: View {
     let privateData: [String: Any]
@@ -11,10 +13,15 @@ struct WouldRatherControllerView: View {
     private var b: String { privateData.str("b") }
     private var myVote: String { privateData.str("myVote") }
     private var seconds: Int { privateData.int("secondsLeft") }
+    private var amDefender: Bool { privateData.bool("amDefender") }
+    private var canConvince: Bool { privateData.bool("canConvince") }
+    private var hasConvinced: Bool { privateData.bool("hasConvinced") }
+    private var defendSide: String { privateData.str("defendSide") }
 
     var body: some View {
         ControllerShell(title: "Would You Rather",
-                        subtitle: phase == "vote" ? "Pick a side" : "The room has split",
+                        subtitle: phase == "vote" ? "Pick a side"
+                            : (phase == "defend" ? "Defend your pick" : "The room has split"),
                         secondsLeft: seconds) {
             if phase == "vote" {
                 VStack(spacing: 14) {
@@ -36,9 +43,36 @@ struct WouldRatherControllerView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
+            } else if phase == "defend" && amDefender {
+                WaitingState(systemIcon: "megaphone.fill", text: "Defend your pick out loud!",
+                             detail: "You picked \(defendSide == "a" ? a : b). Win them over.")
+            } else if phase == "defend" && canConvince {
+                VStack(spacing: 16) {
+                    Text("Did they win you over?")
+                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundColor(.white)
+                        .padding(.top, 24)
+                    Button {
+                        PhonePlayHaptics.tap()
+                        onAction("convinced", [:])
+                    } label: {
+                        Text(hasConvinced ? "You're convinced" : "Convinced me")
+                            .font(.system(size: 22, weight: .heavy, design: .rounded))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, minHeight: 90)
+                            .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
+                                .fill(PhonePlayDesign.gradient([PhonePlayDesign.orange, PhonePlayDesign.red])))
+                            .opacity(hasConvinced ? 0.5 : 1)
+                    }
+                    .buttonStyle(PhonePlayPressStyle())
+                    .disabled(hasConvinced)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
             } else {
                 WaitingState(systemIcon: "tv", text: "Look at the TV",
-                             detail: "Defend your side")
+                             detail: "See how the room split")
             }
         }
     }

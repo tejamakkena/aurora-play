@@ -1056,6 +1056,13 @@ class TeenPattiEngine(TurnBasedEngine):
             self.next_turn()
 
     def on_player_leave(self, player_id):
+        # A phone that only dropped (screen lock, Wi-Fi blip) is still in the
+        # room and keeps its hand; the turn clock deals with it if it stays
+        # away. Only a player who has really left the room folds. Folding on
+        # every disconnect ended a two-player game the moment a screen locked.
+        if self.room.player(player_id) is not None:
+            super().on_player_leave(player_id)
+            return
         if player_id in self.order and player_id not in self.folded and not self._finished:
             self.folded.add(player_id)
             if len(self._live()) == 1:

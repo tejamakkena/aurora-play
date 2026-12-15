@@ -210,6 +210,7 @@ def finish_game(socketio, room, forfeit: bool = False) -> None:
                 logger.exception("engine stop failed room=%s", room.code)
         results = final_results(room, results, forfeit=forfeit)
         room.results = results
+        room.feedback = {}
         room.state = RoomState.RESULTS
         room.generation += 1          # stop the pump
         room.touch()

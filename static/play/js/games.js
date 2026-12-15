@@ -17,20 +17,18 @@
     heist:             ['Heist', 'banknote.fill', 3, 6, true],
     mind_meld:         ['Mind Meld', 'sparkles', 3, 8, false],
     speed_sculptor:    ['Speed Sculptor', 'paintpalette.fill', 3, 8, true],
-    connect4:          ['Four in a Row', 'square.grid.3x3.fill', 2, 4, false],
+    connect4:          ['Four in a Row', 'square.grid.3x3.fill', 2, 12, false],
     snake_ladder:      ['Snake & Ladder', 'arrow.up.right', 2, 6, false],
     roulette:          ['Roulette', 'record.circle.fill', 1, 8, false],
     raja_mantri:       ['Raja Mantri', 'crown.fill', 4, 4, true],
     bluff_it:          ['Bluff It', 'eye.slash.fill', 3, 16, true],
     last_tap:          ['Last Tap Standing', 'bolt.fill', 2, 20, false],
     herd:              ['Herd', 'person.3.fill', 3, 20, false],
-    emoji_movie:       ['Emoji Charades', 'clapperboard.fill', 3, 16, true],
     npat:              ['Name Place Animal Thing', 'a.circle.fill', 2, 20, false],
     antakshari:        ['Antakshari', 'music.note', 2, 20, false],
-    atlas:             ['Atlas', 'globe', 2, 12, false],
     most_likely_to:    ['Most Likely To', 'hand.thumbsup.fill', 3, 20, false],
     brain_battle:      ['Brain Battle', 'brain', 2, 12, false],
-    host_lies:         ['The Host Is Lying', 'mic.fill', 2, 20, false],
+    host_lies:         ['Two Truths and a Lie', 'theatermasks.fill', 3, 20, true],
     would_rather:      ['Would You Rather', 'arrow.left.arrow.right', 2, 20, false],
     never_have_i_ever: ['Never Have I Ever', 'hand.raised.fill', 2, 20, true],
     guess_the_song:    ['Guess the Song', 'music.mic', 2, 20, true],
@@ -41,7 +39,7 @@
     wavelength:        ['Spectrum', 'antenna.radiowaves.left.and.right', 3, 10, true],
     bollywood_charades:['Dumb Charades', 'figure.dance', 3, 16, true],
     defuse:            ['Defuse', 'timer.fill', 2, 6, true],
-    battleship:        ['Sea Battle', 'sailboat.fill', 2, 2, true],
+    battleship:        ['Sea Battle', 'sailboat.fill', 2, 12, true],
     heist_escape:      ['Heist Escape', 'door.left.hand.open', 2, 4, true],
     ludo:              ['Ludo', 'dice.fill', 2, 4, false],
     teen_patti:        ['Teen Patti', 'rectangle.stack.fill', 2, 8, true],
@@ -54,7 +52,8 @@
     blast_runners: 'Blast Runners', neon_snake: 'Neon Snake', twenty48: '2048',
     brick_breaker: 'Brick Breaker', simon_says: 'Simon Says', memory: 'Memory',
     digit_guess: 'Digit Guess', hot_grid: 'Hot Grid', stock_panic: 'Stock Panic',
-    kbc: 'KBC Hot Seat', story_chain: 'Story Chain'
+    kbc: 'KBC Hot Seat', story_chain: 'Story Chain',
+    atlas: 'Atlas', emoji_movie: 'Emoji Charades'
   };
 
   AP.game = function (id) {

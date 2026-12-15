@@ -38,7 +38,10 @@ struct ControllerGameView: View {
         case .rajaMantri:    RajaMantriControllerView(privateData: privateData, onAction: onAction)
 
         // Strategy / Board
-        case .connectFour:   Connect4ControllerView(privateData: privateData, onAction: onAction)
+        case .connectFour:
+            TournamentGate(privateData: privateData, onAction: onAction) {
+                Connect4ControllerView(privateData: privateData, onAction: onAction)
+            }
         case .snakeLadder:   ShakeToRollControllerView(privateData: privateData, onAction: onAction)
 
         // Party
@@ -67,7 +70,10 @@ struct ControllerGameView: View {
 
         // Duel and co-op
         case .defuse:        DefuseControllerView(privateData: privateData, onAction: onAction)
-        case .battleship:    BattleshipControllerView(privateData: privateData, onAction: onAction)
+        case .battleship:
+            TournamentGate(privateData: privateData, onAction: onAction) {
+                BattleshipControllerView(privateData: privateData, onAction: onAction)
+            }
         case .heistEscape:   HeistEscapeControllerView(privateData: privateData, onAction: onAction)
         case .ludo:          LudoControllerView(privateData: privateData, onAction: onAction)
         case .teenPatti:     TeenPattiControllerView(privateData: privateData, onAction: onAction)

@@ -137,6 +137,8 @@ class HeistEngine(NativeGameEngine):
             if self.caught[player_id] or self.escaped[player_id] or player_id in self.moved_this_round:
                 return
             direction = data.get("direction")
+            if not isinstance(direction, str):
+                return
             col, row = self.positions[player_id]
             target = {"up": (col, row - 1), "down": (col, row + 1),
                       "left": (col - 1, row), "right": (col + 1, row)}.get(direction)

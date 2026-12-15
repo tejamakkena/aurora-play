@@ -19,8 +19,10 @@
     data = data || {};
     var key = game + ':' + action;
     switch (key) {
-      case 'would_rather:vote': case 'host_lies:vote': case 'hot_takes:vote':
+      case 'would_rather:vote': case 'hot_takes:vote':
         return str(data.side) ? { myVote: data.side, hasVoted: true, hasSubmitted: true } : null;
+      case 'host_lies:vote':
+        return typeof data.index === 'number' ? { myVote: data.index, hasSubmitted: true } : null;
       case 'most_likely_to:vote':
         return str(data.targetID) ? { myVoteTargetID: data.targetID, hasVoted: true, hasSubmitted: true } : null;
       case 'odd_one_out:vote':

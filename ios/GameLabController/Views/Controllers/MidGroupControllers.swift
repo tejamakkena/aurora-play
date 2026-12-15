@@ -377,6 +377,8 @@ struct SealedAuctionControllerView: View {
     private var phase: String { privateData.str("phase", "bid") }
     private var seconds: Int { privateData.int("secondsLeft") }
     private var myBid: Int? { privateData["myBid"] as? Int }
+    private var isPower: Bool { !privateData.str("power").isEmpty }
+    private var hasDouble: Bool { privateData.bool("hasDouble") }
 
     @State private var bid: Double = 0
     @State private var trackedRound = -1
@@ -386,7 +388,7 @@ struct SealedAuctionControllerView: View {
                         subtitle: "Budget \(budget)", secondsLeft: seconds) {
             VStack(spacing: 20) {
                 VStack(spacing: 6) {
-                    MidPadLabel(text: "On the block")
+                    MidPadLabel(text: isPower ? "Power lot" : "On the block")
                     Text(lotName)
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundColor(.white)
@@ -395,6 +397,12 @@ struct SealedAuctionControllerView: View {
                     Text("worth \(lotValue * 10) points")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(PhonePlayDesign.yellow)
+                    if hasDouble && !isPower {
+                        Text("Your Double Down is ready: win this and it scores double")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundColor(PhonePlayDesign.orange)
+                            .multilineTextAlignment(.center)
+                    }
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity)

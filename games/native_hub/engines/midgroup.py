@@ -36,6 +36,10 @@ class CipherGridEngine(NativeGameEngine):
 
     GRID = 25
     RED, BLUE, NEUTRAL, ASSASSIN = "red", "blue", "neutral", "assassin"
+    #: A turn clock, so a spymaster whose phone went to sleep can't freeze the
+    #: game: an unanswered clue or an idle guessing team passes the turn.
+    CLUE_SECONDS = 120
+    GUESS_SECONDS = 120
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -50,6 +54,19 @@ class CipherGridEngine(NativeGameEngine):
         self.winner: str | None = None
         self._finished = False
         self.log: list[dict] = []
+        self.deadline = 0.0
+
+    def _clock(self, seconds):
+        self.deadline = time.time() + seconds
+
+    def seconds_left(self):
+        return max(0, int(round(self.deadline - time.time()))) if self.deadline else 0
+
+    def tick(self, dt):
+        if self._finished or not self.deadline:
+            return
+        if time.time() >= self.deadline:
+            self._swap_turn()
 
     def start(self, players):
         self.words = cs.pick(self.room, "cipher_word", self.GRID)
@@ -73,6 +90,7 @@ class CipherGridEngine(NativeGameEngine):
 
         self.turn = self.RED
         self.guesses_left = 0
+        self._clock(self.CLUE_SECONDS)
 
     def _remaining(self, team):
         return sum(1 for i, c in enumerate(self.key)
@@ -94,6 +112,7 @@ class CipherGridEngine(NativeGameEngine):
                 return
             self.clue = {"word": word, "count": count}
             self.guesses_left = count + 1      # the classic bonus guess
+            self._clock(self.GUESS_SECONDS)
 
         elif action == "guess":
             if self.spymasters.get(team) == player_id or not self.guesses_left:
@@ -139,6 +158,7 @@ class CipherGridEngine(NativeGameEngine):
         self.turn = self.BLUE if self.turn == self.RED else self.RED
         self.clue = {"word": "", "count": 0}
         self.guesses_left = 0
+        self._clock(self.CLUE_SECONDS)
 
     def on_player_leave(self, player_id):
         # A spymaster whose phone drops would leave their team unable to
@@ -162,6 +182,7 @@ class CipherGridEngine(NativeGameEngine):
             "turn": self.turn,
             "clue": self.clue,
             "guessesLeft": self.guesses_left,
+            "secondsLeft": 0 if self._finished else self.seconds_left(),
             "redLeft": self._remaining(self.RED),
             "blueLeft": self._remaining(self.BLUE),
             "winner": self.winner,
@@ -191,6 +212,7 @@ class CipherGridEngine(NativeGameEngine):
             "guessesLeft": self.guesses_left,
             "canGuess": team == self.turn and not is_spymaster and self.guesses_left > 0,
             "canClue": team == self.turn and is_spymaster and self.guesses_left == 0,
+            "secondsLeft": 0 if self._finished else self.seconds_left(),
         }
 
     def is_over(self):
@@ -400,45 +422,91 @@ class OddOneOutEngine(NativeGameEngine):
 
 
 class SealedAuctionEngine(RoundBasedEngine):
-    """Blind bidding against a private budget. Overspend early and you're broke."""
+    """Blind bidding against a private budget. Overspend early and you're broke.
+
+    Every third lot is a power lot that changes the money game, and the reveal
+    shows bids from the lowest up so the room hears the winner last.
+    """
 
     game_id = "sealed_auction"
     min_players = 2
     max_players = ROOM_CAP
     total_rounds = 8
     first_phase = "bid"
-    phase_seconds = {"bid": 25, "reveal": 8}
+    phase_seconds = {"bid": 25, "reveal": 12}
 
     STARTING_BUDGET = 100
+    POWER_EVERY = 3
+    REFILL = 30
+    STEAL = 15
+    #: (name, effect, value) -- value is points/10 like a normal lot.
+    POWER_LOTS = (
+        ("Golden Piggy Bank: +30 coins", "refill", 2),
+        ("Pickpocket Gloves: steal 15 coins from the richest rival", "steal", 2),
+        ("Double Down Ticket: your next lot scores double", "double", 2),
+    )
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
         self.budgets: dict[str, int] = {}
         self.lot = ("", 0)
+        self.power: str | None = None
         self.used: set[str] = set()
+        self.power_used: set[str] = set()
+        self.doubled: set[str] = set()
         self.last_result: dict = {}
 
     def start(self, players):
         self.budgets = {p.id: self.STARTING_BUDGET for p in players}
         super().start(players)
 
+    def _pick_power(self):
+        fresh = [p for p in self.POWER_LOTS if p[1] not in self.power_used]
+        name, effect, value = random.choice(fresh or list(self.POWER_LOTS))
+        self.power_used.add(effect)
+        return name, effect, value
+
     def begin_phase(self, phase):
         if phase == "bid":
-            self.lot = cs.pick_one(self.room, "auction", avoid=self.used)
-            self.used.add(cs.KINDS["auction"].key(self.lot))
             self.last_result = {}
+            if self.round % self.POWER_EVERY == 0:
+                name, effect, value = self._pick_power()
+                self.lot = (name, value)
+                self.power = effect
+            else:
+                self.lot = cs.pick_one(self.room, "auction", avoid=self.used)
+                self.used.add(cs.KINDS["auction"].key(self.lot))
+                self.power = None
 
     def handle_action(self, player_id, action, data):
         if action == "bid" and self.phase == "bid":
             amount = data.get("amount")
             budget = self.budgets.get(player_id, 0)
-            if isinstance(amount, int) and 0 <= amount <= budget:
+            if isinstance(amount, int) and not isinstance(amount, bool) and 0 <= amount <= budget:
                 self.submissions[player_id] = amount
 
     def resolve_phase(self, phase):
         if phase == "bid":
             self._settle()
             return "reveal"
+        return None
+
+    def _apply_power(self, winner):
+        if self.power == "refill":
+            self.budgets[winner] += self.REFILL
+            return f"{self.player_name(winner)} gets {self.REFILL} more coins"
+        if self.power == "steal":
+            rivals = [(b, pid) for pid, b in self.budgets.items() if pid != winner and b > 0]
+            if not rivals:
+                return "Nobody had coins to steal"
+            _, victim = max(rivals)
+            taken = min(self.STEAL, self.budgets[victim])
+            self.budgets[victim] -= taken
+            self.budgets[winner] += taken
+            return f"{self.player_name(winner)} steals {taken} coins from {self.player_name(victim)}"
+        if self.power == "double":
+            self.doubled.add(winner)
+            return f"{self.player_name(winner)}'s next lot scores double"
         return None
 
     def _settle(self):
@@ -451,25 +519,37 @@ class SealedAuctionEngine(RoundBasedEngine):
         if len(winners) == 1 and top > 0:
             winner = winners[0]
             self.budgets[winner] -= top
-            self.award(winner, self.lot[1] * 10)
+            points = self.lot[1] * 10
+            doubled = False
+            if self.power is None and winner in self.doubled:
+                self.doubled.discard(winner)
+                points *= 2
+                doubled = True
+            self.award(winner, points)
             self.last_result = {
                 "winnerID": winner, "winnerName": self.player_name(winner),
-                "amount": top, "tied": False,
+                "amount": top, "tied": False, "points": points, "doubled": doubled,
             }
+            effect = self._apply_power(winner)
+            if effect:
+                self.last_result["effect"] = effect
         else:
             self.last_result = {"winnerID": None, "amount": top,
                                 "tied": len(winners) > 1}
 
+        # Lowest first: the TV reveals them one at a time, winner last.
         self.last_result["bids"] = [
             {"playerID": pid, "name": self.player_name(pid), "amount": amt}
-            for pid, amt in sorted(self.submissions.items(), key=lambda kv: -kv[1])
+            for pid, amt in sorted(self.submissions.items(), key=lambda kv: kv[1])
         ]
+        self.last_result["order"] = "ascending"
 
     def public_state(self):
         state = self.base_public()
         state.update({
             "lotName": self.lot[0],
             "lotValue": self.lot[1],
+            "power": self.power,
             # Bids stay hidden until the reveal -- that is what "sealed" means.
             "result": self.last_result if self.phase == "reveal" else {},
             "budgets": [
@@ -484,8 +564,10 @@ class SealedAuctionEngine(RoundBasedEngine):
         state.update({
             "lotName": self.lot[0],
             "lotValue": self.lot[1],
+            "power": self.power,
             "budget": self.budgets.get(player_id, 0),
             "myBid": self.submissions.get(player_id),
+            "hasDouble": player_id in self.doubled,
         })
         return state
 

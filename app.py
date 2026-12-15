@@ -142,7 +142,8 @@ def create_app(config_name='default'):
     from games.ai_decks import decks_bp
     # NeuroPulse: the daily ten-step brain workout and its ELO ratings.
     from games.neuropulse import neuro_bp
-    for bp in (profiles_bp, game_night_bp, daily_bp, decks_bp, neuro_bp):
+    from games.feedback import feedback_bp
+    for bp in (profiles_bp, game_night_bp, daily_bp, decks_bp, neuro_bp, feedback_bp):
         app.register_blueprint(bp, url_prefix='/api')
 
     # Game Center sign-in, checked against Apple's signature (games/gc_auth.py).

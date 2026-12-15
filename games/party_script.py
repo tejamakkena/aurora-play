@@ -37,7 +37,7 @@ TEASERS: dict[str, str] = {
     "most_likely_to": "You find out who in this room is most likely to do the thing, and your friends are not shy about it.",
     "truth_or_dare": "Truths, dares, and absolutely no take backs.",
     "would_rather": "Two terrible choices, and you have to pick one in front of everyone.",
-    "host_lies": "I read out facts, and sometimes I lie. Catching me is your job. Fooling you is my hobby.",
+    "host_lies": "Two truths and a lie. Tonight we find out who in this room is a very good liar.",
     "herd": "The winning move is to think exactly like everybody else. Originality gets punished tonight.",
     "never_have_i_ever": "Confessions with a score attached. Your secrets have a very short shelf life in this room.",
     "guess_the_song": "I hum, you guess. Singing out of tune is not just allowed, it is encouraged.",

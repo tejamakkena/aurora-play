@@ -24,7 +24,7 @@ class TestPicker:
 
     def test_a_big_group_gets_room_wide_games_first(self):
         top = [g["id"] for g in game_night.pick_games(12, rng=random.Random(1))[:4]]
-        assert all(ENGINES[g].max_players == ROOM_CAP for g in top), top
+        assert all(ENGINES[g].max_players >= 12 for g in top), top
 
 
 class TestTopicQuizLength:

@@ -136,6 +136,14 @@
     AP.net.emit('start_game', { roomCode: S.room.code });
   };
 
+  // "Loved it" / "Skip next time" on the results screen (games/feedback.py).
+  A.sendFeedback = function (verdict) {
+    if (S.screen !== 'results' || !S.room) { return; }
+    S.feedback = { room: S.room.code, results: S.room.results, verdict: verdict };
+    AP.net.emit('game_feedback', { roomCode: S.room.code, playerID: S.playerID, verdict: verdict });
+    changed();
+  };
+
   A.sendAction = function (action, data) {
     if (S.screen !== 'playing') { return; }
     AP.net.emit('game_action', {

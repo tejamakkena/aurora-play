@@ -2,7 +2,9 @@ import SwiftUI
 
 /// TV board for Would You Rather: two huge halves, A and B. Everyone votes on
 /// their phone; the reveal fills each half with its share of the room and lists
-/// who chose it. The TV reads each dilemma aloud.
+/// who chose it. The TV reads each dilemma aloud. When the room splits unevenly
+/// the smaller side then gets the floor to defend its pick, and everyone else
+/// can tap "Convinced me" on their phone.
 ///
 /// Server side: games/native_hub/engines/would_rather.py.
 
@@ -15,6 +17,11 @@ struct WouldRatherBoardState {
     var bPercent = 0
     var aNames: [String] = []
     var bNames: [String] = []
+    var defendSide = ""
+    var defendText = ""
+    var defenders: [String] = []
+    var convinced = 0
+    var listeners = 0
 
     mutating func update(from d: [String: AnyCodable]) {
         base.updateBase(from: d)
@@ -32,6 +39,19 @@ struct WouldRatherBoardState {
             aNames = []
             bNames = []
         }
+        if let dd = d["defend"]?.value as? [String: Any] {
+            defendSide = dd["side"] as? String ?? ""
+            defendText = dd["text"] as? String ?? ""
+            defenders = (dd["names"] as? [Any] ?? []).compactMap { $0 as? String }
+            convinced = dd["convinced"] as? Int ?? 0
+            listeners = dd["listeners"] as? Int ?? 0
+        } else {
+            defendSide = ""
+            defendText = ""
+            defenders = []
+            convinced = 0
+            listeners = 0
+        }
     }
 }
 
@@ -41,7 +61,8 @@ struct TVWouldRatherBoardView: View {
     @StateObject private var voice = TVVoiceHost()
 
     private var state: WouldRatherBoardState { vm.state }
-    private var isReveal: Bool { state.base.phase == "reveal" }
+    private var isDefend: Bool { state.base.phase == "defend" }
+    private var isReveal: Bool { state.base.phase == "reveal" || isDefend }
     private var cardKey: String { "\(state.base.round)|\(state.a)|\(state.b)" }
 
     var body: some View {
@@ -49,7 +70,8 @@ struct TVWouldRatherBoardView: View {
             TVRoundHeader(symbol: "arrow.left.arrow.right", title: "Would You Rather",
                           round: state.base.round, totalRounds: state.base.totalRounds,
                           secondsLeft: state.base.secondsLeft,
-                          phaseLabel: isReveal ? "the room has split" : "pick a side on your phone")
+                          phaseLabel: isDefend ? "defend your pick"
+                              : (isReveal ? "the room has split" : "pick a side on your phone"))
             Spacer(minLength: 12)
             Text("Would you rather...")
                 .font(.system(size: 34, weight: .bold, design: .rounded))
@@ -65,7 +87,9 @@ struct TVWouldRatherBoardView: View {
             }
             .padding(.horizontal, 70)
             .padding(.vertical, 24)
-            if !isReveal {
+            if isDefend {
+                defendBanner
+            } else if !isReveal {
                 Text("\(state.votesSoFar) of \(max(state.base.players.count, state.votesSoFar)) have voted")
                     .font(.system(size: 28, weight: .semibold, design: .rounded))
                     .foregroundColor(.white.opacity(0.55))
@@ -76,6 +100,9 @@ struct TVWouldRatherBoardView: View {
         }
         .onAppear { vm.bind(roomCode: room.code) }
         .onChange(of: cardKey) { _, _ in readCard() }
+        .onChange(of: isDefend) { _, now in
+            if now { voice.speak("The smaller side, defend your pick! Everyone else, tap convinced if they win you over.") }
+        }
         .onDisappear { voice.stopSpeaking() }
     }
 
@@ -111,6 +138,25 @@ struct TVWouldRatherBoardView: View {
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
         )
         .animation(.easeInOut(duration: 0.4), value: isReveal)
+    }
+
+    private var defendBanner: some View {
+        VStack(spacing: 10) {
+            Text("\(state.defenders.joined(separator: ", ")), defend your pick!")
+                .font(.system(size: 40, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+            Text("Convinced: \(state.convinced) of \(state.listeners)")
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .foregroundColor(TVTheme.orange)
+        }
+        .padding(.horizontal, 60)
+        .padding(.vertical, 18)
+        .background(RoundedRectangle(cornerRadius: 28, style: .continuous)
+            .fill(Color.white.opacity(0.08)))
+        .padding(.horizontal, 70)
     }
 
     private func readCard() {

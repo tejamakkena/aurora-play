@@ -771,7 +771,8 @@ class TambolaEngine(NativeGameEngine):
                 self.marked.setdefault(player_id, set()).add(number)
         elif action == "unmark":
             number = data.get("number")
-            self.marked.setdefault(player_id, set()).discard(number)
+            if isinstance(number, int) and not isinstance(number, bool):
+                self.marked.setdefault(player_id, set()).discard(number)
         elif action == "claim":
             prize = data.get("type", "full_house")
             spec = next((p for p in self.PRIZES if p[0] == prize), None)

@@ -37,6 +37,9 @@ struct Room: Codable, Equatable {
     // from the game itself, so a game that only knows its winner, or keeps
     // its own score, still ranks right. nil on older servers.
     var results: [RoomResult]? = nil
+    // After-game "Loved it" / "Skip next time" taps for the finished game
+    // (games/feedback.py). Only while state is .results; nil on older servers.
+    var feedback: FeedbackTally? = nil
 
     var hostPlayerID: String { players.first?.id ?? "" }
 
@@ -55,6 +58,11 @@ struct Room: Codable, Equatable {
 }
 
 /// One row of a finished game's ranking. Equal ranks are a tie.
+struct FeedbackTally: Codable, Equatable {
+    var love: Int
+    var skip: Int
+}
+
 struct RoomResult: Codable, Equatable, Identifiable {
     let playerID: String
     let name: String

@@ -1,5 +1,10 @@
 """The Host Is Lying: a quiz where the quizmaster sometimes lies on purpose.
 
+Retired: Two Truths and a Lie (two_truths.py) now plays under the
+``host_lies`` id, because a lie about a friend gets more laughs than a lie
+from the app's voice. This engine is kept, unregistered, so it can come back
+by restoring its line in ENGINES below.
+
 Each round the host states a "fact" with full confidence. Half the time (not
 exactly half, and not predictably) the fact is false. Players do not need to
 know the answer: they score by working out whether the HOST is bluffing,
@@ -288,6 +293,4 @@ class HostLiesEngine(RoundBasedEngine):
         self.votes.pop(player_id, None)
 
 
-ENGINES = {
-    "host_lies": HostLiesEngine,
-}
+ENGINES: dict = {}     # retired; was {"host_lies": HostLiesEngine}
