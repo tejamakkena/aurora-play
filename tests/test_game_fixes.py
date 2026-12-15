@@ -155,3 +155,87 @@ class TestTwoTruths:
         e2, _ = _two_truths()
         expire(e2)
         assert e2.is_over()
+
+
+# ---- Winner stays on: Four in a Row and Sea Battle ----------------------------
+
+def _tournament(game_id, players, mode=None):
+    from games.native_hub.registry import ENGINES
+    random.seed(5)
+    room = RoomRegistry().create(game_id)
+    roster = [room.add_player(f"p{i}", f"P{i}", f"s{i}") for i in range(players)]
+    if mode:
+        room.options = {"mode": mode}
+    e = ENGINES[game_id](room, _NullBroadcaster())
+    room.engine = e
+    room.state = RoomState.PLAYING
+    e.start(roster)
+    return e, roster
+
+
+def _win_connect4(e):
+    """Play the current match: the first mover drops in column 0 until four."""
+    inner = e.inner
+    first = inner.current_player_id()
+    for _ in range(4):
+        e.handle_action(first, "drop", {"column": 0})
+        if e.phase != "match":
+            return first
+        other = inner.current_player_id()
+        e.handle_action(other, "drop", {"column": 1})
+    return first
+
+
+class TestTournament:
+    def test_small_groups_play_as_before(self):
+        from games.native_hub.engines.legacy_boards import Connect4Engine
+        e, _ = _tournament("connect4", 3)
+        assert e.mode == "direct" and isinstance(e.inner, Connect4Engine)
+        assert "tournament" not in e.public_state()
+        assert len(e.public_state()["colors"]) == 3
+        e2, _ = _tournament("battleship", 2)
+        assert e2.mode == "direct"
+
+    def test_more_players_than_seats_makes_a_tournament(self):
+        e, _ = _tournament("battleship", 3)
+        assert e.mode == "tournament" and e.phase == "predict"
+        e5, _ = _tournament("connect4", 5)
+        assert e5.mode == "tournament"
+        e3, _ = _tournament("connect4", 3, mode="tournament")
+        assert e3.mode == "tournament"
+
+    def test_spectators_pick_and_score_for_a_right_call(self):
+        from games.native_hub.engines.tournament import MATCH_WIN, GOOD_CALL
+        e, _ = _tournament("connect4", 4, mode="tournament")
+        champ, chal = e.champion, e.challenger
+        spectators = [p for p in ("p0", "p1", "p2", "p3") if p not in (champ, chal)]
+        assert e.private_state(spectators[0])["tournament"]["canPick"] is True
+        assert e.private_state(champ)["tournament"]["role"] == "player"
+        e.handle_action(champ, "pick", {"playerID": champ})        # players can't bet
+        e.handle_action(spectators[0], "pick", {"playerID": chal})
+        e.handle_action(spectators[1], "pick", {"playerID": champ})
+        e.tick(0.1)                                                 # all picked -> match
+        assert e.phase == "match"
+        assert "grid" in e.public_state() and "tournament" in e.public_state()
+        assert "isMyTurn" in e.private_state(chal)
+        assert "isMyTurn" not in e.private_state(spectators[0])
+        winner = _win_connect4(e)
+        assert winner == chal                                       # challenger moves first
+        assert e.phase == "result"
+        assert e.scores[chal] == MATCH_WIN
+        assert e.scores[spectators[0]] == GOOD_CALL and e.scores[spectators[1]] == 0
+        assert e.champion == chal and champ in e.queue
+        assert e.public_state()["tournament"]["last"]["winner"] == e.player_name(chal)
+
+    def test_everyone_plays_and_the_tournament_ends(self):
+        e, _ = _tournament("connect4", 4, mode="tournament")
+        played = set()
+        for _ in range(e.total_matches):
+            expire(e)                    # predict -> match
+            assert e.phase == "match"
+            played.update({e.champion, e.challenger})
+            _win_connect4(e)
+            expire(e)                    # result -> next
+        assert e.is_over()
+        assert played == {"p0", "p1", "p2", "p3"}
+        assert [r["playerID"] for r in e.results()][0]

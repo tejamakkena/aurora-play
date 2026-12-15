@@ -138,7 +138,7 @@ enum GameID: String, Codable, CaseIterable {
                          phoneInputStyle: .tilt, supportsRemote: false, soloPlayable: false)
         case .connectFour:
             return .init(displayName: "Four in a Row", sfSymbol: "square.grid.3x3.fill", category: .strategy,
-                         minPlayers: 2, maxPlayers: 4, hasPrivateInfo: false,
+                         minPlayers: 2, maxPlayers: 12, hasPrivateInfo: false,
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .chess:
             return .init(displayName: "Chess", sfSymbol: "checkerboard.rectangle", category: .strategy,
@@ -275,7 +275,7 @@ enum GameID: String, Codable, CaseIterable {
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .battleship:
             return .init(displayName: "Sea Battle", sfSymbol: "sailboat.fill", category: .strategy,
-                         minPlayers: 2, maxPlayers: 2, hasPrivateInfo: true,
+                         minPlayers: 2, maxPlayers: 12, hasPrivateInfo: true,
                          phoneInputStyle: .tapGrid, supportsRemote: false, soloPlayable: false)
         case .airHockey:
             return .init(displayName: "Air Hockey", sfSymbol: "hockey.puck.fill", category: .action,

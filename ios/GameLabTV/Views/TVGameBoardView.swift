@@ -24,7 +24,10 @@ struct TVGameBoardView: View {
         case .rajaMantri:    TVRajaMantriBoard(room: room)
 
         // Strategy / Board
-        case .connectFour:   TVConnect4BoardView(room: room)
+        case .connectFour:   ZStack {
+                                 TVConnect4BoardView(room: room)
+                                 TVTournamentOverlay(room: room)
+                             }
         case .snakeLadder:   TVSnakeLadderBoardView(room: room)
 
         // Party
@@ -52,7 +55,10 @@ struct TVGameBoardView: View {
 
         // Duel and co-op
         case .defuse:        TVDefuseBoardView(room: room)
-        case .battleship:    TVBattleshipBoardView(room: room)
+        case .battleship:    ZStack {
+                                 TVBattleshipBoardView(room: room)
+                                 TVTournamentOverlay(room: room)
+                             }
         case .heistEscape:   TVHeistEscapeBoardView(room: room)
         case .ludo:          TVLudoBoardView(room: room)
         case .teenPatti:     TVTeenPattiBoardView(room: room)

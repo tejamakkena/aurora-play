@@ -39,6 +39,15 @@ MENUS["neon_snake"] = [
      "choices": [["out", "Out for the round"], ["respawn", "Back after 3 seconds"]]},
 ]
 
+#: Four in a Row seats up to four on one board. "Winner stays on" turns a
+#: group of three or more into a tournament where everyone else bets on each
+#: match (games/native_hub/engines/tournament.py). Five or more players always
+#: get the tournament.
+MENUS["connect4"] = [
+    {"key": "mode", "label": "Mode", "default": "board",
+     "choices": [["board", "One board, up to 4"], ["tournament", "Winner stays on"]]},
+]
+
 #: Time limits for real-time score games, in minutes ("0" = play to the end).
 TIME_STEPS = (2, 3, 5, 10)
 #: With "come back after a crash" and no time limit, the game still needs an end.
