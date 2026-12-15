@@ -255,8 +255,13 @@ class TestTimeLimit:
     def test_board_games_offer_a_time_limit_and_others_do_not(self):
         for gid in self.TIMED:
             menu = options.time_menu(gid)[0]
-            assert [c[0] for c in menu["choices"]] == ["0", "2", "3", "5", "10"]
-            assert menu["default"] == "0"
+            if gid == "ludo":
+                # Ludo starts with a 20-minute limit so a long game still ends on a high.
+                assert [c[0] for c in menu["choices"]] == ["0", "2", "3", "5", "10", "20"]
+                assert menu["default"] == "20"
+            else:
+                assert [c[0] for c in menu["choices"]] == ["0", "2", "3", "5", "10"]
+                assert menu["default"] == "0"
         for gid in ("herd", "poker", "chess", "trivia"):
             assert options.time_menu(gid) == [], gid
 

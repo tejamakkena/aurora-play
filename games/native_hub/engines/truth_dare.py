@@ -35,6 +35,14 @@ DARE_POINTS = 2
 CAUGHT_PENALTY = 1
 SKIP_PENALTY = 1
 SKIP_PUNISH_PENALTY = 2
+#: Every other phone rates the answer or the dare, 1 to 3 stars. A turn the
+#: room rates this high on average earns a bonus point.
+RATING_BONUS_AT = 2.5
+RATING_BONUS = 1
+#: Secret dares: a player writes a dare for someone else; it is used the next
+#: time that person picks dare, without saying who wrote it.
+SECRET_DARE_LEN = 140
+SECRET_DARES_PER_TARGET = 3
 
 
 def _clean_name(raw) -> str:
@@ -71,6 +79,9 @@ class TruthOrDareEngine(NativeGameEngine):
         self.say_text = ""
         self._guest_seq = 0
         self._ended = False
+        self.ratings: dict[str, int] = {}               # rater -> 1..3, this turn
+        self.secret_dares: dict[str, list[tuple[str, str]]] = {}   # target -> [(author, text)]
+        self.from_friend = False                        # this dare came from a player
 
     # ---- lifecycle ----------------------------------------------------------
 
@@ -219,14 +230,40 @@ class TruthOrDareEngine(NativeGameEngine):
         self.phase = "choose"
         self.kind, self.prompt = None, ""
         self.switched = False
+        self.ratings = {}
+        self.from_friend = False
         self.turns += 1
         self.say((lead_in + " " if lead_in else "") +
                  f"{self._name(self.current)}, truth or dare?")
 
+    def _rating_avg(self) -> float | None:
+        if not self.ratings:
+            return None
+        return sum(self.ratings.values()) / len(self.ratings)
+
     def _finish_turn(self, outcome: str, lead_in: str) -> None:
+        avg = self._rating_avg()
+        bonus = 0
+        if avg is not None and avg >= RATING_BONUS_AT and outcome in ("truth", "dare", "punished"):
+            bonus = RATING_BONUS
+            self._score(self.current, bonus)
+            lead_in = (lead_in + " The room loved it, bonus point!").strip()
         self.last_result = {"playerID": self.current, "name": self._name(self.current),
-                            "outcome": outcome}
+                            "outcome": outcome,
+                            "rating": round(avg, 1) if avg is not None else None,
+                            "ratingCount": len(self.ratings), "bonus": bonus}
         self._next_turn(lead_in)
+
+    def _card(self, kind: str) -> str:
+        """A secret dare a friend wrote for this player, else the deck."""
+        self.from_friend = False
+        if kind == "dare":
+            queue = self.secret_dares.get(self.current or "") or []
+            if queue:
+                _, text = queue.pop(0)
+                self.from_friend = True
+                return text
+        return self._draw(kind)
 
     # ---- actions -------------------------------------------------------------
 
@@ -242,6 +279,10 @@ class TruthOrDareEngine(NativeGameEngine):
             if self._is_host(player_id):
                 self._end()
             return
+        if action == "secret_dare":
+            # Any time, from any phone: a dare for someone else, kept secret.
+            self._secret_dare(player_id, data)
+            return
         if self.phase == "setup":
             self._setup_action(player_id, action, data)
             return
@@ -254,6 +295,29 @@ class TruthOrDareEngine(NativeGameEngine):
                 self._switch()
             elif action in ("done", "skip", "caught") and self._is_host(player_id):
                 self._judge(action)
+            elif action == "rate":
+                self._rate(player_id, data.get("stars"))
+
+    def _rate(self, player_id, stars) -> None:
+        if player_id == self.current or self.room.player(player_id) is None:
+            return
+        if isinstance(stars, int) and not isinstance(stars, bool) and 1 <= stars <= 3:
+            self.ratings[player_id] = stars
+
+    def _secret_dare(self, player_id, data) -> None:
+        """Any phone writes a dare for another player, at any point."""
+        if self.room.player(player_id) is None:
+            return
+        target = data.get("targetID")
+        text = " ".join(str(data.get("text", "")).split())[:SECRET_DARE_LEN]
+        if not text or target == player_id or not any(p["id"] == target for p in self.participants):
+            return
+        queue = self.secret_dares.setdefault(target, [])
+        mine = [i for i, (author, _) in enumerate(queue) if author == player_id]
+        if mine:
+            queue[mine[0]] = (player_id, text)          # one waiting dare per author
+        elif len(queue) < SECRET_DARES_PER_TARGET:
+            queue.append((player_id, text))
 
     def _may_act_for_current(self, player_id) -> bool:
         return self._is_host(player_id) or player_id == self.current
@@ -284,16 +348,17 @@ class TruthOrDareEngine(NativeGameEngine):
         if kind not in ("truth", "dare"):
             return
         self.kind = kind
-        self.prompt = self._draw(kind)
+        self.prompt = self._card(kind)
         self.phase = "prompt"
-        self.say(f"{self._name(self.current)} chose {kind}. {self.prompt}")
+        friend = " A friend wrote this one." if self.from_friend else ""
+        self.say(f"{self._name(self.current)} chose {kind}.{friend} {self.prompt}")
 
     def _switch(self):
         if self.switched or self.kind not in ("truth", "dare"):
             return
         self.switched = True
         self.kind = "dare" if self.kind == "truth" else "truth"
-        self.prompt = self._draw(self.kind)
+        self.prompt = self._card(self.kind)
         self.say(f"Switching to {self.kind}. {self.prompt}")
 
     def _judge(self, action):
@@ -364,6 +429,9 @@ class TruthOrDareEngine(NativeGameEngine):
             "laps": self.laps,
             "lastResult": self.last_result,
             "say": {"seq": self.say_seq, "text": self.say_text},
+            "fromFriend": self.from_friend and self.phase == "prompt",
+            "ratingCount": len(self.ratings),
+            "ratingAvg": round(self._rating_avg(), 1) if self.ratings else None,
         }
 
     def private_state(self, player_id):
@@ -372,6 +440,13 @@ class TruthOrDareEngine(NativeGameEngine):
             "isHost": self._is_host(player_id),
             "isMyTurn": self.current == player_id and self.phase in ("choose", "prompt", "punish"),
             "myPlayerID": player_id,
+            "canRate": self.phase in ("prompt", "punish") and player_id != self.current,
+            "myRating": self.ratings.get(player_id, 0),
+            # Who this phone can write a secret dare for, and how many it has waiting.
+            "dareTargets": [{"id": p["id"], "name": p["name"]} for p in self.participants
+                            if p["id"] != player_id],
+            "myDaresWaiting": sum(1 for q in self.secret_dares.values()
+                                  for author, _ in q if author == player_id),
         })
         return state
 

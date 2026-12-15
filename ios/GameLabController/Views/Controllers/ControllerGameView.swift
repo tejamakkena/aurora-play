@@ -82,7 +82,11 @@ struct ControllerGameView: View {
         case .hotTakes:
             HotTakesControllerView(privateData: privateData, onAction: onAction)
         case .twentyQuestions:
-            TwentyQuestionsControllerView(privateData: privateData, onAction: onAction)
+            if privateData.str("mode") == "race" {
+                TwentyRaceControllerView(privateData: privateData, onAction: onAction)
+            } else {
+                TwentyQuestionsControllerView(privateData: privateData, onAction: onAction)
+            }
 
         // Retired games stay decodable (a room made by an older build can
         // still carry one) but have no controller: say so.

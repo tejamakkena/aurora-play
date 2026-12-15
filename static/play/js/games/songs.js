@@ -109,6 +109,10 @@
         } else if (isGuesser) {
           kids.push(h('div', { class: 'txt-center', style: { fontWeight: 700, color: C.cyan } },
             judgeName + ' is judging. Say your answers out loud.'));
+          if (pd.bool(d, 'canAskHint')) {
+            kids.push(ui.ctlButton({ title: 'Stuck? Get the hint (half points)', icon: 'lightbulb.fill', tint: C.yellow,
+              onClick: function () { ctx.send('hint', {}); } }));
+          }
         } else {
           kids.push(h('div', { class: 'txt-center c-text2', style: { fontWeight: 700 } }, 'Listen in. ' + teamName + ' is guessing.'));
         }

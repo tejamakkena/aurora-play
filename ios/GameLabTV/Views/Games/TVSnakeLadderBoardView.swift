@@ -80,6 +80,12 @@ private struct SnakeLadderBoardState {
     var lastRollBonus = false
     /// Monotonic count of accepted rolls; a change means a fresh roll.
     var rollSeq = 0
+    /// Waiting players' bets on the current roll, by call, counts only.
+    var bets: [String: Int] = [:]
+    /// The last roll's bets: outcome and who called it.
+    var lastBetOutcome: String? = nil
+    var lastBetRight: [String] = []
+    var lastBetCount = 0
 
     mutating func update(from data: [String: AnyCodable]) {
         currentPlayerID = data["currentPlayerID"]?.value as? String
@@ -123,6 +129,14 @@ private struct SnakeLadderBoardState {
         lastRollerID = data["lastRollerID"]?.value as? String
         lastRollBonus = (data["lastRollBonus"]?.value as? Bool) ?? false
         if let v = data["rollSeq"]?.value as? Int { rollSeq = v }
+        bets = ((data["bets"]?.value as? [String: Any]) ?? [:]).compactMapValues { $0 as? Int }
+        if let lb = data["lastBets"]?.value as? [String: Any] {
+            lastBetOutcome = lb["outcome"] as? String
+            lastBetRight = lb["right"] as? [String] ?? []
+            lastBetCount = lb["count"] as? Int ?? 0
+        } else {
+            lastBetOutcome = nil; lastBetRight = []; lastBetCount = 0
+        }
     }
 
     /// Stable per-player color slot: the player's index in the engine's
@@ -294,6 +308,8 @@ struct TVSnakeLadderBoardView: View {
                                 color: Color(uiColor: SnakeLadderPalette.tokenColor(vm.state.colorIndex(of: vm.state.currentPlayerID))),
                                 rollAgain: vm.state.lastRollBonus
                             )
+                            SnakeLadderBetsCard(bets: vm.state.bets, outcome: vm.state.lastBetOutcome,
+                                                right: vm.state.lastBetRight, count: vm.state.lastBetCount)
                         }
                     }
                     .padding(.trailing, 60).padding(.top, 24)
@@ -303,6 +319,38 @@ struct TVSnakeLadderBoardView: View {
             }
         }
         .onAppear { vm.bind(roomCode: room.code) }
+    }
+}
+
+/// The room's bets on the roll in progress, then who called the last one.
+private struct SnakeLadderBetsCard: View {
+    let bets: [String: Int]
+    let outcome: String?
+    let right: [String]
+    let count: Int
+
+    private var total: Int { bets.values.reduce(0, +) }
+
+    var body: some View {
+        if total > 0 || outcome != nil {
+            VStack(alignment: .trailing, spacing: 6) {
+                if total > 0 {
+                    Text("Bets: \(bets["snake"] ?? 0) snake · \(bets["ladder"] ?? 0) ladder · \(bets["safe"] ?? 0) safe")
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                }
+                if let outcome, count > 0 {
+                    Text(right.isEmpty ? "Nobody called \(outcome)"
+                                       : "\(right.joined(separator: ", ")) called \(outcome)!")
+                        .font(.system(size: 20, weight: .semibold, design: .rounded))
+                        .foregroundColor(right.isEmpty ? .white.opacity(0.6) : TVTheme.green)
+                        .lineLimit(2).multilineTextAlignment(.trailing)
+                }
+            }
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            .frame(maxWidth: 380, alignment: .trailing)
+            .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(Color.black.opacity(0.5)))
+        }
     }
 }
 

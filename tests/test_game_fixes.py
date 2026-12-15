@@ -402,3 +402,254 @@ def test_direct_mode_forwards_the_start_clock_to_the_real_game():
     assert e.inner.began_at == 123.0
     e.scores = {"p0": 4}
     assert e.inner.scores == {"p0": 4}
+
+
+# ==== Second PR: the TV-and-phones audit fixes =================================
+
+class TestSnakeLadderBets:
+    def _engine(self):
+        from games.native_hub.engines.legacy_boards import SnakeLadderEngine, LADDERS
+        e, roster = make(SnakeLadderEngine, "snake_ladder", players=3)
+        return e, LADDERS
+
+    def test_waiting_players_bet_and_a_right_call_pays(self):
+        e, ladders = self._engine()
+        roller = e.current_player_id()
+        others = [p for p in e.order if p != roller]
+        bottom = sorted(ladders)[0]
+        e.positions[roller] = bottom - 2
+        e.handle_action(roller, "bet", {"call": "ladder"})          # roller can't bet
+        e.handle_action(others[0], "bet", {"call": "ladder"})
+        e.handle_action(others[1], "bet", {"call": "snake"})
+        assert e.public_state()["bets"] == {"snake": 1, "ladder": 1, "safe": 0}
+        e.handle_action(roller, "roll", {"value": 2})
+        assert e.call_points[others[0]] == 3 and e.call_points[others[1]] == 0
+        last = e.public_state()["lastBets"]
+        assert last["outcome"] == "ladder" and last["right"] == [e.player_name(others[0])]
+        assert e.bets == {}
+
+    def test_bad_call_ignored_and_ranking_unchanged(self):
+        e, _ = self._engine()
+        other = [p for p in e.order if p != e.current_player_id()][0]
+        e.handle_action(other, "bet", {"call": "rocket"})
+        assert e.bets == {}
+        assert e.private_state(other)["canBet"] is True
+
+
+class TestLudoDefaultTime:
+    def test_ludo_starts_with_twenty_minutes(self):
+        from games.native_hub import options
+        room = RoomRegistry().create("ludo")
+        assert options.time_limit_seconds(room) == 20 * 60
+        room.options = {"minutes": "0"}
+        assert options.time_limit_seconds(room) == 0
+
+
+class TestSpectrumCalls:
+    def _to_call(self):
+        from games.native_hub.engines.midgroup import WavelengthEngine
+        e, _ = make(WavelengthEngine, "wavelength", players=4)
+        e.handle_action(e.psychic, "give_clue", {"clue": "warm"})
+        guessers = [p for p in e.order if p != e.psychic]
+        e.handle_action(guessers[0], "set_dial", {"value": 40})
+        expire(e)
+        assert e.phase == "call"
+        return e, guessers
+
+    def test_right_call_scores_for_that_player(self):
+        e, g = self._to_call()
+        e.target = 70
+        e.handle_action(g[0], "call", {"side": "right"})
+        e.handle_action(g[1], "call", {"side": "left"})
+        e.handle_action(e.psychic, "call", {"side": "right"})      # the psychic knows; ignored
+        before = {p: e.room.player(p).score for p in g}
+        expire(e)
+        assert e.phase == "reveal"
+        r = e.public_state()["callResult"]
+        assert r["side"] == "right" and r["right"] == [e.player_name(g[0])]
+        gain = {p: e.room.player(p).score - before[p] for p in g}
+        assert gain[g[0]] - gain[g[1]] == 100
+
+    def test_call_phase_ends_when_everyone_called(self):
+        e, g = self._to_call()
+        for p in g:
+            e.handle_action(p, "call", {"side": "left"})
+        e.tick(0.1)
+        assert e.phase == "reveal"
+
+
+class TestHotTakesReactions:
+    def test_listeners_react_live_and_debaters_cannot(self):
+        from games.native_hub.engines.talk import HotTakesEngine
+        e, _ = make(HotTakesEngine, "hot_takes", players=4)
+        expire(e)                                   # intro -> for
+        assert e.phase == "for"
+        listener = next(p for p in e.order if p not in (e.for_id, e.against_id))
+        e.handle_action(listener, "react", {"kind": "fire"})
+        e.handle_action(listener, "react", {"kind": "fire"})   # too soon: ignored
+        e.handle_action(e.for_id, "react", {"kind": "laugh"})   # a debater: ignored
+        e.handle_action(listener, "react", {"kind": "kiss"})    # unknown: ignored
+        assert e.public_state()["liveReactions"] == {"fire": 1, "laugh": 0, "boo": 0}
+        assert e.private_state(listener)["canReact"] is True
+        assert e.private_state(e.for_id)["canReact"] is False
+
+
+class TestGuessTheSongGuesserHint:
+    def _engine(self):
+        from games.native_hub.engines.guess_the_song import GuessTheSongEngine
+        e, _ = make(GuessTheSongEngine, "guess_the_song", players=4)
+        e.entry = {"word": "Baarish", "hint": "Rain", "songs": ["x"]}
+        guesser = next(p for p in e.team_members[e.active_team] if p != e.judge_id)
+        return e, guesser
+
+    def test_guessers_can_ask_after_twenty_seconds_for_half_points(self):
+        from games.native_hub.engines.guess_the_song import HINT_POINTS, GUESS_POINTS
+        e, g = self._engine()
+        e.handle_action(g, "hint", {})
+        assert not e.hint_used                       # too early
+        e.deadline = time.time() + 30                # 30 s into a 60 s round
+        assert e.private_state(g)["canAskHint"] is True
+        e.handle_action(g, "hint", {})
+        assert e.hint_used
+        assert HINT_POINTS * 2 == GUESS_POINTS
+
+    def test_the_other_team_cannot_ask(self):
+        e, _ = self._engine()
+        e.deadline = time.time() + 30
+        other = next(p for p in e.team_of if e.team_of[p] != e.active_team and p != e.judge_id)
+        e.handle_action(other, "hint", {})
+        assert not e.hint_used
+
+
+class TestMafiaGhosts:
+    def _engine(self):
+        from games.native_hub.engines.legacy_social import MafiaEngine
+        e, _ = make(MafiaEngine, "mafia", players=6)
+        ids = list(e.roles)
+        ghost = next(p for p in ids if e.roles[p] == "villager")
+        e.alive[ghost] = False
+        e.phase = "day"
+        return e, ghost
+
+    def test_a_ghost_bets_on_the_vote_and_scores_a_call(self):
+        e, ghost = self._engine()
+        alive = [p for p, ok in e.alive.items() if ok]
+        out = alive[0]
+        e.handle_action(ghost, "ghost_bet", {"targetID": out})
+        e.handle_action(ghost, "vote", {"targetID": out})          # ghosts can't vote
+        assert ghost not in e.day_votes
+        assert e.public_state()["ghostBets"] == 1
+        e.day_votes = {p: out for p in alive if p != out}
+        e._resolve_day()
+        assert e.ghost_points[ghost] == 1
+        assert e.public_state()["ghostLast"]["right"] == [e.player_name(ghost)]
+        assert e.ghost_bets == {}
+
+    def test_living_players_cannot_ghost_and_reactions_are_counted(self):
+        e, ghost = self._engine()
+        living = next(p for p, ok in e.alive.items() if ok)
+        e.handle_action(living, "ghost_react", {"kind": "sus"})
+        e.handle_action(ghost, "ghost_react", {"kind": "sus"})
+        e.handle_action(ghost, "ghost_react", {"kind": "sus"})     # too soon
+        assert e.public_state()["ghostReactions"] == {"spooky": 0, "sus": 1, "laugh": 0}
+        assert e.private_state(ghost)["isGhost"] is True
+        # The TV never learns who a ghost bet on.
+        e.handle_action(ghost, "ghost_bet", {"targetID": living})
+        assert living not in str(e.public_state()["ghostBets"])
+
+
+class TestTruthOrDareRatingsAndSecretDares:
+    def _engine(self):
+        from games.native_hub.engines.truth_dare import TruthOrDareEngine
+        e, roster = make(TruthOrDareEngine, "truth_or_dare", players=4)
+        e.handle_action("p0", "start_play", {})      # p0 is the host
+        return e
+
+    def test_a_highly_rated_turn_earns_a_bonus(self):
+        e = self._engine()
+        cur = e.current
+        e.handle_action(cur, "choose", {"kind": "truth"})
+        raters = [p for p in ("p0", "p1", "p2", "p3") if p != cur]
+        for r in raters:
+            e.handle_action(r, "rate", {"stars": 3})
+        e.handle_action(cur, "rate", {"stars": 1})      # nobody rates themselves
+        assert e.public_state()["ratingCount"] == len(raters)
+        e.handle_action("p0", "done", {})
+        assert e.last_result["bonus"] == 1
+        assert next(p for p in e.participants if p["id"] == cur)["score"] == 2
+
+    def test_secret_dare_is_used_when_the_target_picks_dare(self):
+        e = self._engine()
+        target = e.current
+        author = next(p for p in ("p0", "p1", "p2", "p3") if p != target)
+        e.handle_action(author, "secret_dare", {"targetID": target, "text": "Sing the national anthem as an opera"})
+        e.handle_action(target, "secret_dare", {"targetID": target, "text": "self"})   # not for yourself
+        e.handle_action(target, "choose", {"kind": "dare"})
+        assert e.prompt == "Sing the national anthem as an opera"
+        assert e.public_state()["fromFriend"] is True
+        # The author stays secret: only "a friend" reaches the TV.
+        assert e.player_name(author) not in e.public_state()["say"]["text"]
+        assert not any("author" in k.lower() or "secret" in k.lower() for k in e.public_state())
+        assert e.secret_dares[target] == []
+
+
+class TestTwentyQuestionsRace:
+    def _engine(self, monkeypatch, answers=None):
+        from games import twenty_ai
+        from games.native_hub.engines.talk import TwentyQuestionsEngine
+        from games.native_hub.engines.twenty_race import TwentyRaceEngine
+        monkeypatch.setattr(twenty_ai, "configured", lambda: True)
+        random.seed(3)
+        room = RoomRegistry().create("twenty_questions")
+        room.options = {"mode": "race"}
+        roster = [room.add_player(f"p{i}", f"P{i}", f"s{i}") for i in range(3)]
+        e = TwentyQuestionsEngine(room, _NullBroadcaster())
+        assert isinstance(e, TwentyRaceEngine)
+        e.background = False
+        e.answerer = lambda secret, cat, q: (answers or {}).get(q, "no")
+        room.engine = e
+        room.state = RoomState.PLAYING
+        e.start(roster)
+        expire(e)                                  # intro -> race
+        assert e.phase == "race"
+        return e
+
+    def test_everyone_asks_at_once_and_the_ai_answers(self, monkeypatch):
+        e = self._engine(monkeypatch, {"Does it fly?": "yes"})
+        e.handle_action("p0", "ask", {"text": "Does it fly?"})
+        e.handle_action("p1", "ask", {"text": "Is it big?"})
+        e.handle_action("p0", "ask", {"text": "Too fast?"})      # 2 s gap per phone
+        feed = e.public_state()["feed"]
+        assert [(a["name"], a["answer"]) for a in feed] == [("P0", "yes"), ("P1", "no")]
+        assert e.private_state("p0")["questionsLeft"] == 9
+
+    def test_first_right_guess_wins_and_ends_the_round(self, monkeypatch):
+        e = self._engine(monkeypatch)
+        e.handle_action("p1", "guess", {"text": "definitely wrong"})
+        assert e.private_state("p1")["guessLockedFor"] > 0
+        e.handle_action("p2", "guess", {"text": e.secret.lower()})
+        assert e.phase == "reveal" and e.solver == "p2"
+        assert e.room.player("p2").score == 300 + 20 * 10
+        assert e.public_state()["secret"] == e.secret
+
+    def test_the_secret_stays_off_screens_until_the_reveal(self, monkeypatch):
+        e = self._engine(monkeypatch)
+        assert e.public_state()["secret"] is None
+        assert e.private_state("p0")["secret"] is None
+
+    def test_classic_without_an_ai_key(self, monkeypatch):
+        from games import twenty_ai
+        from games.native_hub.engines.talk import TwentyQuestionsEngine
+        monkeypatch.setattr(twenty_ai, "configured", lambda: False)
+        room = RoomRegistry().create("twenty_questions")
+        room.options = {"mode": "race"}
+        assert type(TwentyQuestionsEngine(room, _NullBroadcaster())) is TwentyQuestionsEngine
+
+
+def test_twenty_ai_parses_and_never_raises(monkeypatch):
+    from games import twenty_ai
+    assert twenty_ai._parse("Yes.") == "yes" and twenty_ai._parse("Maybe") == "sometimes"
+    assert twenty_ai._parse("I cannot say") == "unsure"
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert twenty_ai.answer("Frog", "Animal", "Is it green?") == "unsure"

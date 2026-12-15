@@ -65,6 +65,9 @@ struct HotTakesBoardState {
     var voterCount: Int = 0
     var result: HotTakesRoundResult? = nil
     var hostPrompt: String = ""
+    /// Live reactions to the debater talking now: kind -> count.
+    var liveReactions: [String: Int] = [:]
+    var reactSeq: Int = 0
 
     mutating func update(from d: [String: AnyCodable]) {
         if let v = d["round"]?.value as? Int { round = v }
@@ -91,6 +94,8 @@ struct HotTakesBoardState {
         if let v = d["voterCount"]?.value as? Int { voterCount = v }
         result = HotTakesRoundResult.parse(d["roundResult"]?.value)
         if let v = d["hostPrompt"]?.value as? String { hostPrompt = v }
+        liveReactions = (d["liveReactions"]?.value as? [String: Any] ?? [:]).compactMapValues { $0 as? Int }
+        if let v = d["reactSeq"]?.value as? Int { reactSeq = v }
     }
 }
 
@@ -270,11 +275,16 @@ struct TVHotTakesBoardView: View {
             }
             .transition(.opacity)
         default:
-            HotTakesDebateClock(phase: phase,
-                                secondsLeft: state.secondsLeft,
-                                debateSecondsLeft: state.debateSecondsLeft,
-                                sideSeconds: max(1, state.sideSeconds))
-                .transition(.opacity)
+            VStack(spacing: 18) {
+                HotTakesDebateClock(phase: phase,
+                                    secondsLeft: state.secondsLeft,
+                                    debateSecondsLeft: state.debateSecondsLeft,
+                                    sideSeconds: max(1, state.sideSeconds))
+                if phase == "for" || phase == "against" {
+                    HotTakesReactionMeter(counts: state.liveReactions, seq: state.reactSeq)
+                }
+            }
+            .transition(.opacity)
         }
     }
 
@@ -709,6 +719,33 @@ private struct HotTakesRevealBars: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
+        }
+    }
+}
+
+
+/// The room's live reactions to the debater talking now, sent from phones.
+struct HotTakesReactionMeter: View {
+    let counts: [String: Int]
+    let seq: Int
+
+    var body: some View {
+        HStack(spacing: 26) {
+            item("flame.fill", counts["fire"] ?? 0, TalkPalette.gold)
+            item("face.smiling.inverse", counts["laugh"] ?? 0, .white)
+            item("hand.thumbsdown.fill", counts["boo"] ?? 0, TalkPalette.againstColor)
+        }
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .background(Capsule().fill(Color.black.opacity(0.4)))
+        .scaleEffect(seq % 2 == 0 ? 1 : 1.06)
+        .animation(.spring(response: 0.25, dampingFraction: 0.5), value: seq)
+    }
+
+    private func item(_ symbol: String, _ count: Int, _ color: Color) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.system(size: 30, weight: .bold)).foregroundColor(color)
+            Text("\(count)").font(.system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit()
+                .foregroundColor(.white)
         }
     }
 }

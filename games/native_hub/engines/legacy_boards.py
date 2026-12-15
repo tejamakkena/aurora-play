@@ -652,6 +652,16 @@ class SnakeLadderEngine(TurnBasedEngine):
         # (tumble the die, flash the banner) from a re-broadcast -- even one
         # that left every position unchanged (an overshoot near 100).
         self.roll_seq = 0
+        # Waiting players bet on the current roll: "snake", "ladder" or
+        # "safe" (a plain move). A rare call pays more. Call points are a
+        # side contest for the players who are not rolling; the race itself
+        # still ranks the game.
+        self.bets: dict[str, str] = {}
+        self.call_points: dict[str, int] = {}
+        self.last_bets: dict | None = None
+
+    BET_CALLS = ("snake", "ladder", "safe")
+    BET_PAYOUT = {"snake": 3, "ladder": 3, "safe": 1}
 
     def setup(self):
         self.positions = {pid: 0 for pid in self.order}
@@ -661,6 +671,9 @@ class SnakeLadderEngine(TurnBasedEngine):
         self.last_roller = None
         self.last_roll_bonus = False
         self.roll_seq = 0
+        self.bets = {}
+        self.call_points = {pid: 0 for pid in self.order}
+        self.last_bets = None
 
     def _pass_turn(self):
         self.bonus_streak = 0
@@ -681,8 +694,30 @@ class SnakeLadderEngine(TurnBasedEngine):
                 and self.last_roller is not None
                 and self.last_roller == self.current_player_id())
 
+    def _settle_bets(self, roller, slide):
+        outcome = slide["kind"] if slide else "safe"
+        right = [pid for pid, call in self.bets.items() if call == outcome]
+        for pid in right:
+            self.call_points[pid] = self.call_points.get(pid, 0) + self.BET_PAYOUT[outcome]
+        if self.bets:
+            self.last_bets = {
+                "seq": self.roll_seq, "outcome": outcome,
+                "rollerName": self.player_name(roller),
+                "right": [self.player_name(pid) for pid in right],
+                "count": len(self.bets),
+            }
+        self.bets = {}
+
     def handle_action(self, player_id, action, data):
-        if self._finished or action != "roll" or not self.is_my_turn(player_id):
+        if self._finished:
+            return
+        if action == "bet":
+            call = data.get("call")
+            if call in self.BET_CALLS and not self.is_my_turn(player_id) \
+                    and self.room.player(player_id) is not None:
+                self.bets[player_id] = call
+            return
+        if action != "roll" or not self.is_my_turn(player_id):
             return
         value = data.get("value")
         if not isinstance(value, int) or not 1 <= value <= 6:
@@ -717,6 +752,7 @@ class SnakeLadderEngine(TurnBasedEngine):
 
         self.last_roller = player_id
         self.roll_seq += 1
+        self._settle_bets(player_id, slide)
         if new_pos == 100:
             self.last_roll_bonus = False
             self.finish(winner=player_id)
@@ -755,6 +791,14 @@ class SnakeLadderEngine(TurnBasedEngine):
             "lastRollBonus": self.roll_again_pending(),
             "rollSeq": self.roll_seq,
             "rollAgainOnSix": True,
+            # Waiting players' bets on this roll (counts only, so nobody
+            # copies), the last roll's result, and the call-points table.
+            "bets": {c: sum(1 for v in self.bets.values() if v == c) for c in self.BET_CALLS},
+            "lastBets": dict(self.last_bets) if self.last_bets else None,
+            "callPoints": [
+                {"playerID": pid, "name": self.player_name(pid), "points": pts}
+                for pid, pts in sorted(self.call_points.items(), key=lambda kv: -kv[1]) if pts > 0
+            ],
         })
         return state
 
@@ -768,6 +812,10 @@ class SnakeLadderEngine(TurnBasedEngine):
             "lastSlide": dict(self.last_slide[player_id]) if player_id in self.last_slide else None,
             # True when this player just rolled a 6 and goes again.
             "rollAgain": self.roll_again_pending() and self.last_roller == player_id,
+            "canBet": not self._finished and not self.is_my_turn(player_id),
+            "myBet": self.bets.get(player_id, ""),
+            "rollerName": self.player_name(self.current_player_id() or ""),
+            "callPoints": self.call_points.get(player_id, 0),
         })
         return state
 

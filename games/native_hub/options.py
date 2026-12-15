@@ -48,8 +48,18 @@ MENUS["connect4"] = [
      "choices": [["board", "One board, up to 4"], ["tournament", "Winner stays on"]]},
 ]
 
+#: 20 Questions: one player answers out loud (classic), or a race where an AI
+#: answers every phone at once and the first right guess wins.
+MENUS["twenty_questions"] = [
+    {"key": "mode", "label": "Mode", "default": "classic",
+     "choices": [["classic", "One player answers"], ["race", "Race: AI answers everyone"]]},
+]
+
 #: Time limits for real-time score games, in minutes ("0" = play to the end).
 TIME_STEPS = (2, 3, 5, 10)
+#: Games that start with a time limit unless the host picks another, so a
+#: long board game ends while the party is still having fun. Minutes.
+DEFAULT_MINUTES = {"ludo": 20}
 #: With "come back after a crash" and no time limit, the game still needs an end.
 RESPAWN_DEFAULT_MINUTES = 5
 
@@ -88,8 +98,10 @@ def time_menu(game_id: str) -> list[dict]:
     cls = ENGINES.get(game_id)
     if cls is None or not getattr(cls, "timed_adjustable", False):
         return []
-    return [{"key": "minutes", "label": "Time limit", "default": "0",
-             "choices": [["0", "No limit"]] + [[str(m), f"{m} minutes"] for m in TIME_STEPS]}]
+    default = DEFAULT_MINUTES.get(game_id, 0)
+    steps = sorted(set(TIME_STEPS) | ({default} if default else set()))
+    return [{"key": "minutes", "label": "Time limit", "default": str(default),
+             "choices": [["0", "No limit"]] + [[str(m), f"{m} minutes"] for m in steps]}]
 
 
 def menu(game_id: str) -> list[dict]:
@@ -101,7 +113,7 @@ def time_limit_seconds(room) -> int:
     picked = (getattr(room, "options", None) or {}).get("minutes")
     if picked is not None and valid(room.game_id, "minutes", picked):
         return int(picked) * 60
-    return 0
+    return DEFAULT_MINUTES.get(getattr(room, "game_id", ""), 0) * 60
 
 
 def explicit_rounds(room) -> int | None:

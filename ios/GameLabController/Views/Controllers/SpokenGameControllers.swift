@@ -444,7 +444,11 @@ struct AntakshariControllerView: View {
     private var myTeamName: String { privateData.str("myTeamName") }
     private var myTeamColor: String { privateData.str("myTeamColor") }
     private var singingTeamName: String { privateData.str("singingTeamName", "The other team") }
-    private var target: Int { privateData.int("target", 8) }
+    private var target: Int { privateData.int("target", 16) }
+    private var canHint: Bool { privateData.bool("canHint") }
+    private var hintIn: Int { privateData.int("hintIn") }
+    private var hintText: String { privateData.str("hint") }
+    private var lastPoints: Int { privateData.int("lastPoints", 2) }
     private var finished: Bool { privateData.bool("finished") }
     private var suggested: Set<String> { Set(privateData.strings("suggestedLetters")) }
     private var hardLetters: Set<String> { Set(privateData.strings("hardLetters")) }
@@ -509,6 +513,29 @@ struct AntakshariControllerView: View {
                 .foregroundColor(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
+            if !hintText.isEmpty {
+                Label(hintText, systemImage: "lightbulb.fill")
+                    .font(.system(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundColor(PhonePlayDesign.yellow)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+            } else if canHint {
+                Button {
+                    PhonePlayHaptics.tap()
+                    onAction("hint", [:])
+                } label: {
+                    Label("Stuck? Get a hint (song scores 1, not 2)", systemImage: "lightbulb.fill")
+                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundColor(.black)
+                        .padding(.horizontal, 18).padding(.vertical, 12)
+                        .background(Capsule().fill(PhonePlayDesign.yellow))
+                }
+                .buttonStyle(PhonePlayPressStyle())
+            } else if hintIn > 0 {
+                Text("A hint unlocks in \(hintIn)s")
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundColor(PhonePlayDesign.text3)
+            }
             Spacer(minLength: 8)
         }
         .transition(.scale(scale: 0.95).combined(with: .opacity))
@@ -547,7 +574,7 @@ struct AntakshariControllerView: View {
     private var pickView: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                SpokenPhoneEyebrow(text: "Sang it! +1", tint: SpokenPhoneStyle.valid)
+                SpokenPhoneEyebrow(text: "Sang it! +\(lastPoints)", tint: SpokenPhoneStyle.valid)
                     .padding(.top, 14)
                 Text("Your song ended with...")
                     .font(.system(size: 24, weight: .heavy, design: .rounded))

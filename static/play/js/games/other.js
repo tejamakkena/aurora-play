@@ -59,6 +59,25 @@
         } else if (window.DeviceMotionEvent) { go(); }
       } catch (e) { /* tap still works */ }
     }
+    // While someone else rolls: bet on where their pawn lands.
+    function betRow(d) {
+      var myBet = pd.str(d, 'myBet'), who = pd.str(d, 'rollerName'), pts = pd.int(d, 'callPoints');
+      function choice(key, title, icon, tint) {
+        var picked = myBet === key;
+        return h('button', { class: 'col center grow press', style: { gap: '4px', padding: '12px 0', border: 'none',
+            borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff',
+            fontSize: '14px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('bet', { call: key }); } },
+          AP.icon(icon, 18), title);
+      }
+      return h('div', { class: 'col gap10 w100', style: { padding: '0 20px' } },
+        h('div', { class: 'txt-center', style: { fontSize: '15px', fontWeight: 800 } }, 'Bet on ' + (who ? who + "'s" : 'the next') + ' roll'),
+        h('div', { class: 'row gap8' },
+          choice('snake', 'Snake', 'arrow.down.right', C.red),
+          choice('ladder', 'Ladder', 'arrow.up.right', C.green),
+          choice('safe', 'Safe', 'checkmark', C.cyan)),
+        h('div', { class: 'c-text3 txt-center', style: { fontSize: '12px' } },
+          pts > 0 ? 'Your call points: ' + pts : 'Snake or ladder pays 3, safe pays 1'));
+    }
     return function (d) {
       var mine = pd.bool(d, 'isMyTurn'), again = pd.bool(d, 'rollAgain');
       var slide = d.lastSlide && typeof d.lastSlide === 'object' ? d.lastSlide : null;
@@ -74,7 +93,8 @@
           die,
           lastRoll ? h('div', { class: 'num', style: { fontSize: '34px', fontWeight: 900 } }, 'You rolled ' + lastRoll + '!') : null,
           (again && mine) ? h('div', { class: 'pop-in', key: 'again' }, kit.pill('Rolled a 6, roll again!', 'arrow.counterclockwise.circle.fill', C.yellow)) : null,
-          kit.pill(mine ? 'Shake or tap the die to roll!' : 'Not your turn...', mine ? 'hand.tap.fill' : 'hourglass', mine ? C.cyan : C.text3),
+          pd.bool(d, 'canBet') ? betRow(d) :
+            kit.pill(mine ? 'Shake or tap the die to roll!' : 'Not your turn...', mine ? 'hand.tap.fill' : 'hourglass', mine ? C.cyan : C.text3),
           typeof d.position === 'number' ? h('div', { class: 'c-text2', style: { fontSize: '15px' } }, 'Your position: ' + Math.trunc(d.position)) : null));
     };
   };

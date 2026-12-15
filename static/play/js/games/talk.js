@@ -114,7 +114,21 @@
           kids.push(statusCard('hand.raised.fill', 'Get ready to vote', 'Listen to both sides. You will pick the better argument.', C.purple));
           if (prompt) { kids.push(takeCard(prompt)); }
           kids.push(versus(forName, againstName, forLabel, againstLabel, phase === 'for' ? 'for' : (phase === 'against' ? 'against' : '')));
+          if (pd.bool(d, 'canReact')) { kids.push(reactBar()); }
         }
+      }
+
+      function reactBar() {
+        function btn(kind, icon, title, tint) {
+          return h('button', { class: 'col center grow press', style: { gap: '4px', padding: '14px 0', border: 'none',
+              borderRadius: 'var(--r-button)', background: C.surface2, color: tint, fontSize: '13px', fontWeight: 800 },
+              onclick: function () { AP.haptic.tap(); ctx.send('react', { kind: kind }); } }, AP.icon(icon, 26), title);
+        }
+        return h('div', { class: 'col gap8', key: 'react' },
+          h('div', { class: 'c-text2 txt-center', style: { fontSize: '13px', fontWeight: 800 } }, 'React live'),
+          h('div', { class: 'row gap10' },
+            btn('fire', 'flame.fill', 'Fire', C.orange), btn('laugh', 'face.smiling.inverse', 'Ha', C.yellow),
+            btn('boo', 'hand.thumbsdown.fill', 'Boo', C.red)));
       }
 
       function takeCard(text) {
@@ -152,10 +166,46 @@
   };
 
   // ---- 20 Questions ------------------------------------------------------------------
+  // Race mode: every phone asks, an AI answers, first right guess wins.
+  function twentyRace(ctx, st, d) {
+    var phase = pd.str(d, 'phase', 'intro'), cat = pd.str(d, 'category');
+    var LABEL = { yes: 'YES', no: 'NO', sometimes: 'SOMETIMES', unsure: "CAN'T SAY" };
+    var COLOR = { yes: C.green, no: C.red, sometimes: C.orange };
+    var content;
+    if (phase === 'race') {
+      var locked = pd.int(d, 'guessLockedFor');
+      content = h('div', { class: 'col gap14', key: 'race', style: { padding: '12px 0' } },
+        ui.answerField({ key: 'trq', placeholder: 'Ask a yes or no question', value: st.q, onInput: function (v) { st.q = v; ctx.refresh(); } }),
+        ui.ctlButton({ title: 'Ask (' + pd.int(d, 'questionsLeft') + ' left)', icon: 'questionmark.bubble.fill', tint: C.cyan,
+          enabled: pd.bool(d, 'canAsk') && st.q.trim().length >= 3,
+          onClick: function () { ctx.send('ask', { text: st.q }); st.q = ''; ctx.refresh(); } }),
+        h('div', { class: 'col gap6', style: { padding: '0 20px' } }, pd.dicts(d, 'myAsks').slice().reverse().map(function (a, i) {
+          return h('div', { class: 'row', key: 'ma' + i, style: { justifyContent: 'space-between', gap: '10px' } },
+            h('span', { style: { fontSize: '15px', fontWeight: 600 } }, String(a.question || '')),
+            h('span', { style: { fontSize: '15px', fontWeight: 800, color: COLOR[a.answer] || C.text3 } }, LABEL[a.answer] || '...'));
+        })),
+        ui.answerField({ key: 'trg', placeholder: 'I know it! Your guess', value: st.g, onInput: function (v) { st.g = v; ctx.refresh(); } }),
+        ui.ctlButton({ title: locked > 0 ? 'Wrong! Wait ' + locked + 's' : 'Guess (' + pd.int(d, 'guessesLeft') + ' tries)', icon: 'bolt.fill', tint: C.orange,
+          enabled: pd.bool(d, 'canGuess') && locked === 0 && st.g.trim().length > 0,
+          onClick: function () { ctx.send('guess', { text: st.g }); st.g = ''; ctx.refresh(); } }));
+    } else if (phase === 'reveal') {
+      var solver = pd.str(d, 'solverName');
+      content = AP.waiting('rev', 'questionmark.bubble.fill',
+        pd.bool(d, 'iSolved') ? 'You got it first!' : (solver ? solver + ' got it first' : 'Nobody got it'),
+        'It was ' + pd.str(d, 'secret'));
+    } else {
+      content = AP.waiting('intro', 'questionmark.bubble.fill', 'Get ready', 'Category: ' + cat + '. Ask on your phone, first right guess wins.');
+    }
+    return ui.shell({ title: '20 Questions Race', subtitle: cat || null, secondsLeft: pd.int(d, 'secondsLeft') },
+      h('div', { class: 'scroll' }, content));
+  }
+
   AP.controllers.twenty_questions = function (ctx) {
+    var raceState = { q: '', g: '' };
     var guessing = false, guessText = '', locked = false, hidden = false, wrongFlash = false;
     var lastPhase = '', lastWrong = -1;
     return function (d) {
+      if (pd.str(d, 'mode') === 'race') { return twentyRace(ctx, raceState, d); }
       var phase = pd.str(d, 'phase', 'intro'), isAnswerer = pd.bool(d, 'isAnswerer');
       var secret = pd.str(d, 'secret'), category = pd.str(d, 'category');
       var answererName = pd.str(d, 'answererName', 'The Answerer');

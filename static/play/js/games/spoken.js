@@ -185,7 +185,8 @@
       var myTeam = pd.int(d, 'myTeam', -1);
       var myTeamName = pd.str(d, 'myTeamName'), myTeamColor = pd.str(d, 'myTeamColor');
       var singing = pd.str(d, 'singingTeamName', 'The other team');
-      var target = pd.int(d, 'target', 8);
+      var target = pd.int(d, 'target', 16);
+      var canHint = pd.bool(d, 'canHint'), hintIn = pd.int(d, 'hintIn'), hintText = pd.str(d, 'hint');
       var finished = pd.bool(d, 'finished');
       var suggested = pd.strings(d, 'suggestedLetters'), hard = pd.strings(d, 'hardLetters');
       var scores = pd.arr(d, 'teamScores').filter(function (x) { return typeof x === 'number'; });
@@ -208,7 +209,14 @@
           h('div', { class: 'center', style: { display: 'flex' } }, letterBadge(letter, tint, 170)),
           title('Sing a song starting with ' + letter, 25),
           h('div', { class: 'idle center', style: { display: 'flex', '--dy': '0px', '--sc': '0.12', '--dur': '0.5s', color: tint, paddingTop: '6px', justifyContent: 'center' } }, AP.icon('music.mic', 44)),
-          sub('Out loud, together. The other team judges.'), spacer(8)]);
+          sub('Out loud, together. The other team judges.'),
+          hintText ? h('div', { class: 'txt-center px20', style: { fontSize: '17px', fontWeight: 800, color: C.yellow } }, hintText)
+            : (canHint ? h('div', { class: 'center', style: { display: 'flex' } },
+                h('button', { class: 'press', style: { border: 'none', borderRadius: '999px', padding: '12px 18px', background: C.yellow,
+                    color: '#000', fontSize: '15px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('hint', {}); } },
+                  'Stuck? Get a hint (song scores 1, not 2)'))
+              : (hintIn > 0 ? h('div', { class: 'c-text3 txt-center', style: { fontSize: '13px' } }, 'A hint unlocks in ' + hintIn + 's') : null)),
+          spacer(8)]);
       } else if (role === 'judge') {
         content = pane('judge', [
           h('div', { style: { height: '12px' } }), eyebrow(singing + ' is singing'),
@@ -220,7 +228,7 @@
           hint('Any player on your team can call it')]);
       } else if (role === 'pick') {
         content = pane('pick', [
-          h('div', { style: { height: '8px' } }), eyebrow('Sang it! +1', VALID), title('Your song ended with...'),
+          h('div', { style: { height: '8px' } }), eyebrow('Sang it! +' + pd.int(d, 'lastPoints', 2), VALID), title('Your song ended with...'),
           letterGrid({ tint: tint, suggested: suggested, hard: hard, state: grid, onPick: function (p) { ctx.send('pick_letter', { letter: p }); } }),
           note('Highlighted letters have lots of songs. Q, X and Z skip to a new letter.', 'music.note.list')]);
       } else if (phase === 'letter') {

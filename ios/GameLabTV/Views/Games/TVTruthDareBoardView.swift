@@ -30,6 +30,10 @@ struct TruthDareBoardState {
     var saySeq = 0
     var lastOutcome = ""
     var lastName = ""
+    var lastBonus = 0
+    var fromFriend = false
+    var ratingCount = 0
+    var ratingAvg: Double? = nil
 
     mutating func update(from d: [String: AnyCodable]) {
         if let v = d["phase"]?.value as? String { phase = v }
@@ -50,10 +54,17 @@ struct TruthDareBoardState {
         if let last = d["lastResult"]?.value as? [String: Any] {
             lastOutcome = last["outcome"] as? String ?? ""
             lastName = last["name"] as? String ?? ""
+            lastBonus = last["bonus"] as? Int ?? 0
         } else {
             lastOutcome = ""
             lastName = ""
+            lastBonus = 0
         }
+        fromFriend = d["fromFriend"]?.value as? Bool ?? false
+        ratingCount = d["ratingCount"]?.value as? Int ?? 0
+        if let n = d["ratingAvg"]?.value as? Double { ratingAvg = n }
+        else if let n = d["ratingAvg"]?.value as? Int { ratingAvg = Double(n) }
+        else { ratingAvg = nil }
     }
 }
 
@@ -221,16 +232,32 @@ struct TVTruthDareBoardView: View {
                     .padding(.vertical, 48)
                     .frame(maxWidth: .infinity)
             }
+            if state.fromFriend {
+                Label("A friend wrote this dare", systemImage: "envelope.fill")
+                    .font(.system(.title2, design: .rounded, weight: .heavy))
+                    .foregroundColor(ShellTheme.pink)
+            }
             if state.phase == "punish" {
                 Text("Caught lying!")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
                     .foregroundColor(TVTheme.red)
+            }
+            if state.ratingCount > 0, let avg = state.ratingAvg {
+                HStack(spacing: 10) {
+                    Image(systemName: "star.fill").foregroundColor(TVTheme.yellow)
+                    Text(String(format: "%.1f from %d %@", avg, state.ratingCount,
+                                state.ratingCount == 1 ? "rating" : "ratings"))
+                        .foregroundColor(.white)
+                }
+                .font(.system(.title2, design: .rounded, weight: .bold))
             }
         }
     }
 
     private var outcomeLine: String {
         switch state.lastOutcome {
+        case _ where state.lastBonus > 0 && !state.lastName.isEmpty:
+            return "\(state.lastName) got a bonus point from the room!"
         case "truth":    return "\(state.lastName) told the truth"
         case "dare":     return "\(state.lastName) did the dare"
         case "punished": return "\(state.lastName) took the punishment"

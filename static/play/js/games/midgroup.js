@@ -197,6 +197,14 @@
       var left = pd.str(d, 'leftLabel'), right = pd.str(d, 'rightLabel');
       var clue = pd.str(d, 'clue');
       var canClue = pd.bool(d, 'canClue'), canDial = pd.bool(d, 'canDial');
+      var canCall = pd.bool(d, 'canCall'), myCall = pd.str(d, 'myCall');
+      function callBtn(key, title, icon, tint) {
+        var picked = myCall === key;
+        return h('button', { class: 'row grow press', style: { justifyContent: 'center', gap: '6px', padding: '16px 0', border: 'none',
+            borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff',
+            fontSize: '18px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('call', { side: key }); } },
+          AP.icon(icon, 18), title);
+      }
 
       function endLabel(text, tint) {
         return h('span', { style: { padding: '8px 12px', borderRadius: '999px', background: AP.alpha(tint, 0.14), color: tint,
@@ -225,6 +233,12 @@
             onInput: function (v) { clueText = v; ctx.refresh(); } }),
           ui.ctlButton({ title: 'Give Clue', icon: 'paperplane.fill', tint: C.purple, enabled: clueText.length > 0,
             onClick: function () { ctx.send('give_clue', { clue: clueText }); clueText = ''; ctx.refresh(); } }));
+      } else if (canCall) {
+        main = h('div', { class: 'col gap14 px20 pop-in', key: 'call' },
+          h('div', { class: 'txt-center', style: { fontSize: '17px', fontWeight: 800 } }, 'The dial stopped at ' + pd.int(d, 'dial', 50)),
+          h('div', { class: 'c-text2 txt-center', style: { fontSize: '14px' } }, 'Is the real target left or right of it? A right call is worth 100.'),
+          h('div', { class: 'row', style: { gap: '10px' } },
+            callBtn('left', 'Left', 'arrow.left', C.blue), callBtn('right', 'Right', 'arrow.right', C.red)));
       } else if (canDial) {
         main = h('div', { class: 'px20 pop-in', key: 'dial' },
           kit.card(C.cyan, { cls: 'col center gap14', style: { padding: '20px' } },

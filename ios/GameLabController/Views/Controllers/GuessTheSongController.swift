@@ -13,6 +13,7 @@ struct GuessTheSongControllerView: View {
     private var seconds: Int { privateData.int("secondsLeft") }
     private var isJudge: Bool { privateData.bool("isJudge") }
     private var isGuesser: Bool { privateData.bool("isGuesser") }
+    private var canAskHint: Bool { privateData.bool("canAskHint") }
     private var answers: [String] { privateData.strings("answers") }
     private var hint: String? { privateData["hint"] as? String }
     /// The judge's hint (the word's English meaning; "hindi" is its older name).
@@ -81,6 +82,19 @@ struct GuessTheSongControllerView: View {
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundColor(PhonePlayDesign.cyan)
                         .multilineTextAlignment(.center).padding(.horizontal, 30)
+                    if canAskHint {
+                        Button {
+                            PhonePlayHaptics.tap()
+                            onAction("hint", [:])
+                        } label: {
+                            Label("Stuck? Get the hint (half points)", systemImage: "lightbulb.fill")
+                                .font(.system(size: 15, weight: .heavy, design: .rounded))
+                                .foregroundColor(.black)
+                                .padding(.horizontal, 18).padding(.vertical, 12)
+                                .background(Capsule().fill(PhonePlayDesign.yellow))
+                        }
+                        .buttonStyle(PhonePlayPressStyle())
+                    }
                 } else {
                     Text("Listen in. \(activeTeamName) is guessing.")
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
