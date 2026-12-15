@@ -45,7 +45,7 @@ def _odd_vote(engine, roster):
 # game, phase to enter, action, data, who acts (default: the second seat)
 CASES = [
     ("would_rather", "vote", "vote", {"side": "a"}, None),
-    ("host_lies", "vote", "vote", {"side": "liar"}, None),
+    ("host_lies", "vote", "vote", {"index": 1}, None),
     ("hot_takes", "vote", "vote", {"side": "for"}, _hot_takes_voter),
     ("most_likely_to", "vote", "vote", {"targetID": "p2"}, None),
     ("odd_one_out", None, "vote", {"targetID": "p2"}, _odd_vote),

@@ -214,8 +214,8 @@ enum GameID: String, Codable, CaseIterable {
                          minPlayers: 2, maxPlayers: 50, hasPrivateInfo: false,
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .hostLies:
-            return .init(displayName: "The Host Is Lying", sfSymbol: "mic.fill", category: .knowledge,
-                         minPlayers: 2, maxPlayers: 50, hasPrivateInfo: false,
+            return .init(displayName: "Two Truths and a Lie", sfSymbol: "theatermasks.fill", category: .party,
+                         minPlayers: 3, maxPlayers: 50, hasPrivateInfo: true,
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .wouldRather:
             return .init(displayName: "Would You Rather", sfSymbol: "arrow.left.arrow.right",
@@ -382,6 +382,8 @@ enum GameID: String, Codable, CaseIterable {
     ///    Brick Breaker, Simon Says, Memory, Digit Guess, Hot Grid, Chess;
     ///  - everyone staring at their own phone: Stock Panic;
     ///  - KBC overlaps Trivia Showdown; Story Chain moved to Phone Play.
+    ///  - Atlas (one player at a time, long pauses) and Emoji Charades (a
+    ///    quieter copy of Dumb Charades), hidden in December 2026.
     /// Roulette was retired in the same pass and put back: everyone has a
     /// stack, bets on their own phone and watches one wheel on the TV,
     /// which is what a TV and phones are good at. Poker never left.
@@ -390,6 +392,7 @@ enum GameID: String, Codable, CaseIterable {
         .neonSnake, .twenty48, .brickBreaker, .simonSays,
         .memory, .digitGuess, .hotGrid, .stockPanic,
         .kbc, .storyChain,
+        .atlas, .emojiMovie,
     ]
 
     /// Games shown in the apps.

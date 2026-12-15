@@ -1,0 +1,157 @@
+"""The six game fixes from the Rumpus game review."""
+
+import random
+import time
+
+import pytest
+
+from utils.room_manager import RoomRegistry, RoomState
+
+
+class _NullBroadcaster:
+    def state(self): pass
+    def room_update(self): pass
+    def error(self, *args, **kwargs): pass
+
+
+def make(engine_cls, game_id, players=4, seed=3):
+    random.seed(seed)
+    room = RoomRegistry().create(game_id)
+    roster = [room.add_player(f"p{i}", f"P{i}", f"s{i}") for i in range(players)]
+    engine = engine_cls(room, _NullBroadcaster())
+    room.engine = engine
+    room.state = RoomState.PLAYING
+    engine.start(roster)
+    return engine, roster
+
+
+def expire(engine):
+    engine.deadline = time.time() - 1
+    engine.tick(0.1)
+
+
+# ---- Would You Rather: the smaller side defends ------------------------------
+
+class TestWouldRatherDefend:
+    def _vote(self, e, sides):
+        for i, side in enumerate(sides):
+            e.handle_action(f"p{i}", "vote", {"side": side})
+
+    def test_uneven_split_goes_to_defend_after_reveal(self):
+        from games.native_hub.engines.would_rather import WouldRatherEngine
+        e, _ = make(WouldRatherEngine, "would_rather")
+        self._vote(e, ["a", "a", "a", "b"])
+        e.tick(0.1)                      # everyone voted -> reveal
+        assert e.phase == "reveal"
+        expire(e)
+        assert e.phase == "defend"
+        pub = e.public_state()["defend"]
+        assert pub["side"] == "b" and pub["names"] == ["P3"] and pub["listeners"] == 3
+        assert e.private_state("p3")["amDefender"] is True
+        assert e.private_state("p0")["canConvince"] is True
+
+    def test_convinced_taps_score_every_defender_once(self):
+        from games.native_hub.engines.would_rather import (WouldRatherEngine, CONVINCED_POINTS,
+                                                           LONE_WOLF_POINTS)
+        e, _ = make(WouldRatherEngine, "would_rather")
+        self._vote(e, ["a", "a", "a", "b"])
+        e.tick(0.1); expire(e)
+        before = e.scores["p3"]
+        e.handle_action("p0", "convinced", {})
+        e.handle_action("p0", "convinced", {})       # second tap ignored
+        e.handle_action("p3", "convinced", {})       # a defender can't convince itself
+        assert e.scores["p3"] == before + CONVINCED_POINTS
+        assert before == LONE_WOLF_POINTS
+        assert e.public_state()["defend"]["convinced"] == 1
+        expire(e)
+        assert e.phase == "vote" and e.round == 2
+
+    def test_even_split_or_unanimous_skips_defend(self):
+        from games.native_hub.engines.would_rather import WouldRatherEngine
+        for sides in (["a", "a", "b", "b"], ["a", "a", "a", "a"]):
+            e, _ = make(WouldRatherEngine, "would_rather")
+            self._vote(e, sides)
+            e.tick(0.1); expire(e)
+            assert e.phase == "vote" and e.round == 2
+
+    def test_convinced_outside_defend_does_nothing(self):
+        from games.native_hub.engines.would_rather import WouldRatherEngine
+        e, _ = make(WouldRatherEngine, "would_rather")
+        e.handle_action("p0", "convinced", {})
+        assert all(v == 0 for v in e.scores.values())
+
+
+# ---- Two Truths and a Lie (replaces The Host Is Lying) ------------------------
+
+def _two_truths(players=4):
+    from games.native_hub.engines.two_truths import TwoTruthsEngine
+    return make(TwoTruthsEngine, "host_lies", players=players)
+
+
+def _write_all(e, n):
+    for i in range(n):
+        e.handle_action(f"p{i}", "submit",
+                        {"facts": [f"P{i} fact A", f"P{i} fact B", f"P{i} fact C"], "lie": i % 3})
+
+
+class TestTwoTruths:
+    def test_registered_under_the_old_id(self):
+        from games.native_hub.registry import ENGINES
+        from games.native_hub.engines.two_truths import TwoTruthsEngine
+        assert ENGINES["host_lies"] is TwoTruthsEngine
+
+    def test_bad_submissions_are_ignored(self):
+        e, _ = _two_truths()
+        for bad in ({"facts": ["a", "b"], "lie": 0}, {"facts": ["a", "", "c"], "lie": 0},
+                    {"facts": ["a", "b", "c"], "lie": 3}, {"facts": ["a", "b", "c"], "lie": True}):
+            e.handle_action("p0", "submit", bad)
+        assert e.entries == {}
+
+    def test_everyone_takes_the_hot_seat_once(self):
+        e, _ = _two_truths()
+        _write_all(e, 4)
+        e.tick(0.1)                       # all written -> first hot seat
+        assert e.phase == "grill" and e.total_rounds == 4
+        seen = []
+        for _ in range(4):
+            assert e.phase == "grill"
+            seen.append(e.subject)
+            shown = e.public_state()["statements"]
+            assert sorted(shown) == sorted(e.entries[e.subject]["facts"])
+            lie_text = e.entries[e.subject]["facts"][e.entries[e.subject]["lie"]]
+            assert shown[e.lie_index] == lie_text
+            expire(e)                     # grill -> vote
+            assert e.phase == "vote"
+            expire(e)                     # vote -> reveal
+            expire(e)                     # reveal -> next seat or final
+        assert sorted(seen) == ["p0", "p1", "p2", "p3"]
+        assert e.is_over()
+
+    def test_scoring_spotters_and_the_liar(self):
+        from games.native_hub.engines.two_truths import SPOT_THE_LIE, FOOLED_EACH
+        e, _ = _two_truths()
+        _write_all(e, 4)
+        e.tick(0.1)
+        expire(e)                         # -> vote
+        subject, lie = e.subject, e.lie_index
+        others = [f"p{i}" for i in range(4) if f"p{i}" != subject]
+        e.handle_action(subject, "vote", {"index": lie})     # can't vote on yourself
+        e.handle_action(others[0], "vote", {"index": lie})
+        e.handle_action(others[1], "vote", {"index": (lie + 1) % 3})
+        e.handle_action(others[2], "vote", {"index": (lie + 2) % 3})
+        e.tick(0.1)                       # everyone else voted -> reveal early
+        assert e.phase == "reveal"
+        assert e.scores[others[0]] == SPOT_THE_LIE
+        assert e.scores[subject] == 2 * FOOLED_EACH
+        assert e.private_state(others[0])["reveal"]["spotted"] is True
+        assert e.private_state(others[1])["reveal"]["spotted"] is False
+        assert len(e.public_state()["reveal"]["fooled"]) == 2
+
+    def test_only_writers_get_a_seat_and_nobody_writing_ends_the_game(self):
+        e, _ = _two_truths()
+        _write_all(e, 2)
+        expire(e)
+        assert e.total_rounds == 2 and e.subject in ("p0", "p1")
+        e2, _ = _two_truths()
+        expire(e2)
+        assert e2.is_over()

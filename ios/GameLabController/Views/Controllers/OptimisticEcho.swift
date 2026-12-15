@@ -20,9 +20,12 @@ enum OptimisticEcho {
 
     static func patch(game: GameID, action: String, data: [String: Any]) -> [String: Any]? {
         switch (game, action) {
-        case (.wouldRather, "vote"), (.hostLies, "vote"), (.hotTakes, "vote"):
+        case (.wouldRather, "vote"), (.hotTakes, "vote"):
             guard let side = data["side"] as? String else { return nil }
             return ["myVote": side, "hasVoted": true, "hasSubmitted": true]
+        case (.hostLies, "vote"):
+            guard let index = data["index"] as? Int else { return nil }
+            return ["myVote": index, "hasSubmitted": true]
         case (.mostLikelyTo, "vote"):
             guard let target = data["targetID"] as? String else { return nil }
             return ["myVoteTargetID": target, "hasVoted": true, "hasSubmitted": true]

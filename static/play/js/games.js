@@ -24,13 +24,11 @@
     bluff_it:          ['Bluff It', 'eye.slash.fill', 3, 16, true],
     last_tap:          ['Last Tap Standing', 'bolt.fill', 2, 20, false],
     herd:              ['Herd', 'person.3.fill', 3, 20, false],
-    emoji_movie:       ['Emoji Charades', 'clapperboard.fill', 3, 16, true],
     npat:              ['Name Place Animal Thing', 'a.circle.fill', 2, 20, false],
     antakshari:        ['Antakshari', 'music.note', 2, 20, false],
-    atlas:             ['Atlas', 'globe', 2, 12, false],
     most_likely_to:    ['Most Likely To', 'hand.thumbsup.fill', 3, 20, false],
     brain_battle:      ['Brain Battle', 'brain', 2, 12, false],
-    host_lies:         ['The Host Is Lying', 'mic.fill', 2, 20, false],
+    host_lies:         ['Two Truths and a Lie', 'theatermasks.fill', 3, 20, true],
     would_rather:      ['Would You Rather', 'arrow.left.arrow.right', 2, 20, false],
     never_have_i_ever: ['Never Have I Ever', 'hand.raised.fill', 2, 20, true],
     guess_the_song:    ['Guess the Song', 'music.mic', 2, 20, true],
@@ -54,7 +52,8 @@
     blast_runners: 'Blast Runners', neon_snake: 'Neon Snake', twenty48: '2048',
     brick_breaker: 'Brick Breaker', simon_says: 'Simon Says', memory: 'Memory',
     digit_guess: 'Digit Guess', hot_grid: 'Hot Grid', stock_panic: 'Stock Panic',
-    kbc: 'KBC Hot Seat', story_chain: 'Story Chain'
+    kbc: 'KBC Hot Seat', story_chain: 'Story Chain',
+    atlas: 'Atlas', emoji_movie: 'Emoji Charades'
   };
 
   AP.game = function (id) {

@@ -140,7 +140,6 @@ GAMES = {
     "bollywood_charades": lambda e: _rounds(e, "act", lambda x: x.title),
     "wavelength": lambda e: _rounds(e, "clue", lambda x: tuple(x.spectrum)),
     "would_rather": lambda e: _rounds(e, "vote", lambda x: x.a + "|" + x.b),
-    "host_lies": lambda e: _rounds(e, "claim", lambda x: x.item[0]),
     "mind_meld": _next_round(lambda x: x.category),
     "speed_sculptor": _next_round(lambda x: x.prompt),
     "hot_takes": lambda e: _rounds(e, "intro", lambda x: x.prompt),

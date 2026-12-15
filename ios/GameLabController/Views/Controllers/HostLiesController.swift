@@ -1,236 +1,154 @@
 import SwiftUI
 
-/// Controller for The Host Is Lying. The TV does the talking; the phone shows
-/// the claim, lets you press the host, and locks in Trust or Liar. A private
-/// "tells I noticed" tracker is local to the phone and never sent.
-/// Server side: games/native_hub/engines/host_lies.py.
+/// Controller for Two Truths and a Lie (game id `host_lies`, which used to be
+/// The Host Is Lying). First everyone writes two true things about themselves
+/// and one lie, and marks the lie. Then, one player at a time, the room grills
+/// them on the TV and everyone else taps the statement they think is the lie.
+///
+/// Server side: games/native_hub/engines/two_truths.py.
 struct HostLiesControllerView: View {
     let privateData: [String: Any]
     let onAction: (String, [String: Any]) -> Void
 
-    @State private var noted: Set<String> = []
-
-    private static let tellKeys: [String] = ["hedge", "overexplain", "repeat", "stall", "rushed"]
-
-    private static func tellName(_ key: String) -> String {
-        switch key {
-        case "hedge":       return "Hedging"
-        case "overexplain": return "Over-explaining"
-        case "repeat":      return "Said it twice"
-        case "stall":       return "Stalling"
-        default:            return "Talking fast"
-        }
-    }
-
-    private var phase: String { privateData.str("phase", "claim") }
-    private var round: Int { privateData.int("round") }
-    private var statement: String { privateData.str("statement") }
-    private var defences: [[String: Any]] { privateData.dicts("defences") }
-    private var myVote: String { privateData.str("myVote") }
-    private var canPress: Bool { privateData.bool("canPress") }
+    private var phase: String { privateData.str("phase", "write") }
+    private var seconds: Int { privateData.int("secondsLeft") }
+    private var hasWritten: Bool { privateData.bool("hasWritten") }
+    private var subject: String { privateData.str("subject") }
+    private var amSubject: Bool { privateData.bool("amSubject") }
+    private var statements: [String] { privateData.strings("statements") }
+    private var canVote: Bool { privateData.bool("canVote") }
+    private var myVote: Int? { privateData["myVote"] as? Int }
     private var reveal: [String: Any]? { privateData["reveal"] as? [String: Any] }
+
+    @State private var facts = ["", "", ""]
+    @State private var lie: Int? = nil
 
     private var subtitle: String {
         switch phase {
-        case "vote":   return "Trust or Liar?"
-        case "grill":  return "Press the host"
-        case "reveal": return "The verdict"
-        default:       return "Listen closely"
+        case "write":  return "Two truths, one lie"
+        case "grill":  return amSubject ? "You're in the hot seat" : "Grill \(subject)"
+        case "vote":   return amSubject ? "Keep a straight face" : "Find the lie"
+        case "reveal": return "The truth comes out"
+        default:       return ""
         }
+    }
+
+    private var canSubmit: Bool {
+        lie != nil && facts.allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
     }
 
     var body: some View {
-        ControllerShell(title: "The Host Is Lying", subtitle: subtitle,
-                        secondsLeft: privateData.int("secondsLeft")) {
-            ScrollView {
-                VStack(spacing: 14) {
-                    if !statement.isEmpty && phase != "final" {
-                        VStack(spacing: 8) {
-                            Text(phase == "reveal" ? "THE HOST SAID" : "THE HOST SAYS")
-                                .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(2)
-                                .foregroundColor(PhonePlayDesign.orange)
-                            Text(statement)
-                                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(20)
-                        .frame(maxWidth: .infinity)
-                        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                            .fill(PhonePlayDesign.surface))
-                        .padding(.horizontal, 20)
-                        .padding(.top, 10)
-                    }
-
-                    switch phase {
-                    case "claim":
-                        WaitingState(systemIcon: "ear.fill", text: "Listen to the host",
-                                     detail: "Hear how they say it, not just what they say")
-                            .frame(height: 220)
-                    case "grill":
-                        grill
-                    case "vote":
-                        vote
-                    case "reveal":
-                        verdict
-                    default:
-                        WaitingState(systemIcon: "party.popper.fill", text: "Game over",
-                                     detail: "Scores are on the TV")
-                    }
-
-                    if phase == "claim" || phase == "grill" || phase == "vote" {
-                        notes
-                    }
+        ControllerShell(title: "Two Truths and a Lie", subtitle: subtitle, secondsLeft: seconds) {
+            switch phase {
+            case "write":
+                if hasWritten {
+                    WaitingState(systemIcon: "checkmark.circle.fill", text: "You're ready",
+                                 detail: "Waiting for everyone else to finish theirs")
+                } else {
+                    writeForm
                 }
-                .padding(.bottom, 16)
-            }
-        }
-        .onChange(of: round) { _, _ in noted = [] }
-    }
-
-    // MARK: Grill
-
-    private var grill: some View {
-        VStack(spacing: 12) {
-            if canPress {
-                BigButton(title: "Press the host", systemImage: "exclamationmark.triangle.fill",
-                          tint: PhonePlayDesign.orange) { onAction("press", [:]) }
-            } else {
-                Text(privateData.int("pressesLeft") > 0 ? "You pressed. Listen to the answer."
-                                                        : "The host has been pressed enough.")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
-            }
-            ForEach(Array(defences.enumerated()), id: \.offset) { pair in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(pair.element.str("by", "Someone")) pressed")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
-                    Text("\"\(pair.element.str("text"))\"")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface))
-                .padding(.horizontal, 20)
-            }
-        }
-    }
-
-    // MARK: Vote
-
-    private var vote: some View {
-        VStack(spacing: 12) {
-            choice(key: "trust", title: "Trust the host", colors: [PhonePlayDesign.green, PhonePlayDesign.cyan])
-            choice(key: "liar", title: "LIAR!", colors: [PhonePlayDesign.red, PhonePlayDesign.orange])
-            if !myVote.isEmpty {
-                Text("Locked in. Waiting for everyone...")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
-            }
-        }
-        .padding(.horizontal, 20)
-    }
-
-    private func choice(key: String, title: String, colors: [Color]) -> some View {
-        let picked = myVote == key
-        let locked = !myVote.isEmpty
-        return Button {
-            PhonePlayHaptics.thump()
-            onAction("vote", ["side": key])
-        } label: {
-            Text(title)
-                .font(.system(size: 26, weight: .black, design: .rounded))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity, minHeight: 92)
-                .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(picked ? PhonePlayDesign.gradient(colors)
-                                 : PhonePlayDesign.gradient([PhonePlayDesign.surface, PhonePlayDesign.surface])))
-                .overlay(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .strokeBorder(picked ? Color.white : colors[0].opacity(0.5), lineWidth: picked ? 3 : 1.5))
-                .opacity(locked && !picked ? 0.4 : 1)
-        }
-        .buttonStyle(PhonePlayPressStyle())
-        .disabled(locked)
-    }
-
-    // MARK: Verdict
-
-    @ViewBuilder
-    private var verdict: some View {
-        if let rev = reveal {
-            let isLie = rev.bool("isLie")
-            let delta = rev.int("delta")
-            VStack(spacing: 12) {
-                Text(isLie ? "The host lied!" : "The host told the truth")
-                    .font(.system(size: 28, weight: .black, design: .rounded))
-                    .foregroundColor(isLie ? PhonePlayDesign.red : PhonePlayDesign.green)
-                if isLie {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("THE TRUTH")
-                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+            case "grill":
+                if amSubject {
+                    WaitingState(systemIcon: "flame.fill", text: "You're in the hot seat",
+                                 detail: "Answer their questions. Don't give away your lie.")
+                } else {
+                    VStack(spacing: 12) {
+                        list(selectable: false)
+                        Text("Ask \(subject) questions out loud. Voting opens soon.")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundColor(PhonePlayDesign.text2)
-                        Text(rev.str("truth"))
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .multilineTextAlignment(.center)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface))
+                    .padding(.horizontal, 20)
                 }
-                Text(rev.str("why"))
+            case "vote":
+                if canVote {
+                    VStack(spacing: 12) {
+                        Text("Tap the lie")
+                            .font(.system(size: 18, weight: .heavy, design: .rounded))
+                            .foregroundColor(.white)
+                            .padding(.top, 10)
+                        list(selectable: true)
+                    }
+                    .padding(.horizontal, 20)
+                } else {
+                    WaitingState(systemIcon: "eye.fill", text: "They're picking your lie",
+                                 detail: "Keep a straight face")
+                }
+            case "reveal":
+                revealView
+            default:
+                WaitingState(systemIcon: "tv", text: "Look at the TV")
+            }
+        }
+    }
+
+    private var writeForm: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                Text("Write three things about yourself. Two true, one lie. Tap Lie on the fake one.")
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundColor(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
-                let tells = rev.strings("tells")
-                Text("Tells in this round: " + (tells.isEmpty ? "none" : tells.joined(separator: ", ")))
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
-                    .multilineTextAlignment(.center)
-                Text(delta > 0 ? "+\(delta)" : (delta < 0 ? "\(delta)" : "No points"))
-                    .font(.system(size: 24, weight: .black, design: .rounded))
-                    .foregroundColor(delta > 0 ? PhonePlayDesign.green
-                                               : (delta < 0 ? PhonePlayDesign.red : PhonePlayDesign.text2))
+                    .padding(.top, 10)
+                ForEach(0..<3, id: \.self) { i in
+                    VStack(spacing: 6) {
+                        AnswerField(placeholder: "Statement \(i + 1)", text: $facts[i])
+                        Button {
+                            PhonePlayHaptics.tap()
+                            lie = i
+                        } label: {
+                            Text(lie == i ? "This is my lie" : "Mark as lie")
+                                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(Capsule().fill(lie == i ? PhonePlayDesign.red
+                                                                     : PhonePlayDesign.surface2))
+                        }
+                        .buttonStyle(PhonePlayPressStyle())
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+                BigButton(title: "Lock in", systemImage: "paperplane.fill",
+                          tint: PhonePlayDesign.orange, enabled: canSubmit) {
+                    guard let lie else { return }
+                    onAction("submit", ["facts": facts.map { $0.trimmingCharacters(in: .whitespaces) },
+                                        "lie": lie])
+                }
+                .padding(.top, 6)
             }
             .padding(.horizontal, 20)
-        } else {
-            WaitingState(systemIcon: "tv", text: "Look at the TV", detail: "The verdict is coming")
-                .frame(height: 220)
+            .padding(.bottom, 20)
         }
     }
 
-    // MARK: Tell tracker
-
-    private var notes: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("TELLS YOU SPOT (JUST FOR YOU)")
-                .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(1.5)
-                .foregroundColor(PhonePlayDesign.text2)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], alignment: .leading, spacing: 8) {
-                ForEach(Self.tellKeys, id: \.self) { key in
-                    let on = noted.contains(key)
-                    Button {
-                        PhonePlayHaptics.tap()
-                        if on { noted.remove(key) } else { noted.insert(key) }
-                    } label: {
-                        Text(Self.tellName(key))
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .background(Capsule().fill(on ? PhonePlayDesign.orange.opacity(0.35)
-                                                          : PhonePlayDesign.surface))
-                            .overlay(Capsule().strokeBorder(on ? PhonePlayDesign.orange : Color.clear, lineWidth: 1))
-                    }
-                    .buttonStyle(PhonePlayPressStyle())
+    private func list(selectable: Bool) -> some View {
+        VStack(spacing: 10) {
+            ForEach(Array(statements.enumerated()), id: \.offset) { pair in
+                ChoiceRow(text: "\(pair.offset + 1). \(pair.element)",
+                          selected: myVote == pair.offset,
+                          disabled: !selectable || myVote != nil) {
+                    onAction("vote", ["index": pair.offset])
                 }
             }
         }
-        .padding(.horizontal, 20)
+    }
+
+    @ViewBuilder
+    private var revealView: some View {
+        let lieIndex = reveal?["lieIndex"] as? Int ?? -1
+        let lieText = lieIndex >= 0 && lieIndex < statements.count ? statements[lieIndex] : ""
+        if amSubject {
+            WaitingState(systemIcon: "theatermasks.fill", text: "Your lie is out",
+                         detail: "Check the TV to see who you fooled")
+        } else if let spotted = reveal?["spotted"] as? Bool {
+            WaitingState(systemIcon: spotted ? "checkmark.seal.fill" : "xmark.circle.fill",
+                         text: spotted ? "You spotted it!" : "You were fooled",
+                         detail: lieText.isEmpty ? nil : "The lie: \(lieText)")
+        } else {
+            WaitingState(systemIcon: "tv", text: "Look at the TV",
+                         detail: lieText.isEmpty ? nil : "The lie: \(lieText)")
+        }
     }
 }

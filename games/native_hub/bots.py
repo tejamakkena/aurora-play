@@ -194,12 +194,19 @@ def _policy_would_rather(engine, bot_id):
     return ("vote", {"side": random.choice(["a", "b"])})
 
 
+_BOT_FACTS = [
+    ["I have never seen snow", "I can whistle with my fingers", "I once won a dance contest"],
+    ["I am scared of pigeons", "I have eaten 40 golgappas in one go", "I can solve a Rubik's cube"],
+    ["I have been to five countries", "I sleep with socks on", "I was a child actor"],
+]
+
+
 def _policy_host_lies(engine, bot_id):
     phase = getattr(engine, "phase", "")
-    if phase == "grill" and bot_id not in engine.pressers and random.random() < 0.08:
-        return ("press", {})
-    if phase == "vote":
-        return ("vote", {"side": random.choice(["trust", "trust", "liar"])})
+    if phase == "write" and bot_id not in engine.entries:
+        return ("submit", {"facts": list(random.choice(_BOT_FACTS)), "lie": random.randrange(3)})
+    if phase == "vote" and bot_id != engine.subject and bot_id not in engine.votes:
+        return ("vote", {"index": random.randrange(3)})
     return None
 
 
