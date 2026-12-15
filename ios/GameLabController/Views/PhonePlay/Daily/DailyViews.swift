@@ -47,16 +47,16 @@ private struct DailyStreakBadge: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "flame.fill")
-                .font(.system(size: large ? 30 : 20, weight: .bold, design: .rounded))
+                .font(.scaled(size: large ? 30 : 20, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient(DailyStyle.flame))
                 .symbolEffect(.bounce, value: bump)
             Text("\(streak)")
-                .font(.system(size: large ? 34 : 22, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: large ? 34 : 22, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .contentTransition(.numericText())
             Text("day streak")
-                .font(.system(size: large ? 17 : 14, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: large ? 17 : 14, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .padding(.horizontal, large ? 22 : 16)
         .padding(.vertical, large ? 14 : 10)
@@ -90,20 +90,20 @@ private struct DailyIntroView: View {
             VStack(spacing: 24) {
                 VStack(spacing: 8) {
                     Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .tracking(2)
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .foregroundStyle(PhonePlayDesign.text3)
                     Image(systemName: "brain.head.profile")
-                        .font(.system(size: 70, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 70, weight: .bold, design: .rounded))
                         .foregroundStyle(PhonePlayDesign.gradient(DailyStyle.colors))
                         .scaleEffect(appeared ? 1 : 0.6)
                         .rotationEffect(.degrees(appeared ? 0 : -15))
                     Text("Today's challenge")
-                        .font(.system(size: 32, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 32, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("Five puzzles, the same for everyone today. Be quick: speed earns bonus points.")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 8)
@@ -114,13 +114,13 @@ private struct DailyIntroView: View {
                     ForEach(Array(kinds.enumerated()), id: \.offset) { pair in
                         VStack(spacing: 6) {
                             Image(systemName: pair.element.0)
-                                .font(.system(size: 20, weight: .bold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.cyan)
+                                .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.cyan)
                                 .frame(width: 46, height: 46)
                                 .background(Circle().fill(PhonePlayDesign.surface))
                             Text(pair.element.1)
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text2)
+                                .font(.scaled(size: 11, weight: .bold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text2)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                         }
@@ -137,8 +137,8 @@ private struct DailyIntroView: View {
 
                 if game.bestStreak > 0 {
                     Text("Best streak: \(game.bestStreak) days")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
             }
             .padding(.horizontal, 24)
@@ -187,8 +187,8 @@ private struct DailyPlayView: View {
             TimelineView(.periodic(from: game.startedAt, by: 1)) { context in
                 let elapsed: Int = max(0, Int(context.date.timeIntervalSince(game.startedAt)))
                 Text(PhonePlayTime.clock(elapsed))
-                    .font(.system(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(PhonePlayDesign.surface))
@@ -220,19 +220,19 @@ private struct DailyPuzzleCard: View {
             VStack(spacing: 14) {
                 HStack(spacing: 8) {
                     Image(systemName: puzzle.symbol)
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 15, weight: .bold, design: .rounded))
                     Text(puzzle.kind.uppercased())
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .tracking(2)
                     Spacer()
                     Text("\(number) / \(total)")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                 }
-                .foregroundColor(PhonePlayDesign.cyan)
+                .foregroundStyle(PhonePlayDesign.cyan)
 
                 Text(puzzle.prompt)
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity, minHeight: 110)
@@ -261,8 +261,8 @@ private struct DailyPuzzleCard: View {
 
             if selected != nil {
                 Text(puzzle.explain)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -320,25 +320,25 @@ private struct DailyOptionButton: View {
         } label: {
             HStack(spacing: 14) {
                 Text(letter)
-                    .font(.system(size: 15, weight: .black, design: .rounded))
-                    .foregroundColor(textColor.opacity(0.8))
+                    .font(.scaled(size: 15, weight: .black, design: .rounded))
+                    .foregroundStyle(textColor.opacity(0.8))
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(Color.white.opacity(0.1)))
                 Text(text)
-                    .font(.system(size: 19, weight: .bold, design: .rounded))
-                    .foregroundColor(textColor)
+                    .font(.scaled(size: 19, weight: .bold, design: .rounded))
+                    .foregroundStyle(textColor)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
                 if state == .right {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(.black)
+                        .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.black)
                         .transition(.scale.combined(with: .opacity))
                 } else if state == .wrong {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
@@ -365,17 +365,17 @@ private struct DailyFinishedView: View {
                 if let result = game.result {
                     VStack(spacing: 4) {
                         Text("TODAY'S SCORE")
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                             .tracking(2)
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .foregroundStyle(PhonePlayDesign.text3)
                         Text("\(result.score)")
-                            .font(.system(size: 90, weight: .black, design: .rounded))
+                            .font(.scaled(size: 90, weight: .black, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(DailyStyle.colors))
                             .scaleEffect(appeared ? 1 : 0.5)
                             .opacity(appeared ? 1 : 0)
                         Text("\(result.correct) of \(DailyBrain.puzzlesPerDay) right in \(PhonePlayTime.clock(result.seconds))")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
                     }
                     .padding(.top, 8)
 
@@ -383,8 +383,8 @@ private struct DailyFinishedView: View {
                         HStack(spacing: 8) {
                             ForEach(Array(game.answers.enumerated()), id: \.offset) { pair in
                                 Image(systemName: pair.element ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                                    .foregroundColor(pair.element ? PhonePlayDesign.green : PhonePlayDesign.red)
+                                    .font(.scaled(size: 26, weight: .bold, design: .rounded))
+                                    .foregroundStyle(pair.element ? PhonePlayDesign.green : PhonePlayDesign.red)
                             }
                         }
                     }
@@ -412,18 +412,18 @@ private struct DailyFinishedView: View {
         TimelineView(.periodic(from: Date(), by: 1)) { context in
             VStack(spacing: 8) {
                 Image(systemName: "moon.stars.fill")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.yellow)
+                    .font(.scaled(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.yellow)
                 Text("Come back tomorrow")
-                    .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 22, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text("Next challenge in \(Self.untilTomorrow(from: context.date))")
-                    .font(.system(size: 16, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 16, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(PhonePlayDesign.text2)
                 if game.bestStreak > 0 {
                     Text("Best streak: \(game.bestStreak) days")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -439,18 +439,18 @@ private struct DailyFinishedView: View {
             ForEach(game.leaderboard) { row in
                 HStack(spacing: 12) {
                     Text("\(row.id + 1)")
-                        .font(.system(size: 15, weight: .black, design: .rounded))
-                        .foregroundColor(row.id == 0 ? .black : .white)
+                        .font(.scaled(size: 15, weight: .black, design: .rounded))
+                        .foregroundStyle(row.id == 0 ? Color.black : Color.white)
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(row.id == 0 ? PhonePlayDesign.yellow : PhonePlayDesign.surface2))
                     Text(row.name)
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                     Spacer()
                     Text("\(row.score)")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(PhonePlayDesign.cyan)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PhonePlayDesign.cyan)
                 }
             }
         }

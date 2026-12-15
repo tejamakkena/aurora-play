@@ -92,12 +92,12 @@ private struct GuardControllerView: View {
         VStack(spacing: 22) {
             VStack(spacing: 4) {
                 Text("Choose cameras to activate")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                 Text("Max 2 cameras per round · \(activeCameras.count)/2")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .contentTransition(.numericText())
             }
             .padding(.horizontal, 20)
@@ -117,11 +117,11 @@ private struct GuardControllerView: View {
             if hasSubmitted {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.shield.fill")
-                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 19, weight: .bold, design: .rounded))
                     Text("Cameras Locked")
-                        .font(.system(size: 19, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 19, weight: .heavy, design: .rounded))
                 }
-                .foregroundColor(PhonePlayDesign.green)
+                .foregroundStyle(PhonePlayDesign.green)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 18)
                 .background(
@@ -148,26 +148,26 @@ private struct GuardControllerView: View {
         return VStack(spacing: 16) {
             HeistHero(systemImage: "video.fill", tint: PhonePlayDesign.red)
             Text("Cameras Active")
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.red)
+                .font(.scaled(size: 26, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.red)
             Text("Watching for thieves…")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
 
             VStack(spacing: 10) {
                 if active.isEmpty {
                     Text("No cameras switched on this round")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
                 ForEach(active) { slot in
                     HStack(spacing: 12) {
                         Text(slot.direction)
-                            .font(.system(size: 24, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 24, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text(slot.label)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Spacer()
                         HStack(spacing: 6) {
                             Circle()
@@ -175,8 +175,8 @@ private struct GuardControllerView: View {
                                 .frame(width: 8, height: 8)
                             Text("ACTIVE")
                         }
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.red)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.red)
                     }
                     .padding(16)
                     .background(
@@ -274,15 +274,15 @@ private struct ThiefControllerView: View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "location.fill")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.cyan)
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.cyan)
                 Text("Position")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                 Spacer()
                 Text("Col \(myPosition.col)  Row \(myPosition.row)")
-                    .font(.system(size: 17, weight: .heavy, design: .monospaced))
-                    .foregroundColor(PhonePlayDesign.cyan)
+                    .font(.scaled(size: 17, weight: .heavy, design: .monospaced))
+                    .foregroundStyle(PhonePlayDesign.cyan)
                     .contentTransition(.numericText())
             }
             if hasReachedVault {
@@ -291,8 +291,8 @@ private struct ThiefControllerView: View {
                     Text("VAULT REACHED")
                         .tracking(1)
                 }
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.black)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .background(Capsule().fill(PhonePlayDesign.yellow))
@@ -335,22 +335,22 @@ private struct ThiefControllerView: View {
         VStack(spacing: 16) {
             HeistHero(systemImage: "exclamationmark.triangle.fill", tint: PhonePlayDesign.red)
             Text("You were caught!")
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.red)
+                .font(.scaled(size: 26, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.red)
             Text("Watch the TV to see how it ends.")
-                .font(.system(size: 15, weight: .medium, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .medium, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
     }
 
     private var cameraWarning: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.yellow)
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.yellow)
             Text("Avoid red-lit tiles on the TV!")
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 11)
@@ -383,26 +383,26 @@ private struct HeistHeader: View {
                     .fill(PhonePlayDesign.gradient([tint.opacity(0.75), tint.opacity(0.3)]))
                     .frame(width: 48, height: 48)
                 Image(systemName: symbol)
-                    .font(.system(size: 21, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 21, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .phonePlayIdle(dy: 2, scale: 0.03, duration: 1.6)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(detail)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 8)
             Text("Round \(round)")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
-                .foregroundColor(tint)
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                .foregroundStyle(tint)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(tint.opacity(0.15)))
@@ -444,8 +444,8 @@ private struct HeistHero: View {
                 .fill(PhonePlayDesign.gradient([tint.opacity(0.6), tint.opacity(0.25)]))
                 .frame(width: 110, height: 110)
             Image(systemName: systemImage)
-                .font(.system(size: 46, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 46, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
         }
         .shadow(color: tint.opacity(0.35), radius: 18, y: 8)
         .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
@@ -462,14 +462,14 @@ private struct HeistPill: View {
         HStack(spacing: 8) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
             }
             Text(text)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Capsule().fill(tint.opacity(0.14)))
@@ -490,16 +490,16 @@ private struct CameraToggleTile: View {
         }) {
             VStack(spacing: 10) {
                 Text(slot.direction)
-                    .font(.system(size: 36, weight: .bold, design: .rounded))
-                    .foregroundColor(isActive ? .white : .white.opacity(0.6))
+                    .font(.scaled(size: 36, weight: .bold, design: .rounded))
+                    .foregroundStyle(isActive ? Color.white : Color.white.opacity(0.6))
                 Text(slot.label)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(isActive ? .white : PhonePlayDesign.text2)
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(isActive ? Color.white : PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
                 Text(isActive ? "ACTIVE" : "OFF")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                     .tracking(1)
-                    .foregroundColor(isActive ? .white : PhonePlayDesign.text3)
+                    .foregroundStyle(isActive ? Color.white : PhonePlayDesign.text3)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(isActive ? PhonePlayDesign.red : Color.white.opacity(0.05)))
@@ -538,12 +538,12 @@ private struct DirectionButton: View {
         }) {
             VStack(spacing: 4) {
                 Image(systemName: symbol)
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 26, weight: .heavy, design: .rounded))
                 Text(label)
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(width: 84, height: 84)
             .background(
                 Circle().fill(PhonePlayDesign.gradient([PhonePlayDesign.surface2, PhonePlayDesign.surface]))

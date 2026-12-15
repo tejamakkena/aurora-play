@@ -22,8 +22,8 @@ struct NeuroMindScoreView: View {
                 leaderboardCard
                 if profile.isEmpty {
                     Text("Finish today's workout to start your Mind Score.")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -44,11 +44,11 @@ struct NeuroMindScoreView: View {
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 Image(systemName: "wind")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.cyan)
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.cyan)
                 Text("\(profile.zenMinutes) min calm")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
@@ -93,24 +93,24 @@ struct NeuroMindScoreView: View {
                 Spacer(minLength: 0)
                 if let last = profile.history.last {
                     Text("\(last.pulse)")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(PhonePlayDesign.cyan)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PhonePlayDesign.cyan)
                 }
             }
             NeuroSparkline(values: profile.history.map { $0.pulse })
                 .frame(height: 96)
             if profile.history.count < 2 {
                 Text("Two days in a row and this fills in.")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             } else {
                 HStack {
                     Text(profile.history.first?.date ?? "")
                     Spacer()
                     Text(profile.history.last?.date ?? "")
                 }
-                .font(.system(size: 11, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
             }
         }
         .padding(16)
@@ -127,8 +127,8 @@ struct NeuroMindScoreView: View {
             PhonePlaySectionLabel(text: friendRows.isEmpty ? "Today" : "Friends today")
             if friendRows.isEmpty {
                 Text("No one you know has played today yet.")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(shownRows) { row in
@@ -178,20 +178,20 @@ private struct NeuroDisciplineRow: View {
         VStack(spacing: 7) {
             HStack(spacing: 8) {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(tint)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(tint)
                 Text(name)
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 4)
                 Text("\(rating)")
-                    .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Color.white)
                 Text("Level \(level)")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                    .foregroundColor(.black)
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(tint))
@@ -212,8 +212,8 @@ private struct NeuroDisciplineRow: View {
             }
             .frame(height: 10)
             Text("Best \(best)")
-                .font(.system(size: 11, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
@@ -299,29 +299,29 @@ private struct NeuroLeaderRowView: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("\(max(1, row.rank))")
-                .font(.system(size: 14, weight: .black, design: .rounded))
-                .foregroundColor(row.rank == 1 ? .black : .white)
+                .font(.scaled(size: 14, weight: .black, design: .rounded))
+                .foregroundStyle(row.rank == 1 ? Color.black : Color.white)
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(row.rank == 1 ? PhonePlayDesign.yellow
                                                         : PhonePlayDesign.surface2))
             Text(row.isMe ? "\(row.name) (you)" : row.name)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(row.isMe ? PhonePlayDesign.cyan : .white)
+                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(row.isMe ? PhonePlayDesign.cyan : Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 4)
             if row.streak > 1 {
                 HStack(spacing: 3) {
                     Image(systemName: "flame.fill")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 11, weight: .bold, design: .rounded))
                     Text("\(row.streak)")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                 }
-                .foregroundColor(PhonePlayDesign.orange)
+                .foregroundStyle(PhonePlayDesign.orange)
             }
             Text("\(row.pulse)")
-                .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
-                .foregroundColor(PhonePlayDesign.cyan)
+                .font(.scaled(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(PhonePlayDesign.cyan)
         }
     }
 }

@@ -26,18 +26,18 @@ struct WouldRatherControllerView: View {
             if phase == "vote" {
                 VStack(spacing: 14) {
                     Text("Would you rather...")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .padding(.top, 14)
                     side(key: "a", text: a, colors: [PhonePlayDesign.blue, PhonePlayDesign.indigo])
                     Text("or")
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                     side(key: "b", text: b, colors: [PhonePlayDesign.orange, PhonePlayDesign.red])
                     if !myVote.isEmpty {
                         Text("Locked in. Waiting for everyone...")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                     }
                     Spacer(minLength: 0)
                 }
@@ -49,16 +49,16 @@ struct WouldRatherControllerView: View {
             } else if phase == "defend" && canConvince {
                 VStack(spacing: 16) {
                     Text("Did they win you over?")
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .padding(.top, 24)
                     Button {
                         PhonePlayHaptics.tap()
                         onAction("convinced", [:])
                     } label: {
                         Text(hasConvinced ? "You're convinced" : "Convinced me")
-                            .font(.system(size: 22, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .frame(maxWidth: .infinity, minHeight: 90)
                             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                                 .fill(PhonePlayDesign.gradient([PhonePlayDesign.orange, PhonePlayDesign.red])))
@@ -86,14 +86,14 @@ struct WouldRatherControllerView: View {
         } label: {
             VStack(spacing: 6) {
                 Text(key.uppercased())
-                    .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(3)
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded)).tracking(3)
                     .opacity(0.8)
                 Text(text)
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 22, weight: .heavy, design: .rounded))
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(maxWidth: .infinity, minHeight: 120)
             .padding(16)
             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)

@@ -213,7 +213,7 @@ final class RealisticSnakeNode {
         back.timingMode = .easeInEaseOut
         let out = SCNAction.moveBy(x: 2 * x, y: 0, z: 2 * z, duration: period / 2)
         out.timingMode = .easeInEaseOut
-        return SCNAction.sequence([first, .repeatForever(.sequence([back, out]))])
+        return SCNAction.sequence([first, .repeatForeverUnlessReduced(.sequence([back, out]))])
     }
 
     private static func turnLoop(angle: Float, period: TimeInterval) -> SCNAction {
@@ -224,7 +224,7 @@ final class RealisticSnakeNode {
         back.timingMode = .easeInEaseOut
         let out = SCNAction.rotateBy(x: 0, y: 2 * a, z: 0, duration: period / 2)
         out.timingMode = .easeInEaseOut
-        return SCNAction.sequence([first, .repeatForever(.sequence([back, out]))])
+        return SCNAction.sequence([first, .repeatForeverUnlessReduced(.sequence([back, out]))])
     }
 
     /// A barely-there head sway on its own node, so it never fights the
@@ -236,7 +236,7 @@ final class RealisticSnakeNode {
         right.timingMode = .easeInEaseOut
         let centre = SCNAction.rotateBy(x: 0, y: 0.05, z: 0, duration: 2.3)
         centre.timingMode = .easeInEaseOut
-        node.runAction(.repeatForever(.sequence([left, right, centre])), forKey: "realSnakeHeadIdle")
+        node.runAction(.repeatForeverUnlessReduced(.sequence([left, right, centre])), forKey: "realSnakeHeadIdle")
     }
 
     /// Every few seconds (randomised by `wait(duration:withRange:)`) the
@@ -253,7 +253,7 @@ final class RealisticSnakeNode {
         let level = SCNAction.rotateBy(x: -0.28, y: 0, z: 0, duration: 0.05)
         let flutter = SCNAction.sequence([up, down, level])
         let flick = SCNAction.sequence([.unhide(), extend, flutter, flutter, retract, .hide()])
-        let loop = SCNAction.repeatForever(.sequence([.wait(duration: 4.5, withRange: 4.0), flick]))
+        let loop = SCNAction.repeatForeverUnlessReduced(.sequence([.wait(duration: 4.5, withRange: 4.0), flick]))
         let initialDelay: TimeInterval = 0.8 + 3.0 * TimeInterval(RealSnakeMath.hash(seed, 77))
         tongue.runAction(.sequence([.wait(duration: initialDelay), loop]), forKey: "realSnakeTongue")
     }

@@ -72,7 +72,7 @@ struct TVNightGameTile: View {
         VStack(spacing: 8) {
             tile
                 .scaleEffect(isCurrent ? 1.12 : 1.0)
-                .phaseAnimator([false, true]) { content, phase in
+                .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                     content.offset(y: (isCurrent && phase) ? -5 : 0)
                 } animation: { _ in
                     Animation.easeInOut(duration: 1.0)
@@ -80,7 +80,7 @@ struct TVNightGameTile: View {
 
             Text(game.displayName)
                 .font(.system(size: 14, weight: isCurrent ? .bold : .medium, design: .rounded))
-                .foregroundColor(isCurrent ? Color.white : Color.white.opacity(status == .done ? 0.4 : 0.6))
+                .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(status == .done ? 0.4 : 0.6))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -107,7 +107,7 @@ struct TVNightGameTile: View {
                 .strokeBorder(Color.white.opacity(isCurrent ? 0.9 : 0.3), lineWidth: isCurrent ? 2.5 : 1)
             Image(systemName: status == .done ? "checkmark" : game.sfSymbol)
                 .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
-                .foregroundColor(Color.white.opacity(status == .done ? 0.8 : 1.0))
+                .foregroundStyle(Color.white.opacity(status == .done ? 0.8 : 1.0))
                 .shadow(color: Color.black.opacity(0.3), radius: 2, x: 0, y: 2)
         }
         .frame(width: size, height: size)
@@ -135,13 +135,13 @@ struct TVNightStandingsMini: View {
             if standings.isEmpty {
                 Text("Standings appear after the first game")
                     .font(.system(size: 20, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             } else {
                 ForEach(shown) { standing in
                     HStack(spacing: 14) {
                         Text("\(standing.rank)")
                             .font(ShellTheme.display(20, weight: .heavy))
-                            .foregroundColor(standing.rank == 1 ? ShellTheme.gold : ShellTheme.textSecondary)
+                            .foregroundStyle(standing.rank == 1 ? ShellTheme.gold : ShellTheme.textSecondary)
                             .frame(width: 28)
                         ShellAvatarToken(id: standing.playerID,
                                          name: standing.name,
@@ -149,18 +149,18 @@ struct TVNightStandingsMini: View {
                                          isBot: standing.isBot ?? false)
                         Text(standing.name)
                             .font(.system(size: 21, weight: .semibold, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                             .lineLimit(1)
                         Spacer(minLength: 8)
                         Text("\(standing.points) pts")
                             .font(ShellTheme.display(21, weight: .bold))
-                            .foregroundColor(ShellTheme.avatarColor(for: standing.playerID))
+                            .foregroundStyle(ShellTheme.avatarColor(for: standing.playerID))
                     }
                 }
                 if hiddenCount > 0 {
                     Text("and \(hiddenCount) more")
                         .font(.system(size: 17, weight: .medium, design: .rounded))
-                        .foregroundColor(ShellTheme.textTertiary)
+                        .foregroundStyle(ShellTheme.textTertiary)
                         .padding(.leading, 42)
                 }
             }
@@ -200,7 +200,7 @@ struct TVNightStandingsBoard: View {
             if standings.isEmpty {
                 Text("No night points yet")
                     .font(.system(size: 24, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             }
             LazyVGrid(columns: columns, alignment: .leading, spacing: isCompact ? 10 : 14) {
                 ForEach(Array(visible.enumerated()), id: \.element.id) { index, standing in
@@ -215,7 +215,7 @@ struct TVNightStandingsBoard: View {
             if hiddenCount > 0 {
                 Text("and \(hiddenCount) more")
                     .font(.system(size: 20, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             }
         }
         .onAppear {
@@ -247,7 +247,7 @@ private struct TVNightStandingRow: View {
         HStack(spacing: isCompact ? 12 : 18) {
             Text("\(standing.rank)")
                 .font(ShellTheme.display(isCompact ? 22 : 28, weight: .heavy))
-                .foregroundColor(standing.rank == 1 ? ShellTheme.gold : ShellTheme.textSecondary)
+                .foregroundStyle(standing.rank == 1 ? ShellTheme.gold : ShellTheme.textSecondary)
                 .frame(width: isCompact ? 30 : 40)
 
             ShellAvatarToken(id: standing.playerID,
@@ -258,7 +258,7 @@ private struct TVNightStandingRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(standing.name)
                     .font(.system(size: isCompact ? 21 : 26, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 if !isCompact {
@@ -271,7 +271,7 @@ private struct TVNightStandingRow: View {
             if gained > 0 {
                 Text("+\(gained)")
                     .font(ShellTheme.display(isCompact ? 18 : 22, weight: .heavy))
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background { Capsule().fill(ShellTheme.mint) }
@@ -283,7 +283,7 @@ private struct TVNightStandingRow: View {
 
             Text("\(shownPoints)")
                 .font(ShellTheme.display(isCompact ? 24 : 32, weight: .heavy))
-                .foregroundColor(color)
+                .foregroundStyle(color)
                 .contentTransition(.numericText(value: Double(shownPoints)))
                 .frame(minWidth: isCompact ? 44 : 60, alignment: .trailing)
                 .animation(.easeOut(duration: 0.9).delay(delay), value: isRevealed)
@@ -343,13 +343,13 @@ private struct TVGameNightCardBody: View {
                                          endPoint: .bottomTrailing))
                 Image(systemName: "moon.stars.fill")
                     .font(.system(size: 26, weight: .bold, design: .rounded))
-                    .foregroundColor(Color(hex: "3B1C7A"))
+                    .foregroundStyle(Color(hex: "3B1C7A"))
             }
             .frame(width: 56, height: 56)
             .rotation3DEffect(.degrees(isFocused ? 14 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
 
             configuration.label
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 18)
@@ -436,14 +436,14 @@ struct TVNightSetupPanel: View {
                 HStack(spacing: 12) {
                     Image(systemName: "moon.stars.fill")
                         .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundColor(ShellTheme.gold)
+                        .foregroundStyle(ShellTheme.gold)
                     Text("GAME NIGHT")
                         .font(ShellTheme.eyebrow(22))
                         .tracking(5)
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     Text("a playlist, one scoreboard")
                         .font(.system(size: 19, weight: .medium, design: .rounded))
-                        .foregroundColor(ShellTheme.textTertiary)
+                        .foregroundStyle(ShellTheme.textTertiary)
                         .lineLimit(1)
                 }
 
@@ -628,7 +628,7 @@ struct TVNightSetupPanel: View {
                 }
                 Text("Party games first, a welcome screen, jokes about every game, and a cheer for the name above.")
                     .font(.system(size: 18, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -643,12 +643,12 @@ struct TVNightSetupPanel: View {
                     .tint(ShellTheme.cyan)
                 Text("Picking games for \(pickerPlayers) players…")
                     .font(.system(size: 20, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
             }
         } else if previewSlots.isEmpty {
             Text("The server will pick the games when the night starts")
                 .font(.system(size: 20, weight: .medium, design: .rounded))
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
         } else {
             TVNightPlaylistStrip(slots: previewSlots, currentIndex: nil, tileSize: 58)
                 .opacity(isLoading ? 0.5 : 1.0)
@@ -714,11 +714,11 @@ struct TVNightBuilderView: View {
                     Text("YOUR GAME NIGHT")
                         .font(ShellTheme.eyebrow(26))
                         .tracking(6)
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     Spacer()
                     Text("About \(plan.totalMinutes) minutes")
                         .font(.system(size: 24, weight: .semibold, design: .rounded))
-                        .foregroundColor(ShellTheme.textSecondary)
+                        .foregroundStyle(ShellTheme.textSecondary)
                 }
 
                 ForEach(Array(plan.games.enumerated()), id: \.element.id) { index, pick in
@@ -731,7 +731,7 @@ struct TVNightBuilderView: View {
                     Text("ADD A GAME")
                         .font(ShellTheme.eyebrow(20))
                         .tracking(5)
-                        .foregroundColor(ShellTheme.textTertiary)
+                        .foregroundStyle(ShellTheme.textTertiary)
                         .padding(.top, 8)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 14)], alignment: .leading, spacing: 14) {
                         ForEach(addable) { pick in
@@ -775,13 +775,13 @@ struct TVNightBuilderView: View {
         HStack(spacing: 14) {
             Text("\(index + 1)")
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .foregroundStyle(Color.black)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(ShellTheme.gold))
             VStack(alignment: .leading, spacing: 10) {
                 Label(game.displayName, systemImage: game.sfSymbol)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                 HStack(spacing: 10) {
                     ForEach(pick.options ?? []) { option in
@@ -851,15 +851,15 @@ struct TVNightLobbyPanel: View {
                 HStack(spacing: 12) {
                     Image(systemName: "moon.stars.fill")
                         .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundColor(ShellTheme.gold)
+                        .foregroundStyle(ShellTheme.gold)
                     Text("GAME NIGHT")
                         .font(ShellTheme.eyebrow(22))
                         .tracking(5)
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     Spacer(minLength: 8)
                     Text(progressText)
                         .font(ShellTheme.display(22, weight: .bold))
-                        .foregroundColor(ShellTheme.cyan)
+                        .foregroundStyle(ShellTheme.cyan)
                 }
 
                 TVNightPlaylistStrip(slots: slots, currentIndex: night.index, tileSize: 58)

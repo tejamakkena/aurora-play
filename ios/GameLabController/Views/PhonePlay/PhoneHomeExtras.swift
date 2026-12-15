@@ -102,8 +102,8 @@ struct PhoneGroupSizePicker: View {
     var body: some View {
         HStack(spacing: 8) {
             Text("How many of you?")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
             ForEach(PhoneGroupSize.allCases) { option in
                 let on: Bool = size == option
                 Button {
@@ -112,8 +112,8 @@ struct PhoneGroupSizePicker: View {
                     PhoneGroupSize.saved = size
                 } label: {
                     Text(option.title)
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundColor(on ? .black : .white)
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundStyle(on ? Color.black : Color.white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Capsule().fill(on ? Color.white : PhonePlayDesign.surface2))
@@ -179,12 +179,12 @@ struct PhoneContinueRow: View {
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: item.symbol)
-                                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
                                 Text(item.title)
-                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                    .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                                     .lineLimit(1)
                             }
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .background(Capsule().fill(PhonePlayDesign.gradient(item.colors)))
@@ -261,20 +261,20 @@ struct PhoneTodayCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("TODAY")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .foregroundStyle(PhonePlayDesign.text3)
                 if state.bestStreak > 1 {
                     Label("\(state.bestStreak)-day streak", systemImage: "flame.fill")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.orange)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.orange)
                 }
                 Spacer()
                 if state.doneCount > 0 {
                     ShareLink(item: state.shareText()) {
                         Label("Share", systemImage: "square.and.arrow.up")
-                            .font(.system(size: 12, weight: .heavy, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.cyan)
+                            .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.cyan)
                     }
                     .accessibilityLabel("Share today's results")
                 }
@@ -295,8 +295,8 @@ struct PhoneTodayCard: View {
                     onMindScore()
                 } label: {
                     Label("Your Mind Score", systemImage: "chart.line.uptrend.xyaxis")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.cyan)
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.cyan)
                 }
                 .buttonStyle(PhonePlayPressStyle())
             }
@@ -312,15 +312,15 @@ struct PhoneTodayCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: done ? "checkmark.circle.fill" : symbol)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(done ? PhonePlayDesign.green : .white)
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(done ? PhonePlayDesign.green : Color.white)
                 Text(title)
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                 Text(detail)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -357,7 +357,7 @@ struct PhoneStatsSheet: View {
                     Text("Phone games work offline. No TV or Wi-Fi needed.")
                     Text("Some trivia questions come from Open Trivia DB (opentdb.com), licensed CC BY-SA 4.0.")
                     Text(BuildStamp.displayString)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(Color.secondary)
                 }
             }
             .navigationTitle("Your stats")
@@ -374,7 +374,7 @@ struct PhoneStatsSheet: View {
         HStack {
             Text(title)
             Spacer()
-            Text(value).foregroundColor(.secondary)
+            Text(value).foregroundStyle(Color.secondary)
         }
     }
 }

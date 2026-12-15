@@ -190,23 +190,23 @@ struct GameCenterStatusRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: gc.isSignedIn ? "checkmark.seal.fill" : "gamecontroller")
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(gc.isSignedIn ? PhonePlayDesign.green : Color.white.opacity(0.5))
+                .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(gc.isSignedIn ? PhonePlayDesign.green : Color.white.opacity(0.5))
             VStack(alignment: .leading, spacing: 2) {
                 Text(gc.isSignedIn ? "Game Center: \(gc.alias)" : "Game Center: not signed in")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text(gc.isSignedIn
                      ? "Your scores count on the leaderboards."
                      : "Sign in to Game Center in Settings so your scores count on the leaderboards.")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             if gc.state == .signedOut {
                 Button("Try again") { gc.retry() }
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
             }
         }
         .padding(14)

@@ -265,11 +265,11 @@ struct TVTwentyQuestionsBoardView: View {
             VStack(spacing: 14) {
                 Image(systemName: "trophy.fill")
                     .font(.system(size: 90, weight: .bold, design: .rounded))
-                    .foregroundColor(TalkPalette.gold)
+                    .foregroundStyle(TalkPalette.gold)
                     .shadow(color: TalkPalette.gold.opacity(0.7), radius: 20)
                 Text("That is a wrap!")
                     .font(ShellTheme.display(52, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
             }
             .transition(.opacity)
         default:
@@ -324,18 +324,18 @@ private struct TwentyQCategoryPanel: View {
                 Text("CATEGORY")
                     .font(ShellTheme.eyebrow(24))
                     .tracking(6)
-                    .foregroundColor(accent)
+                    .foregroundStyle(accent)
                 ShellIconOrb(symbol: TwentyQCategoryArt.symbol(state.categoryKey),
                              top: accent, bottom: accent.opacity(0.5), accent: accent,
                              size: 112, isLit: true)
-                    .phaseAnimator([false, true]) { content, up in
+                    .phaseAnimator(RumpusMotion.loopPhases) { content, up in
                         content.offset(y: up ? -6 : 6)
                     } animation: { _ in
                         Animation.easeInOut(duration: 1.6)
                     }
                 Text(state.category.isEmpty ? "?" : state.category)
                     .font(ShellTheme.display(66, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .shadow(color: accent.opacity(0.7), radius: 18)
@@ -350,15 +350,15 @@ private struct TwentyQCategoryPanel: View {
                         Text("THE ANSWERER")
                             .font(ShellTheme.eyebrow(18))
                             .tracking(3)
-                            .foregroundColor(ShellTheme.textTertiary)
+                            .foregroundStyle(ShellTheme.textTertiary)
                         Text(state.answererName.isEmpty ? "Waiting" : state.answererName)
                             .font(ShellTheme.display(36, weight: .heavy))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                         Text(state.phase == "intro" ? "is reading the secret..." : "knows the answer")
                             .font(ShellTheme.display(22, weight: .semibold))
-                            .foregroundColor(ShellTheme.textSecondary)
+                            .foregroundStyle(ShellTheme.textSecondary)
                     }
                     Spacer(minLength: 0)
                 }
@@ -385,13 +385,13 @@ private struct TwentyQQuestionMeter: View {
                 Text("\(left)")
                     .font(ShellTheme.display(110, weight: .black))
                     .monospacedDigit()
-                    .foregroundColor(left <= 5 ? TalkPalette.no : .white)
+                    .foregroundStyle(left <= 5 ? TalkPalette.no : Color.white)
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.spring(response: 0.4, dampingFraction: 0.7), value: left)
                 Text(left == 1 ? "QUESTION LEFT" : "QUESTIONS LEFT")
                     .font(ShellTheme.eyebrow(28))
                     .tracking(4)
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
             }
             VStack(spacing: 18) {
                 lightRow(start: 0)
@@ -400,7 +400,7 @@ private struct TwentyQQuestionMeter: View {
             if state.phase == "intro" {
                 Text("Get ready to ask yes or no questions out loud")
                     .font(ShellTheme.display(28, weight: .bold))
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
                     .multilineTextAlignment(.center)
             } else if state.phase == "ask" && state.secondsLeft > 0 {
                 HStack(spacing: 10) {
@@ -409,7 +409,7 @@ private struct TwentyQQuestionMeter: View {
                         .monospacedDigit()
                 }
                 .font(ShellTheme.display(26, weight: .bold))
-                .foregroundColor(state.secondsLeft <= 30 ? TalkPalette.no : ShellTheme.textTertiary)
+                .foregroundStyle(state.secondsLeft <= 30 ? TalkPalette.no : ShellTheme.textTertiary)
             }
         }
     }
@@ -445,13 +445,13 @@ private struct TwentyQLight: View {
                               lineWidth: isNext ? 4 : 2)
             Text("\(number)")
                 .font(ShellTheme.display(24, weight: .heavy))
-                .foregroundColor(color == nil ? Color.white.opacity(0.45) : Color.black.opacity(0.75))
+                .foregroundStyle(color == nil ? Color.white.opacity(0.45) : Color.black.opacity(0.75))
         }
         .frame(width: 66, height: 66)
         .shadow(color: (color ?? Color.clear).opacity(0.75), radius: 14)
         .scaleEffect(color == nil ? 0.92 : 1.0)
         .animation(.spring(response: 0.35, dampingFraction: 0.45), value: color == nil)
-        .phaseAnimator([false, true]) { content, on in
+        .phaseAnimator(RumpusMotion.loopPhases) { content, on in
             content.scaleEffect(isNext && on ? 1.1 : 1.0)
         } animation: { _ in
             Animation.easeInOut(duration: 0.6)
@@ -477,11 +477,11 @@ private struct TwentyQTypingBanner: View {
                 HStack(spacing: 14) {
                     Image(systemName: "lightbulb.max.fill")
                         .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .foregroundColor(TalkPalette.gold)
+                        .foregroundStyle(TalkPalette.gold)
                         .symbolEffect(.pulse, options: .repeating)
                     Text(bannerText)
                         .font(ShellTheme.display(32, weight: .heavy))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -518,12 +518,12 @@ private struct TwentyQTallyPanel: View {
                 Text("THE STORY SO FAR")
                     .font(ShellTheme.eyebrow(18))
                     .tracking(4)
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                 VStack(alignment: .leading, spacing: 10) {
                     if state.log.isEmpty {
                         Text("No questions yet")
                             .font(ShellTheme.display(24, weight: .semibold))
-                            .foregroundColor(ShellTheme.textTertiary)
+                            .foregroundStyle(ShellTheme.textTertiary)
                     }
                     ForEach(Array(state.log.suffix(7))) { entry in
                         TwentyQLogRow(entry: entry)
@@ -541,13 +541,13 @@ private struct TwentyQTallyPanel: View {
         VStack(spacing: 2) {
             Text("\(count)")
                 .font(ShellTheme.display(46, weight: .black))
-                .foregroundColor(color)
+                .foregroundStyle(color)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.6), value: count)
             Text(label)
                 .font(ShellTheme.eyebrow(label.count > 5 ? 13 : 17))
                 .tracking(2)
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -566,21 +566,21 @@ private struct TwentyQLogRow: View {
         HStack(spacing: 14) {
             Text("Q\(entry.id)")
                 .font(ShellTheme.mono(20, weight: .bold))
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
                 .frame(width: 56, alignment: .leading)
             if entry.kind == "guess" {
                 Image(systemName: "xmark.circle.fill")
-                    .foregroundColor(TalkPalette.wrongGuess)
+                    .foregroundStyle(TalkPalette.wrongGuess)
                 Text("\(entry.name): \(entry.text)?")
                     .font(ShellTheme.display(22, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.85))
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .strikethrough(true, color: TalkPalette.wrongGuess)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             } else {
                 Text(entry.answer.uppercased())
                     .font(ShellTheme.display(24, weight: .black))
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(TalkPalette.verdictColor(entry.answer)))
@@ -611,7 +611,7 @@ private struct TwentyQRevealStage: View {
             Text("IT WAS...")
                 .font(ShellTheme.eyebrow(30))
                 .tracking(8)
-                .foregroundColor(accent)
+                .foregroundStyle(accent)
             TVFlipCard(isFaceUp: faceUp) {
                 card(text: secretText, glow: accent, big: true)
             } back: {
@@ -652,7 +652,7 @@ private struct TwentyQRevealStage: View {
                     ShellAvatarToken(id: r.solverID, name: r.solverName, size: 90)
                     Text("\(r.solverName) got it on question \(r.questionNumber)!")
                         .font(ShellTheme.display(46, weight: .heavy))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     TalkPointsChip(points: r.solverPoints)
@@ -660,10 +660,10 @@ private struct TwentyQRevealStage: View {
                 if r.goodGame {
                     HStack(spacing: 14) {
                         Image(systemName: "hand.thumbsup.fill")
-                            .foregroundColor(accent)
+                            .foregroundStyle(accent)
                         Text("Good game, \(r.answererName)! Answerer bonus")
                             .font(ShellTheme.display(32, weight: .bold))
-                            .foregroundColor(ShellTheme.textSecondary)
+                            .foregroundStyle(ShellTheme.textSecondary)
                         TalkPointsChip(points: r.answererPoints, color: accent)
                     }
                 }
@@ -671,7 +671,7 @@ private struct TwentyQRevealStage: View {
         } else {
             Text("Nobody got it this time")
                 .font(ShellTheme.display(46, weight: .heavy))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
         }
     }
 }
@@ -688,32 +688,32 @@ struct TwentyRaceStage: View {
             if state.phase == "reveal" {
                 Text("It was")
                     .font(.system(.title2, design: .rounded, weight: .bold))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                 Text(state.secret)
                     .font(.system(size: 76, weight: .black, design: .rounded))
-                    .foregroundColor(accent)
+                    .foregroundStyle(accent)
                 Text(state.raceSolverName.map { "\($0) got it first!" } ?? "Nobody got it this time")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .foregroundColor(state.raceSolverName == nil ? .white.opacity(0.6) : TVTheme.green)
+                    .foregroundStyle(state.raceSolverName == nil ? Color.white.opacity(0.6) : TVTheme.green)
             } else {
                 Text("Category: \(state.category)")
                     .font(.system(size: 44, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text(state.phase == "intro" ? "Ask yes or no questions on your phones. First right guess wins!"
                                             : "\(state.questionsAsked) questions asked  ·  \(state.secondsLeft)s left")
                     .font(.system(.title2, design: .rounded, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                 VStack(spacing: 10) {
                     ForEach(Array(state.feed.enumerated()), id: \.offset) { _, item in
                         HStack(spacing: 18) {
                             Text(item.name).font(.system(.title3, design: .rounded, weight: .bold))
-                                .foregroundColor(accent).frame(width: 180, alignment: .leading).lineLimit(1)
+                                .foregroundStyle(accent).frame(width: 180, alignment: .leading).lineLimit(1)
                             Text(item.question).font(.system(.title3, design: .rounded))
-                                .foregroundColor(.white).lineLimit(1)
+                                .foregroundStyle(Color.white).lineLimit(1)
                             Spacer()
                             Text(label(item.answer))
                                 .font(.system(.title3, design: .rounded, weight: .heavy))
-                                .foregroundColor(color(item.answer))
+                                .foregroundStyle(color(item.answer))
                         }
                         .padding(.horizontal, 24).padding(.vertical, 10)
                         .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))

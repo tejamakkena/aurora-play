@@ -139,7 +139,7 @@ struct RulesInterstitialView: View {
                         Image(systemName: "play.fill")
                         Text(primaryTitle)
                     }
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 34, weight: .bold, design: .rounded))
                     .frame(width: 380)
                     .padding(.vertical, 18)
                     .background {
@@ -150,7 +150,7 @@ struct RulesInterstitialView: View {
                                                  startPoint: .top,
                                                  endPoint: .bottom))
                     }
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .compositingGroup()
                     .shadow(color: RulesDesign.tvAccent.opacity(startFocused ? 0.75 : 0.25),
                             radius: startFocused ? 34 : 12)
@@ -161,8 +161,8 @@ struct RulesInterstitialView: View {
                 .focused($startFocused)
 
                 Text("or press Play/Pause")
-                    .font(.system(size: 28, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
+                    .font(.scaled(size: 28, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.55))
                 Spacer(minLength: 0)
             }
         } else {
@@ -171,10 +171,10 @@ struct RulesInterstitialView: View {
                     .tint(RulesDesign.tvAccent)
                     .scaleEffect(1.4)
                 Text("Waiting for host to begin...")
-                    .font(.system(size: 30, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.7))
+                    .font(.scaled(size: 30, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.7))
             }
-            .phaseAnimator([false, true]) { content, phase in
+            .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                 content.opacity(phase ? 1.0 : 0.55)
             } animation: { _ in
                 Animation.easeInOut(duration: 1.2)
@@ -235,12 +235,12 @@ struct RulesInterstitialView: View {
             Circle()
                 .strokeBorder(Color.white.opacity(0.5), lineWidth: 3)
             Image(systemName: "gamecontroller.fill")
-                .font(.system(size: 52, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 52, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
         }
         .frame(width: 120, height: 120)
         .shadow(color: RulesDesign.tvAccent.opacity(0.45), radius: 20)
-        .phaseAnimator([false, true]) { content, phase in
+        .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
             content
                 .rotation3DEffect(.degrees(phase ? 14 : -14),
                                   axis: (x: 0, y: 1, z: 0),
@@ -257,25 +257,25 @@ struct RulesInterstitialView: View {
         VStack(alignment: .leading, spacing: 22) {
             tvBadge
             Text("HOW TO PLAY")
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.6))
+                .font(.scaled(size: 24, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.6))
                 .tracking(5)
             Text(rules.title)
-                .font(.system(size: 56, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 56, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .lineLimit(3)
                 .minimumScaleFactor(0.6)
             Text(rules.objective)
-                .font(.system(size: 30, weight: .semibold, design: .rounded))
-                .foregroundColor(RulesDesign.tvAccent)
+                .font(.scaled(size: 30, weight: .semibold, design: .rounded))
+                .foregroundStyle(RulesDesign.tvAccent)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "gamecontroller.fill")
-                    .font(.system(size: 26))
-                    .foregroundColor(RulesDesign.tvAccent.opacity(0.8))
+                    .font(.scaled(size: 26))
+                    .foregroundStyle(RulesDesign.tvAccent.opacity(0.8))
                 Text(rules.controls)
-                    .font(.system(size: 26, weight: .regular, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 26, weight: .regular, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 18)
@@ -307,8 +307,8 @@ struct RulesInterstitialView: View {
 
     private func tvRuleNumber(_ number: Int) -> some View {
         Text("\(number)")
-            .font(.system(size: 26, weight: .bold, design: .rounded))
-            .foregroundColor(.white)
+            .font(.scaled(size: 26, weight: .bold, design: .rounded))
+            .foregroundStyle(Color.white)
             .frame(width: 48, height: 48)
             .background {
                 ZStack {
@@ -339,8 +339,8 @@ struct RulesInterstitialView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         HStack(alignment: .center, spacing: 14) {
                             Image(systemName: "gamecontroller.fill")
-                                .font(.system(size: 26, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 26, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .frame(width: 56, height: 56)
                                 .background(
                                     RoundedRectangle(cornerRadius: RulesDesign.buttonRadius, style: .continuous)
@@ -350,28 +350,28 @@ struct RulesInterstitialView: View {
                                 .shadow(color: RulesDesign.cyan.opacity(0.4), radius: 10, y: 4)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("HOW TO PLAY")
-                                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                                     .tracking(2)
-                                    .foregroundColor(RulesDesign.text3)
+                                    .foregroundStyle(RulesDesign.text3)
                                 Text(rules.title)
-                                    .font(.system(size: 28, weight: .black, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 28, weight: .black, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                     .lineLimit(2)
                                     .minimumScaleFactor(0.7)
                             }
                         }
     
                         Text(rules.objective)
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .foregroundColor(RulesDesign.cyan)
+                            .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(RulesDesign.cyan)
                             .fixedSize(horizontal: false, vertical: true)
     
                         VStack(alignment: .leading, spacing: 10) {
                             ForEach(Array(rules.rules.enumerated()), id: \.offset) { index, rule in
                                 HStack(alignment: .top, spacing: 12) {
                                     Text("\(index + 1)")
-                                        .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                        .foregroundColor(.black)
+                                        .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                                        .foregroundStyle(Color.black)
                                         .frame(width: 28, height: 28)
                                         .background(
                                             Circle().fill(LinearGradient(colors: [RulesDesign.green, RulesDesign.cyan],
@@ -379,8 +379,8 @@ struct RulesInterstitialView: View {
                                                                          endPoint: .bottomTrailing))
                                         )
                                     Text(rule)
-                                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                                        .foregroundColor(.white.opacity(0.92))
+                                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                                        .foregroundStyle(Color.white.opacity(0.92))
                                         .fixedSize(horizontal: false, vertical: true)
                                         .padding(.top, 4)
                                     Spacer(minLength: 0)
@@ -395,11 +395,11 @@ struct RulesInterstitialView: View {
     
                         HStack(spacing: 10) {
                             Image(systemName: "hand.tap.fill")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
-                                .foregroundColor(RulesDesign.pink)
+                                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(RulesDesign.pink)
                             Text(rules.controls)
-                                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                                .foregroundColor(RulesDesign.text2)
+                                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                                .foregroundStyle(RulesDesign.text2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(.horizontal, 14)
@@ -414,11 +414,11 @@ struct RulesInterstitialView: View {
                             Button(action: onPrimary) {
                                 HStack(spacing: 10) {
                                     Image(systemName: "play.fill")
-                                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                                        .font(.scaled(size: 18, weight: .bold, design: .rounded))
                                     Text(primaryTitle)
-                                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
                                 }
-                                .foregroundColor(.white)
+                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 18)
                                 .background(
@@ -436,8 +436,8 @@ struct RulesInterstitialView: View {
                                 ProgressView()
                                     .tint(RulesDesign.cyan)
                                 Text("Waiting for host to begin...")
-                                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                                    .foregroundColor(RulesDesign.text2)
+                                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                    .foregroundStyle(RulesDesign.text2)
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
@@ -445,7 +445,7 @@ struct RulesInterstitialView: View {
                                 RoundedRectangle(cornerRadius: RulesDesign.buttonRadius, style: .continuous)
                                     .fill(RulesDesign.surface2)
                             )
-                            .phaseAnimator([false, true]) { content, phase in
+                            .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                                 content.opacity(phase ? 1.0 : 0.6)
                             } animation: { _ in
                                 Animation.easeInOut(duration: 1.2)
@@ -505,8 +505,8 @@ private struct TVRuleRow<Badge: View>: View {
         HStack(alignment: .top, spacing: 20) {
             badge()
             Text(text)
-                .font(.system(size: 32, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(focused ? 1.0 : 0.92))
+                .font(.scaled(size: 32, weight: .medium, design: .rounded))
+                .foregroundStyle(Color.white.opacity(focused ? 1.0 : 0.92))
                 .padding(.top, 4)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

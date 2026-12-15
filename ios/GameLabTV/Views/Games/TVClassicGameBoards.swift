@@ -6,9 +6,9 @@ struct PlaceholderBoardView: View {
     let game: GameID
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: game.sfSymbol).font(.system(size: 80, weight: .regular, design: .rounded)).foregroundColor(.white.opacity(0.7))
-            Text(game.displayName).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundColor(.white)
-            Text("No longer available. Pick another game.").foregroundColor(.white.opacity(0.5))
+            Image(systemName: game.sfSymbol).font(.system(size: 80, weight: .regular, design: .rounded)).foregroundStyle(Color.white.opacity(0.7))
+            Text(game.displayName).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
+            Text("No longer available. Pick another game.").foregroundStyle(Color.white.opacity(0.5))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TVTheme.bg.ignoresSafeArea())
@@ -27,8 +27,8 @@ private struct TVScoreHeader: View {
                     Circle()
                         .fill(p.id == currentPlayerID ? TVTheme.cyan : Color.white.opacity(0.15))
                         .frame(width: 12, height: 12)
-                    Text(p.name).foregroundColor(p.id == currentPlayerID ? .white : .white.opacity(0.5))
-                    Text("\(p.score)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundColor(TVTheme.cyan)
+                    Text(p.name).foregroundStyle(p.id == currentPlayerID ? Color.white : Color.white.opacity(0.5))
+                    Text("\(p.score)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .background(Capsule().fill(p.id == currentPlayerID ? TVTheme.cyan.opacity(0.15) : Color.white.opacity(0.05)))
@@ -183,7 +183,7 @@ struct TVConnect4BoardView: View {
                     )
                 Text(subtitle)
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
             }
             Spacer(minLength: 20)
             Connect4TurnBanner(
@@ -257,7 +257,7 @@ struct TVConnect4BoardView: View {
             Text("PLAYERS")
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .tracking(4)
-                .foregroundColor(.white.opacity(0.45))
+                .foregroundStyle(Color.white.opacity(0.45))
             ForEach(seats) { seat in
                 Connect4PlayerChip(
                     seat: seat,
@@ -278,10 +278,10 @@ struct TVConnect4BoardView: View {
         HStack(spacing: 10) {
             Image(systemName: "circle.grid.3x3.fill")
                 .font(.system(size: 22, weight: .regular, design: .rounded))
-                .foregroundColor(Color(hex: "7fa8ff"))
+                .foregroundStyle(Color(hex: "7fa8ff"))
             Text("\(vm.state.filledCount) / \(vm.state.rows * vm.state.cols) discs played")
                 .font(.system(size: 22, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.55))
+                .foregroundStyle(Color.white.opacity(0.55))
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
@@ -752,7 +752,7 @@ private struct Connect4WinRing: View {
                 // Next runloop, so the forever-animation never captures the
                 // view's own initial layout.
                 DispatchQueue.main.async {
-                    withAnimation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true)) {
+                    withAnimation(.easeInOut(duration: 0.75).repeatForeverUnlessReduced(autoreverses: true)) {
                         pulse = true
                     }
                 }
@@ -793,18 +793,18 @@ private struct Connect4TurnBannerCapsule: View {
             if isFinal && !colorID.isEmpty {
                 Image(systemName: "crown.fill")
                     .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundColor(palette.light)
+                    .foregroundStyle(palette.light)
             }
             if colorID.isEmpty {
                 Image(systemName: "equal.circle.fill")
                     .font(.system(size: 36, weight: .regular, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundStyle(Color.white.opacity(0.8))
             } else {
                 Connect4Disc(colorID: colorID, size: 46)
             }
             Text(text)
                 .font(.system(size: 36, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -833,7 +833,7 @@ private struct Connect4TurnBannerCapsule: View {
             // Next runloop, so the forever-animation never captures the
             // view's own initial layout.
             DispatchQueue.main.async {
-                withAnimation(.easeInOut(duration: isFinal ? 0.6 : 1.1).repeatForever(autoreverses: true)) {
+                withAnimation(.easeInOut(duration: isFinal ? 0.6 : 1.1).repeatForeverUnlessReduced(autoreverses: true)) {
                     glow = true
                 }
             }
@@ -855,11 +855,11 @@ private struct Connect4PlayerChip: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(seat.name)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(highlighted ? .white : .white.opacity(0.7))
+                    .foregroundStyle(highlighted ? Color.white : Color.white.opacity(0.7))
                     .lineLimit(1)
                 Text(statusText)
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
-                    .foregroundColor(highlighted ? palette.light : .white.opacity(0.4))
+                    .foregroundStyle(highlighted ? palette.light : Color.white.opacity(0.4))
             }
             Spacer(minLength: 8)
             scoreBadge
@@ -890,11 +890,11 @@ private struct Connect4PlayerChip: View {
         VStack(spacing: 0) {
             Text("\(seat.score)")
                 .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
             Text("WINS")
                 .font(.system(size: 12, weight: .bold, design: .rounded))
                 .tracking(2)
-                .foregroundColor(.white.opacity(0.45))
+                .foregroundStyle(Color.white.opacity(0.45))
         }
         .frame(width: 66)
         .padding(.vertical, 6)
@@ -919,7 +919,7 @@ private struct Connect4AmbientBackground: View {
                 // Next runloop, so the forever-animation never captures the
                 // view's own initial layout.
                 DispatchQueue.main.async {
-                    withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) {
+                    withAnimation(.easeInOut(duration: 14).repeatForeverUnlessReduced(autoreverses: true)) {
                         drift = true
                     }
                 }
@@ -1128,10 +1128,10 @@ struct TVMafiaBoardView: View {
         VStack(spacing: 32) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Mafia").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundColor(.white)
+                    Text("Mafia").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
                     Text(vm.state.phase == "day" ? "Day \(vm.state.round) — Vote to eliminate"
                          : "Night — Mafia is choosing")
-                        .font(.system(.title3, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                 }
                 Spacer()
                 TimerRing(secondsLeft: vm.state.secondsLeft, total: vm.state.phase == "day" ? 60 : 30)
@@ -1149,10 +1149,10 @@ struct TVMafiaBoardView: View {
             // Vote tally (day only)
             if vm.state.phase == "day" && !vm.state.votes.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Vote Tally").font(.system(.headline, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                    Text("Vote Tally").font(.system(.headline, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                     ForEach(vm.state.votes.sorted(by: { $0.value > $1.value }), id: \.key) { name, count in
                         HStack {
-                            Text(name).foregroundColor(.white)
+                            Text(name).foregroundStyle(Color.white)
                             Spacer()
                             HStack(spacing: 4) {
                                 ForEach(0..<count, id: \.self) { _ in
@@ -1169,7 +1169,7 @@ struct TVMafiaBoardView: View {
 
             if let eliminated = vm.state.lastEliminated {
                 Text("\(eliminated) was eliminated!")
-                    .font(.system(.title3, design: .rounded, weight: .bold)).foregroundColor(TVTheme.red)
+                    .font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
             }
 
             MafiaGhostStrip(reactions: vm.state.ghostReactions, seq: vm.state.ghostReactSeq,
@@ -1199,7 +1199,7 @@ private struct MafiaGhostStrip: View {
             HStack(spacing: 28) {
                 Label("GHOSTS", systemImage: "eye.slash.fill")
                     .font(.system(.headline, design: .rounded, weight: .heavy))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
                 if total > 0 {
                     HStack(spacing: 18) {
                         Label("\(reactions["spooky"] ?? 0)", systemImage: "moon.stars.fill")
@@ -1207,16 +1207,16 @@ private struct MafiaGhostStrip: View {
                         Label("\(reactions["laugh"] ?? 0)", systemImage: "face.smiling.inverse")
                     }
                     .font(.system(.title3, design: .rounded, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .scaleEffect(seq % 2 == 0 ? 1 : 1.06)
                     .animation(.spring(response: 0.25, dampingFraction: 0.5), value: seq)
                 }
                 if betsToday > 0 {
                     Text("\(betsToday) ghost bet\(betsToday == 1 ? "" : "s") on today's vote")
-                        .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.purple)
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.purple)
                 } else if lastCount > 0 {
                     Text(right.isEmpty ? "No ghost called it" : "\(right.joined(separator: ", ")) called it")
-                        .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.purple)
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.purple)
                 }
             }
             .padding(.horizontal, 28).padding(.vertical, 14)
@@ -1241,13 +1241,13 @@ private struct MafiaPlayerTile: View {
                     .fill(player.isAlive ? Color.white.opacity(0.1) : TVTheme.red.opacity(0.15))
                     .frame(width: 64, height: 64)
                 Text(player.isAlive ? String(player.name.prefix(1)) : "–")
-                    .font(.system(.title, design: .rounded, weight: .bold)).foregroundColor(.white)
+                    .font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
             }
             Text(player.name).font(.system(.subheadline, design: .rounded))
-                .foregroundColor(player.isAlive ? .white : .white.opacity(0.3))
+                .foregroundStyle(player.isAlive ? Color.white : Color.white.opacity(0.3))
                 .strikethrough(!player.isAlive)
             if let role = player.revealedRole {
-                Text(role).font(.system(.caption2, design: .rounded, weight: .bold)).foregroundColor(TVTheme.red)
+                Text(role).font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
             }
         }
         .opacity(player.isAlive ? 1 : 0.5)
@@ -1320,13 +1320,13 @@ struct TVRajaMantriBoard: View {
     var body: some View {
         VStack(spacing: 32) {
             HStack {
-                Text("Raja Mantri").font(.system(size: 44, weight: .bold, design: .rounded)).foregroundColor(.white)
+                Text("Raja Mantri").font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
                 Spacer()
-                Text("Round \(vm.state.round)").font(.system(.title3, design: .rounded)).foregroundColor(.white.opacity(0.4))
+                Text("Round \(vm.state.round)").font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
             }
             .padding(.horizontal, 60).padding(.top, 40)
 
-            Text(vm.state.phaseLabel).font(.system(.title2, design: .rounded)).foregroundColor(TVTheme.cyan.opacity(0.8))
+            Text(vm.state.phaseLabel).font(.system(.title2, design: .rounded)).foregroundStyle(TVTheme.cyan.opacity(0.8))
 
             // Player role cards (revealed after round ends)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: min(room.players.count, 4)),
@@ -1338,16 +1338,16 @@ struct TVRajaMantriBoard: View {
             .padding(.horizontal, 60)
 
             if let result = vm.state.roundResult {
-                Text(result).font(.system(.title3, design: .rounded, weight: .bold)).foregroundColor(TVTheme.yellow)
+                Text(result).font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.yellow)
             }
 
             // Score table
             VStack(spacing: 10) {
                 ForEach(room.players.sorted(by: { $0.score > $1.score })) { p in
                     HStack {
-                        Text(p.name).foregroundColor(.white)
+                        Text(p.name).foregroundStyle(Color.white)
                         Spacer()
-                        Text("\(p.score) pts").font(.system(.headline, design: .rounded, weight: .bold)).foregroundColor(TVTheme.cyan)
+                        Text("\(p.score) pts").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
                     }
                     .padding(.horizontal, 24)
                 }
@@ -1375,12 +1375,12 @@ private struct RajaMantriPlayerCard: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(player.revealedRole.map { roleEmoji($0) } ?? "?").font(.system(size: 48, weight: .regular, design: .rounded))
-            Text(player.name).font(.system(.headline, design: .rounded)).foregroundColor(.white)
+            Text(player.name).font(.system(.headline, design: .rounded)).foregroundStyle(Color.white)
             if let role = player.revealedRole {
-                Text(role).font(.system(.caption, design: .rounded, weight: .bold)).foregroundColor(roleColor(role))
+                Text(role).font(.system(.caption, design: .rounded, weight: .bold)).foregroundStyle(roleColor(role))
             }
             if player.isAccused {
-                Text("← ACCUSED").font(.system(.caption2, design: .rounded, weight: .bold)).foregroundColor(TVTheme.red)
+                Text("← ACCUSED").font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
             }
         }
         .padding(20)
@@ -1446,38 +1446,38 @@ struct TVTambolaBoardView: View {
         HStack(spacing: 60) {
             // Left — caller column
             VStack(spacing: 20) {
-                Text("Tambola").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundColor(.white)
+                Text("Tambola").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
 
                 if let last = vm.state.lastCalled {
                     VStack(spacing: 8) {
                         Text("\(last)").font(.system(size: 96, weight: .black, design: .rounded))
-                            .foregroundColor(TVTheme.yellow)
-                        Text("Last Called").font(.system(.subheadline, design: .rounded)).foregroundColor(.white.opacity(0.4))
+                            .foregroundStyle(TVTheme.yellow)
+                        Text("Last Called").font(.system(.subheadline, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
                     }
                     .padding(24)
                     .background(RoundedRectangle(cornerRadius: ShellTheme.cardRadius).fill(TVTheme.yellow.opacity(0.1)))
                 }
 
-                Text("Called: \(vm.state.calledNumbers.count)").font(.system(.body, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                Text("Called: \(vm.state.calledNumbers.count)").font(.system(.body, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
 
                 Spacer()
 
                 // Prize board: every prize and who took it.
                 if vm.state.prizes.isEmpty {
                     ForEach(vm.state.claims, id: \.self) { claim in
-                        Text("\(claim)").font(.system(.headline, design: .rounded)).foregroundColor(TVTheme.green)
+                        Text("\(claim)").font(.system(.headline, design: .rounded)).foregroundStyle(TVTheme.green)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(vm.state.prizes, id: \.label) { prize in
                             HStack(spacing: 10) {
                                 Image(systemName: prize.winner == nil ? "circle" : "checkmark.seal.fill")
-                                    .foregroundColor(prize.winner == nil ? .white.opacity(0.3) : TVTheme.green)
+                                    .foregroundStyle(prize.winner == nil ? Color.white.opacity(0.3) : TVTheme.green)
                                 Text(prize.label).font(.system(.headline, design: .rounded))
-                                    .foregroundColor(prize.winner == nil ? .white : .white.opacity(0.5))
+                                    .foregroundStyle(prize.winner == nil ? Color.white : Color.white.opacity(0.5))
                                 Spacer()
                                 Text(prize.winner ?? "open").font(.system(.headline, design: .rounded))
-                                    .foregroundColor(prize.winner == nil ? .white.opacity(0.3) : TVTheme.green)
+                                    .foregroundStyle(prize.winner == nil ? Color.white.opacity(0.3) : TVTheme.green)
                                     .lineLimit(1)
                             }
                         }
@@ -1491,7 +1491,7 @@ struct TVTambolaBoardView: View {
                 ForEach(1...90, id: \.self) { num in
                     Text("\(num)")
                         .font(.system(.body, design: .monospaced).bold())
-                        .foregroundColor(vm.state.calledNumbers.contains(num) ? .black : .white)
+                        .foregroundStyle(vm.state.calledNumbers.contains(num) ? Color.black : Color.white)
                         .frame(width: 50, height: 40)
                         .background(RoundedRectangle(cornerRadius: 6)
                             .fill(vm.state.calledNumbers.contains(num)
@@ -1542,24 +1542,24 @@ struct TVMindMeldBoardView: View {
 
     var body: some View {
         VStack(spacing: 32) {
-            Text("Mind Meld").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundColor(.white)
+            Text("Mind Meld").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
                 .padding(.top, 40)
 
             if let category = vm.state.category {
-                Text("Category: \(category)").font(.system(.title2, design: .rounded)).foregroundColor(TVTheme.cyan)
+                Text("Category: \(category)").font(.system(.title2, design: .rounded)).foregroundStyle(TVTheme.cyan)
             }
 
             if vm.state.showReveal {
                 // Reveal all words
                 VStack(spacing: 16) {
-                    Text("Words submitted:").font(.system(.headline, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                    Text("Words submitted:").font(.system(.headline, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 12) {
                         ForEach(vm.state.submissions) { sub in
                             VStack(spacing: 4) {
-                                Text(sub.word).font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(.white)
-                                Text(sub.playerName).font(.system(.caption, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                                Text(sub.word).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
+                                Text(sub.playerName).font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                                 if sub.isMeld {
-                                    Text("MELD +\(sub.meldCount)!").font(.system(.caption, design: .rounded, weight: .bold)).foregroundColor(TVTheme.green)
+                                    Text("MELD +\(sub.meldCount)!").font(.system(.caption, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.green)
                                 }
                             }
                             .padding(12)
@@ -1574,14 +1574,14 @@ struct TVMindMeldBoardView: View {
                 VStack(spacing: 16) {
                     let submitted = vm.state.submissions.count
                     let total = room.players.count
-                    Text("\(submitted) / \(total) submitted").font(.system(.title2, design: .rounded)).foregroundColor(.white.opacity(0.6))
+                    Text("\(submitted) / \(total) submitted").font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
                     HStack(spacing: 12) {
                         ForEach(room.players) { p in
                             VStack(spacing: 6) {
                                 Image(systemName: vm.state.submittedIDs.contains(p.id)
                                       ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(.title, design: .rounded)).foregroundColor(vm.state.submittedIDs.contains(p.id) ? TVTheme.green : .white.opacity(0.3))
-                                Text(p.name).font(.system(.caption, design: .rounded)).foregroundColor(.white.opacity(0.6))
+                                    .font(.system(.title, design: .rounded)).foregroundStyle(vm.state.submittedIDs.contains(p.id) ? TVTheme.green : Color.white.opacity(0.3))
+                                Text(p.name).font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
                             }
                         }
                     }
@@ -1648,10 +1648,10 @@ struct TVSpeedSculptorBoardView: View {
     var body: some View {
         VStack(spacing: 24) {
             HStack {
-                Text("Speed Sculptor").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundColor(.white)
+                Text("Speed Sculptor").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
                 Spacer()
                 if let prompt = vm.state.prompt {
-                    Text("Drawing: \(prompt)").font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(TVTheme.yellow)
+                    Text("Drawing: \(prompt)").font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.yellow)
                 }
             }
             .padding(.horizontal, 60).padding(.top, 40)
@@ -1670,10 +1670,10 @@ struct TVSpeedSculptorBoardView: View {
                 VStack(spacing: 24) {
                     TimerRing(secondsLeft: vm.state.secondsLeft, total: 20)
                         .frame(width: 120, height: 120)
-                    Text("Players are drawing…").font(.system(.title2, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                    Text("Players are drawing…").font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                     let submitted = vm.state.submittedCount
                     Text("\(submitted) / \(room.players.count) submitted")
-                        .font(.system(.subheadline, design: .rounded)).foregroundColor(.white.opacity(0.4))
+                        .font(.system(.subheadline, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
                 }
             }
 
@@ -1713,11 +1713,11 @@ private struct DrawingCard: View {
             .cornerRadius(12)
 
             HStack {
-                Text(drawing.playerName).font(.system(.headline, design: .rounded)).foregroundColor(.white)
+                Text(drawing.playerName).font(.system(.headline, design: .rounded)).foregroundStyle(Color.white)
                 Spacer()
                 HStack(spacing: 4) {
-                    Image(systemName: "hand.thumbsup.fill").foregroundColor(TVTheme.cyan)
-                    Text("\(drawing.voteCount)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundColor(TVTheme.cyan)
+                    Image(systemName: "hand.thumbsup.fill").foregroundStyle(TVTheme.cyan)
+                    Text("\(drawing.voteCount)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
                 }
             }
         }
@@ -1786,7 +1786,7 @@ struct TimerRing: View {
                 .animation(.linear(duration: 1), value: secondsLeft)
             Text("\(secondsLeft)")
                 .font(.system(size: 22, weight: .bold, design: .monospaced))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
         }
         .frame(width: 70, height: 70)
     }

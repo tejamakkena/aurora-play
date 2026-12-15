@@ -55,16 +55,16 @@ private struct TruthDareSetupView: View {
                 VStack(spacing: 22) {
                     VStack(spacing: 10) {
                         Image(systemName: "flame.fill")
-                            .font(.system(size: 54, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.yellow,
                                                                       PhonePlayDesign.pink]))
                             .phonePlayIdle(dy: 3, scale: 0.05, duration: 0.9)
                         Text("Truth or Dare")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Spin the arrow to pick a player. They choose a truth to answer or a dare to do. Skips are allowed, but everyone will see.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 6)
@@ -97,8 +97,8 @@ private struct TruthDareSetupView: View {
                             }
                         }
                         Text("\(game.truthCount) truths and \(game.dareCount) dares ready")
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentTransition(.numericText())
                             .animation(PhonePlayDesign.smooth, value: game.truthCount + game.dareCount)
@@ -166,26 +166,26 @@ private struct TruthDarePlayView: View {
                 }
                 if game.turns > 0 {
                     Text(game.turns == 1 ? "1 turn played" : "\(game.turns) turns played")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
             }
         case .spinning:
             Text("Spinning...")
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .frame(height: 60)
         case .choosing:
             VStack(spacing: 14) {
                 VStack(spacing: 2) {
                     Text(game.chosenName)
-                        .font(.system(size: 36, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 36, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text("Truth or dare?")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 HStack(spacing: 12) {
                     TruthDareKindButton(kind: .truth) { game.choose(.truth) }
@@ -255,7 +255,7 @@ private struct TruthDareWheel: View {
                 }
 
                 Image(systemName: "location.north.fill")
-                    .font(.system(size: size * 0.2, weight: .bold, design: .rounded))
+                    .font(.scaled(size: size * 0.2, weight: .bold, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.yellow, PhonePlayDesign.pink]))
                     .shadow(color: PhonePlayDesign.pink.opacity(0.5), radius: 10)
                     .rotationEffect(.degrees(angle))
@@ -274,8 +274,8 @@ private struct TruthDareSeat: View {
 
     var body: some View {
         Text(name)
-            .font(.system(size: 14, weight: .heavy, design: .rounded))
-            .foregroundColor(highlighted ? .black : .white)
+            .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+            .foregroundStyle(highlighted ? Color.black : Color.white)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .padding(.horizontal, 6)
@@ -301,12 +301,12 @@ private struct TruthDareKindButton: View {
         } label: {
             VStack(spacing: 10) {
                 Image(systemName: TruthDareStyle.symbol(for: kind))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 34, weight: .bold, design: .rounded))
                 Text(kind.title.uppercased())
-                    .font(.system(size: 24, weight: .black, design: .rounded))
+                    .font(.scaled(size: 24, weight: .black, design: .rounded))
                     .tracking(2)
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 26)
             .background(
@@ -328,22 +328,22 @@ private struct TruthDarePromptCard: View {
         VStack(spacing: 18) {
             HStack(spacing: 8) {
                 Image(systemName: TruthDareStyle.symbol(for: prompt.kind))
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 18, weight: .bold, design: .rounded))
                 Text(prompt.kind.title.uppercased())
-                    .font(.system(size: 16, weight: .black, design: .rounded))
+                    .font(.scaled(size: 16, weight: .black, design: .rounded))
                     .tracking(3)
                 Spacer()
                 Text(prompt.player)
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            .foregroundColor(.white.opacity(0.9))
+            .foregroundStyle(Color.white.opacity(0.9))
 
             Spacer(minLength: 0)
             Text(prompt.text)
-                .font(.system(size: 28, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 28, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.5)
                 .fixedSize(horizontal: false, vertical: true)

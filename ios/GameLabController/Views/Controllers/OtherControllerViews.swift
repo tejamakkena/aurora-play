@@ -35,13 +35,13 @@ private struct OtherPadPill: View {
         HStack(spacing: 6) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
             }
             Text(text)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
         }
-        .foregroundColor(filled ? .black : tint)
+        .foregroundStyle(filled ? Color.black : tint)
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
         .background(Capsule().fill(filled ? tint : tint.opacity(0.14)))
@@ -65,16 +65,16 @@ struct SnakeLadderBetRow: View {
     var body: some View {
         VStack(spacing: 10) {
             Text("Bet on \(rollerName.isEmpty ? "the next" : rollerName + "'s") roll")
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
             HStack(spacing: 8) {
                 choice("snake", "Snake", "arrow.down.right", PhonePlayDesign.red)
                 choice("ladder", "Ladder", "arrow.up.right", PhonePlayDesign.green)
                 choice("safe", "Safe", "checkmark", PhonePlayDesign.cyan)
             }
             Text(callPoints > 0 ? "Your call points: \(callPoints)" : "Snake or ladder pays 3, safe pays 1")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
         }
     }
 
@@ -82,10 +82,10 @@ struct SnakeLadderBetRow: View {
         let picked = myBet == key
         return Button { onBet(key) } label: {
             VStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 18, weight: .bold))
-                Text(title).font(.system(size: 14, weight: .heavy, design: .rounded))
+                Image(systemName: symbol).font(.scaled(size: 18, weight: .bold))
+                Text(title).font(.scaled(size: 14, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(picked ? .black : .white)
+            .foregroundStyle(picked ? Color.black : Color.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -155,8 +155,8 @@ struct ShakeToRollControllerView: View {
 
                 if let roll = lastRoll {
                     Text("You rolled \(roll)!")
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 34, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .contentTransition(.numericText(value: Double(roll)))
                 }
 
@@ -181,8 +181,8 @@ struct ShakeToRollControllerView: View {
 
                 if let pos = privateData["position"] as? Int {
                     Text("Your position: \(pos)")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
 
                 Spacer()
@@ -293,17 +293,17 @@ struct MindMeldControllerView: View {
             VStack(spacing: 18) {
                 VStack(spacing: 8) {
                     Text("CATEGORY")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                         .tracking(2)
-                        .foregroundColor(PhonePlayDesign.purple)
+                        .foregroundStyle(PhonePlayDesign.purple)
                     Text(category)
-                        .font(.system(size: 26, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 26, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Type ONE word that fits the category.\nTry to match what others think!")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center)
                 }
                 .padding(20)
@@ -391,9 +391,9 @@ struct SpeedSculptorControllerView: View {
                     VStack(spacing: 10) {
                         HStack {
                             Text("YOUR CANVAS")
-                                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                                 .tracking(2)
-                                .foregroundColor(PhonePlayDesign.purple)
+                                .foregroundStyle(PhonePlayDesign.purple)
                                 .lineLimit(1)
                             Spacer()
                             if !submitted {
@@ -404,11 +404,11 @@ struct SpeedSculptorControllerView: View {
                                 }) {
                                     HStack(spacing: 6) {
                                         Image(systemName: "trash")
-                                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                                            .font(.scaled(size: 13, weight: .bold, design: .rounded))
                                         Text("Clear")
-                                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
                                     }
-                                    .foregroundColor(.white.opacity(0.85))
+                                    .foregroundStyle(Color.white.opacity(0.85))
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
                                     .background(Capsule().fill(Color.white.opacity(0.08)))
@@ -492,15 +492,15 @@ struct SpeedSculptorControllerView: View {
         ScrollView {
             VStack(spacing: 10) {
                 Text("Look at the drawings on the TV and vote for your favourite")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
                     .padding(.top, 16)
                     .padding(.bottom, 4)
                 if candidates.isEmpty {
                     Text("No other drawings this round")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
                 ForEach(candidates, id: \.id) { c in
                     ChoiceRow(text: c.name, selected: myVote == c.id) {
@@ -571,11 +571,11 @@ struct TambolaControllerView: View {
                     if let lastCalled {
                         VStack(spacing: 2) {
                             Text("LAST CALLED")
-                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                                 .tracking(2)
-                                .foregroundColor(PhonePlayDesign.text3)
+                                .foregroundStyle(PhonePlayDesign.text3)
                             Text("\(lastCalled)")
-                                .font(.system(size: 58, weight: .black, design: .rounded))
+                                .font(.scaled(size: 58, weight: .black, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.yellow,
                                                                            PhonePlayDesign.orange]))
@@ -588,8 +588,8 @@ struct TambolaControllerView: View {
                     }
 
                     Text("Tap called numbers on your ticket")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
 
                     // Cells share the width rather than a fixed 36pt each, so
                     // a nine-column row never runs off a small phone.
@@ -605,7 +605,7 @@ struct TambolaControllerView: View {
                                             onAction(marked ? "unmark" : "mark", ["number": n])
                                         }) {
                                             Text("\(n)")
-                                                .font(.system(size: 16, weight: .heavy, design: .rounded))
+                                                .font(.scaled(size: 16, weight: .heavy, design: .rounded))
                                                 .monospacedDigit()
                                                 .minimumScaleFactor(0.7)
                                                 .lineLimit(1)
@@ -624,7 +624,7 @@ struct TambolaControllerView: View {
                                                         .strokeBorder(called && !marked ? PhonePlayDesign.yellow : Color.clear,
                                                                       lineWidth: 2)
                                                 )
-                                                .foregroundColor(marked ? .black : .white)
+                                                .foregroundStyle(marked ? Color.black : Color.white)
                                         }
                                         .buttonStyle(PhonePlayPressStyle())
                                     } else {
@@ -650,12 +650,12 @@ struct TambolaControllerView: View {
                             }) {
                                 VStack(spacing: 2) {
                                     Text(prize.label)
-                                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.7)
                                     if let winner = prize.winner {
                                         Text("won by \(winner)")
-                                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                            .font(.scaled(size: 12, weight: .semibold, design: .rounded))
                                             .lineLimit(1)
                                     }
                                 }
@@ -667,7 +667,7 @@ struct TambolaControllerView: View {
                                               ? PhonePlayDesign.gradient([PhonePlayDesign.yellow, PhonePlayDesign.orange])
                                               : PhonePlayDesign.gradient([PhonePlayDesign.surface, PhonePlayDesign.surface]))
                                 )
-                                .foregroundColor(prize.winner == nil ? .black : PhonePlayDesign.text3)
+                                .foregroundStyle(prize.winner == nil ? Color.black : PhonePlayDesign.text3)
                             }
                             .buttonStyle(PhonePlayPressStyle())
                             .disabled(prize.winner != nil)
@@ -698,17 +698,17 @@ struct GenericTapControllerView: View {
                                                     PhonePlayDesign.cyan.opacity(0.35)]))
                     .frame(width: 120, height: 120)
                 Image(systemName: room.gameID.sfSymbol)
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 52, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
             Text(room.gameID.displayName)
-                .font(.system(size: 28, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 28, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             Text("Game in progress")
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             Spacer()
         }
         .padding(30)
@@ -733,8 +733,8 @@ struct GameFeedbackRow: View {
     var body: some View {
         VStack(spacing: 8) {
             Text(verdict == nil ? "Play this again?" : "Thanks! Tap again to change it")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             HStack(spacing: 10) {
                 pill("love", title: "Loved it", symbol: "heart.fill", tint: PhonePlayDesign.pink,
                      count: tally?.love)
@@ -752,8 +752,8 @@ struct GameFeedbackRow: View {
                 Text(title)
                 if let count, count > 0 { Text("\(count)").monospacedDigit().opacity(0.8) }
             }
-            .font(.system(size: 15, weight: .heavy, design: .rounded))
-            .foregroundColor(picked ? .black : .white)
+            .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+            .foregroundStyle(picked ? Color.black : Color.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .background(
@@ -800,14 +800,14 @@ struct ResultsControllerView: View {
             // Header
             VStack(spacing: 6) {
                 Text("Game Over")
-                    .font(.system(size: 40, weight: .black, design: .rounded))
+                    .font(.scaled(size: 40, weight: .black, design: .rounded))
                     .foregroundStyle(
                         LinearGradient(colors: [PhonePlayDesign.orange, PhonePlayDesign.pink, PhonePlayDesign.purple],
                                        startPoint: .leading, endPoint: .trailing)
                     )
                 Text(room.gameID.displayName)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             .padding(.top, 36).padding(.bottom, 20)
             .scaleEffect(appeared ? 1 : 0.9)
@@ -816,19 +816,19 @@ struct ResultsControllerView: View {
             // My rank callout
             HStack(spacing: 14) {
                 Image(systemName: myRank == 1 ? "trophy.fill" : (myRank <= 3 ? "medal.fill" : "star.fill"))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 34, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
                     .phonePlayIdle(dy: 3, degrees: 5, duration: 1.2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(sorted.filter { $0.rank == myRank }.count > 1
                          ? "You tied for \(ordinal(myRank))" : "You finished \(ordinal(myRank))")
-                        .font(.system(size: 24, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 24, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                     if let me = sorted.first(where: { $0.id == myID }) {
                         Text(me.detail.map { "\($0)  ·  \(me.score) points" } ?? "\(me.score) points")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.85))
+                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.85))
                     }
                 }
                 Spacer()
@@ -855,35 +855,35 @@ struct ResultsControllerView: View {
                     ForEach(Array(sorted.enumerated()), id: \.element.id) { index, player in
                         HStack(spacing: 12) {
                             Text("\(player.rank)")
-                                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                .foregroundColor(player.rank <= 3 ? .black : .white.opacity(0.75))
+                                .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                                .foregroundStyle(player.rank <= 3 ? Color.black : Color.white.opacity(0.75))
                                 .frame(width: 30, height: 30)
                                 .background(Circle().fill(player.rank <= 3 ? NightStandingsList.rankColor(player.rank)
                                                                            : PhonePlayDesign.surface2))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(player.name)
-                                    .font(.system(size: 17, weight: player.id == myID ? .heavy : .semibold,
+                                    .font(.scaled(size: 17, weight: player.id == myID ? .heavy : .semibold,
                                                   design: .rounded))
-                                    .foregroundColor(player.id == myID ? PhonePlayDesign.cyan : .white)
+                                    .foregroundStyle(player.id == myID ? PhonePlayDesign.cyan : Color.white)
                                     .lineLimit(1)
                                 if let detail = player.detail {
                                     Text(detail)
-                                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                                        .foregroundColor(PhonePlayDesign.text2)
+                                        .font(.scaled(size: 12, weight: .semibold, design: .rounded))
+                                        .foregroundStyle(PhonePlayDesign.text2)
                                         .lineLimit(1)
                                 }
                             }
                             if player.id == myID {
                                 Text("YOU")
-                                    .font(.system(size: 10, weight: .heavy, design: .rounded))
-                                    .foregroundColor(.black)
+                                    .font(.scaled(size: 10, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(Color.black)
                                     .padding(.horizontal, 7).padding(.vertical, 3)
                                     .background(Capsule().fill(PhonePlayDesign.cyan))
                             }
                             Spacer()
                             Text("\(player.score)")
-                                .font(.system(size: 18, weight: .black, design: .rounded).monospacedDigit())
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 18, weight: .black, design: .rounded).monospacedDigit())
+                                .foregroundStyle(Color.white)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .background(
@@ -930,8 +930,8 @@ struct ResultsControllerView: View {
                 HStack(spacing: 8) {
                     ProgressView().scaleEffect(0.9).tint(PhonePlayDesign.text2)
                     Text("Waiting for the host to start a rematch")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 12)
             }

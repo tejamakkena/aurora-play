@@ -47,15 +47,15 @@ private struct HotPotatoSetupView: View {
                 VStack(spacing: 22) {
                     VStack(spacing: 10) {
                         Image(systemName: "flame.fill")
-                            .font(.system(size: 54, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(HotPotatoStyle.flame))
                             .phonePlayIdle(degrees: 6, scale: 0.06, duration: 0.5)
                         Text("Hot Potato")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Name something in the category, then pass the phone. A hidden fuse ticks faster and faster. Holding it when it blows? That is a burn.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 6)
@@ -66,11 +66,11 @@ private struct HotPotatoSetupView: View {
                     Toggle(isOn: $game.soundOn) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Ticking sound")
-                                .font(.system(size: 17, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white)
                             Text("Haptic ticks always play; the click follows your ringer")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text3)
+                                .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text3)
                         }
                     }
                     .tint(PhonePlayDesign.orange)
@@ -80,8 +80,8 @@ private struct HotPotatoSetupView: View {
 
                     VStack(spacing: 8) {
                         Text("\(game.categoryCount) categories ready")
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text3)
+                            .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text3)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         PhonePlayAIButton(state: game.aiState, accent: PhonePlayDesign.orange,
                                           title: "Fresh AI categories") {
@@ -118,11 +118,11 @@ private struct HotPotatoReadyView: View {
 
                     VStack(spacing: 4) {
                         Text("Starting with")
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                         Text(game.holderName)
-                            .font(.system(size: 34, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 34, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                     }
@@ -155,12 +155,12 @@ private struct HotPotatoCategoryCard: View {
     var body: some View {
         VStack(spacing: large ? 12 : 4) {
             Text("CATEGORY")
-                .font(.system(size: large ? 14 : 11, weight: .heavy, design: .rounded))
+                .font(.scaled(size: large ? 14 : 11, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(.white.opacity(0.75))
+                .foregroundStyle(Color.white.opacity(0.75))
             Text(category)
-                .font(.system(size: large ? 34 : 22, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: large ? 34 : 22, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
                 .minimumScaleFactor(0.5)
@@ -187,25 +187,25 @@ private struct HotPotatoStandings: View {
             ForEach(Array(game.standings.enumerated()), id: \.offset) { pair in
                 HStack(spacing: 12) {
                     Text("\(pair.offset + 1)")
-                        .font(.system(size: 14, weight: .black, design: .rounded))
-                        .foregroundColor(pair.offset == 0 ? .black : .white)
+                        .font(.scaled(size: 14, weight: .black, design: .rounded))
+                        .foregroundStyle(pair.offset == 0 ? Color.black : Color.white)
                         .frame(width: 28, height: 28)
                         .background(Circle().fill(pair.offset == 0 ? PhonePlayDesign.yellow : PhonePlayDesign.surface2))
                     Text(pair.element.name)
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                     Spacer()
                     HStack(spacing: 4) {
                         ForEach(0..<min(pair.element.burns, 6), id: \.self) { _ in
                             Image(systemName: "flame.fill")
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.orange)
+                                .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.orange)
                         }
                     }
                     Text("\(pair.element.burns)")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(pair.element.burns == 0 ? PhonePlayDesign.green : PhonePlayDesign.orange)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(pair.element.burns == 0 ? PhonePlayDesign.green : PhonePlayDesign.orange)
                         .frame(minWidth: 24, alignment: .trailing)
                 }
                 .padding(.horizontal, 14)
@@ -241,16 +241,16 @@ private struct HotPotatoBurningView: View {
                         game.stopRound()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 16, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white.opacity(0.8))
+                            .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.8))
                             .frame(width: 40, height: 40)
                             .background(Circle().fill(Color.black.opacity(0.25)))
                     }
                     .buttonStyle(.plain)
                     Spacer()
                     Text(game.passes == 1 ? "1 pass" : "\(game.passes) passes")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundColor(.white.opacity(0.8))
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.white.opacity(0.8))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(Capsule().fill(Color.black.opacity(0.25)))
@@ -267,16 +267,16 @@ private struct HotPotatoBurningView: View {
 
                 VStack(spacing: 2) {
                     Text(game.holderName)
-                        .font(.system(size: 44, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 44, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.4)
                         .id(game.holder)
                         .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                                 removal: .move(edge: .leading).combined(with: .opacity)))
                     Text("name one, then pass!")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.75))
                 }
                 .padding(.horizontal, 20)
                 .animation(.spring(response: 0.3, dampingFraction: 0.8), value: game.holder)
@@ -288,12 +288,12 @@ private struct HotPotatoBurningView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "hand.point.right.fill")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 28, weight: .bold, design: .rounded))
                         Text("PASS")
-                            .font(.system(size: 34, weight: .black, design: .rounded))
+                            .font(.scaled(size: 34, weight: .black, design: .rounded))
                             .tracking(4)
                     }
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 120)
                     .background(
@@ -329,8 +329,8 @@ private struct HotPotatoBomb: View {
                 .frame(width: 150, height: 150)
                 .overlay(
                     Image(systemName: "flame.fill")
-                        .font(.system(size: 70, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 70, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                 )
                 .shadow(color: PhonePlayDesign.red.opacity(0.6), radius: 20)
                 .scaleEffect(CGFloat(tick % 2 == 0 ? 1.0 : 1.08 + 0.08 * heat))
@@ -397,7 +397,7 @@ private struct HotPotatoBoomView: View {
                                 .animation(.easeOut(duration: 0.8), value: blown)
                         }
                         Text("BOOM!")
-                            .font(.system(size: 84, weight: .black, design: .rounded))
+                            .font(.scaled(size: 84, weight: .black, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(HotPotatoStyle.flame))
                             .shadow(color: PhonePlayDesign.red.opacity(0.7), radius: 20)
                             .scaleEffect(blown ? 1 : 0.2)
@@ -409,14 +409,14 @@ private struct HotPotatoBoomView: View {
 
                     VStack(spacing: 6) {
                         Text("\(game.loserName) got burned!")
-                            .font(.system(size: 28, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 28, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
                             .minimumScaleFactor(0.5)
                         Text("+1 burn  |  \(game.passes) passes this round")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                     }
                     .opacity(blown ? 1 : 0)
                     .animation(PhonePlayDesign.smooth.delay(0.35), value: blown)

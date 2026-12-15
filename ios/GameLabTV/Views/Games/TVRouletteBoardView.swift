@@ -322,7 +322,7 @@ private struct RouletteWheelFace: View {
                 ForEach(Array(RouletteWheel.order.enumerated()), id: \.offset) { _, number in
                     Text("\(number)")
                         .font(.system(size: size * 0.042, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .shadow(color: .black.opacity(0.6), radius: 1)
                         .fixedSize()
                         .offset(y: -radius * 0.76)
@@ -500,7 +500,7 @@ struct TVRouletteBoardView: View {
                 if vm.state.maxRounds > 0 {
                     Text("Round \(min(vm.state.round + 1, vm.state.maxRounds)) / \(vm.state.maxRounds)")
                         .font(.system(.title3, design: .rounded))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.55))
                 }
             }
 
@@ -523,7 +523,7 @@ struct TVRouletteBoardView: View {
                     .frame(width: 104, height: 104)
                 Text("No more bets…")
                     .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.75))
+                    .foregroundStyle(Color.white.opacity(0.75))
             } else if let result = vm.state.lastResult {
                 ZStack {
                     Circle()
@@ -533,20 +533,20 @@ struct TVRouletteBoardView: View {
                         .shadow(color: RouletteWheel.fill(for: result).opacity(0.8), radius: 24)
                     Text("\(result)")
                         .font(.system(size: 52, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(RouletteWheel.name(for: result))
                         .font(.system(size: 34, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     Text(Self.subtitle(for: result))
                         .font(.system(.title3, design: .rounded))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundStyle(Color.white.opacity(0.5))
                 }
             } else {
                 Text("Place your bets")
                     .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                     .frame(height: 104)
             }
             Spacer()
@@ -558,7 +558,7 @@ struct TVRouletteBoardView: View {
             ForEach(Array(wheel.history.prefix(10).enumerated()), id: \.offset) { _, number in
                 Text("\(number)")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .frame(width: 46, height: 46)
                     .background(Circle().fill(RouletteWheel.fill(for: number)))
                     .overlay(Circle().strokeBorder(.white.opacity(0.2), lineWidth: 1))
@@ -609,7 +609,7 @@ struct TVRouletteBoardView: View {
         let isWinner = !vm.state.isSpinning && !wheel.isSpinning && vm.state.lastResult == n
         return Text("\(n)")
             .font(.system(size: 17, weight: .bold, design: .rounded))
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(width: width, height: height)
             .background(RoundedRectangle(cornerRadius: 5).fill(RouletteWheel.fill(for: n)))
             .overlay(
@@ -627,7 +627,7 @@ struct TVRouletteBoardView: View {
         let isWinner = !vm.state.isSpinning && winningTargets.contains(target)
         return Text(label)
             .font(.system(size: 19, weight: .heavy, design: .rounded))
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(maxWidth: .infinity)
             .frame(height: 46)
             .background(
@@ -660,7 +660,7 @@ struct TVRouletteBoardView: View {
                 }
                 Text("\(amount)")
                     .font(.system(size: 9, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .offset(y: -CGFloat(min(2, amount / 50)) * 4)
             }
             .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
@@ -711,15 +711,15 @@ struct TVRouletteBoardView: View {
                 VStack(spacing: 4) {
                     Text(player.name)
                         .font(.system(.headline, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                     Text("$\(vm.state.chips[player.id] ?? player.score)")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(Color(hex: "ffe9a8"))
+                        .foregroundStyle(Color(hex: "ffe9a8"))
                     let bet = vm.state.playerBets[player.id] ?? 0
                     Text(bet > 0 ? "Bet $\(bet)" : "—")
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(bet > 0 ? TVTheme.cyan : .white.opacity(0.3))
+                        .foregroundStyle(bet > 0 ? TVTheme.cyan : Color.white.opacity(0.3))
                 }
                 .frame(minWidth: 120)
                 .padding(.vertical, 12)

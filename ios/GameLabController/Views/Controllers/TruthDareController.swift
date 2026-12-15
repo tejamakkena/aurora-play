@@ -119,8 +119,8 @@ struct TruthDareControllerView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     Text("Type a name and add it. Several names separated by commas work too.")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .padding(.horizontal, 20)
                         .padding(.top, 10)
 
@@ -129,8 +129,8 @@ struct TruthDareControllerView: View {
                             .onSubmit(addDraft)
                         Button(action: addDraft) {
                             Text("Add")
-                                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .padding(.horizontal, 18).padding(.vertical, 16)
                                 .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius,
                                                              style: .continuous)
@@ -146,15 +146,15 @@ struct TruthDareControllerView: View {
                         ForEach(people, id: \.id) { person in
                             HStack {
                                 Text(person.name)
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                 Spacer()
                                 Button("Remove") {
                                     PhonePlayHaptics.tap()
                                     onAction("remove_name", ["id": person.id])
                                 }
-                                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text2)
+                                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text2)
                             }
                             .padding(.horizontal, 14).padding(.vertical, 12)
                             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius,
@@ -165,8 +165,8 @@ struct TruthDareControllerView: View {
                     .padding(.horizontal, 20)
 
                     Text("LEVEL")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded)).tracking(2)
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded)).tracking(2)
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 20)
 
@@ -177,11 +177,11 @@ struct TruthDareControllerView: View {
                                 onAction("set_level", ["level": key])
                             } label: {
                                 VStack(spacing: 2) {
-                                    Text(levelName(key)).font(.system(size: 16, weight: .heavy, design: .rounded))
-                                    Text(levelNote(key)).font(.system(size: 12, weight: .medium, design: .rounded))
-                                        .foregroundColor(PhonePlayDesign.text2)
+                                    Text(levelName(key)).font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                                    Text(levelNote(key)).font(.scaled(size: 12, weight: .medium, design: .rounded))
+                                        .foregroundStyle(PhonePlayDesign.text2)
                                 }
-                                .foregroundColor(.white)
+                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius,
@@ -223,12 +223,12 @@ struct TruthDareControllerView: View {
         VStack(spacing: 18) {
             Spacer()
             Text(who)
-                .font(.system(size: 34, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 34, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .lineLimit(1).minimumScaleFactor(0.5)
             Text(isHost || isMyTurn ? "Truth or dare?" : "is choosing: truth or dare?")
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 17, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             if isHost || isMyTurn {
                 BigButton(title: "Truth", systemImage: "bubble.left.and.bubble.right.fill",
                           tint: PhonePlayDesign.cyan) { onAction("choose", ["kind": "truth"]) }
@@ -245,21 +245,21 @@ struct TruthDareControllerView: View {
         ScrollView {
             VStack(spacing: 14) {
                 Text(who)
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .padding(.top, 8)
                 VStack(spacing: 8) {
                     if fromFriend {
                         Label("A friend wrote this one", systemImage: "envelope.fill")
-                            .font(.system(size: 12, weight: .heavy, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.pink)
+                            .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.pink)
                     }
                     Text(kindLabel)
-                        .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(2)
-                        .foregroundColor(kindColor)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded)).tracking(2)
+                        .foregroundStyle(kindColor)
                     Text(prompt)
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -290,8 +290,8 @@ struct TruthDareControllerView: View {
                     }
                 } else {
                     Text("The host judges this one")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 if canSwitch {
                     BigButton(title: kind == "truth" ? "Switch to a dare" : "Switch to a truth",
@@ -309,8 +309,8 @@ struct TruthDareControllerView: View {
     private var ratingRow: some View {
         VStack(spacing: 6) {
             Text(myRating > 0 ? "Your rating" : "Rate it")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             HStack(spacing: 14) {
                 ForEach(1...3, id: \.self) { stars in
                     Button {
@@ -318,8 +318,8 @@ struct TruthDareControllerView: View {
                         onAction("rate", ["stars": stars])
                     } label: {
                         Image(systemName: stars <= myRating ? "star.fill" : "star")
-                            .font(.system(size: 34, weight: .bold))
-                            .foregroundColor(PhonePlayDesign.yellow)
+                            .font(.scaled(size: 34, weight: .bold))
+                            .foregroundStyle(PhonePlayDesign.yellow)
                     }
                     .buttonStyle(PhonePlayPressStyle())
                     .accessibilityLabel("\(stars) stars")
@@ -352,8 +352,8 @@ struct TruthDareControllerView: View {
             } label: {
                 Label(myDaresWaiting > 0 ? "Secret dares waiting: \(myDaresWaiting)" : "Write a secret dare",
                       systemImage: "envelope.fill")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.pink)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.pink)
             }
             .padding(.horizontal, 20)
             .onChange(of: dareTarget) { _, _ in dareSent = false }
@@ -367,11 +367,11 @@ struct TruthDareControllerView: View {
             HStack(spacing: 8) {
                 ForEach(people, id: \.id) { person in
                     HStack(spacing: 6) {
-                        Text(person.name).font(.system(size: 14, weight: .bold, design: .rounded))
-                        Text("\(person.score)").font(.system(size: 14, weight: .heavy, design: .rounded))
-                            .foregroundColor(tint)
+                        Text(person.name).font(.scaled(size: 14, weight: .bold, design: .rounded))
+                        Text("\(person.score)").font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                            .foregroundStyle(tint)
                     }
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(Capsule().fill(person.id == currentID ? tint.opacity(0.3)
                                                                        : PhonePlayDesign.surface))
@@ -385,8 +385,8 @@ struct TruthDareControllerView: View {
     private var endButton: some View {
         Button { confirmEnd = true } label: {
             Label("End game", systemImage: "xmark.circle.fill")
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .buttonStyle(PhonePlayPressStyle())
         .padding(.bottom, 12)

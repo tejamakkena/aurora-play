@@ -68,15 +68,15 @@ struct BrainBattleControllerView: View {
     private var scoreLine: some View {
         HStack(spacing: 10) {
             Image(systemName: "star.fill")
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.yellow)
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.yellow)
             Text("SCORE")
-                .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded)).tracking(2)
+                .foregroundStyle(PhonePlayDesign.text3)
             Spacer()
             Text("\(myScore)")
-                .font(.system(size: 22, weight: .heavy, design: .rounded).monospacedDigit())
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(Color.white)
                 .contentTransition(.numericText())
                 .animation(PhonePlayDesign.pop, value: myScore)
         }
@@ -132,8 +132,8 @@ struct BrainBattleControllerView: View {
         let rows: Int = (opts.count + 1) / 2
         return VStack(spacing: 12) {
             Text(kind == "rotation" ? "Which shape is the first one turned?" : "Pick your answer")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
             ForEach(0..<rows, id: \.self) { row in
                 HStack(spacing: 12) {
@@ -178,18 +178,18 @@ struct BrainBattleControllerView: View {
                     .fill(PhonePlayDesign.gradient([tint.opacity(0.6), tint.opacity(0.25)]))
                     .frame(width: 100, height: 100)
                 Image(systemName: "lock.fill")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 44, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .shadow(color: tint.opacity(0.4), radius: 16, y: 6)
             .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
             Text("Locked in")
-                .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
             HStack(spacing: 12) {
                 Text(letter(index))
-                    .font(.system(size: 26, weight: .black, design: .rounded))
-                    .foregroundColor(tint)
+                    .font(.scaled(size: 26, weight: .black, design: .rounded))
+                    .foregroundStyle(tint)
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(Color.white))
                 if kind == "rotation", index < shapes.count {
@@ -197,8 +197,8 @@ struct BrainBattleControllerView: View {
                         .frame(width: 120, height: 80)
                 } else {
                     Text(answer)
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
                 }
@@ -210,8 +210,8 @@ struct BrainBattleControllerView: View {
             )
             .shadow(color: tint.opacity(0.35), radius: 14, y: 6)
             Text("Waiting for everyone else...")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .padding(24)
         .transition(.scale(scale: 0.85).combined(with: .opacity))
@@ -241,14 +241,14 @@ private struct BrainAnswerButton: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Text(letter)
-                    .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundColor(color)
+                    .font(.scaled(size: 22, weight: .black, design: .rounded))
+                    .foregroundStyle(color)
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(Color.white))
                 if shape.isEmpty {
                     Text(text)
-                        .font(.system(size: text.count > 14 ? 20 : 26, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: text.count > 14 ? 20 : 26, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
                         .minimumScaleFactor(0.5)
@@ -293,32 +293,32 @@ private struct BrainRevealFeedback: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(.system(size: 96, weight: .bold, design: .rounded))
-                .foregroundColor(tint)
+                .font(.scaled(size: 96, weight: .bold, design: .rounded))
+                .foregroundStyle(tint)
                 .shadow(color: tint.opacity(0.6), radius: 18)
                 .scaleEffect(popped ? 1.0 : 0.3)
             Text(headline)
-                .font(.system(size: 36, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 36, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
             if correct {
                 Text("+\(points)")
-                    .font(.system(size: 44, weight: .heavy, design: .rounded))
-                    .foregroundColor(tint)
+                    .font(.scaled(size: 44, weight: .heavy, design: .rounded))
+                    .foregroundStyle(tint)
             }
             if isFastest {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
                     Text("FASTEST IN THE ROOM").tracking(1)
                 }
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.black)
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .background(Capsule().fill(PhonePlayDesign.yellow))
             }
             if !correct && !correctAnswer.isEmpty {
                 Text("Answer: \(correctAnswer)")
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
@@ -353,16 +353,16 @@ private struct BrainFinalCard: View {
         VStack(spacing: 16) {
             if rank > 0 {
                 Text(rank == 1 ? "YOU WON!" : "You placed #\(rank)")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
-                    .foregroundColor(rank == 1 ? PhonePlayDesign.yellow : .white)
+                    .font(.scaled(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(rank == 1 ? PhonePlayDesign.yellow : Color.white)
             }
             Image(systemName: "brain")
-                .font(.system(size: 64, weight: .bold, design: .rounded))
+                .font(.scaled(size: 64, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.pink, PhonePlayDesign.cyan]))
                 .phonePlayIdle(dy: 4, scale: 0.04, duration: 1.6)
             Text(title)
-                .font(.system(size: 32, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 32, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             HStack(spacing: 12) {
                 stat("BRAIN SCORE", "\(brainScore)")
@@ -370,8 +370,8 @@ private struct BrainFinalCard: View {
             }
             if personalBest {
                 Label("New personal best!", systemImage: "star.fill")
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(.black)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 16).padding(.vertical, 10)
                     .background(Capsule().fill(PhonePlayDesign.green))
                     .shadow(color: PhonePlayDesign.green.opacity(0.4), radius: 10, y: 4)
@@ -383,11 +383,11 @@ private struct BrainFinalCard: View {
     private func stat(_ label: String, _ value: String) -> some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
             Text(label)
-                .font(.system(size: 11, weight: .heavy, design: .rounded)).tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 11, weight: .heavy, design: .rounded)).tracking(2)
+                .foregroundStyle(PhonePlayDesign.text3)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }

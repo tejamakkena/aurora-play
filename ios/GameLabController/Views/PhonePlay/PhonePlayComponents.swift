@@ -22,20 +22,24 @@ struct PhonePlayTopBar: View {
     var body: some View {
         ZStack {
             Text(title)
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
             HStack {
                 Button(action: onBack) {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
                         Text(backTitle)
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
                     }
-                    .foregroundColor(.white.opacity(0.75))
+                    .foregroundStyle(Color.white.opacity(0.75))
                     .padding(.vertical, 8)
                     .padding(.horizontal, 12)
-                    .background(Capsule().fill(Color.white.opacity(0.08)))
+                    .background {
+                        RumpusGlassBackground(shape: Capsule()) {
+                            Capsule().fill(Color.white.opacity(0.08))
+                        }
+                    }
                 }
                 .buttonStyle(PhonePlayPressStyle())
                 Spacer()
@@ -66,19 +70,22 @@ struct PhonePlayBigButton: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
                 Text(title)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(enabled ? .white : .white.opacity(0.35))
+            .foregroundStyle(enabled ? Color.white : Color.white.opacity(0.35))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(enabled ? PhonePlayDesign.gradient(colors)
-                                  : PhonePlayDesign.gradient([Color.white.opacity(0.08),
-                                                              Color.white.opacity(0.08)]))
-            )
+            .background {
+                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous),
+                                      tint: enabled ? colors.first : nil) {
+                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                        .fill(enabled ? PhonePlayDesign.gradient(colors)
+                                      : PhonePlayDesign.gradient([Color.white.opacity(0.08),
+                                                                  Color.white.opacity(0.08)]))
+                }
+            }
             .shadow(color: (colors.first ?? .clear).opacity(enabled ? 0.35 : 0), radius: 14, y: 6)
         }
         .buttonStyle(PhonePlayPressStyle())
@@ -99,21 +106,23 @@ struct PhonePlayGhostButton: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: symbol)
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 16, weight: .bold, design: .rounded))
                 Text(title)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
             }
-            .foregroundColor(.white.opacity(0.85))
+            .foregroundStyle(Color.white.opacity(0.85))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 15)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(Color.white.opacity(0.07))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                    )
-            )
+            .background {
+                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)) {
+                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                        .fill(Color.white.opacity(0.07))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                        )
+                }
+            }
         }
         .buttonStyle(PhonePlayPressStyle())
     }
@@ -125,9 +134,9 @@ struct PhonePlaySectionLabel: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 12, weight: .heavy, design: .rounded))
+            .font(.scaled(size: 12, weight: .heavy, design: .rounded))
             .tracking(2)
-            .foregroundColor(PhonePlayDesign.text3)
+            .foregroundStyle(PhonePlayDesign.text3)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -216,7 +225,7 @@ struct PhonePlayIdleMotion: ViewModifier {
             .onAppear {
                 // Idle wobble is decoration; skip it when Reduce Motion is on.
                 guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: duration).repeatForever(autoreverses: true)) {
+                withAnimation(.easeInOut(duration: duration).repeatForeverUnlessReduced(autoreverses: true)) {
                     on = true
                 }
             }
@@ -277,15 +286,15 @@ struct HoldToRevealCard<Secret: View>: View {
             .overlay(
                 VStack(spacing: 16) {
                     Image(systemName: "hand.tap.fill")
-                        .font(.system(size: 54, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 54, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .symbolEffect(.pulse, options: .repeating)
                     Text(prompt)
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 26, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("Keep it hidden from everyone else")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.75))
                 }
                 .padding(24)
             )
@@ -335,9 +344,9 @@ struct PassAndRevealView<Secret: View>: View {
     var body: some View {
         VStack(spacing: 22) {
             Text("PLAYER \(index + 1) OF \(total)")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
 
             if confirmed {
                 revealStep
@@ -357,16 +366,16 @@ struct PassAndRevealView<Secret: View>: View {
         VStack(spacing: 26) {
             Spacer(minLength: 10)
             Image(systemName: "iphone.and.arrow.forward")
-                .font(.system(size: 64, weight: .bold, design: .rounded))
+                .font(.scaled(size: 64, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient([accent, .white]))
                 .phonePlayIdle(dx: 10, duration: 0.9)
             VStack(spacing: 6) {
                 Text("Pass the phone to")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 20, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                 Text(name)
-                    .font(.system(size: 48, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 48, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
             }
@@ -381,8 +390,8 @@ struct PassAndRevealView<Secret: View>: View {
     private var revealStep: some View {
         VStack(spacing: 24) {
             Text(name)
-                .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             HoldToRevealCard(accent: accent, onRevealed: { peeked = true }) {
@@ -396,8 +405,8 @@ struct PassAndRevealView<Secret: View>: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
                 Text("Only \(name) should be looking")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
         }
     }
@@ -419,8 +428,8 @@ struct PhonePlayNamesEditor: View {
             HStack {
                 PhonePlaySectionLabel(text: "Players")
                 Text("\(names.count) / \(range.upperBound)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(names.count >= range.lowerBound ? accent : PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(names.count >= range.lowerBound ? accent : PhonePlayDesign.text3)
             }
 
             ForEach(Array(names.enumerated()), id: \.offset) { pair in
@@ -433,8 +442,8 @@ struct PhonePlayNamesEditor: View {
 
             if names.count < range.lowerBound {
                 Text("Add at least \(range.lowerBound) players")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -444,13 +453,13 @@ struct PhonePlayNamesEditor: View {
     private func nameRow(index: Int, name: String) -> some View {
         HStack(spacing: 12) {
             Text("\(index + 1)")
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.black)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(accent))
             Text(name)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
             Spacer()
             Button {
@@ -458,8 +467,8 @@ struct PhonePlayNamesEditor: View {
                 remove(at: index)
             } label: {
                 Image(systemName: "minus.circle.fill")
-                    .font(.system(size: 22, weight: .regular, design: .rounded))
-                    .foregroundColor(.white.opacity(0.35))
+                    .font(.scaled(size: 22, weight: .regular, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.35))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -480,11 +489,11 @@ struct PhonePlayNamesEditor: View {
             TextField("", text: $draft)
                 .placeholder(when: draft.isEmpty) {
                     Text("Add a name")
-                        .foregroundColor(.white.opacity(0.25))
+                        .foregroundStyle(Color.white.opacity(0.25))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .font(.system(size: 18, weight: .semibold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 18, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
@@ -497,8 +506,8 @@ struct PhonePlayNamesEditor: View {
                 add()
             } label: {
                 Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 30, weight: .regular, design: .rounded))
-                    .foregroundColor(canAdd ? accent : .white.opacity(0.2))
+                    .font(.scaled(size: 30, weight: .regular, design: .rounded))
+                    .foregroundStyle(canAdd ? accent : Color.white.opacity(0.2))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -556,27 +565,30 @@ struct PhonePlayChip: View {
         } label: {
             VStack(spacing: 2) {
                 Text(title)
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 11, weight: .bold, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .opacity(0.8)
                 }
             }
-            .foregroundColor(selected ? .white : PhonePlayDesign.text2)
+            .foregroundStyle(selected ? Color.white : PhonePlayDesign.text2)
             .frame(maxWidth: .infinity)
             .padding(.vertical, subtitle == nil ? 14 : 10)
             .padding(.horizontal, 6)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                    .fill(selected ? PhonePlayDesign.gradient(colors)
-                                   : PhonePlayDesign.gradient([PhonePlayDesign.surface,
-                                                               PhonePlayDesign.surface]))
-            )
+            .background {
+                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous),
+                                      tint: selected ? colors.first : nil) {
+                    RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
+                        .fill(selected ? PhonePlayDesign.gradient(colors)
+                                       : PhonePlayDesign.gradient([PhonePlayDesign.surface,
+                                                                   PhonePlayDesign.surface]))
+                }
+            }
         }
         .buttonStyle(PhonePlayPressStyle())
         .animation(PhonePlayDesign.pop, value: selected)
@@ -622,12 +634,12 @@ struct PhonePlayAIButton: View {
                         .controlSize(.small)
                 } else {
                     Image(systemName: symbol)
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(accent)
+                        .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(accent)
                 }
                 Text(label)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -668,18 +680,18 @@ struct PhonePlayHowToCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("How it plays", systemImage: "questionmark.circle.fill")
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                .foregroundColor(accent)
+                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                .foregroundStyle(accent)
             ForEach(Array(steps.enumerated()), id: \.offset) { pair in
                 HStack(alignment: .top, spacing: 10) {
                     Text("\(pair.offset + 1)")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .foregroundColor(.black)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.black)
                         .frame(width: 22, height: 22)
                         .background(Circle().fill(accent))
                     Text(pair.element)
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

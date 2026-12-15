@@ -105,23 +105,23 @@ struct TriviaControllerView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("TRIVIA SHOWDOWN")
-                    .font(.system(size: 18, weight: .black, design: .rounded))
-                    .foregroundColor(QuizPadStyle.gold)
+                    .font(.scaled(size: 18, weight: .black, design: .rounded))
+                    .foregroundStyle(QuizPadStyle.gold)
                 Text(subtitle)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
                 Text("\(score)")
-                    .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 22, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .contentTransition(.numericText(value: Double(score)))
                     .animation(.easeOut(duration: 0.6), value: score)
                 Text("POINTS")
-                    .font(.system(size: 10, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 10, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             if showsTimer {
                 ControllerTimerChip(secondsLeft: seconds)
@@ -203,11 +203,11 @@ struct TriviaControllerView: View {
         return ScrollView {
             VStack(spacing: 16) {
                 Text(voted == nil ? "Pick a door!" : "Vote locked in!")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text(voted == nil ? "The most votes opens. Ties are a coin flip." : "Waiting for everyone else...")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
                 // Six doors sit two across so they all fit without scrolling
                 // far; up to three keep the big full-width buttons.
@@ -326,16 +326,16 @@ struct TriviaControllerView: View {
                 let category: String = privateData.str("category")
                 if !category.isEmpty {
                     Text(category.uppercased())
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .tracking(2)
-                        .foregroundColor(QuizPadStyle.ink)
+                        .foregroundStyle(QuizPadStyle.ink)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
                         .background(Capsule().fill(QuizPadStyle.gold))
                 }
                 Text(privateData.str("questionText"))
-                    .font(.system(size: 21, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 21, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .minimumScaleFactor(0.7)
@@ -543,21 +543,21 @@ private struct QuizPadMessage: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: symbol)
-                .font(.system(size: 54, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 54, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: 110, height: 110)
                 .background(Circle().fill(tint.opacity(0.85)))
                 .shadow(color: tint.opacity(0.6), radius: 18)
                 .scaleEffect(popped ? 1 : 0.4)
                 .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
             Text(title)
-                .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             if let detail {
                 Text(detail)
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 17, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
         }
@@ -583,20 +583,20 @@ private struct QuizPadDoorButton: View {
         Button(action: action) {
             HStack(spacing: compact ? 10 : 16) {
                 Text("\(index + 1)")
-                    .font(.system(size: compact ? 24 : 34, weight: .black, design: .rounded))
-                    .foregroundColor(color)
+                    .font(.scaled(size: compact ? 24 : 34, weight: .black, design: .rounded))
+                    .foregroundStyle(color)
                     .frame(width: compact ? 40 : 58, height: compact ? 40 : 58)
                     .background(Circle().fill(Color.white))
                 Text(name)
-                    .font(.system(size: compact ? 18 : 24, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: compact ? 18 : 24, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.leading)
                     .minimumScaleFactor(0.6)
                     .lineLimit(2)
                 Spacer(minLength: 0)
                 Image(systemName: isPicked ? "checkmark.circle.fill" : "door.left.hand.closed")
-                    .font(.system(size: compact ? 20 : 30, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: compact ? 20 : 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .padding(.horizontal, compact ? 12 : 18)
             .frame(maxWidth: .infinity, minHeight: compact ? 92 : 104)
@@ -634,11 +634,11 @@ private struct QuizPadPowerGrid: View {
         ScrollView {
             VStack(spacing: 14) {
                 Text("Power up!")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text("Throw one at a rival, or shield yourself.")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                 LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(powers, id: \.self) { power in
                         let usable: Bool = power == "shield" || hasRivals
@@ -647,17 +647,17 @@ private struct QuizPadPowerGrid: View {
                         } label: {
                             VStack(spacing: 10) {
                                 Image(systemName: QuizPadStyle.powerSymbol(power))
-                                    .font(.system(size: 38, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 38, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                     .frame(width: 74, height: 74)
                                     .background(Circle().fill(QuizPadStyle.powerColor(power)))
                                     .shadow(color: QuizPadStyle.powerColor(power).opacity(0.6), radius: 10)
                                 Text(QuizPadStyle.powerName(power))
-                                    .font(.system(size: 21, weight: .black, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 21, weight: .black, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                 Text(QuizPadStyle.powerDetail(power))
-                                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                                    .foregroundColor(PhonePlayDesign.text2)
+                                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(PhonePlayDesign.text2)
                                     .multilineTextAlignment(.center)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -711,11 +711,11 @@ private struct QuizPadTargetPicker: View {
                     }) {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.left")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .font(.scaled(size: 15, weight: .bold, design: .rounded))
                             Text("Back")
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
                         }
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundStyle(Color.white.opacity(0.75))
                         .padding(.vertical, 8)
                         .padding(.horizontal, 12)
                         .background(Capsule().fill(Color.white.opacity(0.08)))
@@ -724,13 +724,13 @@ private struct QuizPadTargetPicker: View {
                     Spacer()
                 }
                 Image(systemName: QuizPadStyle.powerSymbol(power))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 34, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .frame(width: 70, height: 70)
                     .background(Circle().fill(QuizPadStyle.powerColor(power)))
                 Text("Who gets the \(QuizPadStyle.powerName(power))?")
-                    .font(.system(size: 26, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 26, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                 ForEach(list) { rival in
                     Button {
@@ -738,18 +738,18 @@ private struct QuizPadTargetPicker: View {
                     } label: {
                         HStack(spacing: 14) {
                             Text(QuizPadStyle.initials(rival.name))
-                                .font(.system(size: 20, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 20, weight: .black, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .frame(width: 52, height: 52)
                                 .background(Circle().fill(QuizPadStyle.avatarColor(for: rival.id)))
                             Text(rival.name)
-                                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.white)
                                 .lineLimit(1)
                             Spacer()
                             Image(systemName: "scope")
-                                .font(.system(size: 24, weight: .bold, design: .rounded))
-                                .foregroundColor(QuizPadStyle.powerColor(power))
+                                .font(.scaled(size: 24, weight: .bold, design: .rounded))
+                                .foregroundStyle(QuizPadStyle.powerColor(power))
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, minHeight: 76)
@@ -807,8 +807,8 @@ private struct QuizPadAnswerPanel: View {
             .allowsHitTesting(!frozen)
             if fogged && fogBlur > 0.5 {
                 Image(systemName: "cloud.fog.fill")
-                    .font(.system(size: 60, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 60, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
                     .allowsHitTesting(false)
             }
             if powers.contains("freeze") && !iceGone {
@@ -870,15 +870,15 @@ private struct QuizPadIce: View {
                 .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             VStack(spacing: 10) {
                 Image(systemName: "snowflake")
-                    .font(.system(size: 54, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 54, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .shadow(color: Color(hex: "0369A1").opacity(0.6), radius: 4)
                 Text("FROZEN!")
-                    .font(.system(size: 32, weight: .black, design: .rounded))
-                    .foregroundColor(Color(hex: "0C4A6E"))
+                    .font(.scaled(size: 32, weight: .black, design: .rounded))
+                    .foregroundStyle(Color(hex: "0C4A6E"))
                 Text("Tap \(max(needed - taps, 0)) more times to break the ice")
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(Color(hex: "075985"))
+                    .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color(hex: "075985"))
                     .multilineTextAlignment(.center)
             }
             .padding(20)
@@ -933,13 +933,13 @@ private struct QuizPadAnswerButton: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: QuizPadStyle.shape(index))
-                    .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundColor(color)
+                    .font(.scaled(size: 22, weight: .black, design: .rounded))
+                    .foregroundStyle(color)
                     .frame(width: 46, height: 46)
                     .background(Circle().fill(Color.white))
                 Text(text)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.leading)
                     .minimumScaleFactor(0.6)
                     .lineLimit(3)
@@ -971,23 +971,23 @@ private struct QuizPadLockedCard: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.fill")
-                .font(.system(size: 40, weight: .bold, design: .rounded))
-                .foregroundColor(QuizPadStyle.ink)
+                .font(.scaled(size: 40, weight: .bold, design: .rounded))
+                .foregroundStyle(QuizPadStyle.ink)
                 .frame(width: 84, height: 84)
                 .background(Circle().fill(QuizPadStyle.gold))
                 .scaleEffect(popped ? 1 : 0.3)
             Text("Locked in!")
-                .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
             HStack(spacing: 12) {
                 Image(systemName: QuizPadStyle.shape(index))
-                    .font(.system(size: 18, weight: .black, design: .rounded))
-                    .foregroundColor(QuizPadStyle.tile(index))
+                    .font(.scaled(size: 18, weight: .black, design: .rounded))
+                    .foregroundStyle(QuizPadStyle.tile(index))
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(Color.white))
                 Text(text)
-                    .font(.system(size: 19, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 19, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(2)
             }
             .padding(14)
@@ -997,8 +997,8 @@ private struct QuizPadLockedCard: View {
                     .fill(QuizPadStyle.tile(index).opacity(0.85))
             )
             Text("Fingers crossed. Watch the TV!")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .padding(.top, 20)
         .onAppear {
@@ -1033,34 +1033,34 @@ private struct QuizPadRevealCard: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: wasCorrect ? (isFinale ? "arrow.up" : "checkmark") : (answered ? "xmark" : "hourglass"))
-                .font(.system(size: 54, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 54, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: 120, height: 120)
                 .background(Circle().fill(tint))
                 .shadow(color: tint.opacity(0.7), radius: 20)
                 .scaleEffect(popped ? 1 : 0.3)
             Text(title)
-                .font(.system(size: 36, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 36, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
             if points > 0 {
                 Text("+\(shownPoints)")
-                    .font(.system(size: 46, weight: .black, design: .rounded))
-                    .foregroundColor(QuizPadStyle.gold)
+                    .font(.scaled(size: 46, weight: .black, design: .rounded))
+                    .foregroundStyle(QuizPadStyle.gold)
             }
             if !wasCorrect && !correctText.isEmpty {
                 VStack(spacing: 8) {
                     Text("The answer was")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                     HStack(spacing: 10) {
                         Image(systemName: QuizPadStyle.shape(correctIndex))
-                            .font(.system(size: 16, weight: .black, design: .rounded))
-                            .foregroundColor(QuizPadStyle.tile(correctIndex))
+                            .font(.scaled(size: 16, weight: .black, design: .rounded))
+                            .foregroundStyle(QuizPadStyle.tile(correctIndex))
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(Color.white))
                         Text(correctText)
-                            .font(.system(size: 19, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 19, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .lineLimit(2)
                     }
                     .padding(12)
@@ -1100,21 +1100,21 @@ private struct QuizPadSummary: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: isWinner ? "crown.fill" : "star.fill")
-                .font(.system(size: 64, weight: .bold, design: .rounded))
-                .foregroundColor(isWinner ? QuizPadStyle.ink : .white)
+                .font(.scaled(size: 64, weight: .bold, design: .rounded))
+                .foregroundStyle(isWinner ? QuizPadStyle.ink : Color.white)
                 .frame(width: 140, height: 140)
                 .background(Circle().fill(isWinner ? QuizPadStyle.gold : PhonePlayDesign.purple))
                 .shadow(color: QuizPadStyle.gold.opacity(isWinner ? 0.8 : 0.2), radius: 24)
                 .scaleEffect(popped ? 1 : 0.3)
                 .phonePlayIdle(dy: 4, degrees: isWinner ? 4 : 0, scale: 0.03, duration: 1.4)
             Text(isWinner ? "You win the show!" : (winnerName.isEmpty ? "What a show!" : "\(winnerName) wins!"))
-                .font(.system(size: 32, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 32, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             if rank > 0 {
                 Text("You finished #\(rank) with \(score) points")
-                    .font(.system(size: 18, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 18, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
         }
         .padding(28)

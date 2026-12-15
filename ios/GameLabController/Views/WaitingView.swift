@@ -51,11 +51,11 @@ struct WaitingView: View {
                     if room.gameID.hasPrivateInfo {
                         HStack(spacing: 10) {
                             Image(systemName: "eye.slash.fill")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .font(.scaled(size: 15, weight: .bold, design: .rounded))
                             Text("Your private info will appear here when the game starts")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .font(.scaled(size: 13, weight: .semibold, design: .rounded))
                         }
-                        .foregroundColor(PhonePlayDesign.cyan.opacity(0.85))
+                        .foregroundStyle(PhonePlayDesign.cyan.opacity(0.85))
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 12)
                     }
@@ -83,8 +83,8 @@ struct WaitingView: View {
     private var gameBadge: some View {
         VStack(spacing: 12) {
             Image(systemName: room.gameID.sfSymbol)
-                .font(.system(size: 44, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 44, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 96, height: 96)
                 .background(
@@ -94,12 +94,12 @@ struct WaitingView: View {
                 .shadow(color: PhonePlayDesign.cyan.opacity(0.4), radius: 18, y: 8)
                 .phonePlayIdle(dy: 3, degrees: 3, duration: 1.5)
             Text(room.gameID.displayName)
-                .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             Text("Waiting for everyone to get ready")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
         }
         .padding(.top, 6)
         .scaleEffect(appeared ? 1 : 0.85)
@@ -111,8 +111,8 @@ struct WaitingView: View {
             VStack(alignment: .leading, spacing: 4) {
                 PhonePlaySectionLabel(text: "Room")
                 Text(room.code)
-                    .font(.system(size: 30, weight: .black, design: .monospaced))
-                    .foregroundColor(PhonePlayDesign.cyan)
+                    .font(.scaled(size: 30, weight: .black, design: .monospaced))
+                    .foregroundStyle(PhonePlayDesign.cyan)
                     .tracking(2)
             }
             Spacer()
@@ -126,8 +126,8 @@ struct WaitingView: View {
             HStack {
                 PhonePlaySectionLabel(text: "Players")
                 Text("\(room.players.filter(\.isReady).count) / \(room.players.count) ready")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.green)
+                    .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.green)
                     .fixedSize()
             }
             ForEach(room.players) { player in
@@ -142,8 +142,8 @@ struct WaitingView: View {
         let me = player.id == vm.playerID
         return HStack(spacing: 12) {
             Text(String(player.name.prefix(1)).uppercased())
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .foregroundColor(player.isReady ? .black : .white)
+                .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                .foregroundStyle(player.isReady ? Color.black : Color.white)
                 .frame(width: 36, height: 36)
                 .background(
                     Circle().fill(player.isReady
@@ -152,8 +152,8 @@ struct WaitingView: View {
                 )
 
             Text(player.name)
-                .font(.system(size: 17, weight: me ? .heavy : .bold, design: .rounded))
-                .foregroundColor(me ? PhonePlayDesign.cyan : .white)
+                .font(.scaled(size: 17, weight: me ? .heavy : .bold, design: .rounded))
+                .foregroundStyle(me ? PhonePlayDesign.cyan : Color.white)
                 .lineLimit(1)
 
             if player.isHost { roleTag("HOST", PhonePlayDesign.cyan) }
@@ -167,16 +167,16 @@ struct WaitingView: View {
                     vm.removeBot(player.id)
                 } label: {
                     Image(systemName: "minus.circle.fill")
-                        .font(.system(size: 20, weight: .regular, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.red.opacity(0.85))
+                        .font(.scaled(size: 20, weight: .regular, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.red.opacity(0.85))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove \(player.name)")
             }
 
             Image(systemName: player.isReady ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(player.isReady ? PhonePlayDesign.green : .white.opacity(0.2))
+                .font(.scaled(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(player.isReady ? PhonePlayDesign.green : Color.white.opacity(0.2))
                 .contentTransition(.symbolEffect(.replace))
         }
         .padding(.horizontal, 14)
@@ -189,9 +189,9 @@ struct WaitingView: View {
 
     private func roleTag(_ text: String, _ color: Color) -> some View {
         Text(text)
-            .font(.system(size: 10, weight: .heavy, design: .rounded))
+            .font(.scaled(size: 10, weight: .heavy, design: .rounded))
             .tracking(1)
-            .foregroundColor(.black)
+            .foregroundStyle(Color.black)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background(Capsule().fill(color))
@@ -202,12 +202,12 @@ struct WaitingView: View {
         if isReady {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
                     .symbolEffect(.bounce, value: isReady)
                 Text("Ready! Waiting for the TV")
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 18, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(PhonePlayDesign.green)
+            .foregroundStyle(PhonePlayDesign.green)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
             .background(
@@ -254,8 +254,8 @@ private struct HostLobbyControls: View {
             if room.usesContentPack ?? false {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Question language", systemImage: "character.bubble.fill")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.85))
                     HStack(spacing: 8) {
                         ForEach(ContentPack.allCases) { pack in
                             PhonePlayChip(title: pack.label,
@@ -271,8 +271,8 @@ private struct HostLobbyControls: View {
             ForEach(room.options ?? []) { option in
                 VStack(alignment: .leading, spacing: 10) {
                     Label(option.label, systemImage: "slider.horizontal.3")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.85))
                     HStack(spacing: 8) {
                         ForEach(option.choices, id: \.value) { choice in
                             PhonePlayChip(title: choice.label,
@@ -291,8 +291,8 @@ private struct HostLobbyControls: View {
                     vm.addBot()
                 } label: {
                     Label("Add a bot player", systemImage: "cpu")
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .foregroundColor(canAddBot ? PhonePlayDesign.orange : .white.opacity(0.3))
+                        .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(canAddBot ? PhonePlayDesign.orange : Color.white.opacity(0.3))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(

@@ -64,14 +64,14 @@ struct TVCipherGridBoardView: View {
                 Spacer()
                 VStack(spacing: 4) {
                     Text("CLUE").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundStyle(Color.white.opacity(0.4))
                     Text(vm.state.clue.word.isEmpty ? "—"
                          : "\(vm.state.clue.word.uppercased())  \(vm.state.clue.count)")
                         .font(.system(size: 40, weight: .heavy, design: .rounded))
-                        .foregroundColor(TVTheme.yellow)
+                        .foregroundStyle(TVTheme.yellow)
                     if vm.state.guessesLeft > 0 {
                         Text("\(vm.state.guessesLeft) guesses left")
-                            .font(.system(.caption, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                            .font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                     }
                 }
                 Spacer()
@@ -87,7 +87,7 @@ struct TVCipherGridBoardView: View {
                 ForEach(Array(vm.state.words.enumerated()), id: \.offset) { idx, word in
                     Text(word)
                         .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundColor(vm.state.revealed[idx] == nil ? .white : .white.opacity(0.9))
+                        .foregroundStyle(vm.state.revealed[idx] == nil ? Color.white : Color.white.opacity(0.9))
                         .frame(maxWidth: .infinity).frame(height: 110)
                         .background(RoundedRectangle(cornerRadius: 12).fill(tileColor(idx)))
                         .opacity(vm.state.revealed[idx] == nil ? 1 : 0.75)
@@ -99,7 +99,7 @@ struct TVCipherGridBoardView: View {
             if let winner = vm.state.winner {
                 Text("\(winner.uppercased()) TEAM WINS")
                     .font(.system(size: 46, weight: .heavy, design: .rounded)).tracking(4)
-                    .foregroundColor(winner == "red" ? TVTheme.red : TVTheme.blue)
+                    .foregroundStyle(winner == "red" ? TVTheme.red : TVTheme.blue)
                     .padding(.top, 24)
             }
 
@@ -108,7 +108,7 @@ struct TVCipherGridBoardView: View {
                 ForEach(["red", "blue"], id: \.self) { team in
                     if let name = vm.state.spymasters[team] {
                         Text("\(team == "red" ? "Red" : "Blue") spymaster: \(name)")
-                            .font(.system(.headline, design: .rounded)).foregroundColor(.white.opacity(0.55))
+                            .font(.system(.headline, design: .rounded)).foregroundStyle(Color.white.opacity(0.55))
                     }
                 }
             }
@@ -119,8 +119,8 @@ struct TVCipherGridBoardView: View {
 
     private func teamPill(_ title: String, left: Int, color: Color, active: Bool) -> some View {
         VStack(spacing: 4) {
-            Text(title).font(.system(.caption, design: .rounded, weight: .bold)).tracking(3).foregroundColor(color)
-            Text("\(left)").font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundColor(.white)
+            Text(title).font(.system(.caption, design: .rounded, weight: .bold)).tracking(3).foregroundStyle(color)
+            Text("\(left)").font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundStyle(Color.white)
         }
         .frame(width: 160).padding(.vertical, 16)
         .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius)
@@ -179,24 +179,24 @@ struct TVOddOneOutBoardView: View {
                 // Revealed only once the round is over.
                 VStack(spacing: 20) {
                     Text("THE LOCATION WAS").font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundStyle(Color.white.opacity(0.4))
                     Text(location).font(.system(size: 62, weight: .heavy, design: .rounded))
-                        .foregroundColor(TVTheme.cyan)
+                        .foregroundStyle(TVTheme.cyan)
                     if let spy = vm.state.spyName {
                         Text("The spy was \(spy)").font(.system(.title2, design: .rounded))
-                            .foregroundColor(TVTheme.yellow)
+                            .foregroundStyle(TVTheme.yellow)
                     }
                     Text(vm.state.winner == "spy" ? "Spy wins" : "Players win")
                         .font(.system(size: 40, weight: .bold, design: .rounded))
-                        .foregroundColor(vm.state.winner == "spy" ? TVTheme.red : TVTheme.green)
+                        .foregroundStyle(vm.state.winner == "spy" ? TVTheme.red : TVTheme.green)
                 }
             } else if vm.state.phase == "vote" {
                 VStack(spacing: 14) {
                     Text("Who is the spy?").font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundColor(.white).padding(.bottom, 10)
+                        .foregroundStyle(Color.white).padding(.bottom, 10)
                     ForEach(Array(vm.state.tally.enumerated()), id: \.offset) { _, t in
                         HStack {
-                            Text(t.name).font(.system(.title2, design: .rounded)).foregroundColor(.white)
+                            Text(t.name).font(.system(.title2, design: .rounded)).foregroundStyle(Color.white)
                             Spacer()
                             HStack(spacing: 6) {
                                 ForEach(0..<max(0, t.votes), id: \.self) { _ in
@@ -211,11 +211,11 @@ struct TVOddOneOutBoardView: View {
                 .padding(.horizontal, 250)
             } else {
                 VStack(spacing: 18) {
-                    Image(systemName: "questionmark.circle.fill").font(.system(size: 100, weight: .regular, design: .rounded)).foregroundColor(.white.opacity(0.6))
+                    Image(systemName: "questionmark.circle.fill").font(.system(size: 100, weight: .regular, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
                     Text("Question each other")
-                        .font(.system(size: 44, weight: .bold, design: .rounded)).foregroundColor(.white)
+                        .font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
                     Text("Everyone knows the location — except one of you")
-                        .font(.system(.title3, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                 }
             }
             Spacer()
@@ -286,25 +286,25 @@ struct TVSealedAuctionBoardView: View {
                 VStack(spacing: 8) {
                     Text(vm.state.power == nil ? "LOT" : "POWER LOT")
                         .font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                        .foregroundColor(vm.state.power == nil ? .white.opacity(0.4) : TVTheme.orange)
+                        .foregroundStyle(vm.state.power == nil ? Color.white.opacity(0.4) : TVTheme.orange)
                     Text(vm.state.lotName).font(.system(size: 54, weight: .bold, design: .rounded))
-                        .foregroundColor(.white).multilineTextAlignment(.center)
+                        .foregroundStyle(Color.white).multilineTextAlignment(.center)
                     Text("worth \(vm.state.lotValue * 10) points")
-                        .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.yellow.opacity(0.8))
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.yellow.opacity(0.8))
                 }
 
                 if vm.state.base.phase == "bid" {
                     Text("\(vm.state.base.submitted.count) of \(vm.state.base.players.count) have bid")
-                        .font(.system(.title2, design: .rounded)).foregroundColor(.white.opacity(0.45))
+                        .font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.45))
                 } else {
                     VStack(spacing: 10) {
                         ForEach(Array(vm.state.bids.prefix(shown).enumerated()), id: \.offset) { i, b in
                             let isTop = allShown && i == vm.state.bids.count - 1 && !vm.state.tied
                             HStack {
-                                Text(b.name).font(.system(.title3, design: .rounded)).foregroundColor(.white)
+                                Text(b.name).font(.system(.title3, design: .rounded)).foregroundStyle(Color.white)
                                 Spacer()
                                 Text("\(b.amount)").font(.system(.title2, design: .rounded, weight: .bold))
-                                    .foregroundColor(isTop ? TVTheme.green : .white.opacity(0.6))
+                                    .foregroundStyle(isTop ? TVTheme.green : Color.white.opacity(0.6))
                             }
                             .padding(.horizontal, 28).padding(.vertical, 12)
                             .background(RoundedRectangle(cornerRadius: 10)
@@ -314,18 +314,18 @@ struct TVSealedAuctionBoardView: View {
                         if allShown {
                             if vm.state.tied {
                                 Text("Tied, so nobody wins the lot")
-                                    .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.orange)
+                                    .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.orange)
                             } else if let w = vm.state.winnerName {
                                 Text(vm.state.doubled ? "\(w) wins, and it scores double!" : "\(w) wins the lot!")
-                                    .font(.system(.title2, design: .rounded, weight: .heavy)).foregroundColor(TVTheme.green)
+                                    .font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(TVTheme.green)
                             }
                             if let effect = vm.state.effect {
                                 Text(effect)
-                                    .font(.system(.title3, design: .rounded, weight: .semibold)).foregroundColor(TVTheme.orange)
+                                    .font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(TVTheme.orange)
                             }
                         } else {
                             Text("next bid…")
-                                .font(.system(.title3, design: .rounded)).foregroundColor(.white.opacity(0.35))
+                                .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.35))
                         }
                     }
                     .padding(.horizontal, 260)
@@ -405,7 +405,7 @@ struct TVWavelengthBoardView: View {
             VStack(spacing: 34) {
                 Text(vm.state.clue.isEmpty ? "waiting for a clue…" : "“\(vm.state.clue)”")
                     .font(.system(size: 52, weight: .bold, design: .rounded))
-                    .foregroundColor(vm.state.clue.isEmpty ? .white.opacity(0.3) : TVTheme.yellow)
+                    .foregroundStyle(vm.state.clue.isEmpty ? Color.white.opacity(0.3) : TVTheme.yellow)
 
                 ZStack(alignment: .leading) {
                     LinearGradient(colors: [TVTheme.blue, TVTheme.purple, TVTheme.red],
@@ -429,27 +429,27 @@ struct TVWavelengthBoardView: View {
                 .frame(width: width, height: 80)
 
                 HStack {
-                    Text(vm.state.leftLabel).font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(TVTheme.blue)
+                    Text(vm.state.leftLabel).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.blue)
                     Spacer()
-                    Text(vm.state.rightLabel).font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(TVTheme.red)
+                    Text(vm.state.rightLabel).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
                 }
                 .frame(width: width)
 
                 if vm.state.base.phase == "call" {
                     Text("Left or right of the dial? Call it on your phone  ·  \(vm.state.callsIn) in")
                         .font(.system(.title2, design: .rounded, weight: .bold))
-                        .foregroundColor(TVTheme.orange)
+                        .foregroundStyle(TVTheme.orange)
                 }
 
                 if let points = vm.state.points {
                     Text(points > 0 ? "+\(points)" : "Missed")
                         .font(.system(size: 46, weight: .heavy, design: .rounded))
-                        .foregroundColor(points > 0 ? TVTheme.green : .white.opacity(0.4))
+                        .foregroundStyle(points > 0 ? TVTheme.green : Color.white.opacity(0.4))
                     if let side = vm.state.callSide {
                         Text(vm.state.callRight.isEmpty ? "Nobody called \(side)"
                              : "\(vm.state.callRight.joined(separator: ", ")) called \(side): +100")
                             .font(.system(.title3, design: .rounded, weight: .semibold))
-                            .foregroundColor(vm.state.callRight.isEmpty ? .white.opacity(0.5) : TVTheme.orange)
+                            .foregroundStyle(vm.state.callRight.isEmpty ? Color.white.opacity(0.5) : TVTheme.orange)
                     }
                 }
             }
@@ -491,27 +491,27 @@ struct TVBollywoodCharadesBoardView: View {
                 if let title = vm.state.title {
                     VStack(spacing: 10) {
                         Text("THE FILM WAS").font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                            .foregroundColor(.white.opacity(0.4))
+                            .foregroundStyle(Color.white.opacity(0.4))
                         Text(title).font(.system(size: 58, weight: .heavy, design: .rounded))
-                            .foregroundColor(TVTheme.green)
+                            .foregroundStyle(TVTheme.green)
                     }
                 } else {
                     VStack(spacing: 16) {
-                        Image(systemName: "theatermasks.fill").font(.system(size: 110, weight: .regular, design: .rounded)).foregroundColor(.white.opacity(0.7))
+                        Image(systemName: "theatermasks.fill").font(.system(size: 110, weight: .regular, design: .rounded)).foregroundStyle(Color.white.opacity(0.7))
                         Text("Act it out — no words!")
-                            .font(.system(size: 44, weight: .bold, design: .rounded)).foregroundColor(.white)
+                            .font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
                         Text("Only \(vm.state.actorName) knows the film")
-                            .font(.system(.title3, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                            .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                     }
                 }
 
                 if !vm.state.correctNames.isEmpty {
                     VStack(spacing: 8) {
                         Text("GOT IT").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                            .foregroundColor(.white.opacity(0.4))
+                            .foregroundStyle(Color.white.opacity(0.4))
                         HStack(spacing: 12) {
                             ForEach(vm.state.correctNames, id: \.self) { name in
-                                Text("\(name)").font(.system(.headline, design: .rounded)).foregroundColor(TVTheme.green)
+                                Text("\(name)").font(.system(.headline, design: .rounded)).foregroundStyle(TVTheme.green)
                                     .padding(.horizontal, 18).padding(.vertical, 10)
                                     .background(Capsule().fill(TVTheme.green.opacity(0.15)))
                             }

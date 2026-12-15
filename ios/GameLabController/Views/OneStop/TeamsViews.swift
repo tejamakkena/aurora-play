@@ -35,13 +35,13 @@ struct PhoneTeamsCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Label("Teams", systemImage: "person.3.fill")
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Spacer()
                 if let mine = teams.team(of: myID) {
                     Text("You're on \(mine.name)")
                         .font(.system(.caption, design: .rounded, weight: .semibold))
-                        .foregroundColor(mine.tint)
+                        .foregroundStyle(mine.tint)
                 }
             }
             ForEach(teams.teams) { team in
@@ -50,7 +50,7 @@ struct PhoneTeamsCard: View {
             if room.state == .lobby {
                 Text("Tap a team to switch")
                     .font(.system(.caption, design: .rounded))
-                    .foregroundColor(.white.opacity(0.45))
+                    .foregroundStyle(Color.white.opacity(0.45))
             }
         }
         .phonePlaySurfaceCard(tint: PhonePlayDesign.yellow)
@@ -75,18 +75,18 @@ struct PhoneTeamsCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(team.name)
-                            .font(.system(size: 15, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Spacer()
                         if team.points > 0 {
                             Text("\(team.points) pts")
                                 .font(.system(.caption, design: .rounded, weight: .heavy))
-                                .foregroundColor(team.tint)
+                                .foregroundStyle(team.tint)
                         }
                     }
                     Text(names.isEmpty ? "Nobody yet" : names.joined(separator: ", "))
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundStyle(Color.white.opacity(0.6))
                         .multilineTextAlignment(.leading)
                 }
             }
@@ -114,7 +114,7 @@ struct HostTeamsControl: View {
         if room.players.count >= 2 {
             HStack(spacing: 8) {
                 Image(systemName: "person.3.fill")
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
                 option(label: "Solo", count: 0)
                 ForEach(2...4, id: \.self) { count in
                     if count <= most {
@@ -127,8 +127,8 @@ struct HostTeamsControl: View {
                         TeamEvents.setTeams(roomCode: room.code, count: current)
                     } label: {
                         Image(systemName: "shuffle")
-                            .font(.system(size: 15, weight: .heavy, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.yellow)
+                            .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.yellow)
                             .padding(8)
                             .background(Circle().fill(Color.white.opacity(0.08)))
                     }
@@ -146,8 +146,8 @@ struct HostTeamsControl: View {
             TeamEvents.setTeams(roomCode: room.code, count: count)
         } label: {
             Text(label)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(selected ? .black : .white.opacity(0.7))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(selected ? Color.black : Color.white.opacity(0.7))
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Capsule().fill(selected ? PhonePlayDesign.yellow : Color.white.opacity(0.08)))
         }
@@ -168,8 +168,8 @@ struct InviteShareButton: View {
                   subject: Text("Join my Rumpus game"),
                   message: Text("Join my \(room.gameID.displayName) game on Rumpus. Room code \(room.code).")) {
             Label("Invite", systemImage: "square.and.arrow.up")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.cyan)
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.cyan)
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(Capsule().fill(PhonePlayDesign.cyan.opacity(0.12)))
         }

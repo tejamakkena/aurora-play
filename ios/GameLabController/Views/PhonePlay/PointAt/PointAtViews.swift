@@ -39,15 +39,15 @@ private struct PointAtSetupView: View {
                 VStack(spacing: 22) {
                     VStack(spacing: 10) {
                         Image(systemName: "hand.point.up.left.fill")
-                            .font(.system(size: 50, weight: .bold, design: .rounded))
+                            .font(.scaled(size: 50, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.gradient(PointAtStyle.colors))
                             .phonePlayIdle(dy: 4, degrees: 6, duration: 0.9)
                         Text("Point at Them")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(Color.white)
                         Text("Put the phone in the middle. It asks who is most likely to do something. On three, everyone points at someone at the same time.")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 6)
@@ -66,8 +66,8 @@ private struct PointAtSetupView: View {
                     }
 
                     Text("\(game.poolCount) prompts ready. No names to type, nothing to pass round.")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     PhonePlayBigButton(title: "Start", symbol: "play.fill", colors: PointAtStyle.colors) {
@@ -94,8 +94,8 @@ private struct PointAtPlayView: View {
 
             // The prompt is big enough to read from across a table.
             Text(game.prompt)
-                .font(.system(size: 34, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 34, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, 24)
@@ -123,24 +123,24 @@ private struct PointAtPlayView: View {
         switch game.stage {
         case .counting:
             Text(game.count > 0 ? "\(game.count)" : "Point!")
-                .font(.system(size: 120, weight: .black, design: .rounded))
+                .font(.scaled(size: 120, weight: .black, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient(PointAtStyle.colors))
                 .id(game.count)
                 .transition(.scale(scale: 1.6).combined(with: .opacity))
         case .pointed:
             VStack(spacing: 10) {
                 Text("POINT!")
-                    .font(.system(size: 52, weight: .black, design: .rounded))
+                    .font(.scaled(size: 52, weight: .black, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.gradient(PointAtStyle.colors))
                 Text("Most fingers on you? " + game.follow)
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 18, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
         default:
             Text("Everyone ready? Pick someone in your head.")
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .multilineTextAlignment(.center)
         }
     }

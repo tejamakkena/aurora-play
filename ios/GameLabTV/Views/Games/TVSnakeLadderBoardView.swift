@@ -297,7 +297,7 @@ struct TVSnakeLadderBoardView: View {
                                     .minimumScaleFactor(0.6)
                                     .multilineTextAlignment(.center)
                             }
-                            .foregroundColor(TVTheme.yellow)
+                            .foregroundStyle(TVTheme.yellow)
                             .padding(.horizontal, 24).padding(.vertical, 16)
                             .frame(maxWidth: 340)
                             .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius)
@@ -337,13 +337,13 @@ private struct SnakeLadderBetsCard: View {
                 if total > 0 {
                     Text("Bets: \(bets["snake"] ?? 0) snake · \(bets["ladder"] ?? 0) ladder · \(bets["safe"] ?? 0) safe")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                 }
                 if let outcome, count > 0 {
                     Text(right.isEmpty ? "Nobody called \(outcome)"
                                        : "\(right.joined(separator: ", ")) called \(outcome)!")
                         .font(.system(size: 20, weight: .semibold, design: .rounded))
-                        .foregroundColor(right.isEmpty ? .white.opacity(0.6) : TVTheme.green)
+                        .foregroundStyle(right.isEmpty ? Color.white.opacity(0.6) : TVTheme.green)
                         .lineLimit(2).multilineTextAlignment(.trailing)
                 }
             }
@@ -371,7 +371,7 @@ private struct SnakeLadderTurnBanner: View {
                     Image(systemName: "arrow.counterclockwise.circle.fill")
                 }
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .foregroundStyle(Color.black)
                 .padding(.horizontal, 20).padding(.vertical, 8)
                 .background(Capsule().fill(TVTheme.yellow))
                 .transition(.scale.combined(with: .opacity))
@@ -384,13 +384,13 @@ private struct SnakeLadderTurnBanner: View {
                         .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 3))
                     Text(name)
                         .font(.system(size: 34, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
                 }
                 Text("your turn")
                     .font(.system(size: 24, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundStyle(Color.white.opacity(0.7))
             }
             .padding(.horizontal, 24).padding(.vertical, 14)
             .frame(maxWidth: 340)
@@ -410,11 +410,11 @@ private struct SnakeLadderLastRollCard: View {
     var body: some View {
         VStack(spacing: 8) {
             Text("LAST ROLL").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2)
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundStyle(Color.white.opacity(0.6))
             SnakeLadderDieFace(value: value, size: 84)
             Text(rollerName)
                 .font(.system(.headline, design: .rounded))
-                .foregroundColor(color)
+                .foregroundStyle(color)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: 180)
@@ -509,10 +509,10 @@ private struct SnakeLadderPositionRow: View {
             Text(entry.name).font(.system(.headline, design: .rounded))
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .foregroundColor(isCurrent ? .white : .white.opacity(0.6))
+                .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.6))
             Spacer()
             Text(entry.position == 0 ? "start" : "\(entry.position)")
-                .font(.system(.subheadline, design: .rounded, weight: .bold)).foregroundColor(TVTheme.cyan)
+                .font(.system(.subheadline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
         .frame(width: 260)
@@ -752,7 +752,7 @@ private struct SnakeLadderCinematicBoardSceneView: UIViewRepresentable {
 
             let bobUp = SCNAction.moveBy(x: 0, y: 0.04, z: 0, duration: 0.9)
             bobUp.timingMode = .easeInEaseOut
-            bob.runAction(.repeatForever(.sequence([bobUp, bobUp.reversed()])), forKey: "idleBob")
+            bob.runAction(.repeatForeverUnlessReduced(.sequence([bobUp, bobUp.reversed()])), forKey: "idleBob")
             return root
         }
 
@@ -769,7 +769,7 @@ private struct SnakeLadderCinematicBoardSceneView: UIViewRepresentable {
             node.castsShadow = false
             let pulse = SCNAction.scale(by: 1.08, duration: 0.8)
             pulse.timingMode = .easeInEaseOut
-            node.runAction(.repeatForever(.sequence([pulse, pulse.reversed()])), forKey: "ringPulse")
+            node.runAction(.repeatForeverUnlessReduced(.sequence([pulse, pulse.reversed()])), forKey: "ringPulse")
             return node
         }
 
@@ -1898,12 +1898,12 @@ private final class SnakeNode {
         swayNode.runAction(.sequence([
             .wait(duration: phase),
             .rotate(by: -0.12, around: axis, duration: 0.75),
-            .repeatForever(.sequence([out, back])),
+            .repeatForeverUnlessReduced(.sequence([out, back])),
         ]), forKey: "idleSway")
 
         tongueNode.runAction(.sequence([
             .wait(duration: phase + 0.6),
-            .repeatForever(.sequence([
+            .repeatForeverUnlessReduced(.sequence([
                 SnakeNode.tongueFlick(),
                 .wait(duration: restSeconds),
             ])),

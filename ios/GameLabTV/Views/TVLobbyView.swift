@@ -94,7 +94,7 @@ struct TVLobbyView: View {
                 Text("JOIN ON YOUR PHONE")
                     .font(ShellTheme.eyebrow(20))
                     .tracking(6)
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
 
                 RoomCodeTiles(code: room.code)
 
@@ -104,11 +104,11 @@ struct TVLobbyView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Open Rumpus and enter the code, or scan")
                             .font(.system(size: 21, weight: .medium, design: .rounded))
-                            .foregroundColor(ShellTheme.textSecondary)
+                            .foregroundStyle(ShellTheme.textSecondary)
                             .lineLimit(2)
                         Text(joinLinkText)
                             .font(.system(size: 18, weight: .medium, design: .monospaced))
-                            .foregroundColor(ShellTheme.cyan.opacity(0.85))
+                            .foregroundStyle(ShellTheme.cyan.opacity(0.85))
                             .lineLimit(2)
                             .minimumScaleFactor(0.6)
                     }
@@ -139,13 +139,13 @@ struct TVLobbyView: View {
                 Text("JOIN ON YOUR PHONE")
                     .font(ShellTheme.eyebrow(24))
                     .tracking(6)
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
 
                 RoomCodeTiles(code: room.code)
 
                 Text("Open Rumpus and enter the code")
                     .font(.system(size: 26, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
 
                 Capsule()
                     .fill(Color.white.opacity(0.1))
@@ -157,16 +157,16 @@ struct TVLobbyView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("or scan to join")
                             .font(ShellTheme.display(30, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                         Text("Point your phone camera at the code")
                             .font(.system(size: 21, weight: .regular, design: .rounded))
-                            .foregroundColor(ShellTheme.textTertiary)
+                            .foregroundStyle(ShellTheme.textTertiary)
                         // The same link the QR encodes, for anyone who'd
                         // rather type it into a browser (or when hosting on a
                         // LAN address).
                         Text(joinLinkText)
                             .font(.system(size: 20, weight: .medium, design: .monospaced))
-                            .foregroundColor(ShellTheme.cyan.opacity(0.85))
+                            .foregroundStyle(ShellTheme.cyan.opacity(0.85))
                             .lineLimit(2)
                             .minimumScaleFactor(0.6)
                     }
@@ -188,7 +188,7 @@ struct TVLobbyView: View {
                              accent: style.accent,
                              size: 96,
                              isLit: true)
-                    .phaseAnimator([false, true]) { content, phase in
+                    .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                         content
                             .rotation3DEffect(.degrees(phase ? 12 : -12),
                                               axis: (x: 0, y: 1, z: 0),
@@ -201,10 +201,10 @@ struct TVLobbyView: View {
                     Text(room.gameID.category.rawValue.uppercased())
                         .font(ShellTheme.eyebrow(20))
                         .tracking(4)
-                        .foregroundColor(style.accent)
+                        .foregroundStyle(style.accent)
                     Text(room.gameID.displayName)
                         .font(ShellTheme.display(52))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -217,14 +217,14 @@ struct TVLobbyView: View {
             if isSolo && room.players.isEmpty {
                 Text("Playing solo — invite friends with the code, or just press Start")
                     .font(.system(size: 26, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textSecondary)
+                    .foregroundStyle(ShellTheme.textSecondary)
             } else {
                 HStack(spacing: 14) {
                     Text(room.gameID.maxPlayers >= 50
                          ? "\(room.players.count) players"
                          : "\(room.players.count) / \(room.gameID.maxPlayers) players")
                         .font(.system(size: 28, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     if !canStart {
                         WaitingPulse(text: "Waiting for players")
                     }
@@ -397,7 +397,7 @@ private struct RoomCodeTiles: View {
     let code: String
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: false)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { context in
             RoomCodeTileRow(code: code, time: context.date.timeIntervalSinceReferenceDate)
         }
         .accessibilityElement(children: .ignore)
@@ -497,7 +497,7 @@ private struct LobbyQRCode: View {
                                      startRadius: side * 0.22,
                                      endRadius: side * 0.95))
                 .frame(width: side * 1.67, height: side * 1.67)
-                .phaseAnimator([false, true]) { content, phase in
+                .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                     content
                         .scaleEffect(phase ? 1.06 : 0.92)
                         .opacity(phase ? 1.0 : 0.45)
@@ -513,7 +513,7 @@ private struct LobbyQRCode: View {
                 default:
                     Image(systemName: "qrcode")
                         .font(.system(size: side * 0.44, weight: .regular, design: .rounded))
-                        .foregroundColor(Color.black.opacity(0.35))
+                        .foregroundStyle(Color.black.opacity(0.35))
                 }
             }
             .frame(width: side, height: side)
@@ -593,7 +593,7 @@ private struct LobbyPlayerCell: View {
 
             Text(player.name)
                 .font(.system(size: isCompact ? 18 : 22, weight: .semibold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
@@ -616,7 +616,7 @@ private struct LobbyGhostCell: View {
                 .padding(.top, tokenSize * 0.2)
             Text("Open")
                 .font(.system(size: isCompact ? 18 : 22, weight: .medium, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.25))
+                .foregroundStyle(Color.white.opacity(0.25))
         }
     }
 }
@@ -629,7 +629,7 @@ private struct LobbyTag: View {
         Text(text)
             .font(.system(size: 14, weight: .heavy, design: .rounded))
             .tracking(2)
-            .foregroundColor(color)
+            .foregroundStyle(color)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background { Capsule().fill(color.opacity(0.18)) }
@@ -647,7 +647,7 @@ private struct WaitingPulse: View {
                     Circle()
                         .fill(ShellTheme.cyan)
                         .frame(width: 11, height: 11)
-                        .phaseAnimator([false, true]) { content, phase in
+                        .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                             content
                                 .scaleEffect(phase ? 1.0 : 0.45)
                                 .opacity(phase ? 1.0 : 0.3)
@@ -658,7 +658,7 @@ private struct WaitingPulse: View {
             }
             Text(text)
                 .font(.system(size: 24, weight: .medium, design: .rounded))
-                .foregroundColor(ShellTheme.cyan.opacity(0.9))
+                .foregroundStyle(ShellTheme.cyan.opacity(0.9))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

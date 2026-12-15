@@ -40,14 +40,14 @@ private struct TournamentPanel: View {
             case "predict" where canPick:
                 VStack(spacing: 14) {
                     Text("Who wins this one?")
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .padding(.top, 16)
                     pickButton(id: s("challengerID"), name: s("challenger"), label: "Challenger")
                     pickButton(id: s("championID"), name: s("champion"), label: "Champion")
                     Text("A right call scores 50.")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 20)
@@ -78,12 +78,12 @@ private struct TournamentPanel: View {
         } label: {
             VStack(spacing: 4) {
                 Text(label.uppercased())
-                    .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(3)
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded)).tracking(3)
                     .opacity(0.8)
                 Text(name)
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 24, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(maxWidth: .infinity, minHeight: 96)
             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                 .fill(picked ? PhonePlayDesign.gradient([PhonePlayDesign.orange, PhonePlayDesign.red])

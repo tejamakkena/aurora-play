@@ -17,7 +17,7 @@ struct PhoneHomeTopBar: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rumpus")
-                    .font(.system(size: 26, weight: .black, design: .rounded))
+                    .font(.scaled(size: 26, weight: .black, design: .rounded))
                     .foregroundStyle(
                         LinearGradient(colors: [PhonePlayDesign.orange, PhonePlayDesign.pink, PhonePlayDesign.purple],
                                        startPoint: .leading, endPoint: .trailing)
@@ -27,8 +27,8 @@ struct PhoneHomeTopBar: View {
                         .fill(socket.isConnected ? PhonePlayDesign.green : PhonePlayDesign.text3)
                         .frame(width: 6, height: 6)
                     Text(socket.isConnected ? "TV server online" : "Phone games work offline")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
             }
             Spacer(minLength: 8)
@@ -38,8 +38,8 @@ struct PhoneHomeTopBar: View {
                     onStats()
                 } label: {
                     Image(systemName: "chart.bar.fill")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(PhonePlayDesign.surface2))
                 }
@@ -69,8 +69,8 @@ struct PhoneHomeTVEntry: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "tv.fill")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .frame(width: 44, height: 44)
                     .background(
                         RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
@@ -78,16 +78,16 @@ struct PhoneHomeTVEntry: View {
                     )
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Play on TV")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("Join a room with a code or QR")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             .phonePlaySurfaceCard(padding: 14)
         }
@@ -110,16 +110,16 @@ struct PhoneHomeResumeBanner: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "arrow.uturn.backward.circle.fill")
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .phonePlayIdle(scale: 0.06, duration: 0.9)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Back to your TV game")
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text("Room \(code)")
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 13, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color.white.opacity(0.8))
             }
             Spacer(minLength: 4)
             Button {
@@ -127,8 +127,8 @@ struct PhoneHomeResumeBanner: View {
                 onResume()
             } label: {
                 Text("Rejoin")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.green)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.green)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)
                     .background(Capsule().fill(Color.white))
@@ -139,8 +139,8 @@ struct PhoneHomeResumeBanner: View {
                 onDismiss()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.7))
+                    .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.7))
                     .frame(width: 28, height: 28)
                     .background(Circle().fill(Color.black.opacity(0.2)))
             }

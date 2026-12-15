@@ -21,14 +21,14 @@ private struct ClassicShell<Trailing: View, Content: View>: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
@@ -69,15 +69,15 @@ private struct ClassicPill: View {
         HStack(spacing: 8) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
             }
             Text(text)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundColor(tint)
+        .foregroundStyle(tint)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Capsule().fill(tint.opacity(0.14)))
@@ -93,13 +93,13 @@ private struct ClassicStatBadge: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(value)
-                .font(.system(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
-                .foregroundColor(tint)
+                .font(.scaled(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(tint)
                 .contentTransition(.numericText())
             Text(label)
-                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 10, weight: .heavy, design: .rounded))
                 .tracking(1)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
@@ -123,8 +123,8 @@ private struct ClassicHero: View {
                 .fill(PhonePlayDesign.gradient([tint.opacity(0.6), tint.opacity(0.25)]))
                 .frame(width: size, height: size)
             Image(systemName: systemImage)
-                .font(.system(size: size * 0.44, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: size * 0.44, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
         }
         .shadow(color: tint.opacity(0.35), radius: 18, y: 8)
         .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
@@ -149,8 +149,8 @@ private struct ClassicPickRow: View {
         } label: {
             HStack(spacing: 12) {
                 Text(text)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
@@ -161,13 +161,13 @@ private struct ClassicPickRow: View {
                             Text(badge)
                         }
                     }
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundColor(tint)
+                    .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(tint)
                     .transition(.scale.combined(with: .opacity))
                 } else if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(tint.opacity(0.85))
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(tint.opacity(0.85))
                 }
             }
             .padding(.horizontal, 18)
@@ -329,17 +329,17 @@ struct Connect4ControllerView: View {
     private var statusLine: some View {
         if droppingCol != nil {
             Text("Dropped!")
-                .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundColor(Connect4PhonePalette.of(myColor).light)
+                .font(.scaled(size: 30, weight: .black, design: .rounded))
+                .foregroundStyle(Connect4PhonePalette.of(myColor).light)
                 .transition(.opacity)
         } else if isMyTurn {
             VStack(spacing: 4) {
                 Text("Your move!")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
-                    .foregroundColor(Connect4PhonePalette.of(myColor).light)
+                    .font(.scaled(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(Connect4PhonePalette.of(myColor).light)
                 Text("Touch a column, slide to aim, lift to drop")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
             }
             .transition(.scale(scale: 0.85).combined(with: .opacity))
         } else if !currentName.isEmpty {
@@ -348,8 +348,8 @@ struct Connect4ControllerView: View {
                     Connect4PhoneDisc(colorID: currentColor, size: 20)
                 }
                 Text("Waiting for \(currentName)")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -422,8 +422,8 @@ struct Connect4ControllerView: View {
                 )
                 .overlay(
                     full ? Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white.opacity(0.25)) : nil
+                        .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.25)) : nil
                 )
                 .shadow(color: aimed ? palette.base.opacity(0.45) : .clear, radius: 10, y: 4)
                 .overlay(alignment: .top) {
@@ -433,8 +433,8 @@ struct Connect4ControllerView: View {
                     }
                 }
             Text("\(col + 1)")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                .foregroundColor(aimed ? .white : PhonePlayDesign.text3)
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                .foregroundStyle(aimed ? Color.white : PhonePlayDesign.text3)
         }
         .frame(width: width)
         .animation(PhonePlayDesign.pop, value: aimed)
@@ -627,8 +627,8 @@ struct RouletteControllerView: View {
         HStack(spacing: 10) {
             if let result = lastResult {
                 Text("Last \(result)")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.yellow)
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.yellow)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(PhonePlayDesign.yellow.opacity(0.15)))
@@ -638,8 +638,8 @@ struct RouletteControllerView: View {
             }
 
             Text("$\(chips)")
-                .font(.system(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
-                .foregroundColor(PhonePlayDesign.green)
+                .font(.scaled(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(PhonePlayDesign.green)
                 .contentTransition(.numericText())
                 .lineLimit(1)
                 .fixedSize()
@@ -661,7 +661,7 @@ struct RouletteControllerView: View {
                         selectedChip = val
                     }) {
                         Text("$\(val)")
-                            .font(.system(size: 17, weight: .heavy, design: .rounded))
+                            .font(.scaled(size: 17, weight: .heavy, design: .rounded))
                             // Equal shares of whatever width the phone has —
                             // this is what stops the row overflowing at all.
                             .frame(maxWidth: .infinity, minHeight: 48)
@@ -676,7 +676,7 @@ struct RouletteControllerView: View {
                                     .strokeBorder(Color.white.opacity(selected ? 0 : 0.08), lineWidth: 1)
                             )
                             .shadow(color: PhonePlayDesign.yellow.opacity(selected ? 0.3 : 0), radius: 8, y: 3)
-                            .foregroundColor(selected ? .black : .white)
+                            .foregroundStyle(selected ? Color.black : Color.white)
                             .opacity(affordable ? 1 : 0.35)
                     }
                     .buttonStyle(PhonePlayPressStyle())
@@ -699,20 +699,20 @@ struct RouletteControllerView: View {
         }) {
             HStack(spacing: 8) {
                 Image(systemName: "trash.fill")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 Text(hasBets ? "Clear bets · $\(stakedTotal)" : "Clear bets")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 16, weight: .bold, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 if hasBets {
                     Text("refunds your stake")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.red.opacity(0.7))
+                        .font(.scaled(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.red.opacity(0.7))
                         .lineLimit(1)
                 }
             }
-            .foregroundColor(hasBets ? PhonePlayDesign.red : .white.opacity(0.3))
+            .foregroundStyle(hasBets ? PhonePlayDesign.red : Color.white.opacity(0.3))
             .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, 16)
             .background(
@@ -816,8 +816,8 @@ struct RouletteControllerView: View {
 
             if !hasBets && !isSpinning {
                 Text("Tap a bet above to stake your $\(selectedChip) chip")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
                     .padding(.bottom, 10)
                     .transition(.opacity)
             }
@@ -857,8 +857,8 @@ private struct BetTile: View {
         }) {
             VStack(spacing: 2) {
                 Text(label)
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
@@ -866,8 +866,8 @@ private struct BetTile: View {
                 // change the tile's height and reflow the whole grid under
                 // the thumb that just tapped it.
                 Text(betAmount > 0 ? "$\(betAmount)" : " ")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.green)
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.green)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 62)
@@ -916,11 +916,11 @@ private struct NumberBetTile: View {
         }) {
             VStack(spacing: 1) {
                 Text("\(number)")
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text(betAmount > 0 ? "$\(betAmount)" : " ")
-                    .font(.system(size: 9, weight: .heavy, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.yellow)
+                    .font(.scaled(size: 9, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.yellow)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -1000,11 +1000,11 @@ struct MafiaControllerView: View {
     private var phaseChip: some View {
         HStack(spacing: 6) {
             Image(systemName: isDay ? "sun.max.fill" : "moon.stars.fill")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.scaled(size: 13, weight: .bold, design: .rounded))
             Text(isDay ? "Day" : "Night")
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 14, weight: .heavy, design: .rounded))
         }
-        .foregroundColor(isDay ? PhonePlayDesign.yellow : PhonePlayDesign.cyan)
+        .foregroundStyle(isDay ? PhonePlayDesign.yellow : PhonePlayDesign.cyan)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .background(Capsule().fill((isDay ? PhonePlayDesign.yellow : PhonePlayDesign.cyan).opacity(0.15)))
@@ -1027,17 +1027,17 @@ struct MafiaControllerView: View {
                     .fill(PhonePlayDesign.gradient([info.color.opacity(0.75), info.color.opacity(0.3)]))
                     .frame(width: 54, height: 54)
                 Image(systemName: info.symbol)
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 24, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .phonePlayIdle(dy: 2, scale: 0.03, duration: 1.6)
             VStack(alignment: .leading, spacing: 3) {
                 Text(role.capitalized)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(info.color)
+                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(info.color)
                 Text(info.desc)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             Spacer(minLength: 0)
         }
@@ -1128,11 +1128,11 @@ struct MafiaControllerView: View {
                 VStack(spacing: 18) {
                     ClassicHero(systemImage: "moon.fill", tint: PhonePlayDesign.indigo)
                     Text("Sleep tight…")
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("Mafia is choosing their target.")
-                        .font(.system(size: 15, weight: .medium, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .medium, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 30)
@@ -1142,8 +1142,8 @@ struct MafiaControllerView: View {
 
     private func nightTitle(_ text: String, tint: Color) -> some View {
         Text(text)
-            .font(.system(size: 22, weight: .heavy, design: .rounded))
-            .foregroundColor(tint)
+            .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+            .foregroundStyle(tint)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
     }
@@ -1155,11 +1155,11 @@ struct MafiaControllerView: View {
         VStack(spacing: 16) {
             ClassicHero(systemImage: "eye.slash.fill", tint: PhonePlayDesign.purple)
             Text("You're a ghost now")
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.purple)
+                .font(.scaled(size: 26, weight: .heavy, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.purple)
             Text(ghostPoints > 0 ? "Ghost calls so far: \(ghostPoints)" : "Keep quiet out loud. Your phone still plays.")
-                .font(.system(size: 15, weight: .medium, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .medium, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
             HStack(spacing: 10) {
                 ghostReact("spooky", "moon.stars.fill", "Spooky")
@@ -1168,8 +1168,8 @@ struct MafiaControllerView: View {
             }
             if isDay {
                 Text("Who goes today? Bet on it")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .padding(.top, 6)
                 ForEach(alivePlayers, id: \.0) { id, name in
                     Button {
@@ -1177,11 +1177,11 @@ struct MafiaControllerView: View {
                         onAction("ghost_bet", ["targetID": id])
                     } label: {
                         HStack {
-                            Text(name).font(.system(size: 16, weight: .bold, design: .rounded))
+                            Text(name).font(.scaled(size: 16, weight: .bold, design: .rounded))
                             Spacer()
                             if ghostBet == id { Image(systemName: "checkmark.circle.fill") }
                         }
-                        .foregroundColor(ghostBet == id ? .black : .white)
+                        .foregroundStyle(ghostBet == id ? Color.black : Color.white)
                         .padding(.horizontal, 16).padding(.vertical, 12)
                         .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                             .fill(ghostBet == id ? PhonePlayDesign.purple : PhonePlayDesign.surface2))
@@ -1199,10 +1199,10 @@ struct MafiaControllerView: View {
             onAction("ghost_react", ["kind": kind])
         } label: {
             VStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .bold))
-                Text(title).font(.system(size: 13, weight: .heavy, design: .rounded))
+                Image(systemName: symbol).font(.scaled(size: 22, weight: .bold))
+                Text(title).font(.scaled(size: 13, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(PhonePlayDesign.purple)
+            .foregroundStyle(PhonePlayDesign.purple)
             .frame(maxWidth: .infinity).padding(.vertical, 12)
             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                 .fill(PhonePlayDesign.surface2))
@@ -1261,11 +1261,11 @@ struct RajaMantriControllerView: View {
                     if role == "Sipahi" && phase == "guess" && !hasGuessed {
                         VStack(spacing: 10) {
                             Text("Catch the Chor!")
-                                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.yellow)
+                                .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.yellow)
                             Text("Who is the thief?")
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.text2)
+                                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                                .foregroundStyle(PhonePlayDesign.text2)
                                 .padding(.bottom, 4)
                             ForEach(players, id: \.0) { id, name in
                                 ClassicPickRow(text: name, tint: PhonePlayDesign.yellow,
@@ -1290,18 +1290,18 @@ struct RajaMantriControllerView: View {
         let tint: Color = roleColor(role)
         return VStack(spacing: 10) {
             Text(roleInitial(role))
-                .font(.system(size: 54, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 54, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: 104, height: 104)
                 .background(Circle().fill(PhonePlayDesign.gradient([tint, tint.opacity(0.55)])))
                 .shadow(color: tint.opacity(0.4), radius: 16, y: 8)
                 .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
             Text(role)
-                .font(.system(size: 34, weight: .black, design: .rounded))
-                .foregroundColor(tint)
+                .font(.scaled(size: 34, weight: .black, design: .rounded))
+                .foregroundStyle(tint)
             Text(roleDesc(role))
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
         }

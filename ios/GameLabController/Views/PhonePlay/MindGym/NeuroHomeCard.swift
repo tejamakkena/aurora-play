@@ -57,11 +57,11 @@ struct NeuroHomeCard: View {
             header
             VStack(alignment: .leading, spacing: 4) {
                 Text("Today's workout")
-                    .font(.system(size: 28, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 28, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text(subtitle)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.88))
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
             }
             actionRow
@@ -92,18 +92,18 @@ struct NeuroHomeCard: View {
                     .fill(Color.white.opacity(0.18))
                     .frame(width: 58, height: 58)
                 Image(systemName: "brain.head.profile")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             .phonePlayIdle(dy: 3, degrees: 3, duration: 1.6)
             VStack(alignment: .leading, spacing: 2) {
                 Text("NEUROPULSE")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundStyle(Color.white.opacity(0.8))
                 Text(isDone ? "Done today" : "\(NeuroScoring.stepCount) steps")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             Spacer(minLength: 4)
             NeuroStreakRing(streak: state.streak)
@@ -117,17 +117,17 @@ struct NeuroHomeCard: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: quickDone ? "checkmark.circle.fill" : "bolt.fill")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
                 Text(quickDone ? "Quick 5 done today" : "Quick 5: five fast puzzles, same for everyone")
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.scaled(size: 12, weight: .bold, design: .rounded))
                     .opacity(0.7)
             }
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
             .background(Capsule().fill(Color.white.opacity(0.14)))
@@ -143,13 +143,13 @@ struct NeuroHomeCard: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: actionSymbol)
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
                     Text(actionTitle)
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 16, weight: .heavy, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
-                .foregroundColor(PhonePlayDesign.indigo)
+                .foregroundStyle(PhonePlayDesign.indigo)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(Capsule().fill(Color.white))
@@ -163,11 +163,11 @@ struct NeuroHomeCard: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "chart.bar.fill")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 14, weight: .bold, design: .rounded))
                     Text("Progress")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
                 }
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 13)
                 .background(Capsule().fill(Color.white.opacity(0.18)))
@@ -201,12 +201,12 @@ private struct NeuroStreakRing: View {
                 .padding(2.5)
             VStack(spacing: -2) {
                 Text("\(streak)")
-                    .font(.system(size: 20, weight: .black, design: .rounded).monospacedDigit())
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 20, weight: .black, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Color.white)
                     .contentTransition(.numericText())
                 Text(streak == 1 ? "day" : "days")
-                    .font(.system(size: 9, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 9, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
             }
         }
         .frame(width: 62, height: 62)

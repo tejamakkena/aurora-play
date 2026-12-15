@@ -148,8 +148,8 @@ struct ProfileAvatarBubble: View {
             Circle()
                 .strokeBorder(Color.white.opacity(0.35), lineWidth: max(1, size / 30))
             Image(systemName: avatar)
-                .font(.system(size: size * 0.46, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: size * 0.46, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .contentTransition(.symbolEffect(.replace))
         }
         .frame(width: size, height: size)
@@ -168,12 +168,12 @@ struct ProfileChipButton: View {
             HStack(spacing: 8) {
                 ProfileAvatarBubble(avatar: store.avatar, tint: store.tint, size: 30)
                 Text(store.name.isEmpty ? "Profile" : store.displayName)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .lineLimit(1)
                 Image(systemName: "pencil")
                     .font(.system(.caption, design: .rounded, weight: .bold))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundStyle(Color.white.opacity(0.4))
             }
             .padding(.leading, 4)
             .padding(.trailing, 12)
@@ -220,7 +220,7 @@ struct ProfileEditorView: View {
                         Label("Saved on this phone. It will sync when the server is reachable.",
                               systemImage: "icloud.slash")
                             .font(.system(.footnote, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.orange)
+                            .foregroundStyle(PhonePlayDesign.orange)
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
                     OneStopPrimaryButton(title: saving ? "Saving..." : "Save profile",
@@ -264,8 +264,8 @@ struct ProfileEditorView: View {
             ProfileAvatarBubble(avatar: draftAvatar, tint: tint, size: 104)
                 .symbolEffect(.bounce, value: draftAvatar)
             Text(draftName.trimmingCharacters(in: .whitespaces).isEmpty ? "Your name" : draftName)
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 24, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
         }
         .padding(.top, 8)
@@ -277,10 +277,10 @@ struct ProfileEditorView: View {
             sectionTitle("NAME")
             TextField("", text: $draftName)
                 .placeholder(when: draftName.isEmpty) {
-                    Text("What should the TV call you?").foregroundColor(.white.opacity(0.25))
+                    Text("What should the TV call you?").foregroundStyle(Color.white.opacity(0.25))
                 }
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .focused($nameFocused)
                 .submitLabel(.done)
                 .onSubmit { nameFocused = false }
@@ -309,7 +309,7 @@ struct ProfileEditorView: View {
                             if selected {
                                 Image(systemName: "checkmark")
                                     .font(.system(.headline, design: .rounded, weight: .heavy))
-                                    .foregroundColor(.white)
+                                    .foregroundStyle(Color.white)
                             }
                         }
                         .frame(width: 46, height: 46)
@@ -336,8 +336,8 @@ struct ProfileEditorView: View {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { draftAvatar = symbol }
                     } label: {
                         Image(systemName: symbol)
-                            .font(.system(size: 24, weight: .bold, design: .rounded))
-                            .foregroundColor(selected ? .white : .white.opacity(0.7))
+                            .font(.scaled(size: 24, weight: .bold, design: .rounded))
+                            .foregroundStyle(selected ? Color.white : Color.white.opacity(0.7))
                             .frame(maxWidth: .infinity)
                             .frame(height: 58)
                             .background(
@@ -378,7 +378,7 @@ struct ProfileEditorView: View {
                 Text(store.isSyncing ? "Fetching your stats..."
                      : "Stats appear here once the server is reachable and you have played a game.")
                     .font(.system(.footnote, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
             }
         }
         .oneStopCard(tint: .white)
@@ -386,12 +386,12 @@ struct ProfileEditorView: View {
 
     private func statTile(_ title: String, _ value: Int, _ icon: String, _ color: Color) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: icon).font(.system(.caption, design: .rounded, weight: .bold)).foregroundColor(color)
+            Image(systemName: icon).font(.system(.caption, design: .rounded, weight: .bold)).foregroundStyle(color)
             Text("\(value)")
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .contentTransition(.numericText())
-            Text(title).font(.system(.caption2, design: .rounded)).foregroundColor(.white.opacity(0.55)).lineLimit(1)
+            Text(title).font(.system(.caption2, design: .rounded)).foregroundStyle(Color.white.opacity(0.55)).lineLimit(1)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -400,9 +400,9 @@ struct ProfileEditorView: View {
 
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12, weight: .heavy, design: .rounded))
+            .font(.scaled(size: 12, weight: .heavy, design: .rounded))
             .tracking(2)
-            .foregroundColor(PhonePlayDesign.text3)
+            .foregroundStyle(PhonePlayDesign.text3)
     }
 
     // MARK: Save

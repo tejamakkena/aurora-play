@@ -99,8 +99,8 @@ struct PokerControllerView: View {
             holeCards
 
             Text(peekHint)
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .padding(.top, 14)
 
             Spacer(minLength: 8)
@@ -144,8 +144,8 @@ struct PokerControllerView: View {
                 showRankings = true
             } label: {
                 Image(systemName: "info.circle.fill")
-                    .font(.system(size: 26, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 26, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -157,9 +157,9 @@ struct PokerControllerView: View {
             Spacer(minLength: 4)
             if handNumber > 0 && (maxHands > 0 || unlimited) {
                 Text(unlimited ? "HAND \(handNumber)" : "HAND \(handNumber)/\(maxHands)")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                     .tracking(1.5)
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
                     .background(Capsule().fill(PhonePlayDesign.surface))
@@ -228,8 +228,8 @@ struct PokerControllerView: View {
             tint = PhonePlayDesign.text2
         }
         return Text(text)
-            .font(.system(size: 18, weight: .bold, design: .rounded))
-            .foregroundColor(tint)
+            .font(.scaled(size: 18, weight: .bold, design: .rounded))
+            .foregroundStyle(tint)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
@@ -246,21 +246,21 @@ struct PokerControllerView: View {
         VStack(spacing: 14) {
             HStack {
                 Text("YOUR TURN")
-                    .font(.system(size: 15, weight: .black, design: .rounded))
+                    .font(.scaled(size: 15, weight: .black, design: .rounded))
                     .tracking(3)
-                    .foregroundColor(PKCColors.gold)
+                    .foregroundStyle(PKCColors.gold)
                 Spacer()
                 Text(toCall > 0 ? "To call: \(PKCFormat.chips(toCall))" : "Nothing to call")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
 
             if canRaise {
                 raiseControls
             } else if !raiseAllowed && tableBet > 0 {
                 Text("Raise limit reached this street")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.text2)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -311,14 +311,14 @@ struct PokerControllerView: View {
         return VStack(spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(raiseAmount >= maxTotal ? "ALL IN" : (tableBet > 0 ? "RAISE TO" : "BET"))
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(PhonePlayDesign.text3)
+                    .foregroundStyle(PhonePlayDesign.text3)
                 Spacer()
                 Text(PKCFormat.chips(raiseAmount))
-                    .font(.system(size: 34, weight: .black, design: .rounded))
+                    .font(.scaled(size: 34, weight: .black, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(raiseAmount >= maxTotal ? PKCColors.red : PKCColors.gold)
+                    .foregroundStyle(raiseAmount >= maxTotal ? PKCColors.red : PKCColors.gold)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: raiseAmount)
             }
@@ -356,8 +356,8 @@ extension PokerControllerView {
         VStack(spacing: 10) {
             if rebuysOn && (buyIns > 1 || net != 0) {
                 Text(netLine)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(net >= 0 ? PKCColors.gold : PhonePlayDesign.text2)
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(net >= 0 ? PKCColors.gold : PhonePlayDesign.text2)
             }
             if canRebuy {
                 PKCActionButton(title: "Buy back in",
@@ -372,8 +372,8 @@ extension PokerControllerView {
                         onAction("sit_out", [:])
                     } label: {
                         Text("Sit this hand out")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .foregroundColor(PhonePlayDesign.text2)
+                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
                             .padding(.vertical, 8)
                     }
                 }
@@ -386,8 +386,8 @@ extension PokerControllerView {
                     Text(votedEnd
                          ? "You want to end (\(endVotes)/\(endVotesNeeded)). Tap to undo"
                          : "End the game (\(endVotes)/\(endVotesNeeded) agree)")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundColor(votedEnd ? PKCColors.red : PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(votedEnd ? PKCColors.red : PhonePlayDesign.text2)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
@@ -435,25 +435,25 @@ private struct PKCRankingsSheet: View {
             ScrollView {
                 VStack(spacing: 10) {
                     Text("Best hand wins. Strongest at the top.")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .padding(.bottom, 4)
                     ForEach(ranks) { rank in
                         HStack(spacing: 12) {
                             Text("\(rank.id)")
-                                .font(.system(size: 18, weight: .black, design: .rounded))
-                                .foregroundColor(PKCColors.gold)
+                                .font(.scaled(size: 18, weight: .black, design: .rounded))
+                                .foregroundStyle(PKCColors.gold)
                                 .frame(width: 26)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(rank.name)
-                                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(Color.white)
                                 Text(rank.example)
-                                    .font(.system(size: 17, weight: .bold, design: .monospaced))
-                                    .foregroundColor(PKCColors.gold)
+                                    .font(.scaled(size: 17, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(PKCColors.gold)
                                 Text(rank.note)
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                                    .foregroundColor(PhonePlayDesign.text3)
+                                    .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                                    .foregroundStyle(PhonePlayDesign.text3)
                             }
                             Spacer(minLength: 0)
                         }
@@ -462,8 +462,8 @@ private struct PKCRankingsSheet: View {
                             .fill(PhonePlayDesign.surface))
                     }
                     Text("Each player makes the best five cards from their two cards plus the five on the table.")
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .font(.scaled(size: 13, weight: .medium, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text3)
                         .multilineTextAlignment(.center)
                         .padding(.top, 6)
                 }
@@ -515,13 +515,13 @@ private struct PKCStat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
             Text(value)
-                .font(.system(size: 22, weight: .black, design: .rounded))
+                .font(.scaled(size: 22, weight: .black, design: .rounded))
                 .monospacedDigit()
-                .foregroundColor(tint)
+                .foregroundStyle(tint)
                 .contentTransition(.numericText())
                 .animation(.snappy, value: value)
         }
@@ -541,8 +541,8 @@ private struct PKCQuickSize: View {
             action()
         }) {
             Text(title)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.85))
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.85))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
@@ -568,18 +568,18 @@ private struct PKCActionButton: View {
         } label: {
             VStack(spacing: 1) {
                 Text(title)
-                    .font(.system(size: 17, weight: .black, design: .rounded))
+                    .font(.scaled(size: 17, weight: .black, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 14, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .opacity(0.85)
                         .lineLimit(1)
                 }
             }
-            .foregroundColor(ink)
+            .foregroundStyle(ink)
             .frame(maxWidth: .infinity, minHeight: 58)
             .background(
                 RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -670,17 +670,17 @@ private struct PKCCardFace: View {
                 shape.strokeBorder(Color.black.opacity(0.14), lineWidth: 1)
                 VStack(spacing: 0) {
                     Text(parts.rank)
-                        .font(.system(size: w * (parts.rank.count > 1 ? 0.34 : 0.4), weight: .heavy, design: .rounded))
+                        .font(.scaled(size: w * (parts.rank.count > 1 ? 0.34 : 0.4), weight: .heavy, design: .rounded))
                     Image(systemName: PKCSuit.symbol(parts.suit))
-                        .font(.system(size: w * 0.2, weight: .bold, design: .rounded))
+                        .font(.scaled(size: w * 0.2, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(ink)
+                .foregroundStyle(ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.leading, w * 0.09)
                 .padding(.top, w * 0.06)
                 Image(systemName: PKCSuit.symbol(parts.suit))
-                    .font(.system(size: w * 0.5, weight: .bold, design: .rounded))
-                    .foregroundColor(ink)
+                    .font(.scaled(size: w * 0.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(ink)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(w * 0.1)
             }
@@ -703,8 +703,8 @@ private struct PKCCardBack: View {
                     .overlay(inner.strokeBorder(PKCColors.gold.opacity(0.75), lineWidth: 2))
                     .padding(w * 0.07)
                 Image(systemName: "suit.spade.fill")
-                    .font(.system(size: w * 0.3, weight: .bold, design: .rounded))
-                    .foregroundColor(PKCColors.gold)
+                    .font(.scaled(size: w * 0.3, weight: .bold, design: .rounded))
+                    .foregroundStyle(PKCColors.gold)
             }
         }
     }

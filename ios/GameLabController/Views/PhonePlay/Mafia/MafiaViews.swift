@@ -84,8 +84,8 @@ struct MafiaRootView: View {
             game.setNarration(!game.narrationOn)
         } label: {
             Image(systemName: game.narrationOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.75))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.75))
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(Color.white.opacity(0.08)))
         }
@@ -111,15 +111,15 @@ private struct MafiaSetupView: View {
             VStack(spacing: 22) {
                 VStack(spacing: 10) {
                     Image(systemName: "theatermasks.fill")
-                        .font(.system(size: 54, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 54, weight: .bold, design: .rounded))
                         .foregroundStyle(PhonePlayDesign.gradient(MafiaStyle.colors))
                         .phonePlayIdle(degrees: 8, duration: 1.2)
                     Text("Mafia")
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 34, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("The phone deals secret roles, then acts as the narrator: it tells everyone when to close their eyes and who wakes up, and the Mafia, Doctor and Detective tap their choices on it.")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 6)
@@ -143,10 +143,10 @@ private struct MafiaSetupView: View {
 
                 HStack(spacing: 10) {
                     Image(systemName: "person.3.fill")
-                        .foregroundColor(MafiaStyle.accent)
+                        .foregroundStyle(MafiaStyle.accent)
                     Text(game.roleSummary)
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.85))
                     Spacer(minLength: 0)
                 }
                 .padding(14)
@@ -205,24 +205,24 @@ private struct MafiaRoleCard: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: role.symbol)
-                .font(.system(size: 50, weight: .bold, design: .rounded))
-                .foregroundColor(role.color)
+                .font(.scaled(size: 50, weight: .bold, design: .rounded))
+                .foregroundStyle(role.color)
             Text("You are")
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
             Text(role.title.uppercased())
-                .font(.system(size: 46, weight: .black, design: .rounded))
-                .foregroundColor(role.color)
+                .font(.scaled(size: 46, weight: .black, design: .rounded))
+                .foregroundStyle(role.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Text(role.blurb)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
             if !partners.isEmpty {
                 Text("Your partners: \(partners.joined(separator: ", "))")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
             }
         }
@@ -238,19 +238,19 @@ private struct MafiaHandoffView: View {
         VStack(spacing: 26) {
             Spacer()
             Image(systemName: "moon.stars.fill")
-                .font(.system(size: 80, weight: .bold, design: .rounded))
+                .font(.scaled(size: 80, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.yellow, .white]))
                 .shadow(color: PhonePlayDesign.yellow.opacity(0.4), radius: 22)
                 .phonePlayIdle(scale: 0.05, duration: 1.6)
             VStack(spacing: 8) {
                 Text("Roles are dealt")
-                    .font(.system(size: 32, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 32, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text(game.selfRun
                      ? "Put the phone flat in the middle of the circle, where the Mafia, Doctor and Detective can all reach it. When the voice says night falls, everybody closes their eyes and keeps them closed until it tells you to open them."
                      : "Give the phone to the narrator. Everyone else, get ready to close your eyes.")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.7))
+                    .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.7))
                     .multilineTextAlignment(.center)
             }
             Spacer()
@@ -279,19 +279,19 @@ private struct MafiaNightView: View {
                         .padding(.top, 4)
 
                     Text("NIGHT \(game.round)")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .tracking(3)
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundStyle(Color.white.opacity(0.5))
 
                     Image(systemName: game.currentStep.symbol)
-                        .font(.system(size: 56, weight: .bold, design: .rounded))
-                        .foregroundColor(stepColor)
+                        .font(.scaled(size: 56, weight: .bold, design: .rounded))
+                        .foregroundStyle(stepColor)
                         .symbolEffect(.bounce, value: game.stepIndex)
                         .frame(height: 70)
 
                     Text(game.currentStep.title)
-                        .font(.system(size: 30, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 30, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .id(game.stepIndex)
                         .transition(.push(from: .trailing))
 
@@ -325,11 +325,11 @@ private struct MafiaNightView: View {
     private var scriptCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Read aloud", systemImage: "quote.opening")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.5))
             Text(game.currentStep.line)
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -360,8 +360,8 @@ private struct MafiaNightView: View {
                 }
             } else {
                 Text("The \(game.currentStep.role?.title ?? "player") is out of the game. Pause for a few seconds so nobody can tell, then continue.")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -383,17 +383,17 @@ private struct MafiaNightView: View {
         let guilty: Bool = player.role.isMafia
         return HStack(spacing: 12) {
             Image(systemName: guilty ? "hand.thumbsup.fill" : "hand.thumbsdown.fill")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.scaled(size: 28, weight: .bold, design: .rounded))
             VStack(alignment: .leading, spacing: 2) {
                 Text(guilty ? "\(player.name) IS Mafia" : "\(player.name) is not Mafia")
-                    .font(.system(size: 19, weight: .black, design: .rounded))
+                    .font(.scaled(size: 19, weight: .black, design: .rounded))
                 Text(guilty ? "Give the Detective a silent thumbs up" : "Give the Detective a silent thumbs down")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
                     .opacity(0.8)
             }
             Spacer(minLength: 0)
         }
-        .foregroundColor(.white)
+        .foregroundStyle(Color.white)
         .padding(16)
         .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
             .fill(guilty ? PhonePlayDesign.red.opacity(0.85) : PhonePlayDesign.green.opacity(0.7)))
@@ -407,8 +407,8 @@ private struct MafiaNightView: View {
                 game.repeatLine()
             } label: {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .frame(width: 60, height: 60)
                     .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                         .fill(Color.white.opacity(0.1)))
@@ -436,8 +436,8 @@ private struct MafiaPickChip: View {
     var body: some View {
         Button(action: action) {
             Text(name)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(selected ? .black : .white)
+                .font(.scaled(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(selected ? Color.black : Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity)
@@ -472,26 +472,26 @@ private struct MafiaAutoNightView: View {
     var body: some View {
         VStack(spacing: 18) {
             Text("NIGHT \(game.round)")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                 .tracking(3)
-                .foregroundColor(.white.opacity(0.45))
+                .foregroundStyle(Color.white.opacity(0.45))
                 .padding(.top, 8)
 
             Image(systemName: game.currentStep.symbol)
-                .font(.system(size: 52, weight: .bold, design: .rounded))
-                .foregroundColor(stepColor)
+                .font(.scaled(size: 52, weight: .bold, design: .rounded))
+                .foregroundStyle(stepColor)
                 .symbolEffect(.bounce, value: game.stepIndex)
                 .frame(height: 64)
 
             Text(game.currentStep.title)
-                .font(.system(size: 28, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 28, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
                 .id(game.stepIndex)
                 .transition(.push(from: .trailing))
 
             Text(game.currentStep.line)
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.75))
+                .font(.scaled(size: 17, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.75))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 26)
@@ -504,8 +504,8 @@ private struct MafiaAutoNightView: View {
             } else {
                 Spacer(minLength: 0)
                 Text("Keep your eyes closed")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.4))
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.4))
                 Spacer(minLength: 0)
             }
 
@@ -514,8 +514,8 @@ private struct MafiaAutoNightView: View {
                 game.repeatLine()
             } label: {
                 Label("Say it again", systemImage: "arrow.counterclockwise")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
+                    .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.55))
             }
             .buttonStyle(PhonePlayPressStyle())
             .padding(.bottom, 14)
@@ -553,16 +553,16 @@ private struct MafiaAutoNightView: View {
         return VStack(spacing: 10) {
             Spacer(minLength: 0)
             Image(systemName: guilty ? "hand.thumbsup.fill" : "hand.thumbsdown.fill")
-                .font(.system(size: 54, weight: .bold, design: .rounded))
+                .font(.scaled(size: 54, weight: .bold, design: .rounded))
             Text(guilty ? "\(player.name) IS Mafia" : "\(player.name) is not Mafia")
-                .font(.system(size: 26, weight: .black, design: .rounded))
+                .font(.scaled(size: 26, weight: .black, design: .rounded))
                 .multilineTextAlignment(.center)
             Text("Only the Detective should see this.")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(.scaled(size: 14, weight: .semibold, design: .rounded))
                 .opacity(0.8)
             Spacer(minLength: 0)
         }
-        .foregroundColor(.white)
+        .foregroundStyle(Color.white)
         .frame(maxWidth: .infinity)
         .padding(20)
         .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
@@ -584,13 +584,13 @@ private struct MafiaModeChip: View {
         } label: {
             VStack(spacing: 3) {
                 Text(title)
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 17, weight: .heavy, design: .rounded))
                 Text(detail)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.scaled(size: 12, weight: .semibold, design: .rounded))
                     .multilineTextAlignment(.center)
                     .opacity(0.75)
             }
-            .foregroundColor(selected ? .black : .white)
+            .foregroundStyle(selected ? Color.black : Color.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .padding(.horizontal, 6)
@@ -626,18 +626,18 @@ private struct MafiaHowToCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("How it plays", systemImage: "questionmark.circle.fill")
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                .foregroundColor(MafiaStyle.accent)
+                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                .foregroundStyle(MafiaStyle.accent)
             ForEach(Array(steps.enumerated()), id: \.offset) { pair in
                 HStack(alignment: .top, spacing: 10) {
                     Text("\(pair.offset + 1)")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .foregroundColor(.black)
+                        .font(.scaled(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.black)
                         .frame(width: 22, height: 22)
                         .background(Circle().fill(MafiaStyle.accent))
                     Text(pair.element)
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -660,33 +660,33 @@ private struct MafiaMorningView: View {
         VStack(spacing: 24) {
             Spacer()
             Image(systemName: "sunrise.fill")
-                .font(.system(size: 84, weight: .bold, design: .rounded))
+                .font(.scaled(size: 84, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient(MafiaStyle.morning))
                 .offset(y: risen ? 0 : 60)
                 .opacity(risen ? 1 : 0)
             if let victim = game.nightVictim {
                 VStack(spacing: 8) {
                     Text("Last night")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.7))
+                        .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.7))
                     Text(game.name(victim))
-                        .font(.system(size: 48, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 48, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text("was eliminated")
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.red)
+                        .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.red)
                 }
             } else {
                 VStack(spacing: 8) {
                     Text("Nobody was eliminated")
-                        .font(.system(size: 32, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 32, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                     Text("The Doctor saved the day")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.green)
+                        .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.green)
                 }
             }
             Spacer()
@@ -720,16 +720,16 @@ private struct MafiaDayView: View {
             VStack(spacing: 20) {
                 VStack(spacing: 6) {
                     Text("DAY \(game.round)")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .tracking(3)
-                        .foregroundColor(PhonePlayDesign.text3)
+                        .foregroundStyle(PhonePlayDesign.text3)
                     Text(game.dayVoteDone ? "The town has voted" : "Who is in the Mafia?")
-                        .font(.system(size: 30, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 30, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                     Text("\(game.alivePlayers.count) players left")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 .padding(.top, 6)
 
@@ -775,21 +775,21 @@ private struct MafiaDayView: View {
             VStack(spacing: 8) {
                 if let out = game.dayEliminated {
                     Image(systemName: "person.fill.xmark")
-                        .font(.system(size: 50, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.orange)
+                        .font(.scaled(size: 50, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.orange)
                     Text("\(game.name(out)) is out")
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 28, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("Their role stays secret until the end.")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 } else {
                     Image(systemName: "hand.raised.slash.fill")
-                        .font(.system(size: 50, weight: .bold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 50, weight: .bold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                     Text("Nobody was voted out")
-                        .font(.system(size: 26, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 26, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -822,15 +822,15 @@ private struct MafiaGameOverView: View {
             VStack(spacing: 20) {
                 VStack(spacing: 8) {
                     Image(systemName: townWon ? "house.fill" : "theatermasks.fill")
-                        .font(.system(size: 60, weight: .bold, design: .rounded))
-                        .foregroundColor(townWon ? PhonePlayDesign.yellow : PhonePlayDesign.red)
+                        .font(.scaled(size: 60, weight: .bold, design: .rounded))
+                        .foregroundStyle(townWon ? PhonePlayDesign.yellow : PhonePlayDesign.red)
                         .symbolEffect(.bounce, value: shown)
                     Text(townWon ? "The town wins!" : "The Mafia win!")
-                        .font(.system(size: 36, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 36, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("Here is who everyone really was")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.text2)
+                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 .padding(.top, 6)
 
@@ -876,18 +876,18 @@ private struct MafiaRoleRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: player.role.symbol)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.black)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(player.role.color))
             Text(player.name)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundColor(player.alive ? .white : PhonePlayDesign.text3)
+                .font(.scaled(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(player.alive ? Color.white : PhonePlayDesign.text3)
                 .strikethrough(!player.alive, color: PhonePlayDesign.text3)
             Spacer()
             Text(player.role.title)
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                .foregroundColor(player.role.color)
+                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                .foregroundStyle(player.role.color)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

@@ -22,32 +22,32 @@ struct TVRoundHeader: View {
                 if let phaseLabel {
                     Text(phaseLabel.uppercased())
                         .font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                        .foregroundColor(TVTheme.cyan.opacity(0.8))
+                        .foregroundStyle(TVTheme.cyan.opacity(0.8))
                         // A long player name in "X's turn" must truncate,
                         // never wrap mid-word.
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
                 HStack(spacing: 12) {
-                        Image(systemName: symbol).foregroundColor(.white.opacity(0.85))
+                        Image(systemName: symbol).foregroundStyle(Color.white.opacity(0.85))
                         Text(title)
                     }
                     .font(.system(size: 38, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
             }
             Spacer()
             if totalRounds > 0 {
                 VStack(spacing: 2) {
                     Text("ROUND").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundStyle(Color.white.opacity(0.4))
                     Text("\(round)/\(totalRounds)")
-                        .font(.system(size: 30, weight: .bold, design: .rounded)).foregroundColor(.white)
+                        .font(.system(size: 30, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
                 }
             }
             if secondsLeft > 0 {
                 Text("\(secondsLeft)")
                     .font(.system(size: 48, weight: .heavy, design: .rounded))
-                    .foregroundColor(secondsLeft <= 5 ? TVTheme.red : TVTheme.cyan)
+                    .foregroundStyle(secondsLeft <= 5 ? TVTheme.red : TVTheme.cyan)
                     .frame(minWidth: 90)
                     .contentTransition(.numericText())
                     .animation(.default, value: secondsLeft)
@@ -72,8 +72,8 @@ struct TVScoreStrip: View {
                         Circle()
                             .fill(highlight.contains(p.id) ? TVTheme.green : Color.white.opacity(0.15))
                             .frame(width: 12, height: 12)
-                        Text(p.name).font(.system(.headline, design: .rounded)).foregroundColor(.white)
-                        Text("\(p.score)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundColor(TVTheme.cyan)
+                        Text(p.name).font(.system(.headline, design: .rounded)).foregroundStyle(Color.white)
+                        Text("\(p.score)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
                     }
                     .padding(.horizontal, 20).padding(.vertical, 12)
                     .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.06)))
@@ -81,7 +81,7 @@ struct TVScoreStrip: View {
                 if hidden > 0 {
                     Text("+\(hidden) more")
                         .font(.system(.headline, design: .rounded))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundStyle(Color.white.opacity(0.6))
                         .padding(.horizontal, 20).padding(.vertical, 12)
                 }
             }
@@ -380,9 +380,9 @@ struct TVLastTapBoardView: View {
             playing
         case "final":
             VStack(spacing: 16) {
-                Image(systemName: "trophy.fill").font(.system(size: 100, weight: .regular, design: .rounded)).foregroundColor(TVTheme.yellow)
+                Image(systemName: "trophy.fill").font(.system(size: 100, weight: .regular, design: .rounded)).foregroundStyle(TVTheme.yellow)
                 Text(vm.state.players.first { $0.id == vm.state.winner }?.name ?? "Winner")
-                    .font(.system(size: 62, weight: .heavy, design: .rounded)).foregroundColor(TVTheme.yellow)
+                    .font(.system(size: 62, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.yellow)
             }
         default:
             reveal
@@ -394,25 +394,25 @@ struct TVLastTapBoardView: View {
             if vm.state.kind == "reaction" {
                 Text("WAIT…")
                     .font(.system(size: 120, weight: .heavy, design: .rounded)).tracking(10)
-                    .foregroundColor(.white.opacity(0.25))
+                    .foregroundStyle(Color.white.opacity(0.25))
                 Text(vm.state.howTo)
                     .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
             } else {
                 Text("NEXT UP")
                     .font(.system(size: 28, weight: .bold, design: .rounded)).tracking(6)
-                    .foregroundColor(TVTheme.cyan)
+                    .foregroundStyle(TVTheme.cyan)
                 Text(vm.state.title.uppercased())
                     .font(.system(size: 104, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 Text(vm.state.howTo)
                     .font(.system(size: 40, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.75))
+                    .foregroundStyle(Color.white.opacity(0.75))
                 if vm.state.kind == "colour", !vm.state.targetName.isEmpty {
                     Text("Get ready to find \(vm.state.targetName)")
                         .font(.system(size: 30, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundStyle(Color.white.opacity(0.5))
                 }
             }
         }
@@ -426,15 +426,15 @@ struct TVLastTapBoardView: View {
         case "reaction":
             Text("TAP!")
                 .font(.system(size: 190, weight: .heavy, design: .rounded)).tracking(12)
-                .foregroundColor(.black)
+                .foregroundStyle(Color.black)
         case "colour":
             VStack(spacing: 10) {
                 Text("TAP")
                     .font(.system(size: 44, weight: .bold, design: .rounded)).tracking(10)
-                    .foregroundColor(.white.opacity(0.9))
+                    .foregroundStyle(Color.white.opacity(0.9))
                 Text(vm.state.targetName.uppercased())
                     .font(.system(size: 190, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .shadow(color: .black.opacity(0.45), radius: 10)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 timer
@@ -443,7 +443,7 @@ struct TVLastTapBoardView: View {
             VStack(spacing: 28) {
                 Text(vm.state.title.uppercased())
                     .font(.system(size: 84, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 progressBars
                 timer
@@ -454,7 +454,7 @@ struct TVLastTapBoardView: View {
     private var timer: some View {
         Text(String(format: "%.0f", max(0, vm.state.secondsLeft.rounded(.up))))
             .font(.system(size: 64, weight: .bold, design: .rounded))
-            .foregroundColor(.white.opacity(0.8))
+            .foregroundStyle(Color.white.opacity(0.8))
             .monospacedDigit()
     }
 
@@ -464,7 +464,7 @@ struct TVLastTapBoardView: View {
                 HStack(spacing: 20) {
                     Text(p.name)
                         .font(.system(size: 30, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .frame(width: 260, alignment: .leading)
                         .lineLimit(1)
                     GeometryReader { geo in
@@ -487,25 +487,25 @@ struct TVLastTapBoardView: View {
         VStack(spacing: 14) {
             Text(vm.state.title.uppercased())
                 .font(.system(size: 34, weight: .bold, design: .rounded)).tracking(6)
-                .foregroundColor(TVTheme.cyan)
+                .foregroundStyle(TVTheme.cyan)
             ForEach(Array(vm.state.results.prefix(8).enumerated()), id: \.offset) { i, r in
                 HStack(spacing: 20) {
                     Text("\(i + 1)").font(.system(.title2, design: .rounded, weight: .bold))
-                        .foregroundColor(.white.opacity(0.4)).frame(width: 44)
-                    Text(r.name).font(.system(.title2, design: .rounded)).foregroundColor(.white)
+                        .foregroundStyle(Color.white.opacity(0.4)).frame(width: 44)
+                    Text(r.name).font(.system(.title2, design: .rounded)).foregroundStyle(Color.white)
                     Spacer()
                     if r.out {
                         Text("OUT")
                             .font(.system(.headline, design: .rounded, weight: .heavy))
-                            .foregroundColor(TVTheme.red)
+                            .foregroundStyle(TVTheme.red)
                     } else {
                         Text(String(repeating: "\u{2665}", count: max(0, r.lives)))
                             .font(.system(.headline, design: .rounded))
-                            .foregroundColor(TVTheme.red)
+                            .foregroundStyle(TVTheme.red)
                     }
                     Text(r.detail)
                         .font(.system(.title3, design: .rounded, weight: .bold))
-                        .foregroundColor(r.falseStart || r.out ? TVTheme.red : TVTheme.cyan)
+                        .foregroundStyle(r.falseStart || r.out ? TVTheme.red : TVTheme.cyan)
                         .frame(minWidth: 220, alignment: .trailing)
                 }
                 .padding(.horizontal, 30).padding(.vertical, 12)
@@ -524,10 +524,10 @@ struct TVLastTapBoardView: View {
                     let alive = vm.state.alive.contains(p.id)
                     HStack(spacing: 10) {
                         Text(p.name).font(.system(.headline, design: .rounded))
-                            .foregroundColor(alive ? .white : .white.opacity(0.35))
+                            .foregroundStyle(alive ? Color.white : Color.white.opacity(0.35))
                         Text(alive ? String(repeating: "\u{2665}", count: max(0, vm.state.lives[p.id] ?? 0)) : "out")
                             .font(.system(.subheadline, design: .rounded, weight: .bold))
-                            .foregroundColor(alive ? TVTheme.red : .white.opacity(0.35))
+                            .foregroundStyle(alive ? TVTheme.red : Color.white.opacity(0.35))
                     }
                     .padding(.horizontal, 16).padding(.vertical, 8)
                     .background(Capsule().fill(.white.opacity(alive ? 0.1 : 0.04)))
@@ -642,11 +642,11 @@ struct TVEmojiMovieBoardView: View {
             Spacer()
             if vm.state.base.phase == "compose" {
                 VStack(spacing: 18) {
-                    Image(systemName: "pencil").font(.system(size: 90, weight: .regular, design: .rounded)).foregroundColor(.white.opacity(0.7))
+                    Image(systemName: "pencil").font(.system(size: 90, weight: .regular, design: .rounded)).foregroundStyle(Color.white.opacity(0.7))
                     Text("Everyone is describing their secret title")
-                        .font(.system(.title2, design: .rounded)).foregroundColor(.white.opacity(0.6))
+                        .font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
                     Text("\(vm.state.composedCount) submitted")
-                        .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.cyan)
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.cyan)
                 }
             } else if vm.state.base.phase == "reveal" {
                 stagedReveal
@@ -656,9 +656,9 @@ struct TVEmojiMovieBoardView: View {
                         VStack(spacing: 10) {
                             Text(e.emoji).font(.system(size: 62, weight: .regular, design: .rounded))
                             if let title = e.title {
-                                Text(title).font(.system(.headline, design: .rounded, weight: .bold)).foregroundColor(TVTheme.green)
+                                Text(title).font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.green)
                             }
-                            Text(e.owner).font(.system(.caption, design: .rounded)).foregroundColor(.white.opacity(0.4))
+                            Text(e.owner).font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
                         }
                         .frame(maxWidth: .infinity).padding(.vertical, 22)
                         .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(.white.opacity(0.06)))
@@ -730,7 +730,7 @@ struct TVNPATBoardView: View {
             if vm.state.base.phase == "fill" {
                 VStack(spacing: 26) {
                     Text("LETTER").font(.system(.caption, design: .rounded, weight: .bold)).tracking(5)
-                        .foregroundColor(TVTheme.textSecondary)
+                        .foregroundStyle(TVTheme.textSecondary)
                     TVHeroLetter(letter: vm.state.letter, palette: TVTheme.aurora, tileSize: 230)
                     categoryChips
                     PartySubmissionTracker(players: vm.state.base.players,
@@ -759,8 +759,8 @@ struct TVNPATBoardView: View {
                 TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: TVTheme.aurora.blobs[index % 3], padding: 0) {
                     HStack(spacing: 12) {
                         Image(systemName: category.symbol)
-                            .foregroundColor(TVTheme.aurora.accent)
-                        Text(category.title).font(.system(.title3, design: .rounded, weight: .bold)).foregroundColor(.white)
+                            .foregroundStyle(TVTheme.aurora.accent)
+                        Text(category.title).font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
                     }
                     .padding(.horizontal, 26).padding(.vertical, 14)
                 }
@@ -812,7 +812,7 @@ private struct PartyPromptCard: View {
         TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: accent, padding: 0) {
             Text(text)
                 .font(.system(size: size, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .shadow(color: accent.opacity(0.35), radius: 14)
                 .padding(.horizontal, 56)
@@ -844,7 +844,7 @@ private struct PartySubmissionTracker: View {
                 TVPopNumber(value: doneCount, size: 44, color: accent)
                 Text("of \(players.count) \(verb)")
                     .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .foregroundColor(TVTheme.textSecondary)
+                    .foregroundStyle(TVTheme.textSecondary)
             }
             // Wraps onto a second row for a big room instead of running off
             // the screen.
@@ -867,10 +867,10 @@ private struct PartyPlayerChip: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: done ? "checkmark.circle.fill" : "ellipsis.circle")
-                .foregroundColor(done ? accent : TVTheme.textTertiary)
+                .foregroundStyle(done ? accent : TVTheme.textTertiary)
             Text(name)
                 .font(.system(.headline, design: .rounded))
-                .foregroundColor(done ? Color.white : TVTheme.textSecondary)
+                .foregroundStyle(done ? Color.white : TVTheme.textSecondary)
                 .lineLimit(1)
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
@@ -899,13 +899,13 @@ private struct BluffOptionCard: View {
             HStack(spacing: 18) {
                 Text(letter)
                     .font(TVTheme.display(30))
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .frame(width: 54, height: 54)
                     .background(Circle().fill(TVTheme.festival.accent2))
                     .shadow(color: TVTheme.festival.accent2.opacity(0.6), radius: 10)
                 Text(text)
                     .font(.system(.title3, design: .rounded, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(2)
                 Spacer(minLength: 0)
             }
@@ -921,7 +921,7 @@ private struct HerdFlock: View {
     let answered: Int
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { timeline in
             let t: Double = timeline.date.timeIntervalSinceReferenceDate
             HStack(spacing: 18) {
                 ForEach(0..<max(count, 0), id: \.self) { i in
@@ -938,7 +938,7 @@ private struct HerdFlock: View {
         let tint: Color = lit ? TVTheme.aurora.accent : Color.white.opacity(0.22)
         return Image(systemName: "figure.stand")
             .font(.system(size: 44, weight: .bold, design: .rounded))
-            .foregroundColor(tint)
+            .foregroundStyle(tint)
             .shadow(color: lit ? tint.opacity(0.8) : Color.clear, radius: 10)
             .offset(y: lit ? bob : 0)
             .animation(.spring(response: 0.4, dampingFraction: 0.6), value: lit)
@@ -992,10 +992,10 @@ struct TVMostLikelyToBoardView: View {
             VStack(spacing: 40) {
                 // Prompts already read "Most likely to ...".
                 Text("Who is…")
-                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundColor(.white.opacity(0.5))
+                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white.opacity(0.5))
                 Text(vm.state.prompt)
                     .font(.system(size: 54, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 120)
 
@@ -1019,11 +1019,11 @@ struct TVMostLikelyToBoardView: View {
                     let voted = vm.state.base.submitted.contains(p.id)
                     Image(systemName: voted ? "checkmark.seal.fill" : "hourglass")
                         .font(.system(size: 30, weight: .regular, design: .rounded))
-                        .foregroundColor(voted ? TVTheme.green : .white.opacity(0.25))
+                        .foregroundStyle(voted ? TVTheme.green : Color.white.opacity(0.25))
                 }
             }
             Text("\(vm.state.votesSoFar) of \(total) votes in. Vote on your phone.")
-                .font(.system(.title3, design: .rounded)).foregroundColor(.white.opacity(0.5))
+                .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
         }
     }
 

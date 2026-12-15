@@ -60,8 +60,8 @@ struct Arcade2048PlayView: View {
                 onClose()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.white.opacity(0.08)))
             }
@@ -93,11 +93,11 @@ struct Arcade2048PlayView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.uturn.backward")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
                     Text(board.undoUsed ? "Undo used" : "Undo last move")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(.white.opacity(board.canUndo ? 0.9 : 0.3))
+                .foregroundStyle(Color.white.opacity(board.canUndo ? 0.9 : 0.3))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(
@@ -113,8 +113,8 @@ struct Arcade2048PlayView: View {
             .disabled(!board.canUndo)
 
             Text("Swipe to slide the tiles. Two the same merge into one.")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text3)
+                .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text3)
                 .multilineTextAlignment(.center)
         }
         .animation(PhonePlayDesign.smooth, value: board.canUndo)
@@ -129,12 +129,12 @@ private struct Arcade2048Stat: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(label)
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text3)
             Text("\(value)")
-                .font(.system(size: 30, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(tint)
+                .font(.scaled(size: 30, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .contentTransition(.numericText())
@@ -152,8 +152,8 @@ private struct Arcade2048GainLabel: View {
 
     var body: some View {
         Text("+\(points)")
-            .font(.system(size: 18, weight: .black, design: .rounded).monospacedDigit())
-            .foregroundColor(PhonePlayDesign.green)
+            .font(.scaled(size: 18, weight: .black, design: .rounded).monospacedDigit())
+            .foregroundStyle(PhonePlayDesign.green)
             .offset(y: risen ? -30 : 4)
             .opacity(risen ? 0 : 1)
             .allowsHitTesting(false)
@@ -302,15 +302,15 @@ private struct Arcade2048Banner<Buttons: View>: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .font(.scaled(size: 40, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.gradient(colors))
                 .phonePlayIdle(scale: 0.06, duration: 0.8)
             Text(title)
-                .font(.system(size: 32, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 32, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
             Text(subtitle)
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.text2)
+                .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
             buttons
         }
@@ -352,8 +352,8 @@ private struct Arcade2048TileView: View {
             )
             .overlay(
                 Text("\(value)")
-                    .font(.system(size: fontSize, weight: .black, design: .rounded).monospacedDigit())
-                    .foregroundColor(Arcade2048Palette.text(for: value))
+                    .font(.scaled(size: fontSize, weight: .black, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Arcade2048Palette.text(for: value))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .padding(4)

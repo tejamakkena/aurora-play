@@ -32,7 +32,7 @@ struct TVTimeLimitBadge: View {
                         .monospacedDigit()
                 }
                 .font(.system(size: 28, weight: .heavy, design: .rounded))
-                .foregroundColor(left <= 30 ? ShellTheme.pink : Color.white)
+                .foregroundStyle(left <= 30 ? ShellTheme.pink : Color.white)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(Capsule().fill(Color.black.opacity(0.55)))

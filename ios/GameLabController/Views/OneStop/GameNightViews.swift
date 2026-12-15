@@ -43,17 +43,17 @@ struct GameNightPlannerCard: View {
                     Toggle(isOn: $kids) {
                         VStack(alignment: .leading, spacing: 2) {
                             Label("Kids learning mode", systemImage: "figure.and.child.holdinghands")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
-                                .foregroundColor(.white.opacity(0.85))
+                                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.85))
                             Text("Only quizzes, puzzles, words and brain games, with kid-level questions")
                                 .font(.system(.caption, design: .rounded))
-                                .foregroundColor(.white.opacity(0.55))
+                                .foregroundStyle(Color.white.opacity(0.55))
                         }
                     }
                     .tint(PhonePlayDesign.pink)
 
                     HStack(spacing: 8) {
-                        Image(systemName: "clock.fill").foregroundColor(.white.opacity(0.5))
+                        Image(systemName: "clock.fill").foregroundStyle(Color.white.opacity(0.5))
                         ForEach(Self.minuteOptions, id: \.self) { m in
                             OneStopChip(title: "\(m) min", selected: minutes == m, tint: PhonePlayDesign.orange) {
                                 minutes = m
@@ -68,11 +68,11 @@ struct GameNightPlannerCard: View {
                     Toggle(isOn: $partyOn) {
                         VStack(alignment: .leading, spacing: 2) {
                             Label("Make it a party", systemImage: "party.popper.fill")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
-                                .foregroundColor(.white.opacity(0.85))
+                                .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.85))
                             Text("A welcome screen on the TV, a spoken welcome and a lineup announcement")
                                 .font(.system(.caption, design: .rounded))
-                                .foregroundColor(.white.opacity(0.55))
+                                .foregroundStyle(Color.white.opacity(0.55))
                         }
                     }
                     .tint(PhonePlayDesign.pink)
@@ -112,16 +112,16 @@ struct GameNightPlannerCard: View {
                     .symbolEffect(.bounce, value: expanded)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Game Night")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text("A playlist of games with one big scoreboard")
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.55))
                 }
                 Spacer()
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.5))
                     .rotationEffect(.degrees(expanded ? 180 : 0))
             }
             .contentShape(Rectangle())
@@ -134,9 +134,9 @@ struct GameNightPlannerCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("TONIGHT'S PLAYLIST")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
                 Spacer()
                 if loading {
                     ProgressView().scaleEffect(0.7).tint(.white.opacity(0.6))
@@ -148,7 +148,7 @@ struct GameNightPlannerCard: View {
                     } label: {
                         Label("Shuffle", systemImage: "shuffle")
                             .font(.system(.caption, design: .rounded, weight: .semibold))
-                            .foregroundColor(PhonePlayDesign.orange)
+                            .foregroundStyle(PhonePlayDesign.orange)
                     }
                     .buttonStyle(.plain)
                 }
@@ -157,7 +157,7 @@ struct GameNightPlannerCard: View {
             if plan.games.isEmpty && !loading {
                 Text("Add the games you want, or tap Shuffle and the TV will pick a balanced mix for \(playerCount) player\(playerCount == 1 ? "" : "s").")
                     .font(.system(.footnote, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
+                    .foregroundStyle(Color.white.opacity(0.55))
             } else {
                 ForEach(Array(plan.games.enumerated()), id: \.element.id) { index, pick in
                     if let game = pick.game {
@@ -167,7 +167,7 @@ struct GameNightPlannerCard: View {
                 if totalMinutes > 0 {
                     Text("About \(totalMinutes) minutes, \(plan.games.count) game\(plan.games.count == 1 ? "" : "s")")
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundStyle(Color.white.opacity(0.45))
                 }
             }
 
@@ -179,20 +179,20 @@ struct GameNightPlannerCard: View {
         HStack(spacing: 10) {
             Text("\(index + 1)")
                 .font(.system(.caption, design: .rounded, weight: .heavy))
-                .foregroundColor(.black)
+                .foregroundStyle(Color.black)
                 .frame(width: 22, height: 22)
                 .background(Circle().fill(PhonePlayDesign.orange))
             Image(systemName: game.sfSymbol)
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundStyle(Color.white.opacity(0.85))
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 4) {
                 Text(game.displayName)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                 Text("\(plan.minutes(for: pick)) min")
                     .font(.system(.caption2, design: .rounded))
-                    .foregroundColor(.white.opacity(0.45))
+                    .foregroundStyle(Color.white.opacity(0.45))
                 optionMenus(for: pick)
             }
             Spacer(minLength: 4)
@@ -203,7 +203,7 @@ struct GameNightPlannerCard: View {
                 }
             } label: {
                 Image(systemName: "chevron.up")
-                    .foregroundColor(.white.opacity(index == 0 ? 0.15 : 0.5))
+                    .foregroundStyle(Color.white.opacity(index == 0 ? 0.15 : 0.5))
             }
             .buttonStyle(.plain)
             .disabled(index == 0)
@@ -215,7 +215,7 @@ struct GameNightPlannerCard: View {
                 }
             } label: {
                 Image(systemName: "chevron.down")
-                    .foregroundColor(.white.opacity(index == plan.games.count - 1 ? 0.15 : 0.5))
+                    .foregroundStyle(Color.white.opacity(index == plan.games.count - 1 ? 0.15 : 0.5))
             }
             .buttonStyle(.plain)
             .disabled(index == plan.games.count - 1)
@@ -228,7 +228,7 @@ struct GameNightPlannerCard: View {
                     }
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.white.opacity(0.3))
+                        .foregroundStyle(Color.white.opacity(0.3))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove \(game.displayName)")
@@ -265,7 +265,7 @@ struct GameNightPlannerCard: View {
                             let changed = plan.isChanged(option, in: pick)
                             Text(plan.caption(of: option, in: pick))
                                 .font(.system(.caption, design: .rounded, weight: .heavy))
-                                .foregroundColor(changed ? PhonePlayDesign.cyan : .white.opacity(0.6))
+                                .foregroundStyle(changed ? PhonePlayDesign.cyan : Color.white.opacity(0.6))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
                                 .background(Capsule().fill((changed ? PhonePlayDesign.cyan : Color.white).opacity(0.14)))
@@ -316,7 +316,7 @@ struct GameNightPlannerCard: View {
         } label: {
             Label("Saved", systemImage: "bookmark")
                 .font(.system(.caption, design: .rounded, weight: .semibold))
-                .foregroundColor(PhonePlayDesign.cyan)
+                .foregroundStyle(PhonePlayDesign.cyan)
         }
         .padding(.trailing, 10)
         .onAppear { saved = SavedNights.all() }
@@ -345,8 +345,8 @@ struct GameNightPlannerCard: View {
                 }
             } label: {
                 Label("Add a game", systemImage: "plus.circle.fill")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(PhonePlayDesign.orange)
+                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.orange)
             }
         }
     }
@@ -354,9 +354,9 @@ struct GameNightPlannerCard: View {
     private var scoringPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("SCORING")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                 .tracking(2)
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundStyle(Color.white.opacity(0.5))
             HStack(spacing: 8) {
                 ForEach(NightPoints.allCases) { mode in
                     OneStopChip(title: mode.title, selected: plan.points == mode, tint: PhonePlayDesign.cyan) {
@@ -366,7 +366,7 @@ struct GameNightPlannerCard: View {
             }
             Text(plan.points.hint)
                 .font(.system(.caption, design: .rounded))
-                .foregroundColor(.white.opacity(0.55))
+                .foregroundStyle(Color.white.opacity(0.55))
         }
     }
 
@@ -453,11 +453,11 @@ struct GameNightStatusCard: View {
                     .symbolEffect(.pulse, isActive: !night.finished)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(night.finished ? "Game Night is over" : "Game Night")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text(subtitle)
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.55))
                 }
                 Spacer()
             }
@@ -541,7 +541,7 @@ struct GameNightStatusCard: View {
             } else if current != nil {
                 Text("Last game of the night")
                     .font(.system(.caption, design: .rounded, weight: .semibold))
-                    .foregroundColor(PhonePlayDesign.orange)
+                    .foregroundStyle(PhonePlayDesign.orange)
             }
         }
     }
@@ -568,12 +568,12 @@ struct GameNightResultsPanel: View {
                     .foregroundStyle(LinearGradient(colors: OneStopTheme.nightGradient,
                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
                 Text(night.finished ? "Game Night champion" : "Game Night standings")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Spacer()
                 Text("\(night.gamesPlayed)/\(night.playlist.count)")
                     .font(.system(.caption, design: .rounded).monospacedDigit())
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
             }
 
             if night.finished, let champ = night.champion {
@@ -606,7 +606,7 @@ struct GameNightResultsPanel: View {
                     } label: {
                         Text("End night early")
                             .font(.system(.footnote, design: .rounded, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.55))
+                            .foregroundStyle(Color.white.opacity(0.55))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.plain)
@@ -616,7 +616,7 @@ struct GameNightResultsPanel: View {
                     ProgressView().scaleEffect(0.8).tint(.white.opacity(0.5))
                     Text(waitingText)
                         .font(.system(.footnote, design: .rounded))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundStyle(Color.white.opacity(0.6))
                 }
             }
         }
@@ -649,7 +649,7 @@ struct NightGameRow: View {
         HStack(spacing: 12) {
             Image(systemName: game.sfSymbol)
                 .font(.system(.title3, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .frame(width: 40, height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
@@ -660,12 +660,12 @@ struct NightGameRow: View {
                 )
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                     .tracking(1.5)
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
                 Text(game.displayName)
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
             Spacer()
         }
@@ -689,7 +689,7 @@ struct NightPlaylistStrip: View {
                 let current = i == night.index
                 Image(systemName: GameID(rawValue: gid)?.sfSymbol ?? "questionmark")
                     .font(.system(.caption, design: .rounded, weight: .bold))
-                    .foregroundColor(current ? .black : .white.opacity(done ? 0.4 : 0.8))
+                    .foregroundStyle(current ? Color.black : Color.white.opacity(done ? 0.4 : 0.8))
                     .frame(width: 30, height: 30)
                     .background(
                         Circle().fill(current ? PhonePlayDesign.orange : Color.white.opacity(done ? 0.04 : 0.1))
@@ -716,23 +716,23 @@ struct NightStandingsList: View {
                 HStack(spacing: 10) {
                     Text("\(row.rank)")
                         .font(.system(.caption, design: .rounded, weight: .heavy))
-                        .foregroundColor(row.rank <= 3 ? .black : .white.opacity(0.7))
+                        .foregroundStyle(row.rank <= 3 ? Color.black : Color.white.opacity(0.7))
                         .frame(width: 24, height: 24)
                         .background(Circle().fill(Self.rankColor(row.rank)))
                     Text(row.name)
                         .font(.system(.subheadline, design: .rounded, weight: me ? .bold : .regular))
-                        .foregroundColor(me ? PhonePlayDesign.cyan : .white)
+                        .foregroundStyle(me ? PhonePlayDesign.cyan : Color.white)
                         .lineLimit(1)
                     if row.isBot ?? false {
-                        Text("BOT").font(.system(.caption2, design: .rounded)).foregroundColor(PhonePlayDesign.orange)
+                        Text("BOT").font(.system(.caption2, design: .rounded)).foregroundStyle(PhonePlayDesign.orange)
                     }
                     if me {
-                        Text("YOU").font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(PhonePlayDesign.cyan)
+                        Text("YOU").font(.scaled(size: 11, weight: .heavy, design: .rounded)).foregroundStyle(PhonePlayDesign.cyan)
                     }
                     Spacer()
                     Text("\(row.points) pts")
                         .font(.system(.subheadline, design: .rounded, weight: .bold).monospacedDigit())
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .contentTransition(.numericText())
                 }
                 .padding(.horizontal, 12)
@@ -745,7 +745,7 @@ struct NightStandingsList: View {
             if standings.count > limit {
                 Text("+ \(standings.count - limit) more")
                     .font(.system(.caption2, design: .rounded))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundStyle(Color.white.opacity(0.4))
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.8), value: standings)
@@ -770,22 +770,22 @@ struct NightChampionBanner: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "crown.fill")
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundColor(PhonePlayDesign.yellow)
+                .font(.scaled(size: 30, weight: .bold, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.yellow)
                 .shadow(color: PhonePlayDesign.yellow.opacity(glow ? 0.8 : 0.2), radius: glow ? 12 : 4)
                 .symbolEffect(.bounce, value: glow)
             VStack(alignment: .leading, spacing: 2) {
                 Text("CHAMPION")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(PhonePlayDesign.yellow.opacity(0.8))
+                    .foregroundStyle(PhonePlayDesign.yellow.opacity(0.8))
                 Text(standing.name)
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                 Text("\(standing.points) night points")
                     .font(.system(.caption, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
             }
             Spacer()
         }
@@ -797,7 +797,7 @@ struct NightChampionBanner: View {
         )
         .onAppear {
             guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { glow = true }
+            withAnimation(.easeInOut(duration: 1.2).repeatForeverUnlessReduced(autoreverses: true)) { glow = true }
         }
     }
 }

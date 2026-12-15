@@ -67,10 +67,10 @@ struct TVHeistBoardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Heist")
                     .font(.system(size: 36, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Text("Round \(vm.state.round) of \(HeistConstants.maxRounds)")
                     .font(.system(.body, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
             }
 
             Spacer()
@@ -94,7 +94,7 @@ struct TVHeistBoardView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Players")
                 .font(.system(.headline, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundStyle(Color.white.opacity(0.5))
                 .padding(24)
 
             Divider().background(Color.white.opacity(0.1))
@@ -128,7 +128,7 @@ private struct PhaseTag: View {
             Circle().fill(phase.color).frame(width: 10, height: 10)
             Text(phase.label)
                 .font(.system(.headline, design: .rounded))
-                .foregroundColor(phase.color)
+                .foregroundStyle(phase.color)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -154,18 +154,18 @@ private struct HeistPlayerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(status.name)
                     .font(.system(.body, design: .rounded))
-                    .foregroundColor(status.isCaught ? .white.opacity(0.3) : .white)
+                    .foregroundStyle(status.isCaught ? Color.white.opacity(0.3) : Color.white)
                 Text(status.role == .guard ? "Guard" : status.isCaught ? "Caught" : "Thief")
                     .font(.system(.caption, design: .rounded))
-                    .foregroundColor(status.role == .guard ? TVTheme.red.opacity(0.7) : .white.opacity(0.4))
+                    .foregroundStyle(status.role == .guard ? TVTheme.red.opacity(0.7) : Color.white.opacity(0.4))
             }
 
             Spacer()
 
             if status.hasEscaped {
-                Text("ESCAPED").font(.system(.caption2, design: .rounded, weight: .bold)).foregroundColor(TVTheme.green)
+                Text("ESCAPED").font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.green)
             } else if status.isCaught {
-                Image(systemName: "xmark.circle.fill").foregroundColor(TVTheme.red.opacity(0.5))
+                Image(systemName: "xmark.circle.fill").foregroundStyle(TVTheme.red.opacity(0.5))
             }
         }
         .padding(.horizontal, 20)
@@ -181,10 +181,10 @@ private struct WinnerBanner: View {
         VStack(spacing: 8) {
             Text(winner == .guard ? "Guard Wins!" : "Thieves Win!")
                 .font(.system(.title3, design: .rounded, weight: .bold))
-                .foregroundColor(winner == .guard ? TVTheme.red : TVTheme.green)
+                .foregroundStyle(winner == .guard ? TVTheme.red : TVTheme.green)
             Text(winner == .guard ? "All thieves caught." : "A thief escaped!")
                 .font(.system(.caption, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundStyle(Color.white.opacity(0.5))
         }
         .frame(maxWidth: .infinity)
         .padding()
@@ -544,7 +544,7 @@ struct HeistCinematicBoardSceneView: UIViewRepresentable {
 
                 let pulseUp = SCNAction.scale(by: 1.06, duration: 1.5)
                 pulseUp.timingMode = .easeInEaseOut
-                vault.runAction(.repeatForever(.sequence([pulseUp, pulseUp.reversed()])), forKey: "vaultPulse")
+                vault.runAction(.repeatForeverUnlessReduced(.sequence([pulseUp, pulseUp.reversed()])), forKey: "vaultPulse")
 
             case .exit:
                 let ring = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(tileSize * 0.32), pipeRadius: 0.04))
@@ -784,12 +784,12 @@ private final class ThiefCharacterNode {
         let bobUp = SCNAction.moveBy(x: 0, y: 0.03, z: 0, duration: 0.55)
         bobUp.timingMode = .easeInEaseOut
         let bobCycle = SCNAction.sequence([bobUp, bobUp.reversed()])
-        bobNode.runAction(.repeatForever(bobCycle), forKey: "idleBob")
+        bobNode.runAction(.repeatForeverUnlessReduced(bobCycle), forKey: "idleBob")
 
         let glanceOut = SCNAction.rotate(by: 0.35, around: SCNVector3(0, 1, 0), duration: 1.1)
         glanceOut.timingMode = .easeInEaseOut
         let glance = SCNAction.sequence([glanceOut, .wait(duration: 0.3), glanceOut.reversed(), .wait(duration: 0.5)])
-        headPivot.runAction(.repeatForever(glance), forKey: "idleGlance")
+        headPivot.runAction(.repeatForeverUnlessReduced(glance), forKey: "idleGlance")
     }
 
     // MARK: - One-shot movement (root + facing only -- never fights the idle loop)

@@ -85,25 +85,25 @@ struct TVHostLiesBoardView: View {
             VStack(spacing: 18) {
                 Text("Write two truths and one lie about yourself")
                     .font(.system(size: 48, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                 Text("The best lies sound boring. The best truths sound made up.")
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                 Text("\(state.written) of \(state.base.players.count) ready")
                     .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundColor(TVTheme.orange)
+                    .foregroundStyle(TVTheme.orange)
                     .padding(.top, 10)
             }
         } else if phase == "final" {
             Text("Game over")
                 .font(.system(size: 60, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
         } else {
             VStack(spacing: 20) {
                 Text("\(state.subject) says...")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundStyle(Color.white.opacity(0.8))
                 ForEach(Array(state.statements.enumerated()), id: \.offset) { pair in
                     statementRow(index: pair.offset, text: pair.element)
                 }
@@ -119,12 +119,12 @@ struct TVHostLiesBoardView: View {
         return HStack(spacing: 24) {
             Text("\(index + 1)")
                 .font(.system(size: 44, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .frame(width: 70, height: 70)
                 .background(Circle().fill(Color.white.opacity(0.15)))
             Text(text)
                 .font(.system(size: 40, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.leading)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,10 +132,10 @@ struct TVHostLiesBoardView: View {
                 VStack(spacing: 2) {
                     Text(isLie ? "LIE" : "TRUE")
                         .font(.system(size: 30, weight: .heavy, design: .rounded))
-                        .foregroundColor(isLie ? TVTheme.red : TVTheme.green)
+                        .foregroundStyle(isLie ? TVTheme.red : TVTheme.green)
                     Text("\(votes) picked")
                         .font(.system(size: 22, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.7))
+                        .foregroundStyle(Color.white.opacity(0.7))
                 }
             }
         }
@@ -152,17 +152,17 @@ struct TVHostLiesBoardView: View {
         if phase == "vote" {
             Text("\(state.votesSoFar) of \(max(state.voters, state.votesSoFar)) have picked")
                 .font(.system(size: 30, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundStyle(Color.white.opacity(0.6))
         } else if isReveal {
             VStack(spacing: 8) {
                 Text(state.fooled.isEmpty ? "Nobody was fooled!"
                      : "Fooled: \(state.fooled.joined(separator: ", "))")
                     .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundColor(TVTheme.orange)
+                    .foregroundStyle(TVTheme.orange)
                 if !state.spotted.isEmpty {
                     Text("Spotted it: \(state.spotted.joined(separator: ", "))")
                         .font(.system(size: 28, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundStyle(Color.white.opacity(0.8))
                 }
             }
             .multilineTextAlignment(.center)

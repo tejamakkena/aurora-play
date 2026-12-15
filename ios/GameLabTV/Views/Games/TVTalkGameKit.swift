@@ -122,7 +122,7 @@ struct TalkTopBar: View {
             Text(title.uppercased())
                 .font(ShellTheme.display(36, weight: .black))
                 .tracking(5)
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
             if !phaseLabel.isEmpty {
                 ShellChip(systemImage: "sparkles", text: phaseLabel, tint: accent)
                     .id(phaseLabel)
@@ -134,10 +134,10 @@ struct TalkTopBar: View {
                     Text("ROUND")
                         .font(ShellTheme.eyebrow(20))
                         .tracking(4)
-                        .foregroundColor(ShellTheme.textTertiary)
+                        .foregroundStyle(ShellTheme.textTertiary)
                     Text("\(round) / \(totalRounds)")
                         .font(ShellTheme.display(30))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .contentTransition(.numericText())
                         .animation(.default, value: round)
                 }
@@ -186,14 +186,14 @@ struct TalkTimerRing: View {
                 Text("\(secondsLeft)")
                     .font(ShellTheme.display(size * 0.36, weight: .black))
                     .monospacedDigit()
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.default, value: secondsLeft)
                 if !label.isEmpty {
                     Text(label)
                         .font(ShellTheme.eyebrow(size * 0.09))
                         .tracking(3)
-                        .foregroundColor(color)
+                        .foregroundStyle(color)
                 }
             }
         }
@@ -250,7 +250,7 @@ struct TalkPod: View {
                     Text(badge.text)
                         .font(ShellTheme.eyebrow(16))
                         .tracking(2)
-                        .foregroundColor(.black)
+                        .foregroundStyle(Color.black)
                         .lineLimit(1)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
@@ -266,12 +266,12 @@ struct TalkPod: View {
                 .opacity(player.connected ? 1 : 0.35)
             Text(player.name)
                 .font(ShellTheme.display(20, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .frame(maxWidth: size + 50)
             Text("\(player.score)")
                 .font(ShellTheme.display(23, weight: .black))
-                .foregroundColor(TalkPalette.gold)
+                .foregroundStyle(TalkPalette.gold)
                 .contentTransition(.numericText(value: Double(player.score)))
                 .animation(.easeOut(duration: 0.8), value: player.score)
         }
@@ -307,7 +307,7 @@ struct TalkPointsChip: View {
     var body: some View {
         Text(points >= 0 ? "+\(points)" : "\(points)")
             .font(ShellTheme.display(30, weight: .black))
-            .foregroundColor(.black)
+            .foregroundStyle(Color.black)
             .padding(.horizontal, 18)
             .padding(.vertical, 6)
             .background(Capsule().fill(color))

@@ -327,7 +327,7 @@ struct TVBrainBattleBoardView: View {
         VStack(spacing: 20) {
             Text(vm.state.prompt)
                 .font(.system(size: promptSize, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(4)
                 .minimumScaleFactor(0.6)
@@ -453,7 +453,7 @@ private struct BrainHeader: View {
                 Text("BRAIN BATTLE")
                     .font(.system(size: 36, weight: .black, design: .rounded))
                     .tracking(5)
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
             }
             if !skill.isEmpty {
                 skillChip
@@ -471,7 +471,7 @@ private struct BrainHeader: View {
             Text(skill.uppercased()).tracking(2)
         }
         .font(.system(size: 22, weight: .bold, design: .rounded))
-        .foregroundColor(.white)
+        .foregroundStyle(Color.white)
         .padding(.horizontal, 20).padding(.vertical, 10)
         .background(Capsule().fill(accent.opacity(0.35)))
         .overlay(Capsule().stroke(accent.opacity(0.9), lineWidth: 2))
@@ -483,7 +483,7 @@ private struct BrainHeader: View {
         HStack(spacing: 5) {
             Text("LV")
                 .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundStyle(Color.white.opacity(0.5))
             ForEach(1..<11, id: \.self) { i in
                 Capsule()
                     .fill(i <= level ? accent : Color.white.opacity(0.12))
@@ -497,10 +497,10 @@ private struct BrainHeader: View {
         HStack(spacing: 10) {
             Text("ROUND")
                 .font(.system(size: 20, weight: .bold, design: .rounded)).tracking(3)
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundStyle(Color.white.opacity(0.5))
             Text("\(round) / \(totalRounds)")
                 .font(.system(size: 32, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .contentTransition(.numericText())
                 .animation(.default, value: round)
         }
@@ -646,7 +646,7 @@ private struct BrainMemoryDigitsView: View {
             Text("MEMORIZE")
                 .font(.system(size: 26, weight: .heavy, design: .rounded))
                 .tracking(10)
-                .foregroundColor(accent)
+                .foregroundStyle(accent)
             HStack(spacing: 14) {
                 ForEach(Array(digits.enumerated()), id: \.offset) { pair in
                     BrainDigitBubble(digit: pair.element, visible: pair.offset < shown, accent: accent)
@@ -654,7 +654,7 @@ private struct BrainMemoryDigitsView: View {
             }
             Text(backwards ? "You will need them BACKWARDS" : "Remember them in order")
                 .font(.system(size: 26, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.7))
+                .foregroundStyle(Color.white.opacity(0.7))
         }
         .onAppear { popIn() }
     }
@@ -682,7 +682,7 @@ private struct BrainDigitBubble: View {
     var body: some View {
         Text("\(digit)")
             .font(.system(size: 88, weight: .black, design: .rounded))
-            .foregroundColor(.white)
+            .foregroundStyle(Color.white)
             .frame(width: 104, height: 132)
             .background(
                 RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
@@ -738,7 +738,7 @@ private struct BrainAnswerTile: View {
             if mode == .correct {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .shadow(color: .black.opacity(0.4), radius: 6)
                     .offset(x: 14, y: -14)
                     .transition(.scale.combined(with: .opacity))
@@ -751,7 +751,7 @@ private struct BrainAnswerTile: View {
         .animation(.spring(response: 0.5, dampingFraction: 0.7), value: mode)
         .onChange(of: mode) { _, newMode in
             if newMode == .correct {
-                withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
+                withAnimation(.easeInOut(duration: 0.8).repeatForeverUnlessReduced(autoreverses: true)) { pulse = true }
             } else {
                 var still = Transaction()
                 still.disablesAnimations = true
@@ -763,7 +763,7 @@ private struct BrainAnswerTile: View {
     private var letterBadge: some View {
         Text(letter)
             .font(.system(size: 38, weight: .black, design: .rounded))
-            .foregroundColor(color)
+            .foregroundStyle(color)
             .frame(width: 68, height: 68)
             .background(Circle().fill(Color.white))
             .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
@@ -777,7 +777,7 @@ private struct BrainAnswerTile: View {
         } else {
             Text(text)
                 .font(.system(size: text.count > 16 ? 32 : 42, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(2)
                 .minimumScaleFactor(0.5)
                 .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
@@ -790,7 +790,7 @@ private struct BrainAnswerTile: View {
             Text("\(pickCount)")
         }
         .font(.system(size: 24, weight: .bold, design: .rounded))
-        .foregroundColor(.white)
+        .foregroundStyle(Color.white)
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(Capsule().fill(Color.black.opacity(0.3)))
     }
@@ -820,10 +820,10 @@ private struct BrainRevealBanner: View {
             HStack(spacing: 16) {
                 Text("ANSWER")
                     .font(.system(size: 22, weight: .heavy, design: .rounded)).tracking(4)
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                 Text(answer)
                     .font(.system(size: 40, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 20).padding(.vertical, 6)
                     .background(Capsule().fill(color))
                     .shadow(color: color.opacity(0.8), radius: 16)
@@ -832,13 +832,13 @@ private struct BrainRevealBanner: View {
                 } else if nobody {
                     Text("Nobody got it!")
                         .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundColor(Color(hex: "FCA5A5"))
+                        .foregroundStyle(Color(hex: "FCA5A5"))
                 }
             }
             if !explain.isEmpty {
                 Text(explain)
                     .font(.system(size: 26, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundStyle(Color.white.opacity(0.8))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
@@ -855,11 +855,11 @@ private struct BrainRevealBanner: View {
                 .lineLimit(1)
             if let s = fastestSeconds {
                 Text(String(format: "%.1fs", s))
-                    .foregroundColor(.black.opacity(0.6))
+                    .foregroundStyle(Color.black.opacity(0.6))
             }
         }
         .font(.system(size: 24, weight: .heavy, design: .rounded))
-        .foregroundColor(.black)
+        .foregroundStyle(Color.black)
         .padding(.horizontal, 18).padding(.vertical, 10)
         .background(Capsule().fill(LinearGradient(colors: [Color(hex: "FDE047"), Color(hex: "F59E0B")],
                                                   startPoint: .top, endPoint: .bottom)))
@@ -898,12 +898,12 @@ private struct BrainTimerRing: View {
             VStack(spacing: 0) {
                 Text("\(secondsLeft)")
                     .font(.system(size: 78, weight: .heavy, design: .rounded))
-                    .foregroundColor(urgent ? ringColor : .white)
+                    .foregroundStyle(urgent ? ringColor : Color.white)
                     .contentTransition(.numericText())
                     .animation(.default, value: secondsLeft)
                 Text(label)
                     .font(.system(size: 18, weight: .bold, design: .rounded)).tracking(3)
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
             }
         }
         .frame(width: 210, height: 210)
@@ -928,7 +928,7 @@ private struct BrainLockedPanel: View {
                     .tracking(2)
             }
             .font(.system(size: 22, weight: .heavy, design: .rounded))
-            .foregroundColor(.white.opacity(0.85))
+            .foregroundStyle(Color.white.opacity(0.85))
             HStack(spacing: 8) {
                 ForEach(players) { p in
                     Circle()
@@ -971,7 +971,7 @@ private struct BrainLeaderboard: View {
         VStack(alignment: .leading, spacing: compact ? 6 : 10) {
             Text("LEADERBOARD")
                 .font(.system(size: 20, weight: .heavy, design: .rounded)).tracking(4)
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundStyle(Color.white.opacity(0.5))
             ForEach(Array(sorted.prefix(Self.maxShown).enumerated()), id: \.element.id) { pair in
                 BrainLeaderRow(rank: pair.offset + 1,
                                player: pair.element,
@@ -984,7 +984,7 @@ private struct BrainLeaderboard: View {
                 let more: Int = sorted.count - Self.maxShown
                 Text(more == 1 ? "and 1 more" : "and \(more) more")
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
             }
         }
         .padding(20)
@@ -1009,27 +1009,27 @@ private struct BrainLeaderRow: View {
         HStack(spacing: 12) {
             Text("\(rank)")
                 .font(.system(size: compact ? 20 : 24, weight: .heavy, design: .rounded))
-                .foregroundColor(rank == 1 ? Color(hex: "FDE047") : .white.opacity(0.55))
+                .foregroundStyle(rank == 1 ? Color(hex: "FDE047") : Color.white.opacity(0.55))
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(player.name)
                         .font(.system(size: compact ? 20 : 24, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .truncationMode(.tail)
                     if fastest {
-                        Image(systemName: "bolt.fill").foregroundColor(Color(hex: "FDE047"))
+                        Image(systemName: "bolt.fill").foregroundStyle(Color(hex: "FDE047"))
                             .transition(.scale)
                     }
                     if correct {
-                        Image(systemName: "checkmark.circle.fill").foregroundColor(Color(hex: "22C77A"))
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(hex: "22C77A"))
                             .transition(.scale)
                     }
                     Spacer(minLength: 4)
                     Text("\(player.score)")
                         .font(.system(size: compact ? 20 : 24, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .contentTransition(.numericText())
                 }
                 .font(.system(size: compact ? 18 : 22, weight: .regular, design: .rounded))
@@ -1136,7 +1136,7 @@ private struct BrainSummaryView: View {
             VStack(spacing: 10) {
                 Text("BRAIN BATTLE RESULTS")
                     .font(.system(size: 26, weight: .heavy, design: .rounded)).tracking(10)
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                 Text(headline)
                     .font(.system(size: 64, weight: .black, design: .rounded))
                     .foregroundStyle(LinearGradient(colors: [Color(hex: "FDE047"), Color(hex: "F0ABFC")],
@@ -1184,17 +1184,17 @@ private struct BrainTitleCard: View {
             HStack(spacing: 12) {
                 Text("\(row.rank)")
                     .font(.system(size: 26, weight: .black, design: .rounded))
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .frame(width: 46, height: 46)
                     .background(Circle().fill(medal))
                 Text(row.name)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Text("\(row.score)")
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .foregroundStyle(Color.white.opacity(0.85))
             }
             HStack(spacing: 10) {
                 Image(systemName: BrainPalette.skillSymbol(row.bestSkill))
@@ -1203,19 +1203,19 @@ private struct BrainTitleCard: View {
                     .minimumScaleFactor(0.7)
             }
             .font(.system(size: compact ? 26 : 32, weight: .black, design: .rounded))
-            .foregroundColor(accent)
+            .foregroundStyle(accent)
             .shadow(color: accent.opacity(0.6), radius: 10)
             HStack(spacing: 10) {
                 Text("BRAIN SCORE")
                     .font(.system(size: 18, weight: .bold, design: .rounded)).tracking(2)
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundStyle(Color.white.opacity(0.5))
                 Text("\(row.brainScore)")
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 if row.personalBest {
                     Text("NEW BEST")
                         .font(.system(size: 16, weight: .heavy, design: .rounded)).tracking(2)
-                        .foregroundColor(.black)
+                        .foregroundStyle(Color.black)
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background(Capsule().fill(Color(hex: "22C77A")))
                 }

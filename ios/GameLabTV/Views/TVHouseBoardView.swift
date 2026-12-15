@@ -25,7 +25,7 @@ struct TVHouseBoardView: View {
                     Text("HOUSE LEADERBOARD")
                         .font(ShellTheme.eyebrow(28))
                         .tracking(6)
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                     Spacer()
                     Button(action: onDone) {
                         Label("Done", systemImage: "checkmark")
@@ -59,13 +59,13 @@ struct TVHouseBoardView: View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "trophy.fill")
                 .font(.system(size: 64, weight: .bold, design: .rounded))
-                .foregroundColor(ShellTheme.gold)
+                .foregroundStyle(ShellTheme.gold)
             Text("No one on the board yet")
                 .font(.system(size: 36, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
             Text("Players who sign in to Game Center on their phone appear here after their first game, with their games, wins and points. Everyone else can still play, they just are not ranked.")
                 .font(.system(size: 24, weight: .medium, design: .rounded))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(34)
@@ -86,11 +86,11 @@ struct TVHouseBoardView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
                 .font(.system(size: 54, weight: .black, design: .rounded))
-                .foregroundColor(tint)
+                .foregroundStyle(tint)
             Text(label.uppercased())
                 .font(ShellTheme.eyebrow(18))
                 .tracking(4)
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 20)
@@ -103,17 +103,17 @@ struct TVHouseBoardView: View {
         HStack(spacing: 24) {
             Text("\(rank)")
                 .font(.system(size: 34, weight: .black, design: .rounded))
-                .foregroundColor(rank == 1 ? ShellTheme.gold : ShellTheme.textSecondary)
+                .foregroundStyle(rank == 1 ? ShellTheme.gold : ShellTheme.textSecondary)
                 .frame(width: 56)
             VStack(alignment: .leading, spacing: 4) {
                 Text(player.name)
                     .font(.system(size: 32, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                 if let favourite = favouriteName(player) {
                     Text("Loves \(favourite)")
                         .font(.system(size: 20, weight: .medium, design: .rounded))
-                        .foregroundColor(ShellTheme.textSecondary)
+                        .foregroundStyle(ShellTheme.textSecondary)
                         .lineLimit(1)
                 }
             }
@@ -133,11 +133,11 @@ struct TVHouseBoardView: View {
         VStack(spacing: 2) {
             Text(value)
                 .font(.system(size: 34, weight: .heavy, design: .rounded))
-                .foregroundColor(tint)
+                .foregroundStyle(tint)
             Text(label.uppercased())
                 .font(ShellTheme.eyebrow(15))
                 .tracking(3)
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
         }
         .frame(minWidth: 96)
     }
@@ -155,7 +155,7 @@ struct TVHouseBoardView: View {
             }
         }
         .font(.system(size: 21, weight: .medium, design: .rounded))
-        .foregroundColor(ShellTheme.textSecondary)
+        .foregroundStyle(ShellTheme.textSecondary)
         .fixedSize(horizontal: false, vertical: true)
     }
 

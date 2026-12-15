@@ -69,7 +69,7 @@ private struct TravelVoiceBadge: View {
             Text(speech.usingCloudVoice ? "AI voice" : "Phone voice")
         }
         .font(.system(.caption2, design: .rounded, weight: .bold))
-        .foregroundColor(speech.usingCloudVoice ? TravelDesign.primary : .white.opacity(0.5))
+        .foregroundStyle(speech.usingCloudVoice ? TravelDesign.primary : Color.white.opacity(0.5))
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(Capsule().fill(Color.white.opacity(0.06)))
@@ -80,12 +80,12 @@ struct TravelSafetyFooter: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "steeringwheel")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.scaled(size: 15, weight: .bold, design: .rounded))
             Text(TravelCopy.safetyLine)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.leading)
         }
-        .foregroundColor(TravelDesign.warning.opacity(0.95))
+        .foregroundStyle(TravelDesign.warning.opacity(0.95))
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
@@ -115,20 +115,20 @@ struct TravelPickView: View {
                             .frame(width: 92, height: 92)
                             .shadow(color: PhonePlayDesign.green.opacity(0.4), radius: 18, y: 8)
                         Image(systemName: "mic.and.signal.meter.fill")
-                            .font(.system(size: 40, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 40, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .phonePlayIdle(scale: 0.06, duration: 1.0)
                     }
                     Text("Road Trip Quizmaster")
-                        .font(.system(size: 32, weight: .black, design: .rounded))
+                        .font(.scaled(size: 32, weight: .black, design: .rounded))
                         .foregroundStyle(
                             LinearGradient(colors: [PhonePlayDesign.green, PhonePlayDesign.cyan],
                                            startPoint: .leading, endPoint: .trailing)
                         )
                         .multilineTextAlignment(.center)
                     Text("I ask out loud, everyone shouts the answer.\nNo setup, no tapping.")
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundColor(TravelDesign.text2)
+                        .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundStyle(TravelDesign.text2)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 18)
@@ -175,8 +175,8 @@ private struct TravelStyleCard: View {
     var body: some View {
         HStack(spacing: 16) {
             Image(systemName: style.sfSymbol)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: 60, height: 60)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -185,17 +185,17 @@ private struct TravelStyleCard: View {
                 .shadow(color: tint.opacity(0.35), radius: 8, y: 4)
             VStack(alignment: .leading, spacing: 4) {
                 Text(style.title)
-                    .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 22, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text(style.blurb)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(TravelDesign.text2)
+                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(TravelDesign.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Image(systemName: "play.fill")
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .foregroundColor(.black)
+                .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.black)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(tint))
         }
@@ -213,8 +213,8 @@ struct TravelStartingView: View {
                 .scaleEffect(2)
                 .tint(TravelDesign.info)
             Text("Waking up your quizmaster...")
-                .font(.system(size: 22, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 22, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
             Spacer()
         }
     }
@@ -266,9 +266,9 @@ struct TravelPlayView: View {
         HStack {
             if let item = travel.item {
                 Text(chipText(item.kind))
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
                     .tracking(2)
-                    .foregroundColor(.black)
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(chipColor(item.kind)))
@@ -277,11 +277,11 @@ struct TravelPlayView: View {
             if travel.micReady && travel.asked > 0 {
                 Text("\(travel.correct) of \(travel.asked) right")
                     .font(.system(.headline, design: .rounded))
-                    .foregroundColor(TravelDesign.text2)
+                    .foregroundStyle(TravelDesign.text2)
             } else if travel.asked > 0 {
                 Text("Question \(travel.asked)")
                     .font(.system(.headline, design: .rounded))
-                    .foregroundColor(TravelDesign.text2)
+                    .foregroundStyle(TravelDesign.text2)
             }
         }
     }
@@ -293,22 +293,22 @@ struct TravelPlayView: View {
         VStack(spacing: 18) {
             if let item = travel.item {
                 Text(item.prompt)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let options = item.options, travel.gotIt == nil {
                     Text(options.joined(separator: "  /  "))
                         .font(.system(.headline, design: .rounded))
-                        .foregroundColor(TravelDesign.text2)
+                        .foregroundStyle(TravelDesign.text2)
                         .multilineTextAlignment(.center)
                 }
 
                 if travel.hintShown && travel.gotIt == nil {
                     Label(item.hint, systemImage: "lightbulb.fill")
                         .font(.system(.title3, design: .rounded, weight: .bold))
-                        .foregroundColor(TravelDesign.warning)
+                        .foregroundStyle(TravelDesign.warning)
                         .multilineTextAlignment(.center)
                         .padding(14)
                         .frame(maxWidth: .infinity)
@@ -321,8 +321,8 @@ struct TravelPlayView: View {
                 }
             } else {
                 Text("Get ready...")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.scaled(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
         }
         .padding(22)
@@ -345,15 +345,15 @@ struct TravelPlayView: View {
             Text(gotIt ? "YOU GOT IT!" : "THE ANSWER")
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .tracking(2)
-                .foregroundColor(tint)
+                .foregroundStyle(tint)
             Text(String(item.answer.prefix(1)).uppercased() + String(item.answer.dropFirst()))
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .font(.scaled(size: 30, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             if let fact = item.fact {
                 Text(fact)
                     .font(.system(.body, design: .rounded))
-                    .foregroundColor(TravelDesign.text2)
+                    .foregroundStyle(TravelDesign.text2)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -409,10 +409,10 @@ private struct TravelControl: View {
             action()
         } label: {
             VStack(spacing: 6) {
-                Image(systemName: systemImage).font(.system(size: 20, weight: .bold, design: .rounded))
-                Text(title).font(.system(size: 15, weight: .heavy, design: .rounded))
+                Image(systemName: systemImage).font(.scaled(size: 20, weight: .bold, design: .rounded))
+                Text(title).font(.scaled(size: 15, weight: .heavy, design: .rounded))
             }
-            .foregroundColor(tint)
+            .foregroundStyle(tint)
             .frame(maxWidth: .infinity, minHeight: 64)
             .background(
                 RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -442,20 +442,20 @@ struct TravelStatusLine: View {
             HStack(spacing: 10) {
                 Image(systemName: icon)
                     .font(.system(.title2, design: .rounded, weight: .semibold))
-                    .foregroundColor(color)
+                    .foregroundStyle(color)
                     .scaleEffect(travel.phase == .listening && pulse ? 1.18 : 1)
                     .animation(travel.phase == .listening
-                               ? Animation.easeInOut(duration: 0.7).repeatForever(autoreverses: true)
+                               ? Animation.easeInOut(duration: 0.7).repeatForeverUnlessReduced(autoreverses: true)
                                : Animation.default, value: pulse)
                 Text(text)
                     .font(.system(.headline, design: .rounded))
-                    .foregroundColor(color)
+                    .foregroundStyle(color)
             }
             if !travel.heard.isEmpty,
                travel.phase == .listening || travel.phase == .reacting {
                 Text("Heard: \(travel.heard)")
                     .font(.system(.title3, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .padding(.horizontal, 28)

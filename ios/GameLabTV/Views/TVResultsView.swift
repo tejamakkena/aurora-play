@@ -137,7 +137,7 @@ struct TVResultsView: View {
             Text(eyebrowText)
                 .font(ShellTheme.eyebrow(24))
                 .tracking(8)
-                .foregroundColor(isChampion ? ShellTheme.gold : ShellTheme.textSecondary)
+                .foregroundStyle(isChampion ? ShellTheme.gold : ShellTheme.textSecondary)
             Text(winnerLine)
                 .font(ShellTheme.display(64, weight: .black))
                 .foregroundStyle(LinearGradient(colors: [Color.white, ShellTheme.gold],
@@ -150,7 +150,7 @@ struct TVResultsView: View {
                 .scaleEffect(stage >= 3 ? 1 : 0.8)
             Text(subtitleText)
                 .font(.system(size: 26, weight: .medium, design: .rounded))
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
         }
     }
 
@@ -210,11 +210,11 @@ struct TVResultsView: View {
             HStack(spacing: 12) {
                 Image(systemName: "moon.stars.fill")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(ShellTheme.gold)
+                    .foregroundStyle(ShellTheme.gold)
                 Text("NIGHT STANDINGS")
                     .font(ShellTheme.eyebrow(24))
                     .tracking(6)
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                 Spacer(minLength: 16)
                 TVNightPlaylistStrip(slots: TVNightSlot.slots(from: night.playlist),
                                      currentIndex: night.index,
@@ -440,7 +440,7 @@ private struct PodiumColumn: View {
                 ], startPoint: .leading, endPoint: .trailing))
             Text("\(label)")
                 .font(ShellTheme.display(rank == 1 ? 120 : 96, weight: .black))
-                .foregroundColor(Color.white.opacity(0.9))
+                .foregroundStyle(Color.white.opacity(0.9))
                 .shadow(color: darkColor.opacity(0.9), radius: 0, x: 0, y: 4)
                 .shadow(color: Color.black.opacity(0.3), radius: 10, x: 0, y: 8)
                 .padding(.top, 18)
@@ -458,7 +458,7 @@ private struct PodiumColumn: View {
                                                     startPoint: .top,
                                                     endPoint: .bottom))
                     .shadow(color: ShellTheme.gold.opacity(0.8), radius: 14)
-                    .phaseAnimator([false, true]) { content, phase in
+                    .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
                         content
                             .rotationEffect(.degrees(phase ? 6 : -6))
                             .offset(y: phase ? -4 : 2)
@@ -470,18 +470,18 @@ private struct PodiumColumn: View {
                 ShellAvatarToken(id: player.id, name: player.name, size: tokenSize, isBot: player.isBot)
                 Text(player.name)
                     .font(ShellTheme.display(rank == 1 ? 32 : 26, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 if !player.scoreText.isEmpty {
                     Text(player.scoreText)
                         .font(ShellTheme.display(rank == 1 ? 28 : 24, weight: .heavy))
-                        .foregroundColor(rank == 1 ? ShellTheme.gold : ShellTheme.cyan)
+                        .foregroundStyle(rank == 1 ? ShellTheme.gold : ShellTheme.cyan)
                 }
                 if let detail = player.detail {
                     Text(detail)
                         .font(.system(size: 20, weight: .semibold, design: .rounded))
-                        .foregroundColor(ShellTheme.textSecondary)
+                        .foregroundStyle(ShellTheme.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -489,7 +489,7 @@ private struct PodiumColumn: View {
                 ShellGhostToken(size: tokenSize)
                 Text("--")
                     .font(ShellTheme.display(26, weight: .bold))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             }
         }
     }
@@ -538,7 +538,7 @@ private struct ResultsRankingList: View {
             Text(title)
                 .font(ShellTheme.eyebrow(20))
                 .tracking(6)
-                .foregroundColor(ShellTheme.textTertiary)
+                .foregroundStyle(ShellTheme.textTertiary)
                 .opacity(isShown ? 1 : 0)
 
             LazyVGrid(columns: columns, alignment: .leading, spacing: isCompact ? 10 : 14) {
@@ -558,7 +558,7 @@ private struct ResultsRankingList: View {
             if hidden > 0 {
                 Text(hidden == 1 ? "and 1 more player" : "and \(hidden) more players")
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
                     .opacity(isShown ? 1 : 0)
             }
         }
@@ -574,7 +574,7 @@ private struct RankingCard: View {
         HStack(spacing: isCompact ? 10 : 18) {
             Text("\(rank)")
                 .font(ShellTheme.display(isCompact ? 22 : 28, weight: .heavy))
-                .foregroundColor(ShellTheme.textSecondary)
+                .foregroundStyle(ShellTheme.textSecondary)
                 .frame(width: isCompact ? 34 : 44)
 
             ShellAvatarToken(id: player.id,
@@ -585,13 +585,13 @@ private struct RankingCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(player.name)
                     .font(.system(size: isCompact ? 21 : 26, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 if let detail = player.detail {
                     Text(detail)
                         .font(.system(size: isCompact ? 15 : 18, weight: .medium, design: .rounded))
-                        .foregroundColor(ShellTheme.textTertiary)
+                        .foregroundStyle(ShellTheme.textTertiary)
                         .lineLimit(1)
                 }
             }
@@ -601,7 +601,7 @@ private struct RankingCard: View {
             if !player.scoreText.isEmpty {
                 Text(player.scoreText)
                     .font(ShellTheme.display(isCompact ? 21 : 26, weight: .bold))
-                    .foregroundColor(ShellTheme.cyan)
+                    .foregroundStyle(ShellTheme.cyan)
                     .lineLimit(1)
             }
         }

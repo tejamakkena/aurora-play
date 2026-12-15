@@ -37,24 +37,24 @@ private struct TVTeamColumn: View {
                     .shadow(color: team.tint.opacity(0.8), radius: 8)
                 Text(team.name)
                     .font(ShellTheme.display(26, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Spacer(minLength: 4)
                 if team.points > 0 {
                     Text("\(team.points)")
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
-                        .foregroundColor(team.tint)
+                        .foregroundStyle(team.tint)
                 }
             }
             ForEach(members) { player in
                 HStack(spacing: 10) {
                     Image(systemName: player.isBot ? "cpu" : "person.fill")
                         .font(.system(size: 18, weight: .semibold, design: .rounded))
-                        .foregroundColor(team.tint.opacity(0.9))
+                        .foregroundStyle(team.tint.opacity(0.9))
                     Text(player.name)
                         .font(.system(size: 22, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.92))
+                        .foregroundStyle(Color.white.opacity(0.92))
                         .lineLimit(1)
                 }
                 .transition(.scale.combined(with: .opacity))
@@ -62,7 +62,7 @@ private struct TVTeamColumn: View {
             if members.isEmpty {
                 Text("Nobody yet")
                     .font(.system(size: 20, weight: .medium, design: .rounded))
-                    .foregroundColor(ShellTheme.textTertiary)
+                    .foregroundStyle(ShellTheme.textTertiary)
             }
         }
         .padding(18)
@@ -89,27 +89,27 @@ struct TVTeamScoreStrip: View {
         HStack(spacing: 18) {
             Image(systemName: "person.3.fill")
                 .font(.system(size: 26, weight: .bold, design: .rounded))
-                .foregroundColor(ShellTheme.gold)
+                .foregroundStyle(ShellTheme.gold)
             ForEach(Array(teams.ranked.enumerated()), id: \.element.id) { index, team in
                 HStack(spacing: 12) {
                     Text("\(index + 1)")
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundColor(.black.opacity(0.75))
+                        .foregroundStyle(Color.black.opacity(0.75))
                         .frame(width: 38, height: 38)
                         .background(Circle().fill(team.tint))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(team.name)
                             .font(.system(size: 22, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundStyle(Color.white)
                             .lineLimit(1)
                         HStack(spacing: 8) {
                             Text("\(team.points) pts")
                                 .font(.system(size: 20, weight: .semibold, design: .rounded))
-                                .foregroundColor(team.tint)
+                                .foregroundStyle(team.tint)
                             if let gained = team.lastGained, gained > 0 {
                                 Text("+\(gained)")
                                     .font(.system(size: 18, weight: .heavy, design: .rounded))
-                                    .foregroundColor(.black.opacity(0.8))
+                                    .foregroundStyle(Color.black.opacity(0.8))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 2)
                                     .background(Capsule().fill(team.tint))

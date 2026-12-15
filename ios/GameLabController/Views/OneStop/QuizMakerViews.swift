@@ -52,23 +52,23 @@ struct QuizMakerCard: View {
                     .symbolEffect(.bounce, value: loadedCount)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Make a quiz")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.scaled(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white)
                     Text(room.gameID == .trivia
                          ? "Any topic. Your questions play first."
                          : "Any topic. Your questions play first in Trivia.")
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.55))
                 }
                 Spacer()
             }
 
             if loadedCount > 0 {
                 HStack(spacing: 8) {
-                    Image(systemName: "checkmark.seal.fill").foregroundColor(PhonePlayDesign.green)
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(PhonePlayDesign.green)
                     Text(loadedSummary)
                         .font(.system(.footnote, design: .rounded, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundStyle(Color.white.opacity(0.85))
                         .lineLimit(2)
                     Spacer()
                     Button {
@@ -78,7 +78,7 @@ struct QuizMakerCard: View {
                     } label: {
                         Text("Clear")
                             .font(.system(.caption, design: .rounded, weight: .bold))
-                            .foregroundColor(PhonePlayDesign.pink)
+                            .foregroundStyle(PhonePlayDesign.pink)
                     }
                     .buttonStyle(.plain)
                 }
@@ -187,10 +187,10 @@ struct QuizMakerView: View {
                     label("TOPIC")
                     TextField("", text: $topic)
                         .placeholder(when: topic.isEmpty) {
-                            Text("e.g. Tollywood 2000s").foregroundColor(.white.opacity(0.25))
+                            Text("e.g. Tollywood 2000s").foregroundStyle(Color.white.opacity(0.25))
                         }
                         .font(.system(.title3, design: .rounded, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .focused($topicFocused)
                         .submitLabel(.go)
                         .onSubmit { startGenerating() }
@@ -216,7 +216,7 @@ struct QuizMakerView: View {
                     // the topic goes to a third-party AI.
                     Text("Your topic is sent to an AI service (Google Gemini or OpenAI) to write the questions. Don't type personal details.")
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.55))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -242,8 +242,8 @@ struct QuizMakerView: View {
                     Divider().overlay(Color.white.opacity(0.1))
                     Toggle(isOn: $familySafe) {
                         Label("Family safe", systemImage: "figure.2.and.child.holdinghands")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.85))
+                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.85))
                     }
                     .tint(PhonePlayDesign.green)
                 }
@@ -257,7 +257,7 @@ struct QuizMakerView: View {
 
                 Text("The first request can take up to a minute while the server wakes up.")
                     .font(.system(.caption, design: .rounded))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundStyle(Color.white.opacity(0.4))
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
             }
@@ -272,13 +272,13 @@ struct QuizMakerView: View {
         VStack(spacing: 22) {
             Spacer()
             Image(systemName: "wand.and.stars")
-                .font(.system(size: 64, weight: .semibold, design: .rounded))
+                .font(.scaled(size: 64, weight: .semibold, design: .rounded))
                 .foregroundStyle(LinearGradient(colors: OneStopTheme.quizGradient,
                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
                 .symbolEffect(.variableColor.iterative, options: .repeating)
             Text("Writing \(count) questions about \(trimmedTopic)")
                 .font(.system(.title3, design: .rounded, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             ProgressView().tint(PhonePlayDesign.cyan)
             if slowServer {
@@ -286,7 +286,7 @@ struct QuizMakerView: View {
                      ? "Almost there. The server just woke up, asking again."
                      : "The server is waking up. This can take up to a minute the first time.")
                     .font(.system(.subheadline, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundStyle(Color.white.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .transition(.opacity)
             }
@@ -307,14 +307,14 @@ struct QuizMakerView: View {
         VStack(spacing: 20) {
             Spacer()
             Image(systemName: "cloud.drizzle.fill")
-                .font(.system(size: 56, weight: .regular, design: .rounded))
-                .foregroundColor(PhonePlayDesign.orange)
+                .font(.scaled(size: 56, weight: .regular, design: .rounded))
+                .foregroundStyle(PhonePlayDesign.orange)
             Text("No questions this time")
                 .font(.system(.title3, design: .rounded, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
             Text(message)
                 .font(.system(.subheadline, design: .rounded))
-                .foregroundColor(.white.opacity(0.65))
+                .foregroundStyle(Color.white.opacity(0.65))
                 .multilineTextAlignment(.center)
             Spacer()
             OneStopPrimaryButton(title: "Try again", systemImage: "arrow.clockwise",
@@ -338,10 +338,10 @@ struct QuizMakerView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(trimmedTopic)
                                 .font(.system(.title3, design: .rounded, weight: .heavy))
-                                .foregroundColor(.white)
+                                .foregroundStyle(Color.white)
                             Text("Tap a question to edit it. Tap an answer to mark it correct.")
                                 .font(.system(.caption, design: .rounded))
-                                .foregroundColor(.white.opacity(0.55))
+                                .foregroundStyle(Color.white.opacity(0.55))
                         }
                         Spacer()
                     }
@@ -368,7 +368,7 @@ struct QuizMakerView: View {
                     if drafts.isEmpty {
                         Text("All questions deleted. Start over to write a new set.")
                             .font(.system(.footnote, design: .rounded))
-                            .foregroundColor(.white.opacity(0.55))
+                            .foregroundStyle(Color.white.opacity(0.55))
                             .padding(.top, 20)
                     }
                 }
@@ -380,7 +380,7 @@ struct QuizMakerView: View {
                 if completeCount < drafts.count {
                     Text("\(drafts.count - completeCount) unfinished question\(drafts.count - completeCount == 1 ? "" : "s") will be skipped.")
                         .font(.system(.caption, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.orange)
+                        .foregroundStyle(PhonePlayDesign.orange)
                 }
                 OneStopPrimaryButton(title: completeCount == 1 ? "Use this question" : "Use these \(completeCount) questions",
                                      systemImage: "paperplane.fill",
@@ -394,7 +394,7 @@ struct QuizMakerView: View {
                 } label: {
                     Text("Start over")
                         .font(.system(.footnote, design: .rounded, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.55))
                 }
                 .buttonStyle(.plain)
             }
@@ -417,9 +417,9 @@ struct QuizMakerView: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12, weight: .heavy, design: .rounded))
+            .font(.scaled(size: 12, weight: .heavy, design: .rounded))
             .tracking(2)
-            .foregroundColor(.white.opacity(0.5))
+            .foregroundStyle(Color.white.opacity(0.5))
     }
 
     // MARK: Actions
@@ -497,26 +497,26 @@ struct QuizDraftCard: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(number)")
                         .font(.system(.caption, design: .rounded, weight: .heavy))
-                        .foregroundColor(.black)
+                        .foregroundStyle(Color.black)
                         .frame(width: 26, height: 26)
                         .background(Circle().fill(draft.isComplete ? PhonePlayDesign.cyan : PhonePlayDesign.orange))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(draft.question.isEmpty ? "Untitled question" : draft.question)
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
                             .multilineTextAlignment(.leading)
                             .lineLimit(expanded ? nil : 2)
                         if !expanded {
                             Label(correctText, systemImage: "checkmark.circle.fill")
                                 .font(.system(.caption, design: .rounded))
-                                .foregroundColor(PhonePlayDesign.green)
+                                .foregroundStyle(PhonePlayDesign.green)
                                 .lineLimit(1)
                         }
                     }
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.down")
                         .font(.system(.caption, design: .rounded, weight: .bold))
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundStyle(Color.white.opacity(0.45))
                         .rotationEffect(.degrees(expanded ? 180 : 0))
                 }
                 .contentShape(Rectangle())
@@ -541,7 +541,7 @@ struct QuizDraftCard: View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Question", text: $draft.question, axis: .vertical)
                 .font(.system(.subheadline, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1...4)
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.07)))
@@ -558,11 +558,11 @@ struct QuizDraftCard: View {
                             if isCorrect {
                                 Image(systemName: "checkmark")
                                     .font(.system(.caption, design: .rounded, weight: .heavy))
-                                    .foregroundColor(.black)
+                                    .foregroundStyle(Color.black)
                             } else {
                                 Text(Self.letters[i])
                                     .font(.system(.caption, design: .rounded, weight: .bold))
-                                    .foregroundColor(.white.opacity(0.7))
+                                    .foregroundStyle(Color.white.opacity(0.7))
                             }
                         }
                         .frame(width: 30, height: 30)
@@ -572,7 +572,7 @@ struct QuizDraftCard: View {
 
                     TextField("Option \(Self.letters[i])", text: option(i))
                         .font(.system(.subheadline, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(Color.white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
                         .background(
@@ -586,7 +586,7 @@ struct QuizDraftCard: View {
                 if !draft.isComplete {
                     Label("Needs a question and 4 different answers", systemImage: "exclamationmark.triangle.fill")
                         .font(.system(.caption2, design: .rounded))
-                        .foregroundColor(PhonePlayDesign.orange)
+                        .foregroundStyle(PhonePlayDesign.orange)
                 }
                 Spacer()
                 Button(role: .destructive) {
@@ -595,7 +595,7 @@ struct QuizDraftCard: View {
                 } label: {
                     Label("Delete", systemImage: "trash")
                         .font(.system(.caption, design: .rounded, weight: .semibold))
-                        .foregroundColor(PhonePlayDesign.pink)
+                        .foregroundStyle(PhonePlayDesign.pink)
                 }
                 .buttonStyle(.plain)
             }

@@ -257,7 +257,7 @@ struct TVPopNumber: View {
         Text("\(value)")
             .font(TVTheme.display(size))
             .monospacedDigit()
-            .foregroundColor(color)
+            .foregroundStyle(color)
             .contentTransition(.numericText())
             .animation(.spring(response: 0.4, dampingFraction: 0.75), value: value)
             .scaleEffect(pop)
@@ -360,7 +360,7 @@ struct TVHeroLetter: View {
     @State private var spin: Double = 0
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { timeline in
             let t: Double = timeline.date.timeIntervalSinceReferenceDate
             tile
                 .rotation3DEffect(.degrees(9 * sin(t * 0.9)), axis: (x: 0, y: 1, z: 0),
@@ -589,14 +589,14 @@ struct TVWinnerBanner: View {
                     .shadow(color: accent.opacity(0.8), radius: 16)
                 Text(title.uppercased())
                     .font(.system(size: 24, weight: .heavy, design: .rounded)).tracking(6)
-                    .foregroundColor(Color.white.opacity(0.75))
+                    .foregroundStyle(Color.white.opacity(0.75))
                 TVGlowText(text: headline, size: 76, color: accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 if let detail {
                     Text(detail)
                         .font(.system(.title3, design: .rounded, weight: .semibold))
-                        .foregroundColor(TVTheme.textSecondary)
+                        .foregroundStyle(TVTheme.textSecondary)
                 }
             }
             .padding(.horizontal, 80)
