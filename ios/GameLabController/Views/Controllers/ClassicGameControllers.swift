@@ -965,6 +965,8 @@ struct MafiaControllerView: View {
     }
 
     private var isDay: Bool { phase == "day" }
+    private var ghostBet: String? { privateData["ghostBet"] as? String }
+    private var ghostPoints: Int { privateData["ghostPoints"] as? Int ?? 0 }
 
     var body: some View {
         ClassicShell(title: "Mafia",
@@ -1146,18 +1148,66 @@ struct MafiaControllerView: View {
             .padding(.horizontal, 20)
     }
 
+    /// Out of the game, but not out of the fun: a ghost bets on each day's
+    /// vote and sends reactions to the TV. Nothing a ghost does names anyone
+    /// on the TV, so a dead sheriff can't give the Mafia away.
     private var eliminatedView: some View {
         VStack(spacing: 16) {
-            ClassicHero(systemImage: "person.fill.xmark", tint: PhonePlayDesign.red)
-            Text("You were eliminated")
+            ClassicHero(systemImage: "eye.slash.fill", tint: PhonePlayDesign.purple)
+            Text("You're a ghost now")
                 .font(.system(size: 26, weight: .heavy, design: .rounded))
-                .foregroundColor(PhonePlayDesign.red)
-            Text("Watch the TV to see how the game ends.")
+                .foregroundColor(PhonePlayDesign.purple)
+            Text(ghostPoints > 0 ? "Ghost calls so far: \(ghostPoints)" : "Keep quiet out loud. Your phone still plays.")
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundColor(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                ghostReact("spooky", "moon.stars.fill", "Spooky")
+                ghostReact("sus", "eye.fill", "Sus")
+                ghostReact("laugh", "face.smiling.inverse", "Ha")
+            }
+            if isDay {
+                Text("Who goes today? Bet on it")
+                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                    .padding(.top, 6)
+                ForEach(alivePlayers, id: \.0) { id, name in
+                    Button {
+                        PhonePlayHaptics.tap()
+                        onAction("ghost_bet", ["targetID": id])
+                    } label: {
+                        HStack {
+                            Text(name).font(.system(size: 16, weight: .bold, design: .rounded))
+                            Spacer()
+                            if ghostBet == id { Image(systemName: "checkmark.circle.fill") }
+                        }
+                        .foregroundColor(ghostBet == id ? .black : .white)
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                            .fill(ghostBet == id ? PhonePlayDesign.purple : PhonePlayDesign.surface2))
+                    }
+                    .buttonStyle(PhonePlayPressStyle())
+                }
+            }
         }
-        .padding(.horizontal, 40)
+        .padding(.horizontal, 24)
+    }
+
+    private func ghostReact(_ kind: String, _ symbol: String, _ title: String) -> some View {
+        Button {
+            PhonePlayHaptics.tap()
+            onAction("ghost_react", ["kind": kind])
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 22, weight: .bold))
+                Text(title).font(.system(size: 13, weight: .heavy, design: .rounded))
+            }
+            .foregroundColor(PhonePlayDesign.purple)
+            .frame(maxWidth: .infinity).padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                .fill(PhonePlayDesign.surface2))
+        }
+        .buttonStyle(PhonePlayPressStyle())
     }
 
     private var alivePlayers: [(String, String)] {

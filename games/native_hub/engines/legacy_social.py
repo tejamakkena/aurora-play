@@ -31,6 +31,10 @@ class MafiaEngine(NativeGameEngine):
 
     DAY_SECONDS = 60
     NIGHT_SECONDS = 30
+    #: Ghosts (eliminated players) keep playing: during the day they bet on
+    #: who gets voted out, and they can send reactions to the TV.
+    GHOST_REACTIONS = ("spooky", "sus", "laugh")
+    GHOST_REACT_GAP = 0.6
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -47,6 +51,12 @@ class MafiaEngine(NativeGameEngine):
         self.last_day_tie = False
         self.winner: str | None = None
         self._finished = False
+        self.ghost_bets: dict[str, str] = {}        # ghost -> who they think goes today
+        self.ghost_points: dict[str, int] = {}
+        self.ghost_last: dict | None = None
+        self.ghost_reactions: dict[str, int] = {k: 0 for k in self.GHOST_REACTIONS}
+        self.ghost_react_seq = 0
+        self._ghost_react_at: dict[str, float] = {}
 
     def start(self, players):
         ids = [p.id for p in players]
@@ -68,8 +78,29 @@ class MafiaEngine(NativeGameEngine):
     def _alive_ids(self):
         return [pid for pid, ok in self.alive.items() if ok]
 
+    def _ghost_action(self, player_id, action, data):
+        """Eliminated players: a day bet, or a reaction on the TV."""
+        if player_id not in self.alive or self.alive[player_id]:
+            return
+        if action == "ghost_bet" and self.phase == "day":
+            target = data.get("targetID")
+            if isinstance(target, str) and self.alive.get(target):
+                self.ghost_bets[player_id] = target
+        elif action == "ghost_react":
+            kind = data.get("kind")
+            now = time.time()
+            if kind in self.GHOST_REACTIONS and now - self._ghost_react_at.get(player_id, 0.0) >= self.GHOST_REACT_GAP:
+                self._ghost_react_at[player_id] = now
+                self.ghost_reactions[kind] += 1
+                self.ghost_react_seq += 1
+
     def handle_action(self, player_id, action, data):
-        if self._finished or not self.alive.get(player_id):
+        if self._finished:
+            return
+        if action in ("ghost_bet", "ghost_react"):
+            self._ghost_action(player_id, action, data)
+            return
+        if not self.alive.get(player_id):
             return
         role = self.roles.get(player_id)
         target = data.get("targetID")
@@ -156,10 +187,23 @@ class MafiaEngine(NativeGameEngine):
             leaders = [t for t, c in counts.items() if c == top]
             if len(leaders) > 1:
                 self.last_day_tie = True        # a tied vote spares everyone
+                self._settle_ghost_bets(None)
                 return
             eliminated = leaders[0]
             self.alive[eliminated] = False
             self.last_eliminated = self.player_name(eliminated)
+            self._settle_ghost_bets(eliminated)
+            return
+        self._settle_ghost_bets(None)
+
+    def _settle_ghost_bets(self, out_id):
+        right = [g for g, t in self.ghost_bets.items() if out_id and t == out_id]
+        for g in right:
+            self.ghost_points[g] = self.ghost_points.get(g, 0) + 1
+        if self.ghost_bets:
+            self.ghost_last = {"day": self.round, "count": len(self.ghost_bets),
+                               "right": [self.player_name(g) for g in right]}
+        self.ghost_bets = {}
 
     def _check_winner(self):
         alive_mafia = [pid for pid in self._alive_ids() if self.roles[pid] == "mafia"]
@@ -199,6 +243,11 @@ class MafiaEngine(NativeGameEngine):
                 for p in self.room.players
             ],
             "winner": self.winner,
+            # Ghosts: counts only, so a dead sheriff can't point at anyone.
+            "ghostBets": len(self.ghost_bets),
+            "ghostLast": dict(self.ghost_last) if self.ghost_last else None,
+            "ghostReactions": dict(self.ghost_reactions),
+            "ghostReactSeq": self.ghost_react_seq,
         }
 
     def private_state(self, player_id):
@@ -220,6 +269,9 @@ class MafiaEngine(NativeGameEngine):
             "mafiaTeam": ([self.player_name(pid) for pid, r in self.roles.items()
                            if r == "mafia" and pid != player_id]
                           if self.roles.get(player_id) == "mafia" else []),
+            "isGhost": player_id in self.alive and not self.alive[player_id],
+            "ghostBet": self.ghost_bets.get(player_id),
+            "ghostPoints": self.ghost_points.get(player_id, 0),
         }
 
     def is_over(self):

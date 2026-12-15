@@ -519,3 +519,40 @@ class TestGuessTheSongGuesserHint:
         other = next(p for p in e.team_of if e.team_of[p] != e.active_team and p != e.judge_id)
         e.handle_action(other, "hint", {})
         assert not e.hint_used
+
+
+class TestMafiaGhosts:
+    def _engine(self):
+        from games.native_hub.engines.legacy_social import MafiaEngine
+        e, _ = make(MafiaEngine, "mafia", players=6)
+        ids = list(e.roles)
+        ghost = next(p for p in ids if e.roles[p] == "villager")
+        e.alive[ghost] = False
+        e.phase = "day"
+        return e, ghost
+
+    def test_a_ghost_bets_on_the_vote_and_scores_a_call(self):
+        e, ghost = self._engine()
+        alive = [p for p, ok in e.alive.items() if ok]
+        out = alive[0]
+        e.handle_action(ghost, "ghost_bet", {"targetID": out})
+        e.handle_action(ghost, "vote", {"targetID": out})          # ghosts can't vote
+        assert ghost not in e.day_votes
+        assert e.public_state()["ghostBets"] == 1
+        e.day_votes = {p: out for p in alive if p != out}
+        e._resolve_day()
+        assert e.ghost_points[ghost] == 1
+        assert e.public_state()["ghostLast"]["right"] == [e.player_name(ghost)]
+        assert e.ghost_bets == {}
+
+    def test_living_players_cannot_ghost_and_reactions_are_counted(self):
+        e, ghost = self._engine()
+        living = next(p for p, ok in e.alive.items() if ok)
+        e.handle_action(living, "ghost_react", {"kind": "sus"})
+        e.handle_action(ghost, "ghost_react", {"kind": "sus"})
+        e.handle_action(ghost, "ghost_react", {"kind": "sus"})     # too soon
+        assert e.public_state()["ghostReactions"] == {"spooky": 0, "sus": 1, "laugh": 0}
+        assert e.private_state(ghost)["isGhost"] is True
+        # The TV never learns who a ghost bet on.
+        e.handle_action(ghost, "ghost_bet", {"targetID": living})
+        assert living not in str(e.public_state()["ghostBets"])

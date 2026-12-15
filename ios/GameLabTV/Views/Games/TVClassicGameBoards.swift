@@ -1172,10 +1172,56 @@ struct TVMafiaBoardView: View {
                     .font(.system(.title3, design: .rounded, weight: .bold)).foregroundColor(TVTheme.red)
             }
 
+            MafiaGhostStrip(reactions: vm.state.ghostReactions, seq: vm.state.ghostReactSeq,
+                            betsToday: vm.state.phase == "day" ? vm.state.ghostBets : 0,
+                            right: vm.state.ghostRight, lastCount: vm.state.ghostBetCount)
+
             Spacer()
         }
         .background((vm.state.phase == "day" ? TVTheme.bg : Color(hex: "00000a")).ignoresSafeArea())
         .onAppear { vm.bind(roomCode: room.code) }
+    }
+}
+
+/// What the eliminated players are up to: their reactions, and who of them
+/// called the last vote. Counts only, so a ghost can't point at anyone.
+private struct MafiaGhostStrip: View {
+    let reactions: [String: Int]
+    let seq: Int
+    let betsToday: Int
+    let right: [String]
+    let lastCount: Int
+
+    private var total: Int { reactions.values.reduce(0, +) }
+
+    var body: some View {
+        if total > 0 || betsToday > 0 || lastCount > 0 {
+            HStack(spacing: 28) {
+                Label("GHOSTS", systemImage: "eye.slash.fill")
+                    .font(.system(.headline, design: .rounded, weight: .heavy))
+                    .foregroundColor(.white.opacity(0.5))
+                if total > 0 {
+                    HStack(spacing: 18) {
+                        Label("\(reactions["spooky"] ?? 0)", systemImage: "moon.stars.fill")
+                        Label("\(reactions["sus"] ?? 0)", systemImage: "eye.fill")
+                        Label("\(reactions["laugh"] ?? 0)", systemImage: "face.smiling.inverse")
+                    }
+                    .font(.system(.title3, design: .rounded, weight: .bold))
+                    .foregroundColor(.white)
+                    .scaleEffect(seq % 2 == 0 ? 1 : 1.06)
+                    .animation(.spring(response: 0.25, dampingFraction: 0.5), value: seq)
+                }
+                if betsToday > 0 {
+                    Text("\(betsToday) ghost bet\(betsToday == 1 ? "" : "s") on today's vote")
+                        .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.purple)
+                } else if lastCount > 0 {
+                    Text(right.isEmpty ? "No ghost called it" : "\(right.joined(separator: ", ")) called it")
+                        .font(.system(.title3, design: .rounded)).foregroundColor(TVTheme.purple)
+                }
+            }
+            .padding(.horizontal, 28).padding(.vertical, 14)
+            .background(Capsule().fill(Color.white.opacity(0.06)))
+        }
     }
 }
 
@@ -1215,8 +1261,23 @@ struct MafiaBoardState {
     var secondsLeft = 60
     var votes: [String: Int] = [:]
     var lastEliminated: String? = nil
+    /// Ghosts: eliminated players' reactions and their day bets.
+    var ghostReactions: [String: Int] = [:]
+    var ghostReactSeq = 0
+    var ghostBets = 0
+    var ghostRight: [String] = []
+    var ghostBetCount = 0
 
     mutating func update(from data: [String: AnyCodable]) {
+        if let v = data["ghostReactions"]?.value as? [String: Any] { ghostReactions = v.compactMapValues { $0 as? Int } }
+        if let v = data["ghostReactSeq"]?.value as? Int { ghostReactSeq = v }
+        ghostBets = data["ghostBets"]?.value as? Int ?? 0
+        if let g = data["ghostLast"]?.value as? [String: Any] {
+            ghostRight = g["right"] as? [String] ?? []
+            ghostBetCount = g["count"] as? Int ?? 0
+        } else {
+            ghostRight = []; ghostBetCount = 0
+        }
         if let v = data["phase"]?.value as? String        { phase = v }
         if let v = data["round"]?.value as? Int           { round = v }
         if let v = data["secondsLeft"]?.value as? Int     { secondsLeft = v }

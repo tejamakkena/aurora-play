@@ -253,9 +253,22 @@
 
       var content;
       if (!alive) {
-        content = h('div', { class: 'col center gap16 txt-center pop-in', key: 'dead', style: { padding: '20px 40px' } },
-          kit.hero('person.fill.xmark', C.red), h('div', { style: { fontSize: '26px', fontWeight: 800, color: C.red } }, 'You were eliminated'),
-          h('div', { class: 'c-text2', style: { fontSize: '15px', fontWeight: 500 } }, 'Watch the TV to see how the game ends.'));
+        // A ghost: bets on each day's vote and sends reactions to the TV.
+        var gBet = typeof d.ghostBet === 'string' ? d.ghostBet : null, gPts = pd.int(d, 'ghostPoints');
+        function gReact(kind, icon, title) {
+          return h('button', { class: 'col center grow press', style: { gap: '4px', padding: '12px 0', border: 'none',
+              borderRadius: 'var(--r-button)', background: C.surface2, color: C.purple, fontSize: '13px', fontWeight: 800 },
+              onclick: function () { AP.haptic.tap(); ctx.send('ghost_react', { kind: kind }); } }, AP.icon(icon, 22), title);
+        }
+        content = h('div', { class: 'col center gap16 txt-center pop-in', key: 'dead', style: { padding: '20px 24px' } },
+          kit.hero('eye.slash.fill', C.purple), h('div', { style: { fontSize: '26px', fontWeight: 800, color: C.purple } }, "You're a ghost now"),
+          h('div', { class: 'c-text2', style: { fontSize: '15px', fontWeight: 500 } },
+            gPts > 0 ? 'Ghost calls so far: ' + gPts : 'Keep quiet out loud. Your phone still plays.'),
+          h('div', { class: 'row gap10 w100' }, gReact('spooky', 'moon.stars.fill', 'Spooky'), gReact('sus', 'eye.fill', 'Sus'),
+            gReact('laugh', 'face.smiling.inverse', 'Ha')),
+          day ? h('div', { style: { fontSize: '15px', fontWeight: 800, paddingTop: '6px' } }, 'Who goes today? Bet on it') : null,
+          day ? h('div', { class: 'w100' }, pickList(living, C.purple, gBet, null, 'Your bet',
+            function (id) { ctx.send('ghost_bet', { targetID: id }); })) : null);
       } else if (day) {
         content = h('div', { class: 'col gap12 pop-in', key: 'day', style: { padding: '20px 0' } },
           (role === 'sheriff' && invRes) ? h('div', { class: 'px20' }, kit.classicPill('Last night: ' + invRes, 'magnifyingglass', invMafia ? C.red : C.green)) : null,
