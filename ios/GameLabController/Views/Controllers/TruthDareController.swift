@@ -14,6 +14,9 @@ struct TruthDareControllerView: View {
 
     @State private var draft = ""
     @State private var confirmEnd = false
+    @State private var dareText = ""
+    @State private var dareTarget = ""
+    @State private var dareSent = false
 
     private let tint = PhonePlayDesign.pink
 
@@ -27,6 +30,16 @@ struct TruthDareControllerView: View {
     private var currentID: String { privateData.str("currentID") }
     private var minPlayers: Int { max(1, privateData.int("minPlayers", 2)) }
     private var canSwitch: Bool { privateData.bool("canSwitch") && (isHost || isMyTurn) }
+    private var canRate: Bool { privateData.bool("canRate") }
+    private var myRating: Int { privateData.int("myRating") }
+    private var fromFriend: Bool { privateData.bool("fromFriend") }
+    private var myDaresWaiting: Int { privateData.int("myDaresWaiting") }
+    private var dareTargets: [(id: String, name: String)] {
+        privateData.dicts("dareTargets").compactMap { d in
+            guard let id = d["id"] as? String, let name = d["name"] as? String else { return nil }
+            return (id, name)
+        }
+    }
     private var people: [(id: String, name: String, score: Int)] {
         privateData.dicts("participants").compactMap {
             guard let id = $0["id"] as? String, let name = $0["name"] as? String else { return nil }
@@ -81,7 +94,9 @@ struct TruthDareControllerView: View {
                                  detail: "Final scores are on the TV")
                 }
                 if phase == "choose" || phase == "prompt" || phase == "punish" {
+                    if canRate { ratingRow }
                     scores
+                    secretDare
                     if isHost { endButton }
                 }
             }
@@ -234,6 +249,11 @@ struct TruthDareControllerView: View {
                     .foregroundColor(.white)
                     .padding(.top, 8)
                 VStack(spacing: 8) {
+                    if fromFriend {
+                        Label("A friend wrote this one", systemImage: "envelope.fill")
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                            .foregroundColor(PhonePlayDesign.pink)
+                    }
                     Text(kindLabel)
                         .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(2)
                         .foregroundColor(kindColor)
@@ -280,6 +300,63 @@ struct TruthDareControllerView: View {
                 }
             }
             .padding(.bottom, 8)
+        }
+    }
+
+    // MARK: Rating and secret dares
+
+    /// Everyone but the player on the spot rates the answer or the dare.
+    private var ratingRow: some View {
+        VStack(spacing: 6) {
+            Text(myRating > 0 ? "Your rating" : "Rate it")
+                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .foregroundColor(PhonePlayDesign.text2)
+            HStack(spacing: 14) {
+                ForEach(1...3, id: \.self) { stars in
+                    Button {
+                        PhonePlayHaptics.tap()
+                        onAction("rate", ["stars": stars])
+                    } label: {
+                        Image(systemName: stars <= myRating ? "star.fill" : "star")
+                            .font(.system(size: 34, weight: .bold))
+                            .foregroundColor(PhonePlayDesign.yellow)
+                    }
+                    .buttonStyle(PhonePlayPressStyle())
+                    .accessibilityLabel("\(stars) stars")
+                }
+            }
+        }
+    }
+
+    /// Write a dare for someone else. It comes up the next time they pick
+    /// dare, and nobody is told who wrote it.
+    @ViewBuilder
+    private var secretDare: some View {
+        if !dareTargets.isEmpty {
+            DisclosureGroup {
+                VStack(spacing: 10) {
+                    Picker("For", selection: $dareTarget) {
+                        Text("Pick a player").tag("")
+                        ForEach(dareTargets, id: \.id) { t in Text(t.name).tag(t.id) }
+                    }
+                    .pickerStyle(.menu)
+                    AnswerField(placeholder: "Your dare for them", text: $dareText, autocapitalize: true)
+                    BigButton(title: dareSent ? "Sent in secret" : "Send in secret", systemImage: "envelope.fill",
+                              tint: PhonePlayDesign.pink, enabled: !dareTarget.isEmpty && !dareText.isEmpty) {
+                        onAction("secret_dare", ["targetID": dareTarget, "text": dareText])
+                        dareText = ""
+                        dareSent = true
+                    }
+                }
+                .padding(.top, 8)
+            } label: {
+                Label(myDaresWaiting > 0 ? "Secret dares waiting: \(myDaresWaiting)" : "Write a secret dare",
+                      systemImage: "envelope.fill")
+                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundColor(PhonePlayDesign.pink)
+            }
+            .padding(.horizontal, 20)
+            .onChange(of: dareTarget) { _, _ in dareSent = false }
         }
     }
 

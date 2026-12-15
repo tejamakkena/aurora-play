@@ -556,3 +556,38 @@ class TestMafiaGhosts:
         # The TV never learns who a ghost bet on.
         e.handle_action(ghost, "ghost_bet", {"targetID": living})
         assert living not in str(e.public_state()["ghostBets"])
+
+
+class TestTruthOrDareRatingsAndSecretDares:
+    def _engine(self):
+        from games.native_hub.engines.truth_dare import TruthOrDareEngine
+        e, roster = make(TruthOrDareEngine, "truth_or_dare", players=4)
+        e.handle_action("p0", "start_play", {})      # p0 is the host
+        return e
+
+    def test_a_highly_rated_turn_earns_a_bonus(self):
+        e = self._engine()
+        cur = e.current
+        e.handle_action(cur, "choose", {"kind": "truth"})
+        raters = [p for p in ("p0", "p1", "p2", "p3") if p != cur]
+        for r in raters:
+            e.handle_action(r, "rate", {"stars": 3})
+        e.handle_action(cur, "rate", {"stars": 1})      # nobody rates themselves
+        assert e.public_state()["ratingCount"] == len(raters)
+        e.handle_action("p0", "done", {})
+        assert e.last_result["bonus"] == 1
+        assert next(p for p in e.participants if p["id"] == cur)["score"] == 2
+
+    def test_secret_dare_is_used_when_the_target_picks_dare(self):
+        e = self._engine()
+        target = e.current
+        author = next(p for p in ("p0", "p1", "p2", "p3") if p != target)
+        e.handle_action(author, "secret_dare", {"targetID": target, "text": "Sing the national anthem as an opera"})
+        e.handle_action(target, "secret_dare", {"targetID": target, "text": "self"})   # not for yourself
+        e.handle_action(target, "choose", {"kind": "dare"})
+        assert e.prompt == "Sing the national anthem as an opera"
+        assert e.public_state()["fromFriend"] is True
+        # The author stays secret: only "a friend" reaches the TV.
+        assert e.player_name(author) not in e.public_state()["say"]["text"]
+        assert not any("author" in k.lower() or "secret" in k.lower() for k in e.public_state())
+        assert e.secret_dares[target] == []

@@ -37,6 +37,8 @@
     'tv.fill': '<rect x="2.5" y="4.5" width="19" height="13" rx="3" fill="currentColor" stroke="none"/>' + strokePath('M8 21h8M12 17.5V21'),
     'lock.fill': '<rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="currentColor" stroke="none"/>' + strokePath('M8 10.5V8a4 4 0 018 0v2.5'),
     'star.fill': fillPath(STAR),
+    'star': strokePath(STAR),
+    'envelope.fill': fillPath('M3 6.5A1.5 1.5 0 014.5 5h15A1.5 1.5 0 0121 6.5v11a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5z') + cut('M4 7l8 6 8-6', 1.8),
     'hand.tap.fill': fillPath('M9 12V6a1.8 1.8 0 013.6 0v5.2l3.4.9a2.2 2.2 0 011.6 2.5l-.8 4.4A3 3 0 0113.8 21H11a3.2 3.2 0 01-2.6-1.3L5.5 15.6a1.6 1.6 0 012.4-2.1z') + strokePath('M5.5 8.5a6 6 0 019 -3M3.5 8.5A8 8 0 0116 3'),
     'hand.raised.fill': fillPath('M7 11V6.2a1.5 1.5 0 013 0V10m0-.5V4.2a1.5 1.5 0 013 0V10m0-.2V5.2a1.5 1.5 0 013 0V12l.5-1.2a1.5 1.5 0 012.7 1.2l-2.3 6.5A5 5 0 0112.9 22H12a6 6 0 01-5.2-3L4.4 14.6a1.5 1.5 0 012.5-1.6L7 13z'),
     'hand.point.right.fill': fillPath('M3 10.5a2 2 0 012-2h7l-.5-1.8a1.7 1.7 0 013.1-1.4L16 7h2.5a2.5 2.5 0 012.5 2.5v6A5.5 5.5 0 0115.5 21H11a5 5 0 01-4-2l-3-4a1.5 1.5 0 012.3-1.8L7 14v-1.5H5a2 2 0 01-2-2z'),

@@ -29,7 +29,41 @@
   }
 
   AP.controllers.truth_or_dare = function (ctx) {
-    var draft = '';
+    var draft = '', dareText = '', dareTarget = '', dareOpen = false, dareSent = false;
+    // Everyone but the player on the spot rates the answer or the dare.
+    function ratingRow(d) {
+      var mine = pd.int(d, 'myRating');
+      var stars = [1, 2, 3].map(function (n) {
+        return h('button', { class: 'press', style: { border: 'none', background: 'none', color: C.yellow, padding: '0 6px' },
+          'aria-label': n + ' stars', onclick: function () { AP.haptic.tap(); ctx.send('rate', { stars: n }); } },
+          AP.icon(n <= mine ? 'star.fill' : 'star', 34));
+      });
+      return h('div', { class: 'col center gap6', key: 'rate', style: { padding: '0 20px 10px' } },
+        h('div', { class: 'c-text2', style: { fontSize: '13px', fontWeight: 800 } }, mine ? 'Your rating' : 'Rate it'),
+        h('div', { class: 'row', style: { justifyContent: 'center' } }, stars));
+    }
+    // Write a dare for someone else; it comes up the next time they pick dare.
+    function secretDare(d) {
+      var targets = pd.dicts(d, 'dareTargets').filter(function (t) { return typeof t.id === 'string' && typeof t.name === 'string'; });
+      if (!targets.length) { return null; }
+      var waiting = pd.int(d, 'myDaresWaiting');
+      var head = h('button', { class: 'row press', style: { gap: '8px', border: 'none', background: 'none', color: C.pink,
+          fontSize: '15px', fontWeight: 800, padding: '4px 0' }, onclick: function () { dareOpen = !dareOpen; ctx.refresh(); } },
+        AP.icon('envelope.fill', 18), waiting ? 'Secret dares waiting: ' + waiting : 'Write a secret dare');
+      if (!dareOpen) { return h('div', { key: 'sd', style: { padding: '0 20px 10px' } }, head); }
+      var select = h('select', { style: { width: '100%', padding: '10px', borderRadius: 'var(--r-button)', background: C.surface2,
+          color: '#fff', border: 'none', fontSize: '15px' },
+          onchange: function (e) { dareTarget = e.target.value; dareSent = false; ctx.refresh(); } },
+        [h('option', { value: '' }, 'Pick a player')].concat(targets.map(function (t) {
+          return h('option', { value: t.id, selected: dareTarget === t.id }, t.name);
+        })));
+      return h('div', { class: 'col gap10', key: 'sd', style: { padding: '0 20px 10px' } }, head, select,
+        ui.answerField({ key: 'sdtext', placeholder: 'Your dare for them', value: dareText,
+          onInput: function (v) { dareText = v; ctx.refresh(); } }),
+        ui.ctlButton({ title: dareSent ? 'Sent in secret' : 'Send in secret', icon: 'envelope.fill', tint: C.pink,
+          enabled: !!dareTarget && dareText.trim().length > 0,
+          onClick: function () { ctx.send('secret_dare', { targetID: dareTarget, text: dareText }); dareText = ''; dareSent = true; ctx.refresh(); } }));
+    }
     return function (d) {
       var phase = pd.str(d, 'phase', 'setup');
       var isHost = pd.bool(d, 'isHost');
@@ -120,6 +154,7 @@
         content = h('div', { class: 'scroll pop-in', key: 'prompt' },
           h('div', { class: 'col gap14', style: { padding: '0 20px 20px' } },
             h('div', { class: 'txt-center', style: { fontSize: '22px', fontWeight: 800 } }, who),
+            pd.bool(d, 'fromFriend') ? h('div', { class: 'txt-center', style: { color: C.pink, fontSize: '12px', fontWeight: 800 } }, 'A friend wrote this one') : null,
             AP.promptCard(prompt, label, accent),
             isHost ? null : h('div', { class: 'txt-center c-text2', style: { fontWeight: 600 } }, 'The host judges this one'),
             buttons));
@@ -127,11 +162,13 @@
         content = AP.waiting('over', 'party.popper.fill', 'Game over', 'Final scores are on the TV');
       }
 
-      var scores = (phase === 'choose' || phase === 'prompt' || phase === 'punish')
+      var live = (phase === 'choose' || phase === 'prompt' || phase === 'punish');
+      var scores = live
         ? h('div', { class: 'col gap6', style: { padding: '0 20px 12px' } }, people.map(function (p) { return scoreRow(p, current); })) : null;
+      var extras = live ? [pd.bool(d, 'canRate') ? ratingRow(d) : null, secretDare(d)] : [];
       var foot = (isHost && phase !== 'setup' && phase !== 'over') ? h('div', { style: { padding: '0 20px 16px' } }, endButton(ctx)) : null;
       return ui.shell({ title: 'Truth or Dare', subtitle: phase === 'setup' ? 'Add the players' : (LEVEL_LABEL[level] || '') + ' level' },
-        body([content, scores, foot]));
+        body([content].concat(extras.slice(0, 1), [scores], extras.slice(1), [foot])));
     };
   };
 })();
