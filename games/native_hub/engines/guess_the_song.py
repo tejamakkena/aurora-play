@@ -11,7 +11,8 @@ the only one who can see the answers, taps **Guessed** or **Not guessed**.
   team and the host judges.
 * Guessed: the team scores, with praise and a joke. Not guessed: the TV reveals
   the answers, with a roast. A humor pack supplies the lines (see ``_humor``).
-* The judge can reveal the English meaning as a hint for a reduced score.
+* The judge can reveal the English meaning as a hint for half points, and after
+  20 seconds the guessing team can ask for it on their own phones.
 
 Everything a phone needs is on the phone (the word, the clock, the verdict, the
 reveal), so a TV is a bonus rather than a requirement for playing the round.
@@ -28,7 +29,10 @@ GUESSED = "guessed"
 MISSED = "missed"
 
 GUESS_POINTS = 10
-HINT_POINTS = 7
+#: Half points once the hint is out.
+HINT_POINTS = 5
+#: The guessing team may ask for the hint on their phones after this long.
+GUESSER_HINT_AFTER = 20
 
 TEAMS = [
     {"name": "Team Chai", "symbol": "cup.and.saucer.fill"},
@@ -183,8 +187,15 @@ class GuessTheSongEngine(RoundBasedEngine):
                 self._settle(result)
                 self.enter_phase("reveal")
         elif action == "hint":
-            if self.phase == "guess" and self._can_judge(player_id) and self.entry.get("hint"):
+            if self.phase == "guess" and self.entry.get("hint") and (
+                    self._can_judge(player_id) or self._guesser_may_ask(player_id)):
                 self.hint_used = True
+
+    def _guesser_may_ask(self, player_id: str) -> bool:
+        if self.team_of.get(player_id) != self.active_team or player_id == self.judge_id:
+            return False
+        elapsed = self.phase_seconds["guess"] - self.seconds_left()
+        return elapsed >= GUESSER_HINT_AFTER
 
     # ---- state -------------------------------------------------------------------
 
@@ -237,6 +248,8 @@ class GuessTheSongEngine(RoundBasedEngine):
             "teams": self._teams_view(),
             "myTeam": self._team_info(my_team) if my_team is not None else None,
             "isGuesser": (my_team == self.active_team and player_id != self.judge_id),
+            "canAskHint": (self.phase == "guess" and not self.hint_used and bool(self.entry.get("hint"))
+                           and self._guesser_may_ask(player_id)),
             "isJudge": can_judge,
             "judgeName": self.player_name(self.judge_id) if self.judge_id else None,
             "answers": (list(self.entry["songs"])

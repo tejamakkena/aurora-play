@@ -122,7 +122,7 @@
         function btn(kind, icon, title, tint) {
           return h('button', { class: 'col center grow press', style: { gap: '4px', padding: '14px 0', border: 'none',
               borderRadius: 'var(--r-button)', background: C.surface2, color: tint, fontSize: '13px', fontWeight: 800 },
-              onClick: function () { AP.haptic.tap(); ctx.send('react', { kind: kind }); } }, AP.icon(icon, 26), title);
+              onclick: function () { AP.haptic.tap(); ctx.send('react', { kind: kind }); } }, AP.icon(icon, 26), title);
         }
         return h('div', { class: 'col gap8', key: 'react' },
           h('div', { class: 'c-text2 txt-center', style: { fontSize: '13px', fontWeight: 800 } }, 'React live'),

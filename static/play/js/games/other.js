@@ -66,7 +66,7 @@
         var picked = myBet === key;
         return h('button', { class: 'col center grow press', style: { gap: '4px', padding: '12px 0', border: 'none',
             borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff',
-            fontSize: '14px', fontWeight: 800 }, onClick: function () { AP.haptic.tap(); ctx.send('bet', { call: key }); } },
+            fontSize: '14px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('bet', { call: key }); } },
           AP.icon(icon, 18), title);
       }
       return h('div', { class: 'col gap10 w100', style: { padding: '0 20px' } },

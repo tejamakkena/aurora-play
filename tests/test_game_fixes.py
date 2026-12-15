@@ -492,3 +492,30 @@ class TestHotTakesReactions:
         assert e.public_state()["reactions"]["for"] == {"fire": 1, "laugh": 0, "boo": 0}
         assert e.private_state(listener)["canReact"] is True
         assert e.private_state(e.for_id)["canReact"] is False
+
+
+class TestGuessTheSongGuesserHint:
+    def _engine(self):
+        from games.native_hub.engines.guess_the_song import GuessTheSongEngine
+        e, _ = make(GuessTheSongEngine, "guess_the_song", players=4)
+        e.entry = {"word": "Baarish", "hint": "Rain", "songs": ["x"]}
+        guesser = next(p for p in e.team_members[e.active_team] if p != e.judge_id)
+        return e, guesser
+
+    def test_guessers_can_ask_after_twenty_seconds_for_half_points(self):
+        from games.native_hub.engines.guess_the_song import HINT_POINTS, GUESS_POINTS
+        e, g = self._engine()
+        e.handle_action(g, "hint", {})
+        assert not e.hint_used                       # too early
+        e.deadline = time.time() + 30                # 30 s into a 60 s round
+        assert e.private_state(g)["canAskHint"] is True
+        e.handle_action(g, "hint", {})
+        assert e.hint_used
+        assert HINT_POINTS * 2 == GUESS_POINTS
+
+    def test_the_other_team_cannot_ask(self):
+        e, _ = self._engine()
+        e.deadline = time.time() + 30
+        other = next(p for p in e.team_of if e.team_of[p] != e.active_team and p != e.judge_id)
+        e.handle_action(other, "hint", {})
+        assert not e.hint_used

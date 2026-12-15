@@ -532,11 +532,11 @@ class TestAntakshariFlow:
         engine.handle_action(member(engine, 0), "judge", {"verdict": "sang"})
         assert engine.phase == "sing"        # singers cannot judge themselves
         engine.handle_action(member(engine, 1), "judge", {"verdict": "sang"})
-        assert engine.scores == [1, 0]
+        assert engine.scores == [2, 0]          # a song is worth 2
         assert engine.phase == "letter"
         assert engine.verdict["kind"] == "sang" and engine.verdict["team"] == 0
         for pid in engine.teams[0]["members"]:
-            assert engine.room.player(pid).score == 1
+            assert engine.room.player(pid).score == 2
 
     def test_the_singers_tap_the_last_letter_then_the_other_team_sings_it(self):
         engine, _ = make("antakshari", players=4)
@@ -611,7 +611,7 @@ class TestAntakshariEmptySide:
         engine.room.player(judge).connected = False
         assert engine.private_state(singer)["role"] == "judge"
         engine.handle_action(singer, "judge", {"verdict": "sang"})
-        assert engine.scores == [1, 0]
+        assert engine.scores == [2, 0]          # a song is worth 2
 
     def test_singers_cannot_judge_while_the_other_side_is_here(self):
         engine, _ = make("antakshari", players=2)
@@ -624,9 +624,9 @@ class TestAntakshariEnding:
     def test_first_to_eight_wins_after_the_flash(self):
         engine, _ = make("antakshari", players=4)
         to_sing(engine)
-        engine.scores = [7, 3]
+        engine.scores = [14, 3]
         engine.handle_action(member(engine, 1), "judge", {"verdict": "sang"})
-        assert engine.scores == [8, 3]
+        assert engine.scores == [16, 3]
         assert engine.phase == "beat" and not engine.is_over()
         expire(engine)
         assert engine.is_over() and engine.winner_team == 0
@@ -654,7 +654,7 @@ class TestAntakshariEnding:
         assert {r["rank"] for r in engine.results()} == {1}
 
     def test_game_length_and_target(self):
-        assert AntakshariEngine.TARGET_POINTS == 8
+        assert AntakshariEngine.TARGET_POINTS == 16      # eight songs at 2 points
         assert AntakshariEngine.GAME_SECONDS == 15 * 60
         assert AntakshariEngine.SING_SECONDS == 30
 
@@ -663,10 +663,25 @@ class TestAntakshariState:
     def test_the_hint_waits_until_the_team_is_stuck(self):
         engine, _ = make("antakshari", players=2)
         to_sing(engine)
+        singer = member(engine, 0)
         assert engine.public_state()["hint"] == ""
+        engine.handle_action(singer, "hint", {})            # too early: ignored
+        assert not engine.hint_taken
         engine.turn_started = time.time() - AntakshariEngine.HINT_AFTER_SECONDS - 1
+        assert engine.private_state(singer)["canHint"] is True
+        assert engine.public_state()["hint"] == ""           # only once they ask
+        engine.handle_action(singer, "hint", {})
         hint = engine.public_state()["hint"]
         assert hint in C.ANTAKSHARI_HINTS and hint.startswith("Hint: try")
+        assert engine.private_state(singer)["hint"] == hint
+
+    def test_a_song_after_the_hint_scores_half(self):
+        engine, _ = make("antakshari", players=2)
+        to_sing(engine)
+        engine.turn_started = time.time() - AntakshariEngine.HINT_AFTER_SECONDS - 1
+        engine.handle_action(member(engine, 0), "hint", {})
+        engine.handle_action(member(engine, 1), "judge", {"verdict": "sang"})
+        assert engine.scores == [1, 0]
 
     def test_private_roles(self):
         engine, _ = make("antakshari", players=4)
@@ -679,7 +694,7 @@ class TestAntakshariState:
         assert engine.private_state(a)["role"] == "pick"
         assert engine.private_state(b)["role"] == "wait"
         mine = engine.private_state(a)
-        assert mine["myTeam"] == 0 and mine["teamScores"] == [1, 0]
+        assert mine["myTeam"] == 0 and mine["teamScores"] == [2, 0]
         assert set(HARD_LETTERS) <= set(mine["hardLetters"])
         assert mine["suggestedLetters"]
 
@@ -689,7 +704,7 @@ class TestAntakshariState:
         state = engine.public_state()
         json.dumps(state)
         assert len(state["teams"]) == 2
-        assert state["target"] == 8
+        assert state["target"] == 16
         assert 0 < state["gameSecondsLeft"] <= 15 * 60
         for p in roster:
             json.dumps(engine.private_state(p.id))

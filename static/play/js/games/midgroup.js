@@ -202,7 +202,7 @@
         var picked = myCall === key;
         return h('button', { class: 'row grow press', style: { justifyContent: 'center', gap: '6px', padding: '16px 0', border: 'none',
             borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff',
-            fontSize: '18px', fontWeight: 800 }, onClick: function () { AP.haptic.tap(); ctx.send('call', { side: key }); } },
+            fontSize: '18px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('call', { side: key }); } },
           AP.icon(icon, 18), title);
       }
 

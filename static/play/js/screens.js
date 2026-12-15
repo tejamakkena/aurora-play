@@ -293,7 +293,7 @@
       return h('button', { class: 'row grow press', style: { justifyContent: 'center', gap: '6px', padding: '12px 0',
           borderRadius: 'var(--r-button)', border: 'none', fontSize: '15px', fontWeight: 800,
           background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff' },
-          onClick: function () { A.sendFeedback(key); } },
+          onclick: function () { A.sendFeedback(key); } },
         AP.icon(icon, 16), title, count > 0 ? h('span', { class: 'num', style: { opacity: 0.8 } }, String(count)) : null);
     }
     var feedbackRow = h('div', { class: 'col gap8', style: { padding: '0 20px 12px' } },

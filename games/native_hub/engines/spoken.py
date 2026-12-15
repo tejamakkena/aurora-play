@@ -442,9 +442,14 @@ class AntakshariEngine(NativeGameEngine):
     SING_SECONDS = 30
     LETTER_SECONDS = 12
     BEAT_SECONDS = 4
-    TARGET_POINTS = 8
+    # A song scores 2; a song sung after the team asked for the hint
+    # scores 1. First to 16 is the same eight songs as before.
+    SONG_POINTS = 2
+    HINT_SONG_POINTS = 1
+    TARGET_POINTS = 16
     GAME_SECONDS = 15 * 60
-    HINT_AFTER_SECONDS = 12
+    #: The singing team's phones offer a hint once they have been stuck this long.
+    HINT_AFTER_SECONDS = 20
 
     DEFAULT_TEAMS = (("a", "Team A", "blue"), ("b", "Team B", "red"))
 
@@ -465,6 +470,7 @@ class AntakshariEngine(NativeGameEngine):
         self.skipped: dict | None = None
         self.history: list[dict] = []
         self.turn_hint = ""
+        self.hint_taken = False
         self.winner_team: int | None = None
         self._finished = False
 
@@ -546,6 +552,7 @@ class AntakshariEngine(NativeGameEngine):
                                    avoid={cs.norm_key(h) for h in self.used_hints}) \
             or random.choice(C.ANTAKSHARI_HINTS)
         self.used_hints.append(self.turn_hint)
+        self.hint_taken = False
         self.turn_started = time.time()
         self._enter("sing")
 
@@ -575,10 +582,13 @@ class AntakshariEngine(NativeGameEngine):
     def _resolve(self, sang: bool, kind: str):
         team = self.singing
         self.history.append({"round": self.round, "team": team, "letter": self.letter,
-                             "result": kind, "endLetter": ""})
+                             "result": kind, "endLetter": "", "hint": self.hint_taken})
         self._flash(kind, team)
         if sang:
-            self.scores[team] += 1
+            points = self.HINT_SONG_POINTS if self.hint_taken else self.SONG_POINTS
+            if self.verdict is not None:
+                self.verdict["points"] = points
+            self.scores[team] += points
             self._sync_player_scores()
             if self._should_end():
                 self._enter("beat")          # flash the win, then finish
@@ -622,6 +632,9 @@ class AntakshariEngine(NativeGameEngine):
                 self._resolve(True, "sang")
             elif verdict == "missed":
                 self._resolve(False, "missed")
+        elif action == "hint":
+            if self.phase == "sing" and team == self.singing and self._hint_ready():
+                self.hint_taken = True
         elif action == "pick_letter":
             if self.phase != "letter" or team != self.singing:
                 return
@@ -651,10 +664,12 @@ class AntakshariEngine(NativeGameEngine):
         return {"beat": self.BEAT_SECONDS, "sing": self.SING_SECONDS,
                 "letter": self.LETTER_SECONDS}.get(self.phase, 0)
 
+    def _hint_ready(self) -> bool:
+        return time.time() - self.turn_started >= self.HINT_AFTER_SECONDS
+
     def _hint(self) -> str:
-        if self.phase != "sing":
-            return ""
-        if time.time() - self.turn_started < self.HINT_AFTER_SECONDS:
+        """The hint, once the singing team has asked for it on a phone."""
+        if self.phase != "sing" or not self.hint_taken:
             return ""
         return self.turn_hint
 
@@ -714,6 +729,14 @@ class AntakshariEngine(NativeGameEngine):
             "suggestedLetters": list(C.ANTAKSHARI_LETTERS),
             "hardLetters": list(HARD_LETTERS),
             "finished": self._finished,
+            # The singing team may take a hint once stuck, for half points.
+            "canHint": (role == "sing" and not self.hint_taken and self._hint_ready()),
+            "hintIn": (max(0, int(self.HINT_AFTER_SECONDS - (time.time() - self.turn_started)))
+                       if role == "sing" and not self.hint_taken else 0),
+            "hint": self.turn_hint if (self.phase == "sing" and self.hint_taken and team == self.singing) else "",
+            "songPoints": self.SONG_POINTS,
+            "hintPoints": self.HINT_SONG_POINTS,
+            "lastPoints": (self.verdict or {}).get("points", 0),
         }
 
     def is_over(self):
