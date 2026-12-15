@@ -62,6 +62,9 @@ targets:
       path: GameLabController/Info.plist
       properties:
         CFBundleDisplayName: Rumpus
+        # The short name iOS also searches and shows in some lists; without
+        # it this is the target name (GameLabController / GameLabTV).
+        CFBundleName: Rumpus
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen:
@@ -135,6 +138,9 @@ targets:
       path: GameLabTV/Info.plist
       properties:
         CFBundleDisplayName: Rumpus
+        # The short name iOS also searches and shows in some lists; without
+        # it this is the target name (GameLabController / GameLabTV).
+        CFBundleName: Rumpus
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSLocalNetworkUsageDescription: "Rumpus connects to the game server on your local network."
