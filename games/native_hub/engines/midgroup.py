@@ -36,6 +36,10 @@ class CipherGridEngine(NativeGameEngine):
 
     GRID = 25
     RED, BLUE, NEUTRAL, ASSASSIN = "red", "blue", "neutral", "assassin"
+    #: A turn clock, so a spymaster whose phone went to sleep can't freeze the
+    #: game: an unanswered clue or an idle guessing team passes the turn.
+    CLUE_SECONDS = 120
+    GUESS_SECONDS = 120
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -50,6 +54,19 @@ class CipherGridEngine(NativeGameEngine):
         self.winner: str | None = None
         self._finished = False
         self.log: list[dict] = []
+        self.deadline = 0.0
+
+    def _clock(self, seconds):
+        self.deadline = time.time() + seconds
+
+    def seconds_left(self):
+        return max(0, int(round(self.deadline - time.time()))) if self.deadline else 0
+
+    def tick(self, dt):
+        if self._finished or not self.deadline:
+            return
+        if time.time() >= self.deadline:
+            self._swap_turn()
 
     def start(self, players):
         self.words = cs.pick(self.room, "cipher_word", self.GRID)
@@ -73,6 +90,7 @@ class CipherGridEngine(NativeGameEngine):
 
         self.turn = self.RED
         self.guesses_left = 0
+        self._clock(self.CLUE_SECONDS)
 
     def _remaining(self, team):
         return sum(1 for i, c in enumerate(self.key)
@@ -94,6 +112,7 @@ class CipherGridEngine(NativeGameEngine):
                 return
             self.clue = {"word": word, "count": count}
             self.guesses_left = count + 1      # the classic bonus guess
+            self._clock(self.GUESS_SECONDS)
 
         elif action == "guess":
             if self.spymasters.get(team) == player_id or not self.guesses_left:
@@ -139,6 +158,7 @@ class CipherGridEngine(NativeGameEngine):
         self.turn = self.BLUE if self.turn == self.RED else self.RED
         self.clue = {"word": "", "count": 0}
         self.guesses_left = 0
+        self._clock(self.CLUE_SECONDS)
 
     def on_player_leave(self, player_id):
         # A spymaster whose phone drops would leave their team unable to
@@ -162,6 +182,7 @@ class CipherGridEngine(NativeGameEngine):
             "turn": self.turn,
             "clue": self.clue,
             "guessesLeft": self.guesses_left,
+            "secondsLeft": 0 if self._finished else self.seconds_left(),
             "redLeft": self._remaining(self.RED),
             "blueLeft": self._remaining(self.BLUE),
             "winner": self.winner,
@@ -191,6 +212,7 @@ class CipherGridEngine(NativeGameEngine):
             "guessesLeft": self.guesses_left,
             "canGuess": team == self.turn and not is_spymaster and self.guesses_left > 0,
             "canClue": team == self.turn and is_spymaster and self.guesses_left == 0,
+            "secondsLeft": 0 if self._finished else self.seconds_left(),
         }
 
     def is_over(self):

@@ -239,3 +239,25 @@ class TestTournament:
         assert e.is_over()
         assert played == {"p0", "p1", "p2", "p3"}
         assert [r["playerID"] for r in e.results()][0]
+
+
+# ---- Deep-scan fixes ------------------------------------------------------------
+
+class TestScanFixes:
+    def test_cipher_grid_turn_passes_when_the_clock_runs_out(self):
+        from games.native_hub.engines.midgroup import CipherGridEngine
+        e, _ = make(CipherGridEngine, "cipher_grid", players=4)
+        first = e.turn
+        expire(e)
+        assert e.turn != first and e.public_state()["secondsLeft"] > 0
+
+    def test_bad_payloads_are_ignored_not_crashes(self):
+        from games.native_hub.engines.legacy_cards import TambolaEngine
+        from games.native_hub.engines.legacy_social import MafiaEngine
+        t, _ = make(TambolaEngine, "tambola")
+        for bad in ([1], {"a": 1}):
+            t.handle_action("p0", "unmark", {"number": bad})
+        m, _ = make(MafiaEngine, "mafia", players=5)
+        for bad in ([1], {"a": 1}):
+            m.handle_action("p0", "vote", {"targetID": bad})
+            m.handle_action("p0", "eliminate", {"targetID": bad})
