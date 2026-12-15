@@ -22,6 +22,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import struct
 import threading
 import time
@@ -69,40 +70,58 @@ _cert_cache: dict[str, tuple[float, bytes]] = {}
 _cert_lock = threading.Lock()
 
 
-def _check_cert_url(url: str) -> None:
+# Apple publishes its Game Center signing certificates only at these hosts,
+# under /public-key/gc-prod-N.cer (or gc-sb-N.cer for the old sandbox).
+_CERT_HOSTS = {
+    "static.gc.apple.com": "https://static.gc.apple.com",
+    "sandbox.gc.apple.com": "https://sandbox.gc.apple.com",
+}
+_CERT_KINDS = {"gc-prod": "gc-prod", "gc-sb": "gc-sb"}
+_CERT_PATH = re.compile(r"/public-key/(gc-prod|gc-sb)-(\d{1,4})\.cer")
+
+
+def _check_cert_url(url: str) -> str:
+    """Return the certificate address rebuilt from fixed parts, so nothing
+    the client sent goes into the request except one checked number."""
     parts = urlsplit(url or "")
     host = (parts.hostname or "").lower()
     if parts.scheme != "https" or not (host == "apple.com" or host.endswith(".apple.com")):
         raise AuthError("certificate is not on an Apple address")
-    if parts.username or parts.password or parts.port not in (None, 443):
+    if parts.username or parts.password or parts.port not in (None, 443) or parts.query or parts.fragment:
         raise AuthError("certificate address is not plain https")
-    if not parts.path.endswith(".cer"):
+    base = _CERT_HOSTS.get(host)
+    match = _CERT_PATH.fullmatch(parts.path)
+    if base is None or match is None:
         raise AuthError("certificate address is not a certificate")
+    kind = _CERT_KINDS[match.group(1)]
+    number = int(match.group(2))
+    return f"{base}/public-key/{kind}-{number}.cer"
 
 
 def _download(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "rumpus-server"})
-    with urllib.request.urlopen(req, timeout=_CERT_TIMEOUT) as resp:  # https, apple.com only  # nosec B310
+    with urllib.request.urlopen(req, timeout=_CERT_TIMEOUT) as resp:  # fixed Apple host only  # nosec B310
         return resp.read(_CERT_MAX_BYTES + 1)
 
 
 def _certificate_bytes(url: str) -> bytes:
-    _check_cert_url(url)
+    safe_url = _check_cert_url(url)
     now = time.time()
     with _cert_lock:
-        hit = _cert_cache.get(url)
+        hit = _cert_cache.get(safe_url)
         if hit and now - hit[0] < 24 * 3600:
             return hit[1]
     try:
-        data = _download(url)
+        data = _download(safe_url)
     except Exception as exc:
-        raise AuthError(f"could not fetch Apple's certificate: {type(exc).__name__}")
+        current_app.logger.warning("Game Center certificate fetch failed: %s", type(exc).__name__)
+        raise AuthError("could not fetch Apple's certificate")
     if len(data) > _CERT_MAX_BYTES:
         raise AuthError("certificate too large")
     with _cert_lock:
         if len(_cert_cache) > 16:
             _cert_cache.clear()
-        _cert_cache[url] = (now, data)
+        _cert_cache[safe_url] = (now, data)
     return data
 
 
@@ -125,7 +144,7 @@ def _b64(value, what: str) -> bytes:
     try:
         return base64.b64decode(str(value or ""), validate=True)
     except Exception:
-        raise AuthError(f"{what} is not base64")
+        raise AuthError("signature is not base64" if what == "signature" else "salt is not base64")
 
 
 def verify(body: dict, now_ms: int | None = None) -> str:
@@ -262,12 +281,35 @@ def require_player(device: str):
 # HTTP
 # ---------------------------------------------------------------------------
 
+_PUBLIC_REASONS = (
+    "bad timestamp",
+    "certificate address is not a certificate",
+    "certificate address is not plain https",
+    "certificate expired",
+    "certificate is not on an Apple address",
+    "certificate too large",
+    "certificate unreadable",
+    "could not fetch Apple's certificate",
+    "missing player id",
+    "no body",
+    "not this app",
+    "salt is not base64",
+    "signature does not match",
+    "signature is not base64",
+    "signature is stale",
+    "unexpected key type",
+)
+
+
 @gc_auth_bp.route("/gamecenter", methods=["POST"])
 def gamecenter_sign_in():
     body = request.get_json(force=True, silent=True) or {}
     try:
         player = verify(body)
     except AuthError as exc:
-        return jsonify({"success": False, "error": str(exc)}), 401
+        # Answer only with one of the fixed reasons above, never the exception.
+        reason = next((r for r in _PUBLIC_REASONS if exc.args and exc.args[0] == r),
+                      "Game Center sign-in could not be checked")
+        return jsonify({"success": False, "error": reason}), 401
     return jsonify({"success": True, "token": issue_token(player), "gcID": player,
                     "expiresIn": TOKEN_MAX_AGE})

@@ -301,3 +301,14 @@ def test_old_trivia_address_caps_input_and_survives_an_empty_body(client, monkey
     assert r.status_code == 200
     assert len(calls["topic"]) == 80 and calls["count"] == 20
     assert client.post("/trivia/generate").status_code == 200
+
+
+def test_certificate_address_is_rebuilt_from_fixed_parts():
+    from games import gc_auth
+    assert gc_auth._check_cert_url(CERT_URL) == CERT_URL
+    for bad in ("https://www.apple.com/public-key/gc-prod-10.cer",
+                "https://static.gc.apple.com/other/gc-prod-10.cer",
+                "https://static.gc.apple.com/public-key/gc-prod-10.cer?x=1",
+                "https://static.gc.apple.com/public-key/../gc-prod-10.cer"):
+        with pytest.raises(gc_auth.AuthError):
+            gc_auth._check_cert_url(bad)
