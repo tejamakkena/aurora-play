@@ -1,4 +1,4 @@
-/* Aurora Play web controller: the session state machine.
+/* Rumpus web controller: the session state machine.
  *
  * A port of ControllerRootViewModel (ios/GameLabController/App/
  * RootControllerView.swift): same screens, same transitions, same events.

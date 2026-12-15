@@ -1,4 +1,4 @@
-/* Aurora Play web controller: shared Phone Play components.
+/* Rumpus web controller: shared Phone Play components.
  *
  * Mirrors PhonePlayComponents.swift and ControllerKit.swift so every
  * controller built from these wears the same look as the iOS app.

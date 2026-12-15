@@ -1030,7 +1030,7 @@ private struct PKTFeltPrint: View {
         HStack(spacing: 18) {
             Image(systemName: "suit.spade.fill")
                 .font(.system(size: 26, weight: .bold, design: .rounded))
-            Text("AURORA HOLD'EM")
+            Text("RUMPUS HOLD'EM")
                 .font(.system(size: 30, weight: .heavy, design: .serif))
                 .tracking(10)
             Image(systemName: "suit.spade.fill")

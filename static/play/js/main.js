@@ -1,4 +1,4 @@
-/* Aurora Play web controller: render loop and the playing screen.
+/* Rumpus web controller: render loop and the playing screen.
  *
  * Port of RootControllerView's switch plus ControllerGameView: one root, one
  * screen at a time, and the per-game controller factory kept alive for as

@@ -19,7 +19,7 @@
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Aurora connects to the game server on your local network.</string>
+	<string>Rumpus connects to the game server on your local network.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_aurora._tcp</string>

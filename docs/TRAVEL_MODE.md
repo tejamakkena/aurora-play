@@ -6,7 +6,7 @@ roster, no room code, no setup.
 
 ## How to play
 
-1. Open **Travel Mode** (car icon) on the Aurora Play join screen.
+1. Open **Travel Mode** (car icon) on the Rumpus join screen.
 2. Tap **Riddles**, **Quiz** or **Mix it up**. That is the only choice.
 3. Listen and shout. The quizmaster runs the rest by itself:
 

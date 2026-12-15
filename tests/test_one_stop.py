@@ -200,7 +200,9 @@ def test_finished_games_build_stats_and_friends():
     assert profiles.get("bot-1")["stats"]["played"] == 0
 
 
-def test_profile_http(server):
+def test_profile_http(server, monkeypatch):
+    from games import gc_auth
+    monkeypatch.setattr(gc_auth, "request_player", lambda: "0123456789abcdef")
     app, _ = server
     client = app.test_client()
     assert client.get("/api/profile/x").status_code == 400
@@ -214,12 +216,13 @@ def test_profile_http(server):
 
 def test_daily_scores_rank_and_dedupe():
     today = dt.date.today().isoformat()
-    assert daily.submit("device-1", "A", today, 4, 50)
-    assert not daily.submit("device-1", "A", today, 5, 10)      # one try a day
-    assert daily.submit("device-2", "B", today, 4, 40)
-    assert daily.submit("device-3", "C", today, 5, 90)
+    assert daily.submit("device-1", "A", today, 4, 50, player="aaaaaaaaaaaaaaaa")
+    assert not daily.submit("device-1", "A", today, 5, 10, player="aaaaaaaaaaaaaaaa")  # one try a day
+    assert daily.submit("device-2", "B", today, 4, 40, player="bbbbbbbbbbbbbbbb")
+    assert daily.submit("device-3", "C", today, 5, 90, player="cccccccccccccccc")
     board = daily.leaderboard(today)["everyone"]
-    assert [r["device"] for r in board] == ["device-3", "device-2", "device-1"]
+    assert [r["name"] for r in board] == ["C", "B", "A"]
+    assert all("device" not in r for r in board)      # ids stay off the public board
 
 
 def test_daily_rejects_bad_input():
@@ -233,11 +236,11 @@ def test_daily_friends_board():
     room = make_room(ids=("dev-x", "dev-y"))
     profiles.record_results("herd", results("dev-x", "dev-y"), room.players)
     today = dt.date.today().isoformat()
-    daily.submit("dev-x", "X", today, 3, 30)
-    daily.submit("dev-y", "Y", today, 4, 30)
-    daily.submit("dev-stranger", "S", today, 5, 30)
+    daily.submit("dev-x", "X", today, 3, 30, player="aaaaaaaaaaaaaaaa")
+    daily.submit("dev-y", "Y", today, 4, 30, player="bbbbbbbbbbbbbbbb")
+    daily.submit("dev-stranger", "S", today, 5, 30, player="cccccccccccccccc")
     friends = daily.leaderboard(today, "dev-x")["friends"]
-    assert [r["device"] for r in friends] == ["dev-y", "dev-x"]
+    assert [r["name"] for r in friends] == ["Y", "X"]
 
 
 # --------------------------------------------------------------------------

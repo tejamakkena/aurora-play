@@ -300,9 +300,11 @@ KINDS: dict[str, Kind] = {k.name: k for k in [
          "fun, family-friendly multiple-choice quiz questions for a game night in India: "
          "a mix of science, nature, geography, cricket and other sport, Indian and world "
          "movies and music, food, inventions, history and recent events. Exactly 4 "
-         "options, one correct; correct_answer is its 0-based index",
+         "options, one correct; correct_answer is its 0-based index; category is one word "
+         "such as Science, Geography, Sports, Movies, Music, History, Food, India or General",
          '{"question": "Which planet has the most moons?", '
-         '"options": ["Earth", "Saturn", "Mars", "Venus"], "correct_answer": 1}'),
+         '"options": ["Earth", "Saturn", "Mars", "Venus"], "correct_answer": 1, '
+         '"category": "Space"}'),
     Kind("analogy", lambda: [], _parse_analogy, lambda i: dict(i),
          lambda i: norm_key(f"{i['a']}|{i['b']}|{i['c']}"),
          "word analogies for a family brain game (\"Bird is to nest as bee is to ...\"), "
@@ -749,6 +751,15 @@ _last_refill: dict[str, float] = {}
 #: Open Trivia DB categories for the general trivia pool (kid-friendly mix).
 _OPENTDB_CATEGORIES = (9, 9, 17, 22, 27, 11, 12, 21, 23, 10, 15, 18)
 
+#: OpenTDB category id -> the category name the bundled trivia library uses.
+#: Every stored question needs one (the TV shows it, and
+#: test_bundled_trivia_library_is_large_valid_and_categorised checks it).
+_OPENTDB_CATEGORY_NAMES = {
+    9: "General", 10: "Literature", 11: "Movies", 12: "Music", 15: "Games",
+    17: "Science", 18: "Technology", 21: "Sports", 22: "Geography",
+    23: "History", 27: "Nature",
+}
+
 
 def _auto_refill_enabled() -> bool:
     if os.environ.get("CONTENT_AUTO_REFILL", "1") == "0":
@@ -806,6 +817,7 @@ def generate(kind: str, count: int = REFILL_BATCH) -> list:
         # key) otherwise or when the LLM call fails.
         from games import llm_json, topic_gen
         raw = []
+        fallback_category = "General"
         if llm_json.configured() and random.random() < 0.6:
             sample = [i["question"] for i in random.sample(existing, min(150, len(existing)))]
             try:
@@ -814,9 +826,14 @@ def generate(kind: str, count: int = REFILL_BATCH) -> list:
                 raw = []
         if not raw:
             try:
-                raw = topic_gen._opentdb_batch("", random.choice(_OPENTDB_CATEGORIES), count)
+                category_id = random.choice(_OPENTDB_CATEGORIES)
+                raw = topic_gen._opentdb_batch("", category_id, count)
             except Exception:
                 return []
+            fallback_category = _OPENTDB_CATEGORY_NAMES.get(category_id, "General")
+        # OpenTDB items, and LLM items that left it out, carry no category.
+        raw = [dict(r, category=r.get("category") or fallback_category)
+               if isinstance(r, dict) else r for r in raw]
     else:
         if spec.ask is None:
             return []

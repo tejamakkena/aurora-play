@@ -216,7 +216,13 @@ final class DailyViewModel: ObservableObject {
         let post: URLRequest = request
         network?.cancel()
         network = Task { [weak self] in
-            _ = try? await URLSession.shared.data(for: post)
+            // Only a signed-in Game Center player's score is kept
+            // (games/gc_auth.py); without a sign-in the score stays on
+            // this phone and the board still loads.
+            var signed = post
+            if await ServerAuth.sign(&signed) {
+                _ = try? await URLSession.shared.data(for: signed)
+            }
             guard let self, self.isActive, !Task.isCancelled else { return }
             let rows = await DailyViewModel.fetchLeaderboard(date: done.date)
             guard self.isActive else { return }
@@ -245,7 +251,10 @@ final class DailyViewModel: ObservableObject {
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let json = try? JSONSerialization.jsonObject(with: data) else { return [] }
-        let raw: Any = (json as? [String: Any])?["scores"]
+        // The server answers {"everyone": [...], "friends": [...]}
+        // (games/daily.py leaderboard); older shapes are still read.
+        let raw: Any = (json as? [String: Any])?["everyone"]
+            ?? (json as? [String: Any])?["scores"]
             ?? (json as? [String: Any])?["leaderboard"]
             ?? json
         let list: [Any] = raw as? [Any] ?? []

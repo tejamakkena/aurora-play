@@ -157,6 +157,7 @@ _VALIDATORS = {
 # ---------------------------------------------------------------------------
 
 BATCH_SIZE = 10          # never one question per round-trip
+MAX_TOPIC_LEN = 80       # same cap as a room's topic
 _MODEL_NAME = "gemini-2.0-flash-exp"
 
 
@@ -725,6 +726,9 @@ def _fetch(kind: str, topic: str, count: int,
     ``session_history``. Everything served is recorded, so back-to-back
     games never repeat -- even for a fresh client with no local history.
     """
+    # Players type the topic; keep it to a topic's length so a pasted essay
+    # cannot become an expensive prompt (rooms already cap it at 80).
+    topic = " ".join(str(topic or "").split())[:MAX_TOPIC_LEN]
     seen = _served_get(device) | {_norm(t) for t in (session_history or []) if t}
     key = norm_topic(topic)
     items: list = []

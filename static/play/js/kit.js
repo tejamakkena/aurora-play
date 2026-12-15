@@ -1,4 +1,4 @@
-/* Aurora Play web controller: pieces shared by several game controllers. */
+/* Rumpus web controller: pieces shared by several game controllers. */
 (function () {
   'use strict';
   var AP = window.AP;

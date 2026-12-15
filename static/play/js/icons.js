@@ -1,4 +1,4 @@
-/* Aurora Play web controller: icons.
+/* Rumpus web controller: icons.
  *
  * The iOS app draws SF Symbols, which do not exist in a browser, so each
  * symbol name the controllers use maps to a small inline SVG here. Icons are

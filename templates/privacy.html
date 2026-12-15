@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aurora Play - Privacy Policy</title>
+<title>Rumpus - Privacy Policy</title>
 <style>
   :root { color-scheme: light dark; --bg:#0b0b14; --fg:#ecebf5; --mut:#a9a7c0; --acc:#7cc4ff; --card:#15152a; }
   @media (prefers-color-scheme: light) { :root { --bg:#f6f5fb; --fg:#17162b; --mut:#5a5873; --acc:#2a5db0; --card:#ffffff; } }
@@ -18,9 +18,9 @@
 <body>
 <main>
 <h1>Privacy Policy</h1>
-<p class="mut">Aurora Play (iPhone) and Aurora (Apple TV). Last updated: November 2026.</p>
+<p class="mut">Rumpus (iPhone and Apple TV). Last updated: November 2026.</p>
 
-<p>Aurora Play is a party-game app: the TV is the board and phones are the controllers.
+<p>Rumpus is a party-game app: the TV is the board and phones are the controllers.
 It has no accounts, no ads, no analytics and no tracking. This page says exactly what
 the app and its server handle.</p>
 
@@ -32,9 +32,11 @@ the app and its server handle.</p>
   <li><strong>A random device ID.</strong> The app makes it on first launch. It is not your
       advertising ID and cannot be linked to you outside this app. It lets the app
       remember your profile and rejoin your seat after a dropped connection.</li>
-  <li><strong>Game Center.</strong> If you are signed in, the app sends a short one-way hash
-      of your Game Center player ID so a TV can recognise you between games. Apple's own
-      ID is never sent to us.</li>
+  <li><strong>Game Center.</strong> If you are signed in, the app sends your Game Center player
+      ID with a signature Apple makes for it, so the server can check that scores really
+      come from you. The server checks the signature and keeps only a short one-way hash
+      of the ID, which also lets a TV recognise you between games. Apple's own ID is not
+      stored. Scores are only saved for signed-in players.</li>
   <li><strong>Your results.</strong> Games played, wins, scores, daily challenge scores, and
       the device IDs of people you played with (for friends boards).</li>
   <li><strong>Things you type to create content.</strong> A quiz topic or a party name, for
@@ -57,8 +59,9 @@ your device ID or any account details.</p>
 
 <div class="card">
 <h2>Microphone and speech</h2>
-<p>Travel Mode can listen for spoken answers. Speech is turned into text on your device,
-and the app never stores or uploads the audio. You can say no to the permission and still
+<p>Travel Mode can listen for spoken answers. Speech is turned into text on your iPhone when
+it supports that, and otherwise by Apple's speech recognition service under Apple's privacy
+policy. The app itself never stores or uploads the audio. You can say no to the permission and still
 play with taps.</p>
 </div>
 
@@ -86,7 +89,7 @@ or build advertising profiles.</p>
 
 <div class="card">
 <h2>Children</h2>
-<p>Aurora Play is a general family game and is not aimed at children under 13. It asks for
+<p>Rumpus is a general family game and is not aimed at children under 13. It asks for
 no personal details beyond a display name, and we do not knowingly collect personal
 information from children.</p>
 </div>

@@ -1,4 +1,4 @@
-/* Aurora Play web controller: the TV games this controller can play.
+/* Rumpus web controller: the TV games this controller can play.
  *
  * Same list, names, symbols and seat limits as GameID.meta in
  * ios/Shared/Models/Game.swift (retired games omitted: a room that still

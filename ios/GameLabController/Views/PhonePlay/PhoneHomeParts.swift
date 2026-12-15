@@ -16,7 +16,7 @@ struct PhoneHomeTopBar: View {
     var body: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Aurora Play")
+                Text("Rumpus")
                     .font(.system(size: 26, weight: .black, design: .rounded))
                     .foregroundStyle(
                         LinearGradient(colors: [PhonePlayDesign.orange, PhonePlayDesign.pink, PhonePlayDesign.purple],

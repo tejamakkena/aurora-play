@@ -211,6 +211,13 @@ struct QuizMakerView: View {
                             }
                         }
                     }
+
+                    // App Review guideline 5.1.2(i): say before sending that
+                    // the topic goes to a third-party AI.
+                    Text("Your topic is sent to an AI service (Google Gemini or OpenAI) to write the questions. Don't type personal details.")
+                        .font(.system(.caption, design: .rounded))
+                        .foregroundColor(.white.opacity(0.55))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
