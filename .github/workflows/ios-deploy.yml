@@ -457,9 +457,13 @@ jobs:
           mkdir -p ~/private_keys
           echo -n "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_"$ASC_KEY_ID".p8
 
+          # The exported .ipa is named after the app's CFBundleName (Rumpus),
+          # not the Xcode target, so pick up whichever one was exported.
+          IPA=$(ls "$RUNNER_TEMP"/ios-export/*.ipa | head -1)
+          echo "Uploading $IPA"
           xcrun altool --upload-app \
             --type ios \
-            --file $RUNNER_TEMP/ios-export/GameLabController.ipa \
+            --file "$IPA" \
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID" \
             --show-progress
@@ -600,9 +604,13 @@ jobs:
           mkdir -p ~/private_keys
           echo -n "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_"$ASC_KEY_ID".p8
 
+          # The exported .ipa is named after the app's CFBundleName (Rumpus),
+          # not the Xcode target, so pick up whichever one was exported.
+          IPA=$(ls "$RUNNER_TEMP"/tvos-export/*.ipa | head -1)
+          echo "Uploading $IPA"
           xcrun altool --upload-app \
             --type appletvos \
-            --file $RUNNER_TEMP/tvos-export/GameLabTV.ipa \
+            --file "$IPA" \
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID" \
             --show-progress
