@@ -119,6 +119,43 @@ def broadcast_state(socketio, room) -> None:
     flush_host_lines(socketio, room)
 
 
+#: A game whose pump already pushes the board this often does not re-send
+#: the whole room after every action: in Last Tap six phones tapping five
+#: times a second meant 30 full-room broadcasts a second on top of the pump's
+#: 10, and that, not the game logic, was what used up the server's CPU under
+#: load. The phone that acted still hears back at once (push_private); the
+#: board and everyone else catch up on the next pump tick, at most
+#: 1 / tick_hz later (100 ms in Last Tap).
+COALESCE_MIN_HZ = 8.0
+
+
+def coalesces_actions(game_id: str) -> bool:
+    """True when this game's actions should wait for the pump (see COALESCE_MIN_HZ)."""
+    try:
+        return engine_for(game_id).tick_hz >= COALESCE_MIN_HZ
+    except Exception:
+        return False
+
+
+def push_private(socketio, room, player_id: str) -> None:
+    """Send one player's private slice now, without the rest of the room."""
+    engine = room.engine
+    if engine is None:
+        return
+    try:
+        with room.lock:
+            player = room.player(player_id)
+            if player is None or not player.connected or not player.sid:
+                return
+            sid = player.sid
+            payload = {"roomCode": room.code, "playerID": player.id,
+                       "privateData": engine.private_state(player.id)}
+    except Exception:
+        logger.exception("private state build failed room=%s", room.code)
+        return
+    socketio.emit("private_state", payload, to=sid, namespace=NAMESPACE)
+
+
 def final_results(room, results, forfeit: bool = False) -> list[dict]:
     """The engine's ranking, made safe to show as-is on every results screen.
 
@@ -373,6 +410,11 @@ def _reaper(socketio) -> None:
                     evicted = room.evict_stale_players(now)
                 if evicted:
                     push_room(socketio, room)
+            try:
+                from games import content_service
+                content_service.flush_heard(force=False)   # at most every 30 s
+            except Exception:
+                logger.exception("heard-history flush failed")
             for room in rooms.reapable(now):
                 logger.info("reaping room %s", room.code)
                 push_room_closed(socketio, room, "expired")

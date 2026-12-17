@@ -59,8 +59,13 @@ def create_app(config_name='default'):
         cors_origins = "*"
     else:
         cors_origins = make_origin_checker(raw_origins)
+    # Threading for tests and `python app.py` on a laptop; the hosted server
+    # runs under gunicorn's gevent worker (wsgi.py) and sets this to gevent,
+    # after patching the standard library, so one process can hold hundreds
+    # of phone connections without an OS thread for each.
+    async_mode = os.environ.get('SOCKETIO_ASYNC_MODE', 'threading').strip() or 'threading'
     socketio = SocketIO(app, cors_allowed_origins=cors_origins,
-                        async_mode='threading')
+                        async_mode=async_mode)
 
     # Initialize Rate Limiter
     # Default limits: 200 requests/day, 50 requests/hour per IP
@@ -528,6 +533,13 @@ def create_app(config_name='default'):
     @app.route("/support")
     def support():
         return render_template("support.html", contact=os.environ.get("SUPPORT_EMAIL", ""))
+
+    # For Render's health check (and an uptime monitor): cheap, no template,
+    # no rate limit, so a busy party on one Wi-Fi can never fail it.
+    @app.route("/healthz")
+    @limiter.exempt
+    def healthz():
+        return {"ok": True}
 
     @app.after_request
     def security_headers(response):
