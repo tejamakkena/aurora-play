@@ -6785,5 +6785,335 @@
    "Pune"
   ],
   "correct_answer": 2
+ },
+ {
+  "question": "What is the fourth book of the Old Testament?",
+  "options": [
+   "Numbers",
+   "Leviticus",
+   "Genesis",
+   "Exodus"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "Who wrote the children's story \"The Little Match Girl\"?",
+  "options": [
+   "Lewis Carroll",
+   "Oscar Wilde",
+   "Charles Dickens",
+   "Hans Christian Andersen"
+  ],
+  "correct_answer": 3,
+  "category": "Literature"
+ },
+ {
+  "question": "In what Harry Potter book was a Horcrux first encountered?",
+  "options": [
+   "The Chamber of Secrets",
+   "The Goblet of Fire",
+   "The Half-Blood Prince",
+   "The Deathly Hallows"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "In the Harry Potter universe, what is Cornelius Fudge's middle name?",
+  "options": [
+   "Christopher",
+   "James",
+   "Oswald",
+   "Harold"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "J.K. Rowling completed \"Harry Potter and the Deathly Hallows\" in which hotel in Edinburgh, Scotland?",
+  "options": [
+   "The Balmoral",
+   "Hotel Novotel",
+   "The Dunstane Hotel",
+   "Sheraton Grand Hotel & Spa"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "What was the name of Captain Nemo's submarine in \"20,000 Leagues Under the Sea\"?",
+  "options": [
+   "The Atlantis",
+   "The Poseidon",
+   "The Neptune",
+   "The Nautilus"
+  ],
+  "correct_answer": 3,
+  "category": "Literature"
+ },
+ {
+  "question": "Which author co-wrote \"The Communist Manifesto\" alongside Karl Marx?",
+  "options": [
+   "Robert Owen",
+   "Paul Lafargue",
+   "Friedrich Engels",
+   "Alexander Kerensky"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "What is the make and model of the tour vehicles in \"Jurassic Park\" (1990)?",
+  "options": [
+   "Mercedes M-Class",
+   "1989 Toyota Land Cruiser",
+   "1989 Ford Explorer XLT",
+   "1989 Jeep Wrangler YJ Sahar"
+  ],
+  "correct_answer": 1,
+  "category": "Literature"
+ },
+ {
+  "question": "Which Russian author wrote the epic novel War and Peace?",
+  "options": [
+   "Vladimir Nabokov",
+   "Fyodor Dostoyevsky",
+   "Alexander Pushkin",
+   "Leo Tolstoy"
+  ],
+  "correct_answer": 3,
+  "category": "Literature"
+ },
+ {
+  "question": "In the book \"The Martian\", how long was Mark Watney trapped on Mars (in Sols)?",
+  "options": [
+   "549 Days",
+   "765 Days",
+   "401 Days",
+   "324 Days"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "What is the name of Eragon's dragon in \"Eragon\"?",
+  "options": [
+   "Arya",
+   "Thorn",
+   "Saphira",
+   "Glaedr"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "In the Lord of the Rings, who is the father of the dwarf Gimli?",
+  "options": [
+   "Dwalin",
+   "Gloin",
+   "Thorin Oakenshield",
+   "Bombur"
+  ],
+  "correct_answer": 1,
+  "category": "Literature"
+ },
+ {
+  "question": "How many books are in the Chronicles of Narnia series?",
+  "options": [
+   "7",
+   "8",
+   "5",
+   "6"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "In which classic novel by Mark Twain did a beggar and Prince of Wales switch clothes, and learn about social class inequality?",
+  "options": [
+   "The Prince and the Pauper",
+   "Hamlet",
+   "Wealthy Boy and the Schmuck",
+   "A Modern Twain Story"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "In which classic novel is there a character named Homer Simpson?",
+  "options": [
+   "Catch-22",
+   "The Day of the Locust",
+   "Of Mice and Men",
+   "A Separate Peace"
+  ],
+  "correct_answer": 1,
+  "category": "Literature"
+ },
+ {
+  "question": "Who wrote the young adult novel \"The Fault in Our Stars\"?",
+  "options": [
+   "John Green",
+   "Suzanne Collins",
+   "Stephenie Meyer",
+   "Stephen Chbosky"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "Mary Shelley is the author of what classic horror story?",
+  "options": [
+   "The Legend of Sleepy Hollow",
+   "Frankenstein",
+   "Dracula",
+   "Strange Case of Dr Jekyll and Mr Hyde"
+  ],
+  "correct_answer": 1,
+  "category": "Literature"
+ },
+ {
+  "question": "Which author and poet famously wrote the line, \"The female of the species is more deadly than the male\"?",
+  "options": [
+   "Edgar Allan Poe",
+   "William Wordsworth",
+   "Rudyard Kipling",
+   "William Shakespeare"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "Under what pseudonym did Stephen King publish five novels between 1977 and 1984?",
+  "options": [
+   "J. D. Robb",
+   "Richard Bachman",
+   "Lewis Carroll",
+   "Mark Twain"
+  ],
+  "correct_answer": 1,
+  "category": "Literature"
+ },
+ {
+  "question": "Who wrote the novel \"Moby-Dick\"?",
+  "options": [
+   "Herman Melville",
+   "J. R. R. Tolkien",
+   "William Golding",
+   "William Shakespeare"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "What was the first ever entry written for the SCP Foundation collaborative writing project?",
+  "options": [
+   "SCP-001",
+   "SCP-173",
+   "SCP-1459",
+   "SCP-999"
+  ],
+  "correct_answer": 1,
+  "category": "Literature"
+ },
+ {
+  "question": "In the \"Harry Potter\" novels, what must a Hogwarts student do to enter the Ravenclaw Common Room?",
+  "options": [
+   "Rhythmically tap barrels with a wand",
+   "Answer a riddle",
+   "Speak a password",
+   "Knock in sequence"
+  ],
+  "correct_answer": 1,
+  "category": "Literature"
+ },
+ {
+  "question": "What is the name of the town in which Lily and James Potter are buried?",
+  "options": [
+   "Little Hangleton",
+   "Ottery St. Catchpole",
+   "Hogsmeade",
+   "Godric's Hollow"
+  ],
+  "correct_answer": 3,
+  "category": "Literature"
+ },
+ {
+  "question": "In the novel 1984, written by George Orwell, what is the name of the totalitarian regime that controls Oceania?",
+  "options": [
+   "INGSOC",
+   "Earth Alliance",
+   "Neo-Bolshevism",
+   "Obliteration of the Self"
+  ],
+  "correct_answer": 0,
+  "category": "Literature"
+ },
+ {
+  "question": "In Terry Pratchett's Discworld novel 'Wyrd Sisters', which of these are not one of the three main witches?",
+  "options": [
+   "Magrat Garlick",
+   "Granny Weatherwax",
+   "Winny Hathersham",
+   "Nanny Ogg"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "What is the name of the three headed dog in Harry Potter and the Sorcerer's Stone?",
+  "options": [
+   "Spot",
+   "Spike",
+   "Poofy",
+   "Fluffy"
+  ],
+  "correct_answer": 3,
+  "category": "Literature"
+ },
+ {
+  "question": "According to The Hitchhiker's Guide to the Galaxy book, the answer to life, the universe and everything else is...",
+  "options": [
+   "Chocolate",
+   "Death",
+   "42",
+   "Loving everyone around you"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "Who is the protagonist of the book: \"The Catcher in the Rye\" by J.D. Salinger",
+  "options": [
+   "Jerome Caulfield",
+   "Holden David",
+   "Holden Caulfield",
+   "Jerome David"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "Which American author was also a budding travel writer and wrote of his adventures with his dog Charley?",
+  "options": [
+   "Ernest Hemingway",
+   "William Faulkner",
+   "John Steinbeck",
+   "F. Scott Fitzgerald"
+  ],
+  "correct_answer": 2,
+  "category": "Literature"
+ },
+ {
+  "question": "In the Magic: The Gathering universe, which plane does the Homelands expansion take place in?",
+  "options": [
+   "Bant",
+   "Llanowar",
+   "Tazeem",
+   "Ulgrotha"
+  ],
+  "correct_answer": 3,
+  "category": "Literature"
  }
 ]
