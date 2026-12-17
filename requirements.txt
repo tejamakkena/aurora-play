@@ -9,3 +9,6 @@ google-auth-httplib2==0.2.0
 google-generativeai
 qrcode[pil]
 cryptography==51.0.1
+# Production server (Dockerfile, gunicorn.conf.py, wsgi.py)
+gunicorn==27.0.1
+gevent==26.9.0

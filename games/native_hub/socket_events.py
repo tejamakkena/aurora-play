@@ -21,8 +21,8 @@ from flask_socketio import leave_room as socket_leave_room
 from games.native_hub import NAMESPACE
 from games.native_hub.bots import POLICIES as BOT_POLICIES
 from games.native_hub.broadcast import (
-    Broadcaster, broadcast_state, finish_game, push_error, push_room,
-    start_pump, start_reaper,
+    Broadcaster, broadcast_state, coalesces_actions, finish_game, push_error,
+    push_private, push_room, start_pump, start_reaper,
 )
 from games.native_hub.registry import engine_for
 from games.native_hub.rules import rules_for
@@ -979,7 +979,12 @@ def register_native_events(socketio):
             room.touch()
             over = room.engine.is_over()
 
-        broadcast_state(socketio, room)
+        if over or not coalesces_actions(room.game_id):
+            broadcast_state(socketio, room)
+        else:
+            # A fast game: the pump sends the board within one tick, so only
+            # the phone that acted hears back now (broadcast.COALESCE_MIN_HZ).
+            push_private(socketio, room, pid)
         if over:
             finish_game(socketio, room)
 
