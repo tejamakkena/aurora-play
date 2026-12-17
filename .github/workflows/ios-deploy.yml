@@ -200,7 +200,7 @@ jobs:
 
       - name: Upload TV screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tv-screenshots
           path: ios/tv-screens
@@ -240,7 +240,7 @@ jobs:
 
       - name: Keep the UI test result bundle
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tvos-ui-test-results
           path: ios/TVUITests.xcresult
@@ -315,7 +315,7 @@ jobs:
 
       - name: Upload iPhone screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phone-screenshots
           path: ios/phone-screens
