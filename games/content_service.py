@@ -446,6 +446,10 @@ for _deck in importlib.import_module(_SONGS).DECKS:
 
 _LIBRARY_DIR = Path(__file__).resolve().parent / "content_library"
 _items_cache: dict[str, list] = {}
+
+# Why the last generate() call got nothing from the model, if it failed.
+# The daily grow script prints it so a broken key shows up in the log.
+last_llm_error: str | None = None
 _runtime: dict[str, list] = {}
 _runtime_loaded = False
 
@@ -808,6 +812,8 @@ def generation_prompt(kind: str, count: int, exclude: list[str]) -> str:
 
 def generate(kind: str, count: int = REFILL_BATCH) -> list:
     """One validated batch of new items (not yet added anywhere)."""
+    global last_llm_error
+    last_llm_error = None
     spec = KINDS[kind]
     existing = all_items(kind)
     keys = {spec.key(i) for i in existing}
@@ -822,7 +828,8 @@ def generate(kind: str, count: int = REFILL_BATCH) -> list:
             sample = [i["question"] for i in random.sample(existing, min(150, len(existing)))]
             try:
                 raw, _ = llm_json.json_items(generation_prompt(kind, count, sample))
-            except llm_json.LLMError:
+            except llm_json.LLMError as exc:
+                last_llm_error = str(exc)
                 raw = []
         if not raw:
             try:
@@ -842,7 +849,8 @@ def generate(kind: str, count: int = REFILL_BATCH) -> list:
                   for i in random.sample(existing, min(150, len(existing)))]
         try:
             raw, _ = llm_json.json_items(generation_prompt(kind, count, sample))
-        except llm_json.LLMError:
+        except llm_json.LLMError as exc:
+            last_llm_error = str(exc)
             return []
     out = []
     for r in raw:

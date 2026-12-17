@@ -39,6 +39,9 @@ def grow(kind: str, target: int, max_batches: int) -> int:
             break
         new = cs.generate(kind, cs.REFILL_BATCH)
         if not new:
+            if added == 0:
+                why = cs.last_llm_error or "no new items came back"
+                print(f"  {kind}: nothing added ({why})")
             break
         library.extend(spec.dump(i) for i in new)
         path.parent.mkdir(parents=True, exist_ok=True)
