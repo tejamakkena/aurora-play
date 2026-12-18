@@ -7115,5 +7115,313 @@
   ],
   "correct_answer": 3,
   "category": "Literature"
+ },
+ {
+  "question": "In which country is Tallinn located?",
+  "options": [
+   "Finland",
+   "Estonia",
+   "Sweden",
+   "Poland"
+  ],
+  "correct_answer": 1,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the largest non-continental island in the world?",
+  "options": [
+   "Madagascar",
+   "New Guinea",
+   "Borneo",
+   "Greenland"
+  ],
+  "correct_answer": 3,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the 15th letter of the Greek alphabet?",
+  "options": [
+   "Omicron (Ο)",
+   "Nu (Ν)",
+   "Sigma (Σ)",
+   "Pi (Π)"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the capital of Lithuania?",
+  "options": [
+   "Vilnius",
+   "Riga",
+   "Tallinn",
+   "Helsinki"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "The formerly East-Prussian city of Königsberg is known as which Russian City today?",
+  "options": [
+   "Kaliningrad",
+   "Krasnodar",
+   "Kazan",
+   "Kursk"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "Which of these is the name of the largest city in the US state Tennessee?",
+  "options": [
+   "Memphis",
+   "Alexandria",
+   "Thebes",
+   "Luxor"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "Which area of Eastern Europe is famous for its association with vampires?",
+  "options": [
+   "Silesia",
+   "Transylvania",
+   "Macedonia",
+   "Slovakia"
+  ],
+  "correct_answer": 1,
+  "category": "Geography"
+ },
+ {
+  "question": "How many countries are inside the United Kingdom?",
+  "options": [
+   "Two",
+   "Four",
+   "Three",
+   "One"
+  ],
+  "correct_answer": 1,
+  "category": "Geography"
+ },
+ {
+  "question": "On which continent/s is the entire country of Spain specifically located when taking into account all of its territory?",
+  "options": [
+   "Europe, Africa and Asia",
+   "Europe",
+   "Europe and Africa",
+   "Europe and Asia"
+  ],
+  "correct_answer": 2,
+  "category": "Geography"
+ },
+ {
+  "question": "Where is Hadrian's Wall located?",
+  "options": [
+   "Dublin, Ireland",
+   "Carlisle, England",
+   "Alexandria, Egypt",
+   "Rome, Italy"
+  ],
+  "correct_answer": 1,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the name of rocky region that spans most of eastern Canada?",
+  "options": [
+   "Rocky Mountains",
+   "Himalayas",
+   "Canadian Shield",
+   "Appalachian Mountains"
+  ],
+  "correct_answer": 2,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the capital of Scotland?",
+  "options": [
+   "London",
+   "Edinburgh",
+   "Glasgow",
+   "Dundee"
+  ],
+  "correct_answer": 1,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the capital of Laos?",
+  "options": [
+   "Tegucigalpa",
+   "Tarawa",
+   "Vientiane",
+   "Vaduz"
+  ],
+  "correct_answer": 2,
+  "category": "Geography"
+ },
+ {
+  "question": "Which country is the Taedong River in?",
+  "options": [
+   "Japan",
+   "South Korea",
+   "North Korea",
+   "China"
+  ],
+  "correct_answer": 2,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the capital city of Slovenia?",
+  "options": [
+   "Velenje",
+   "Ljubljana",
+   "Trbovlje",
+   "Maribor"
+  ],
+  "correct_answer": 1,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the capital of the American state of Arizona?",
+  "options": [
+   "Montgomery",
+   "Phoenix",
+   "Tallahassee",
+   "Raleigh"
+  ],
+  "correct_answer": 1,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the capital of Mauritius?",
+  "options": [
+   "Port Louis",
+   "Port-au-Prince",
+   "Port Vila",
+   "Port Moresby"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "In which ocean is the Réunion island?",
+  "options": [
+   "North Pacific Ocean",
+   "Atlantic Ocean",
+   "Indian Ocean",
+   "South Pacific Ocean"
+  ],
+  "correct_answer": 2,
+  "category": "Geography"
+ },
+ {
+  "question": "Which of the following European languages is classified as a \"language isolate?\"",
+  "options": [
+   "Galician",
+   "Maltese",
+   "Hungarian",
+   "Basque"
+  ],
+  "correct_answer": 3,
+  "category": "Geography"
+ },
+ {
+  "question": "Which of the following is NOT a capital city?",
+  "options": [
+   "Sydney",
+   "Moscow",
+   "Cairo",
+   "Beijing"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "How many counties in the Republic of Ireland.",
+  "options": [
+   "30",
+   "28",
+   "32",
+   "26"
+  ],
+  "correct_answer": 3,
+  "category": "Geography"
+ },
+ {
+  "question": "The prefix Sino- (As in Sino-American) is used to refer to what nationality?",
+  "options": [
+   "Chinese",
+   "Russian",
+   "Japanese",
+   "Indian"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "Which of these countries is NOT a part of the Asian continent?",
+  "options": [
+   "Singapore",
+   "Georgia",
+   "Suriname",
+   "Russia"
+  ],
+  "correct_answer": 2,
+  "category": "Geography"
+ },
+ {
+  "question": "What is the capital of Estonia?",
+  "options": [
+   "Tallinn",
+   "Helsinki",
+   "Riga",
+   "Tartu"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "Which of the following former Yugoslavian states is landlocked?",
+  "options": [
+   "Bosnia and Herzegovina",
+   "Montenegro",
+   "Croatia",
+   "Serbia"
+  ],
+  "correct_answer": 3,
+  "category": "Geography"
+ },
+ {
+  "question": "What is Canada's largest island?",
+  "options": [
+   "Baffin Island",
+   "Newfoundland",
+   "Prince Edward Island",
+   "Vancouver Island"
+  ],
+  "correct_answer": 0,
+  "category": "Geography"
+ },
+ {
+  "question": "The land of Gotland is located in which European country?",
+  "options": [
+   "Norway",
+   "Denmark",
+   "Germany",
+   "Sweden"
+  ],
+  "correct_answer": 3,
+  "category": "Geography"
+ },
+ {
+  "question": "Which of these American cities has fewer than 1,000,000 people?",
+  "options": [
+   "San Antonio, Texas",
+   "Phoenix, Arizona",
+   "San Francisco, California",
+   "Philadelphia, Pennsylvania"
+  ],
+  "correct_answer": 2,
+  "category": "Geography"
  }
 ]
