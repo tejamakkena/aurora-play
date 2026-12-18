@@ -12,6 +12,14 @@ name: Grow the question bank
 # Nothing is merged for you. The job keeps ONE branch (content/daily) and ONE open
 # pull request up to date; merge it when you like. Merging redeploys the server on
 # Render, and the new items are served from then on. Run it now from the Actions tab.
+#
+# Each night builds on top of content/daily, so items pile up there until you
+# merge, instead of each night replacing the one before.
+#
+# Opening the pull request needs Settings > Actions > General > Workflow
+# permissions > "Allow GitHub Actions to create and approve pull requests".
+# With that off, the job still saves the branch and leaves a link to open the
+# pull request yourself in the run summary.
 
 on:
   schedule:
@@ -32,6 +40,29 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Start from the items already waiting on content/daily
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin content/daily > /dev/null; then
+            git fetch origin content/daily
+            git checkout -B content/daily origin/content/daily
+            if ! git merge --no-edit origin/main; then
+              # A clash with main: start fresh from main rather than fail.
+              git merge --abort
+              git checkout -B content/daily origin/main
+              echo "content/daily clashed with main, so it starts again from main." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            if git diff --quiet origin/main -- games/content_library; then
+              # Everything on it is already merged: start a clean branch.
+              git checkout -B content/daily origin/main
+            fi
+          else
+            git checkout -B content/daily
+          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -56,19 +87,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- games/content_library; then
+          if ! git diff --quiet -- games/content_library; then
+            git add games/content_library
+            git commit -m "Daily content: new questions and prompts"
+          fi
+          if git diff --quiet origin/main -- games/content_library; then
             echo "Nothing new today." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git checkout -B content/daily
-          git add games/content_library
-          git commit -m "Daily content: new questions and prompts"
-          git push --force origin content/daily
-          if [ -z "$(gh pr list --head content/daily --state open --json number --jq '.[0].number')" ]; then
-            gh pr create --base main --head content/daily \
-              --title "Daily content: new questions and prompts" \
-              --body "New items for games/content_library, added by the Grow the question bank workflow. Review the diff and merge when you like; merging redeploys the server."
-          fi
+          git push --force-with-lease origin content/daily
           echo "Pushed content/daily." >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$(gh pr list --head content/daily --state open --json number --jq '.[0].number')" ]; then
+            exit 0
+          fi
+          if ! gh pr create --base main --head content/daily \
+              --title "Daily content: new questions and prompts" \
+              --body "New items for games/content_library, added by the Grow the question bank workflow. Review the diff and merge when you like; merging redeploys the server."; then
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...content/daily?expand=1"
+            echo "::warning::Could not open the pull request. Turn on Settings > Actions > General > Allow GitHub Actions to create and approve pull requests, or open it yourself: $url"
+            echo "The new items are saved on content/daily. Open the pull request here: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi

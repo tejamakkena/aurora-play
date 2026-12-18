@@ -8,6 +8,7 @@ answers, so callers fall back to their bundled content.
 
 import json
 import os
+import urllib.error
 import urllib.request
 
 _OPENAI_CHAT = "https://api.openai.com/v1/chat/completions"
@@ -59,6 +60,13 @@ def _openai(prompt: str, system: str) -> list:
         with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:  # fixed https URL, reviewed  # nosec B310
             data = json.loads(resp.read().decode("utf-8"))
         text = data["choices"][0]["message"]["content"]
+    except urllib.error.HTTPError as exc:
+        # The body says why (bad key, no credit left, unknown model...).
+        try:
+            detail = json.loads(exc.read().decode("utf-8"))["error"]["message"]
+        except Exception:
+            detail = ""
+        raise LLMError(f"OpenAI request failed: {exc} {detail[:300]}".strip())
     except Exception as exc:
         raise LLMError(f"OpenAI request failed: {exc}")
     return parse_items(text)

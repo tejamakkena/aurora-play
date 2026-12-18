@@ -28,6 +28,7 @@ supply for a kind runs low.
 
 from __future__ import annotations
 
+import atexit
 import hashlib
 import importlib
 import json
@@ -43,6 +44,9 @@ from typing import Any, Callable
 
 ROOM_HISTORY_CAP = 400
 DEVICE_HISTORY_CAP = 800
+#: Devices whose heard-history is kept; the least recently heard drop off.
+#: Every device ever seen used to be kept, and the whole store is one JSON file.
+MAX_HEARD_DEVICES = 5000
 RUNTIME_POOL_CAP = 1500
 LOW_WATER = 40                 # refill when fewer fresh items than this remain
 REFILL_BATCH = 30
@@ -446,6 +450,10 @@ for _deck in importlib.import_module(_SONGS).DECKS:
 
 _LIBRARY_DIR = Path(__file__).resolve().parent / "content_library"
 _items_cache: dict[str, list] = {}
+
+# Why the last generate() call got nothing from the model, if it failed.
+# The daily grow script prints it so a broken key shows up in the log.
+last_llm_error: str | None = None
 _runtime: dict[str, list] = {}
 _runtime_loaded = False
 
@@ -544,6 +552,44 @@ def add_runtime(kind: str, items: list) -> int:
 # ---------------------------------------------------------------------------
 
 _heard: dict[str, dict[str, list[str]]] | None = None
+_heard_dirty = False
+_heard_written_at = 0.0
+
+
+def _heard_flush_seconds() -> float:
+    """How long new heard-history may wait in memory before it is written.
+
+    It used to be written on every question, in every room: the whole store,
+    re-serialized and rewritten while holding the lock every room's picks
+    share. In a load test (40 rooms) that file reached 650 KB within minutes,
+    so each question cost a 650 KB JSON dump. Losing the last few seconds of
+    "who heard what" on a crash only risks a repeated question.
+    """
+    try:
+        return max(0.0, float(os.environ.get("CONTENT_HEARD_FLUSH_SECONDS", "30")))
+    except ValueError:
+        return 30.0
+
+
+def _flush_heard_locked(force: bool = False) -> None:
+    global _heard_dirty, _heard_written_at
+    if not _heard_dirty or _heard is None:
+        return
+    now = time.time()
+    if not force and now - _heard_written_at < _heard_flush_seconds():
+        return
+    _write_json(_data_path("CONTENT_HEARD_PATH", "content_heard.json"), _heard)
+    _heard_dirty = False
+    _heard_written_at = now
+
+
+def flush_heard(force: bool = True) -> None:
+    """Write pending heard-history now (the room reaper and process exit call this)."""
+    with _lock:
+        _flush_heard_locked(force=force)
+
+
+atexit.register(flush_heard)
 
 
 def _heard_store() -> dict:
@@ -653,6 +699,7 @@ def seen_keys(room, kind: str) -> tuple[set, set]:
 
 
 def record(room, kind: str, keys: list[str]) -> None:
+    global _heard_dirty
     keys = [k for k in keys if k]
     if not keys:
         return
@@ -665,13 +712,18 @@ def record(room, kind: str, keys: list[str]) -> None:
         del hist[:-ROOM_HISTORY_CAP]
         store = _heard_store()
         for d in _devices(room):
-            dev = store.setdefault(d, {}).setdefault(kind, [])
+            kinds = store.pop(d, None) or {}
+            store[d] = kinds                    # re-inserted: most recently heard last
+            dev = kinds.setdefault(kind, [])
             for k in keys:
                 if k in dev:
                     dev.remove(k)
                 dev.append(k)
             del dev[:-DEVICE_HISTORY_CAP]
-        _write_json(_data_path("CONTENT_HEARD_PATH", "content_heard.json"), store)
+        while len(store) > MAX_HEARD_DEVICES:
+            del store[next(iter(store))]        # least recently heard device
+        _heard_dirty = True
+        _flush_heard_locked()
 
 
 # ---------------------------------------------------------------------------
@@ -808,6 +860,8 @@ def generation_prompt(kind: str, count: int, exclude: list[str]) -> str:
 
 def generate(kind: str, count: int = REFILL_BATCH) -> list:
     """One validated batch of new items (not yet added anywhere)."""
+    global last_llm_error
+    last_llm_error = None
     spec = KINDS[kind]
     existing = all_items(kind)
     keys = {spec.key(i) for i in existing}
@@ -822,7 +876,8 @@ def generate(kind: str, count: int = REFILL_BATCH) -> list:
             sample = [i["question"] for i in random.sample(existing, min(150, len(existing)))]
             try:
                 raw, _ = llm_json.json_items(generation_prompt(kind, count, sample))
-            except llm_json.LLMError:
+            except llm_json.LLMError as exc:
+                last_llm_error = str(exc)
                 raw = []
         if not raw:
             try:
@@ -842,7 +897,8 @@ def generate(kind: str, count: int = REFILL_BATCH) -> list:
                   for i in random.sample(existing, min(150, len(existing)))]
         try:
             raw, _ = llm_json.json_items(generation_prompt(kind, count, sample))
-        except llm_json.LLMError:
+        except llm_json.LLMError as exc:
+            last_llm_error = str(exc)
             return []
     out = []
     for r in raw:
@@ -877,9 +933,12 @@ def mc_extra(kind: str) -> list:
 
 def reset_for_tests() -> None:
     """Drop all in-memory state (tests point the data paths at tmp files)."""
-    global _heard, _runtime_loaded
+    global _heard, _runtime_loaded, _heard_dirty, _heard_written_at
     with _lock:
+        _flush_heard_locked(force=True)
         _heard = None
+        _heard_dirty = False
+        _heard_written_at = 0.0
         _runtime_loaded = False
         _runtime.clear()
         _items_cache.clear()

@@ -29,7 +29,9 @@ ENV FLASK_DEBUG=0
 # Expose application port
 EXPOSE 5000
 
-# Run the application
-# "flask run" serves the WSGI app only and never calls socketio.run(), so
-# Socket.IO would not be served at all -- every realtime game would break.
-CMD ["python", "app.py"]
+# Run the application under gunicorn with one gevent worker (see wsgi.py:
+# one worker because rooms live in memory; gevent so hundreds of phone
+# WebSockets don't each need an OS thread). `python app.py` still works for a
+# laptop but is Flask's development server, not meant for real players.
+# "flask run" would serve the WSGI app without Socket.IO -- don't use it.
+CMD ["gunicorn", "-c", "gunicorn.conf.py", "wsgi:app"]
