@@ -7423,5 +7423,335 @@
   ],
   "correct_answer": 2,
   "category": "Geography"
+ },
+ {
+  "question": "Who directed the 2015 movie \"The Revenant\"?",
+  "options": [
+   "Christopher Nolan",
+   "David Fincher",
+   "Alejandro G. Iñárritu",
+   "Wes Anderson"
+  ],
+  "correct_answer": 2,
+  "category": "Movies"
+ },
+ {
+  "question": "The film Mad Max: Fury Road features the Dies Irae from which composer's requiem?",
+  "options": [
+   "Berlioz",
+   "Brahms",
+   "Mozart",
+   "Verdi"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "Johnny Depp made his big-screen acting debut in which film?",
+  "options": [
+   "My Bloody Valentine",
+   "Friday the 13th",
+   "Halloween",
+   "A Nightmare on Elm Street"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "What breed of dog was Marley in the film \"Marley & Me\" (2008)?",
+  "options": [
+   "Labrador Retriever",
+   "Golden Retriever",
+   "Shiba Inu",
+   "Dalmatian"
+  ],
+  "correct_answer": 0,
+  "category": "Movies"
+ },
+ {
+  "question": "In the 1984 movie \"The Terminator\", what model number is the Terminator portrayed by Arnold Schwarzenegger?",
+  "options": [
+   "T-1000",
+   "T-888",
+   "T-800",
+   "I-950"
+  ],
+  "correct_answer": 2,
+  "category": "Movies"
+ },
+ {
+  "question": "Which of these actors does NOT appear in the 1998 movie \"Saving Private Ryan\"?",
+  "options": [
+   "Ralph Fiennes",
+   "Vin Diesel",
+   "Tom Hanks",
+   "Matt Damon"
+  ],
+  "correct_answer": 0,
+  "category": "Movies"
+ },
+ {
+  "question": "Who plays the character of Po in the Kung Fu Panda movies?",
+  "options": [
+   "Jim Petersson",
+   "Jack Black",
+   "McConahey Ramses",
+   "Mirana Jonnes"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "Who played Sgt. Gordon Elias in 'Platoon' (1986)?",
+  "options": [
+   "Johnny Depp",
+   "Willem Dafoe",
+   "Matt Damon",
+   "Charlie Sheen"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "What is the name of the first \"Star Wars\" film by release order?",
+  "options": [
+   "A New Hope",
+   "The Force Awakens",
+   "Revenge of the Sith",
+   "The Phantom Menace"
+  ],
+  "correct_answer": 0,
+  "category": "Movies"
+ },
+ {
+  "question": "In the film \"John Wick\" why does John Wick get out of retirement?",
+  "options": [
+   "He needed money",
+   "He was punched in the face",
+   "His puppy is killed and his car was stolen",
+   "He got mugged"
+  ],
+  "correct_answer": 2,
+  "category": "Movies"
+ },
+ {
+  "question": "Who plays Alice in the Resident Evil movies?",
+  "options": [
+   "Milla Johnson",
+   "Madison Derpe",
+   "Milla Jovovich",
+   "Kim Demp"
+  ],
+  "correct_answer": 2,
+  "category": "Movies"
+ },
+ {
+  "question": "Which of the following movies was not based on a book?",
+  "options": [
+   "Jurassic Park",
+   "The Godfather",
+   "Forrest Gump",
+   "Citizen Kane"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "What was the first James Bond film?",
+  "options": [
+   "Dr. No",
+   "Thunderball",
+   "From Russia With Love",
+   "Goldfinger"
+  ],
+  "correct_answer": 0,
+  "category": "Movies"
+ },
+ {
+  "question": "Max Schreck, a famous German silent film actor, plays a famous monster in which 1922 film?",
+  "options": [
+   "The Headless Horseman",
+   "Häxan",
+   "Nosferatu",
+   "Frankenstein"
+  ],
+  "correct_answer": 2,
+  "category": "Movies"
+ },
+ {
+  "question": "What year did the movie \"Napoleon Dynamite\" come out?",
+  "options": [
+   "2003",
+   "2002",
+   "2005",
+   "2004"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "Which movie contains the quote, \"Say hello to my little friend!\"?",
+  "options": [
+   "Heat",
+   "Reservoir Dogs",
+   "Goodfellas",
+   "Scarface"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "In the movie Gremlins, after what time of day should you not feed Mogwai?",
+  "options": [
+   "Evening",
+   "Morning",
+   "Afternoon",
+   "Midnight"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "About how much money did it cost for Tommy Wiseau to make his masterpiece \"The Room\" (2003)?",
+  "options": [
+   "$1 Million",
+   "$20,000",
+   "$6 Million",
+   "$10 Million"
+  ],
+  "correct_answer": 2,
+  "category": "Movies"
+ },
+ {
+  "question": "7-Eleven stores were temporarily converted into Kwik E-marts to promote the release of what movie?",
+  "options": [
+   "Ratatouille",
+   "The Simpsons Movie",
+   "Shrek the Third",
+   "Spider-Man 3"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "What is the name of the island that \"Jurassic Park\" is built on?",
+  "options": [
+   "Isla Muerta",
+   "Isla Nublar",
+   "Isla Sorna",
+   "Isla Pena"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "Who portrayed Han Solo in the Star Wars main film series?",
+  "options": [
+   "Peter Cushing",
+   "Harrison Ford",
+   "Alec Guinness",
+   "Mark Hamill"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "In \"Mean Girls\", who has breasts that tell when it's raining?",
+  "options": [
+   "Janice Ian",
+   "Cady Heron",
+   "Gretchen Weiners",
+   "Karen Smith"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "Which one of these action movies are shot entirely in one take?",
+  "options": [
+   "The Bourne Legacy",
+   "Léon: The Professional",
+   "Ip Man 2",
+   "Victoria"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
+ },
+ {
+  "question": "Which of the following films was directed by Ivan Reitman, written by Gary Ross, featured Kevin Kline, and was released in 1993?",
+  "options": [
+   "Dave",
+   "John",
+   "Will",
+   "Carl"
+  ],
+  "correct_answer": 0,
+  "category": "Movies"
+ },
+ {
+  "question": "What was the name of the actor who played Leatherface in the 1974 horror film, The Texas Chainsaw Massacre?",
+  "options": [
+   "Joe Bill Hogan",
+   "Edwin Neal",
+   "Gunnar Hansen",
+   "John Dugan"
+  ],
+  "correct_answer": 2,
+  "category": "Movies"
+ },
+ {
+  "question": "Velma Kelly and Roxie Hart are the protagonists of which Oscar winning movie?",
+  "options": [
+   "All That Jazz",
+   "Chicago",
+   "Cabaret",
+   "Dreamgirls"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "What was Marilyn Monroe`s character's first name in the film \"Some Like It Hot\"?",
+  "options": [
+   "Candy",
+   "Sugar",
+   "Caramel",
+   "Honey"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "Who voices the main character Blu in the 2011 animated film \"Rio\"?",
+  "options": [
+   "Jesse Eisenberg",
+   "Jonah Hill",
+   "Zach Galifianakis",
+   "Michael Cera"
+  ],
+  "correct_answer": 0,
+  "category": "Movies"
+ },
+ {
+  "question": "In the movie \"Blade Runner\", what is the term used for human-like androids ?",
+  "options": [
+   "Skinjobs",
+   "Replicants",
+   "Synthetics",
+   "Cylons"
+  ],
+  "correct_answer": 1,
+  "category": "Movies"
+ },
+ {
+  "question": "This movie contains the quote, \"I love the smell of napalm in the morning!\"",
+  "options": [
+   "Full Metal Jacket",
+   "Platoon",
+   "The Deer Hunter",
+   "Apocalypse Now"
+  ],
+  "correct_answer": 3,
+  "category": "Movies"
  }
 ]
