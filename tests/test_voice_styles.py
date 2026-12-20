@@ -67,7 +67,34 @@ def sent(monkeypatch, tmp_path):
         bodies.append(json.loads(req.data))
         return FakeResponse()
 
+    class FakeRealtime:
+        """The default voice (gpt-realtime) talks over a WebSocket. Its acting
+        direction follows "How to say it: " in the session instructions; the
+        body recorded here has the same shape as the old speech request."""
+
+        def send(self, data):
+            event = json.loads(data)
+            if event["type"] == "session.update":
+                text = event["session"]["instructions"]
+                body = {}
+                if "How to say it: " in text:
+                    body["instructions"] = text.split("How to say it: ", 1)[1]
+                bodies.append(body)
+
+        def __init__(self):
+            self.replies = [
+                {"type": "response.output_audio.delta", "delta": "AAAA"},
+                {"type": "response.done", "response": {"status": "completed"}},
+            ]
+
+        def recv(self):
+            return json.dumps(self.replies.pop(0))
+
+        def close(self):
+            pass
+
     monkeypatch.setattr(voice.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(voice, "_realtime_connect", lambda *a: FakeRealtime())
     return bodies
 
 

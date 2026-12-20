@@ -11,7 +11,8 @@ until the kind has --target items (or a batch adds nothing new). Review
 the diff and commit it: committed content survives server restarts, which
 the runtime pool on a free host does not.
 
-Cost: one batch is ~30 items for a fraction of a cent with gpt-4o-mini.
+Cost: one batch is ~30 items for a fraction of a cent with gpt-6-luna
+(games/openai_models.py; OPENAI_TEXT_MODEL or CONTENT_TEXT_MODEL changes it).
 """
 
 import argparse

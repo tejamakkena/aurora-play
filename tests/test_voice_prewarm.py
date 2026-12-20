@@ -1,6 +1,7 @@
 """Voice delay: lines are rendered ahead of the TV asking, once, and a host
 moment acts like its style."""
 
+import json
 import threading
 import time
 
@@ -80,18 +81,28 @@ def test_a_line_asked_for_twice_at_once_is_paid_for_once(monkeypatch):
     monkeypatch.setenv("TTS_PROVIDER", "openai")
     calls = []
 
-    class Resp:
-        status = 200
-        def __enter__(self): return self
-        def __exit__(self, *a): return False
-        def read(self): return b"audio" * 200
+    class SlowRealtime:
+        def __init__(self):
+            self.replies = [
+                {"type": "response.output_audio.delta", "delta": "AAAAAAAA"},
+                {"type": "response.done", "response": {"status": "completed"}},
+            ]
 
-    def slow_open(req, timeout=0):
+        def send(self, data):
+            pass
+
+        def recv(self):
+            time.sleep(0.1)
+            return json.dumps(self.replies.pop(0))
+
+        def close(self):
+            pass
+
+    def slow_connect(url, headers, timeout):
         calls.append(1)
-        time.sleep(0.2)
-        return Resp()
+        return SlowRealtime()
 
-    monkeypatch.setattr(voice.urllib.request, "urlopen", slow_open)
+    monkeypatch.setattr(voice, "_realtime_connect", slow_connect)
     results = []
     threads = [threading.Thread(target=lambda: results.append(voice.synthesize_speech("Hello there", None, "welcome")))
                for _ in range(3)]
@@ -100,7 +111,7 @@ def test_a_line_asked_for_twice_at_once_is_paid_for_once(monkeypatch):
     for t in threads:
         t.join(5)
     assert len(calls) == 1
-    assert len(results) == 3 and {r[0] for r in results} == {b"audio" * 200}
+    assert len(results) == 3 and len({r[0] for r in results}) == 1
     assert sorted(r[1] for r in results) == ["cache", "cache", "openai"]
 
 

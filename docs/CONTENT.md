@@ -97,7 +97,8 @@ games a night, a family sees a repeat within a few weeks; with thousands, never.
 | Variable | Purpose |
 | --- | --- |
 | `OPENAI_API_KEY` | Generation. The voice already uses this key. |
-| `CONTENT_TEXT_MODEL` | OpenAI model for content (default `gpt-4o-mini`). |
+| `CONTENT_TEXT_MODEL` | OpenAI model for content (default `gpt-6-luna`, or `OPENAI_TEXT_MODEL` if set; see `games/openai_models.py`). |
+| `OPENAI_REASONING_EFFORT` | Reasoning effort for gpt-5/gpt-6 models (default `none`, the fastest and cheapest). |
 | `GEMINI_API_KEY` | Fallback generator. |
 | `CONTENT_AUTO_REFILL=0` | Turns off background generation. |
 | `CONTENT_POOL_PATH`, `CONTENT_HEARD_PATH` | Where the pool and histories are saved. |

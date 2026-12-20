@@ -1,7 +1,8 @@
 """One helper for "ask a model for a JSON list of items".
 
 OpenAI first (OPENAI_API_KEY -- the key the voice already uses;
-CONTENT_TEXT_MODEL picks the model), then Gemini (GEMINI_API_KEY, via
+CONTENT_TEXT_MODEL or OPENAI_TEXT_MODEL picks the model,
+default gpt-6-luna; see games/openai_models.py), then Gemini (GEMINI_API_KEY, via
 games.topic_gen's existing integration). Raises LLMError when neither
 answers, so callers fall back to their bundled content.
 """
@@ -10,6 +11,8 @@ import json
 import os
 import urllib.error
 import urllib.request
+
+from games import openai_models
 
 _OPENAI_CHAT = "https://api.openai.com/v1/chat/completions"
 _TIMEOUT = 45
@@ -44,13 +47,12 @@ def _openai(prompt: str, system: str) -> list:
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise LLMError("OPENAI_API_KEY is not set")
-    body = json.dumps({
-        "model": os.environ.get("CONTENT_TEXT_MODEL", "gpt-4o-mini"),
-        "temperature": 1.0,
-        "response_format": {"type": "json_object"},
-        "messages": [{"role": "system", "content": system},
-                     {"role": "user", "content": prompt}],
-    }).encode("utf-8")
+    body = json.dumps(openai_models.chat_body(
+        openai_models.text_model("CONTENT_TEXT_MODEL"),
+        [{"role": "system", "content": system},
+         {"role": "user", "content": prompt}],
+        temperature=1.0, json_object=True,
+    )).encode("utf-8")
     req = urllib.request.Request(_OPENAI_CHAT, data=body, headers={
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",

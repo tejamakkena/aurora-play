@@ -11,7 +11,7 @@ what to change when it sounds wrong.
 
 ## Sounding alive
 
-The cloud voice (`gpt-4o-mini-tts`) acts a line when it is told how. Without
+The cloud voice (`gpt-realtime-2.1-mini`, which replaced `gpt-4o-mini-tts` before OpenAI shut that down on Jan 6, 2027) acts a line when it is told how. Without
 that it reads flat, which is why the birthday welcome sounded like text on a
 page. `games/voice_styles.py` holds the directions: `welcome`, `hype`,
 `playful`, `roast`, `finale`, `narrator`, `quiz`, `kids`, and `indian` for

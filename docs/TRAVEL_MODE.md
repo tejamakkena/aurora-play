@@ -36,7 +36,7 @@ question, ten seconds, hint, eight seconds, answer.
 - **Fresh items:** `POST /api/travel/items` (`games/travel_items.py`). The
   server writes new riddles and quiz questions in the same shape with
   **OpenAI** (`OPENAI_API_KEY`, the key the voice already uses;
-  `TRAVEL_TEXT_MODEL` picks the model, default `gpt-4o-mini`), falling back
+  `TRAVEL_TEXT_MODEL` picks the model, default `gpt-6-luna`), falling back
   to Gemini (`GEMINI_API_KEY`). Results go into a shared pool, so most
   requests need no model call. With no model at all, Quiz falls back to Open
   Trivia DB questions (`/api/travel/questions`), and Riddles stays on the
