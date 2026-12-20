@@ -3,8 +3,11 @@
 Both endpoints keep third-party API keys server-side -- the iOS/tvOS apps
 never see them.
 
-    GET  /api/voice/tts?text=<urlencoded>&voice=<name>&style=<style>   -> audio/mpeg
-    POST /api/voice/tts  {"text": "...", "voice": "...", "style": "..."} -> audio/mpeg
+    GET  /api/voice/tts?text=<urlencoded>&voice=<name>&style=<style>   -> audio
+    POST /api/voice/tts  {"text": "...", "voice": "...", "style": "..."} -> audio
+
+Audio is audio/wav from the default gpt-realtime voice, audio/mpeg from
+ElevenLabs or an older OpenAI model. AVAudioPlayer plays both.
     POST /api/voice/grade {"question","options","correct_answer",
                           "transcript"}                 -> {"correct","method"}
 
@@ -14,15 +17,24 @@ long immutable Cache-Control. The POST form is for texts too long for a URL.
 
 Setup -- the PR description has the full checklist; the short version:
     OPENAI_API_KEY must be set for TTS (https://platform.openai.com/api-keys).
-    TTS_MODEL / TTS_VOICE are optional (defaults: gpt-4o-mini-tts / marin).
+    TTS_MODEL / TTS_VOICE are optional (defaults: gpt-realtime-2.1-mini / marin).
+    OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on Jan 6, 2027 and
+    names gpt-realtime-2.1-mini as the replacement. It only works over the
+    Realtime API (a WebSocket, the websocket-client package), not the old
+    /v1/audio/speech endpoint, and it sends 24 kHz PCM, which is served as WAV.
+    Setting TTS_MODEL to one of the old models still uses /v1/audio/speech.
     TTS_PROVIDER=elevenlabs switches the voice to ElevenLabs (docs/VOICE.md).
     Grading reuses GEMINI_API_KEY via games.topic_gen, but the fuzzy matcher
     runs first, so the large majority of grades never touch the network.
 
-Cost (Oct 2026 pricing): ~7 cents per 10-question game, ~95% of it TTS.
+Cost: ~7 cents per 10-question game with gpt-4o-mini-tts (Oct 2026 pricing).
+gpt-realtime-2.1-mini lists audio output at $20 per 1M tokens (Dec 2026), so
+expect somewhat more per new line; cached lines stay free.
 """
 
+import base64
 import hashlib
+import io
 import json
 import logging
 import os
@@ -31,17 +43,20 @@ from concurrent.futures import ThreadPoolExecutor
 import time
 import urllib.parse
 import urllib.request
+import wave
 from pathlib import Path
 
 from flask import Blueprint, Response, jsonify, request
 
-from games import voice_styles
+from games import openai_models, voice_styles
 
 logger = logging.getLogger(__name__)
 
 voice_bp = Blueprint("voice", __name__)
 
 _TTS_API = "https://api.openai.com/v1/audio/speech"
+_REALTIME_API = "wss://api.openai.com/v1/realtime?model={model}"
+_REALTIME_RATE = 24000          # Hz, 16-bit mono PCM
 _TTS_MAX_CHARS = 4000          # OpenAI per-request limit is 4096
 _TTS_TIMEOUT = 30
 
@@ -53,7 +68,7 @@ class VoiceError(Exception):
 def _config():
     return {
         "api_key": os.environ.get("OPENAI_API_KEY"),
-        "model": os.environ.get("TTS_MODEL", "gpt-4o-mini-tts"),
+        "model": os.environ.get("TTS_MODEL") or openai_models.TTS_MODEL,
         "voice": os.environ.get("TTS_VOICE", "marin"),
     }
 
@@ -92,10 +107,11 @@ def _cache_key(model: str, voice: str, text: str, instructions: str = "") -> str
 def _instructions_for(model: str, style: str | None) -> str:
     """The acting direction for this line, or "" for a model that takes none.
 
-    Only the gpt-4o voices follow ``instructions``; tts-1 would reject the field.
-    ``TTS_STYLES=0`` switches it off (flat voice, the old behaviour).
+    The gpt-4o and gpt-realtime voices follow ``instructions``; tts-1 would
+    reject the field. ``TTS_STYLES=0`` switches it off (flat voice).
     """
-    if not str(model).startswith("gpt-4o") or os.environ.get("TTS_STYLES", "1") == "0":
+    if (not str(model).startswith(("gpt-4o", "gpt-realtime"))
+            or os.environ.get("TTS_STYLES", "1") == "0"):
         return ""
     return voice_styles.resolve(style) or voice_styles.STYLES[voice_styles.DEFAULT]
 
@@ -211,7 +227,10 @@ def _eleven_render(cfg: dict, spoken: str, text: str, path: Path) -> tuple[bytes
 
 def synthesize_speech(text: str, voice: str | None = None,
                       style: str | None = None) -> tuple[bytes, str]:
-    """Return (mp3_bytes, source). Source is 'cache' or 'openai'.
+    """Return (audio_bytes, source). Source is 'cache', 'openai' or 'elevenlabs'.
+
+    The audio is MP3, except from a gpt-realtime model, which is WAV
+    (``audio_mimetype`` tells them apart).
 
     ``style`` names how it is said (games/voice_styles.py: "welcome", "roast",
     or a Game Night host moment); no style is the warm host voice.
@@ -230,9 +249,132 @@ def synthesize_speech(text: str, voice: str | None = None,
 
     instructions = _instructions_for(model, style)
     key = _cache_key(model, voice, text, instructions)
+    if _is_realtime(model):
+        path = _cache_dir() / f"{key}.wav"
+        with _key_lock(key):
+            return _realtime_render(cfg, model, voice, text, instructions, path)
     path = _cache_dir() / f"{key}.mp3"
     with _key_lock(key):
         return _openai_render(cfg, model, voice, text, instructions, path)
+
+
+def _is_realtime(model: str) -> bool:
+    return str(model).startswith("gpt-realtime")
+
+
+def audio_mimetype(audio: bytes) -> str:
+    return "audio/wav" if audio[:4] == b"RIFF" else "audio/mpeg"
+
+
+def _pcm_to_wav(pcm: bytes) -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(_REALTIME_RATE)
+        wav.writeframes(pcm)
+    return buf.getvalue()
+
+
+_READ_ALOUD = (
+    "You are a text-to-speech voice for a family party game. Read the user's "
+    "message aloud exactly as written, word for word, in the language it is "
+    "written in. Do not answer it, add words, or comment on it."
+)
+
+
+def _realtime_connect(url: str, headers: list, timeout: float):
+    """Open the Realtime WebSocket. A seam for tests."""
+    try:
+        import websocket  # websocket-client
+    except ImportError as exc:
+        raise VoiceError(f"websocket-client is not installed: {exc}")
+    return websocket.create_connection(url, header=headers, timeout=timeout)
+
+
+def _realtime_render(cfg: dict, model: str, voice: str, text: str, instructions: str,
+                     path: Path) -> tuple[bytes, str]:
+    """Cache check, then one Realtime session that speaks the line once.
+
+    The model gets the line as a user message and is told to read it aloud
+    verbatim; the acting direction (``instructions``) rides along. Audio comes
+    back as base64 PCM chunks until ``response.done``.
+    """
+    try:
+        if path.is_file():
+            return path.read_bytes(), "cache"
+    except OSError:
+        pass
+
+    if not cfg["api_key"]:
+        raise VoiceError("OPENAI_API_KEY is not set")
+
+    _check_cap(len(text))
+
+    direction = _READ_ALOUD + (f"\n\nHow to say it: {instructions}" if instructions else "")
+    events = [
+        {"type": "session.update", "session": {
+            "type": "realtime",
+            "output_modalities": ["audio"],
+            "instructions": direction,
+            "audio": {"output": {"format": {"type": "audio/pcm", "rate": _REALTIME_RATE},
+                                 "voice": voice}},
+        }},
+        {"type": "conversation.item.create", "item": {
+            "type": "message", "role": "user",
+            "content": [{"type": "input_text", "text": text}],
+        }},
+        {"type": "response.create"},
+    ]
+    url = _REALTIME_API.format(model=urllib.parse.quote(model, safe=""))
+    headers = [f"Authorization: Bearer {cfg['api_key']}",
+               "User-Agent: AuroraPlay/1.0 (quizmaster)"]
+    deadline = time.monotonic() + _TTS_TIMEOUT
+    chunks: list[bytes] = []
+    ws = None
+    try:
+        ws = _realtime_connect(url, headers, _TTS_TIMEOUT)
+        for event in events:
+            ws.send(json.dumps(event))
+        while True:
+            if time.monotonic() > deadline:
+                raise VoiceError("TTS timed out")
+            raw = ws.recv()
+            if not raw:
+                raise VoiceError("TTS connection closed early")
+            msg = json.loads(raw)
+            kind = msg.get("type")
+            if kind == "response.output_audio.delta":
+                chunks.append(base64.b64decode(msg.get("delta") or ""))
+            elif kind == "error":
+                err = msg.get("error") or {}
+                raise VoiceError(f"TTS error: {err.get('code') or ''} {err.get('message') or ''}".strip())
+            elif kind == "response.done":
+                status = (msg.get("response") or {}).get("status")
+                if status not in (None, "completed"):
+                    raise VoiceError(f"TTS response {status}")
+                break
+    except VoiceError:
+        raise
+    except Exception as exc:
+        raise VoiceError(f"TTS request failed: {exc}")
+    finally:
+        if ws is not None:
+            try:
+                ws.close()
+            except Exception:
+                pass
+
+    pcm = b"".join(chunks)
+    if not pcm:
+        raise VoiceError("TTS returned no audio")
+    audio = _pcm_to_wav(pcm)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(audio)
+    except OSError:
+        pass  # cache is best-effort; the audio itself is fine
+    return audio, "openai"
 
 
 def _openai_render(cfg: dict, model: str, voice: str, text: str, instructions: str,
@@ -351,7 +493,7 @@ def _tts_response(text: str, voice: str | None, style: str | None = None):
         return jsonify({"success": False, "error": str(exc)}), 502
     return Response(
         audio,
-        mimetype="audio/mpeg",
+        mimetype=audio_mimetype(audio),
         headers={
             # Deterministic per (model, voice, text): safe to cache hard.
             "Cache-Control": "public, max-age=31536000, immutable",
@@ -362,7 +504,7 @@ def _tts_response(text: str, voice: str | None, style: str | None = None):
 
 @voice_bp.route("/tts", methods=["GET"])
 def tts_get():
-    """GET /api/voice/tts?text=...&voice=... -> audio/mpeg (cacheable)."""
+    """GET /api/voice/tts?text=...&voice=... -> audio/mpeg or audio/wav (cacheable)."""
     text = request.args.get("text", "")
     voice = request.args.get("voice") or None
     style = request.args.get("style") or None
@@ -374,7 +516,7 @@ def tts_get():
 
 @voice_bp.route("/tts", methods=["POST"])
 def tts_post():
-    """POST /api/voice/tts {"text": ..., "voice": ...} -> audio/mpeg."""
+    """POST /api/voice/tts {"text": ..., "voice": ...} -> audio/mpeg or audio/wav."""
     data = request.get_json(force=True, silent=True) or {}
     return _tts_response(str(data.get("text") or ""),
                         data.get("voice") or None, data.get("style") or None)

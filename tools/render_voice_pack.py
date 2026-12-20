@@ -334,9 +334,11 @@ def render_tone(text: str, dest: Path, style: str | None = None) -> None:
 def render_openai(text: str, dest: Path, style: str | None = None) -> None:
     os.environ.setdefault("TTS_DAILY_CHAR_CAP", "50000000")
     os.environ.setdefault("TTS_CACHE_PATH", str(Path(tempfile.gettempdir()) / "voice_pack_tts_cache"))
-    from games.voice import synthesize_speech
+    from games.voice import audio_mimetype, synthesize_speech
     audio, _source = synthesize_speech(text, style=style)
-    with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tmp:
+    # The gpt-realtime voice returns WAV; older OpenAI models returned MP3.
+    suffix = ".wav" if audio_mimetype(audio) == "audio/wav" else ".mp3"
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         tmp.write(audio)
     try:
         _ffmpeg(Path(tmp.name), dest)
