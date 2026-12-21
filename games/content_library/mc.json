@@ -7753,5 +7753,313 @@
   ],
   "correct_answer": 3,
   "category": "Movies"
+ },
+ {
+  "question": "Which color cannot be produced in Roses, even through genetic alteration?",
+  "options": [
+   "Black",
+   "Blue",
+   "Brown",
+   "Orange"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "Which horizon in a soil profile consists of bedrock?",
+  "options": [
+   "D",
+   "R",
+   "B",
+   "O"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following spacecraft never touched the moon?",
+  "options": [
+   "Luna 2",
+   "SMART-1",
+   "Apollo 11",
+   "Mariner 4"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "Which gas forms about 78% of the Earth’s atmosphere?",
+  "options": [
+   "Oxygen",
+   "Nitrogen",
+   "Carbon Dioxide",
+   "Argon"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "What is the standard SI unit for mass?",
+  "options": [
+   "Kilogram",
+   "Pound",
+   "Gram",
+   "Tonne"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "About what percentage of the Earth's surface is water?",
+  "options": [
+   "90%",
+   "70%",
+   "50%",
+   "30%"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "Which of these choices is not one of the phases of mitosis?",
+  "options": [
+   "Anaphase",
+   "Diplophase",
+   "Metaphase",
+   "Telophase"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following is a major muscle of the back?",
+  "options": [
+   "Trapezius",
+   "Trapezium",
+   "Triquetrum",
+   "Trapezoid"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What does LASER stand for?",
+  "options": [
+   "Light amplification by stimulated emission of radiation",
+   "Light amplifier by standby energy of radio",
+   "Life antimatter by standing entry of range",
+   "Lite analysing by stereo ecorazer"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What was the name of the first artificial Earth satellite, launched by the Soviet Union in 1957?",
+  "options": [
+   "Voskhod 3KV",
+   "Sputnik 1",
+   "Zenit-2",
+   "Soyuz 7K-OK"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "What is the scientific name of the red fox?",
+  "options": [
+   "Vulpes Redus",
+   "Vulpes Vulpes",
+   "Red Fox",
+   "Vulpes Vulpie"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "What did Gregory Mendel use to test genetic crossovers?",
+  "options": [
+   "Cats",
+   "Flowers",
+   "Peas",
+   "Parrots"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "What is the primary addictive substance found in tobacco?",
+  "options": [
+   "Nicotine",
+   "Glaucine",
+   "Cathinone",
+   "Ephedrine"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "A positron is an antiparticle of a what?",
+  "options": [
+   "Proton",
+   "Electron",
+   "Photon",
+   "Neutron"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "What name is given to all baby marsupials?",
+  "options": [
+   "Calf",
+   "Pup",
+   "Joey",
+   "Cub"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "Which one of these scientists conducted the Gold Foil Experiment which concluded that atoms are mostly made of empty space?",
+  "options": [
+   "Ernest Rutherford",
+   "Joseph John Thomson",
+   "Archimedes",
+   "Niels Henrik David Bohr"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Which continent do sweet potatoes originally come from?",
+  "options": [
+   "Africa",
+   "South America",
+   "Asia",
+   "Europe"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "The core of the Sun can reach which temperature?",
+  "options": [
+   "Absolute Zero (Both F and C)",
+   "938,000° F (521093.3° C)",
+   "27° Million F (15° Million C)",
+   "8° Billion F (°4.4 Billion C)"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "The 'Islets of Langerhans' is found in which human organ?",
+  "options": [
+   "Kidney",
+   "Liver",
+   "Brain",
+   "Pancreas"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "What is the powerhouse of the cell?",
+  "options": [
+   "Redbull",
+   "Nucleus",
+   "Mitochondria",
+   "Ribosome"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "Dry ice is the solid form of what substance?",
+  "options": [
+   "Carbon dioxide",
+   "Oxygen",
+   "Ammonia",
+   "Nitrogen"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following is not one of the groups on the periodic table?",
+  "options": [
+   "Alkali Metals",
+   "Fluorines",
+   "Halogens",
+   "Noble Gases"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "71% of the Earth's surface is made up of",
+  "options": [
+   "Continents",
+   "Forests",
+   "Water",
+   "Deserts"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "What physics principle relates the net electric flux out of a closed surface to the charge enclosed by that surface?",
+  "options": [
+   "Gauss's Law",
+   "Biot-Savart Law",
+   "Faraday's Law",
+   "Ampere's Law"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Where did the dog breed \"Chihuahua\" originate?",
+  "options": [
+   "Russia",
+   "France",
+   "Spain",
+   "Mexico"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "How many planets are there in the Solar System?",
+  "options": [
+   "9",
+   "11",
+   "8",
+   "10"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following bones is not in the leg?",
+  "options": [
+   "Radius",
+   "Patella",
+   "Tibia",
+   "Fibula"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What is the standard SI unit for electric current?",
+  "options": [
+   "Ampere",
+   "Volt",
+   "Watt",
+   "Ohm"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
  }
 ]
