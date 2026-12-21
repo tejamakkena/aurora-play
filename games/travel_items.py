@@ -22,7 +22,8 @@ Repeats are blocked three ways:
      output is filtered against them anyway.
 
 Generation is OpenAI first (OPENAI_API_KEY -- the same key the voice
-already uses; TRAVEL_TEXT_MODEL picks the model), then Gemini
+already uses; TRAVEL_TEXT_MODEL picks the model;
+games/openai_models.py), then Gemini
 (GEMINI_API_KEY), then nothing: the phone's bundled deck keeps playing.
 Everything generated goes into a shared pool so most requests are served
 without any model call at all.
@@ -38,7 +39,7 @@ from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
-from games import topic_gen
+from games import openai_models, topic_gen
 
 KINDS = ("riddle", "quiz")
 BATCH = 12
@@ -211,16 +212,15 @@ def _openai_batch(prompt: str) -> list:
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise GenError("OPENAI_API_KEY is not set")
-    body = json.dumps({
-        "model": os.environ.get("TRAVEL_TEXT_MODEL", "gpt-4o-mini"),
-        "temperature": 1.0,
-        "response_format": {"type": "json_object"},
-        "messages": [
+    body = json.dumps(openai_models.chat_body(
+        openai_models.text_model("TRAVEL_TEXT_MODEL"),
+        [
             {"role": "system",
              "content": "You are a witty road-trip quizmaster writing content for families."},
             {"role": "user", "content": prompt},
         ],
-    }).encode("utf-8")
+        temperature=1.0, json_object=True,
+    )).encode("utf-8")
     req = urllib.request.Request(_OPENAI_CHAT, data=body, headers={
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",

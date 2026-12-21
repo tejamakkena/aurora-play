@@ -4,7 +4,7 @@ Every phone asks yes or no questions at once, so no person can answer them:
 a small, cheap model answers each one with YES, NO, SOMETIMES or "can't say".
 
 OpenAI first (OPENAI_API_KEY; CONTENT_TEXT_MODEL picks the model, the same
-setting the content service uses), then Gemini (GEMINI_API_KEY). One short
+setting the content service uses; games/openai_models.py), then Gemini (GEMINI_API_KEY). One short
 call per question: about 150 tokens in and 2 out. Answers are cached per
 secret and question, so the same question asked twice costs once.
 """
@@ -17,7 +17,7 @@ import re
 import threading
 import urllib.request
 
-from games import llm_json
+from games import llm_json, openai_models
 
 ANSWERS = ("yes", "no", "sometimes", "unsure")
 _OPENAI_CHAT = "https://api.openai.com/v1/chat/completions"
@@ -57,13 +57,12 @@ def _openai(prompt: str) -> str:
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise llm_json.LLMError("OPENAI_API_KEY is not set")
-    body = json.dumps({
-        "model": os.environ.get("CONTENT_TEXT_MODEL", "gpt-4o-mini"),
-        "temperature": 0,
-        "max_tokens": 3,
-        "messages": [{"role": "system", "content": _SYSTEM},
-                     {"role": "user", "content": prompt}],
-    }).encode("utf-8")
+    body = json.dumps(openai_models.chat_body(
+        openai_models.text_model("CONTENT_TEXT_MODEL"),
+        [{"role": "system", "content": _SYSTEM},
+         {"role": "user", "content": prompt}],
+        temperature=0, max_tokens=3,
+    )).encode("utf-8")
     req = urllib.request.Request(_OPENAI_CHAT, data=body, headers={
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
