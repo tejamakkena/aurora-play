@@ -1,19 +1,28 @@
 # Rumpo
 
-Rumpo is the app's own character. He is modelled and rendered from the code in
-this folder, so there is no outside artwork to license.
+Rumpo is the app's own character. He is modelled, rendered and animated from
+the code in this folder, so there is no outside artwork to license.
 
 - `kit.py`: materials, fur, lights and camera
-- `rumpo.py`: Rumpo and every pose, one per game
-- `export_assets.py`: trims the renders and writes them to `Assets.xcassets/Rumpo`
+- `rumpo.py`: Rumpo and the iPhone's poses, one per game
+- `tvposes.py`: the poses that only the TV's games need
+- `layers.py`: renders one pose as separate see-through pieces (body, eyes,
+  lids, hat, each arm with what it holds) and notes where they join
+- `scene.py`: renders the party room, balloons and paper
+- `motion.py`: how every pose moves, and the export for both apps
 
-To redraw a pose you need Python with Blender's `bpy` library and Pillow:
+You need Python with Blender's `bpy` library and Pillow:
 
-    python rumpo.py headsUp renders/headsUp.png 800 28
-    python export_assets.py renders
+    python layers.py headsUp renders 720 30
+    python layers.py hero renders 1000 32
+    python scene.py renders/scene 40
+    python motion.py renders renders/scene
 
-The numbers are the width in pixels and the render samples. `hero` is the party
-scene at the top of the home screen (1200 wide, 32 samples).
+The numbers are the width in pixels and the render samples. The last line
+writes `ios/Shared/Rumpo`: one sheet of pieces per pose in `Rumpo.xcassets`,
+and every movement in `rumpo-rigs.json`. It needs the layers of every pose,
+because it writes the whole file each time. To change only a movement, edit
+`motion.py` and run that line again.
 
-To add a game, write a pose for it in `rumpo.py`, then add its name to
-`RumpoArt` in `ios/GameLabController/Views/PhonePlay/RumpoArt.swift`.
+To add a game, write its pose in `rumpo.py` or `tvposes.py`, its movement in
+`motion.py`, and its name in `RumpoArt` in `ios/Shared/Rumpo/RumpoView.swift`.
