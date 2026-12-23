@@ -914,7 +914,7 @@ private struct PKTStageView: View {
 
 // MARK: - Backdrop and table
 
-/// Near-black room with one warm spotlight falling on the table.
+/// One soft light falling on the table.
 private struct PKTRoomBackdrop: View {
     var body: some View {
         // The party room is behind every board already; this is the lamp
@@ -1746,14 +1746,15 @@ private struct PKTTitleBlock: View {
     }
 
     private var subtitle: String {
-        var parts: [String] = ["Texas Hold'em"]
+        // Short, so it ends before the "raises to 200" banner in the middle.
+        var parts: [String] = []
         if maxHands > 0 && handNumber > 0 {
             parts.append("Hand \(handNumber) of \(maxHands)")
         } else if unlimited && handNumber > 0 {
             parts.append("Hand \(handNumber), play on")
         }
         let small: Int = max(bigBlind / 2, 1)
-        parts.append("Blinds \(PKTFormat.chips(small)) / \(PKTFormat.chips(bigBlind))")
+        parts.append("blinds \(PKTFormat.chips(small)) / \(PKTFormat.chips(bigBlind))")
         return parts.joined(separator: ", ")
     }
 }
