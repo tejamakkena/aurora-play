@@ -310,7 +310,7 @@ struct TVGameSelectionView: View {
                     removal: .opacity
                 ))
         }
-        .frame(width: Self.gridWidth, height: 292)
+        .frame(width: Self.gridWidth, height: 310)
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: heroGame)
     }
 

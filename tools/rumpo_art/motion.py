@@ -366,7 +366,7 @@ def party(hero):
     return {"loop": hero["loop"], "nodes": nodes}
 
 
-STAGE = (0, 90, 1920, 750)      # the part of the wide room behind the TV's game list
+STAGE = (0, 160, 1920, 820)      # the part of the wide room behind the TV's game list
 
 
 def stage():
@@ -473,7 +473,7 @@ def pack(name, rig, folder, target, scene=None, wide=False):
             b = f"balloon{i}"
             pics[b] = Image.open(scene / f"{b}.png").convert("RGBA")
             x, y = places["room"][b][0] * 1200, places["room"][b][1] * 1344
-            offset[b] = ((1235 if x < 600 else 735), -190) if wide else (0, 0)
+            offset[b] = ((1235 if x < 600 else 735), -110) if wide else (0, 0)
             points[b] = (x + offset[b][0], y + offset[b][1])
         for i in range(3):
             pics[f"glow{i}"] = glow_strip((CW, CH), room["bulbs"][i::3])
