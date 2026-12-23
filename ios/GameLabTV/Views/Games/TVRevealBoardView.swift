@@ -59,8 +59,10 @@ struct TVRevealBoardView: View {
         return min(0.5, max(tick, 6.0 / Double(rows.count)))
     }
 
+    private var columns: Int { rows.count <= 5 ? 1 : (rows.count <= 10 ? 2 : 3) }
+
     var body: some View {
-        VStack(spacing: 44) {
+        VStack(spacing: 30) {
             VStack(spacing: 10) {
                 Text(headline)
                     .font(.system(size: 60, weight: .black, design: .rounded))
@@ -75,7 +77,9 @@ struct TVRevealBoardView: View {
                 Text(emptyMessage)
                     .font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
             } else {
-                VStack(spacing: 14) {
+                // Side by side in a bigger room, so the winner's card still fits.
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columns),
+                          spacing: 14) {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                         if index < revealedCount {
                             revealRow(row)
@@ -83,7 +87,7 @@ struct TVRevealBoardView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 160)
+                .padding(.horizontal, columns == 1 ? 160 : 70)
             }
 
             if spotlightShown, let spotlight {
@@ -127,8 +131,9 @@ struct TVRevealBoardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(row.name)
                     .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundStyle(row.isWinner ? TVTheme.yellow : Color.white)
+                    .foregroundStyle(row.isWinner ? RumpusLook.accent : Color.white)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 if let sublabel = row.sublabel {
                     Text(sublabel)
                         .font(.system(.body, design: .rounded)).foregroundStyle(Color.white.opacity(0.55))
@@ -138,7 +143,7 @@ struct TVRevealBoardView: View {
             Spacer()
             Text(row.detail)
                 .font(.system(.title2, design: .rounded))
-                .foregroundStyle(row.isWinner ? TVTheme.yellow : Color.white.opacity(0.9))
+                .foregroundStyle(row.isWinner ? RumpusLook.accent : Color.white.opacity(0.9))
                 .multilineTextAlignment(.trailing)
                 .lineLimit(2)
         }

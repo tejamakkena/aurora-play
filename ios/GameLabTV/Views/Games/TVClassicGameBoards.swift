@@ -1284,7 +1284,7 @@ struct TVRajaMantriBoard: View {
                                      count: max(1, min(room.players.count, 4))),
                       spacing: 24) {
                 ForEach(Array(vm.state.playerRoles.enumerated()), id: \.element.id) { index, p in
-                    RajaMantriPlayerCard(player: p)
+                    RajaMantriPlayerCard(player: p, badge: room.players.count > 4 ? 96 : 150)
                         .tvStaggeredAppear(index: index)
                 }
             }
@@ -1316,15 +1316,16 @@ struct RajaPlayer: Identifiable {
 /// A role card that turns over when the role is revealed.
 private struct RajaMantriPlayerCard: View {
     let player: RajaPlayer
+    let badge: CGFloat
 
     private var isOpen: Bool { player.revealedRole != nil }
 
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: roleSymbol)
-                .font(.system(size: 72, weight: .black, design: .rounded))
+                .font(.system(size: badge * 0.48, weight: .black, design: .rounded))
                 .foregroundStyle(isOpen ? RumpusLook.ink : Color.white)
-                .frame(width: 150, height: 150)
+                .frame(width: badge, height: badge)
                 .background(Circle().fill(isOpen ? RumpusLook.accent : RumpusLook.sceneGlow))
             Text(player.revealedRole ?? "?")
                 .font(ShellTheme.display(42, weight: .black))
@@ -1557,7 +1558,8 @@ struct TVMindMeldBoardView: View {
             }
 
             if vm.state.showReveal {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 22), count: 3), spacing: 22) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 22),
+                                         count: vm.state.submissions.count > 9 ? 5 : 3), spacing: 22) {
                     ForEach(Array(vm.state.submissions.enumerated()), id: \.element.id) { index, sub in
                         VStack(spacing: 6) {
                             Text(sub.word)
@@ -1658,7 +1660,8 @@ struct TVSpeedSculptorBoardView: View {
                                          count: max(1, min(room.players.count, 3))),
                           spacing: 26) {
                     ForEach(Array(vm.state.drawings.enumerated()), id: \.element.id) { index, drawing in
-                        DrawingCard(drawing: drawing, leads: bestVotes > 0 && drawing.voteCount == bestVotes)
+                        DrawingCard(drawing: drawing, leads: bestVotes > 0 && drawing.voteCount == bestVotes,
+                                    height: vm.state.drawings.count > 6 ? 130 : 260)
                             .tvStaggeredAppear(index: index)
                     }
                 }
@@ -1701,6 +1704,7 @@ struct PlayerDrawing: Identifiable {
 private struct DrawingCard: View {
     let drawing: PlayerDrawing
     let leads: Bool
+    let height: CGFloat
 
     var body: some View {
         VStack(spacing: 8) {
@@ -1718,7 +1722,7 @@ private struct DrawingCard: View {
                 }
             }
             .background(Color.white)
-            .frame(height: 260)
+            .frame(height: height)
             .clipShape(RoundedRectangle(cornerRadius: ShellTheme.chipRadius, style: .continuous))
 
             HStack {
