@@ -80,15 +80,15 @@ struct TVTruthDareBoardView: View {
         case "truth":  return TVTheme.cyan
         case "dare":   return TVTheme.orange
         case "punish": return TVTheme.red
-        default:       return ShellTheme.pink
+        default:       return RumpusLook.accent
         }
     }
 
     private var kindLabel: String {
         switch state.kind {
-        case "truth":  return "TRUTH"
-        case "dare":   return "DARE"
-        case "punish": return "PUNISHMENT"
+        case "truth":  return "Truth"
+        case "dare":   return "Dare"
+        case "punish": return "Punishment"
         default:       return ""
         }
     }
@@ -103,7 +103,6 @@ struct TVTruthDareBoardView: View {
 
     var body: some View {
         ZStack {
-            ShellAmbientBackground()
             VStack(spacing: 0) {
                 header
                 Spacer(minLength: 16)
@@ -125,17 +124,7 @@ struct TVTruthDareBoardView: View {
 
     private var header: some View {
         HStack(spacing: 24) {
-            ShellIconOrb(symbol: "bubble.left.and.bubble.right.fill",
-                         top: ShellTheme.pink, bottom: ShellTheme.violet,
-                         accent: ShellTheme.pink, size: 76, isLit: true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Truth or Dare")
-                    .font(.system(size: 44, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.white)
-                Text("\(levelLabel) level")
-                    .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(0.6))
-            }
+            TVBoardTitle(title: "Truth or Dare", detail: "\(levelLabel) level", pulse: state.saySeq)
             Spacer()
         }
     }
@@ -152,14 +141,7 @@ struct TVTruthDareBoardView: View {
         case "prompt", "punish":
             cardStage
         default:
-            VStack(spacing: 18) {
-                Text("Game over")
-                    .font(.system(size: 64, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.white)
-                Text("Thanks for playing")
-                    .font(.system(.title2, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.6))
-            }
+            TVRumpoMoment(art: .crown, headline: "Game over", detail: "Thanks for playing", celebrate: true)
         }
     }
 
@@ -181,7 +163,7 @@ struct TVTruthDareBoardView: View {
                             .font(.system(.title3, design: .rounded, weight: .bold))
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 22).padding(.vertical, 12)
-                            .background(Capsule().fill(Color.white.opacity(0.12)))
+                            .background(Capsule().fill(RumpusLook.sceneTop))
                     }
                 }
                 .padding(.top, 8)
@@ -193,17 +175,17 @@ struct TVTruthDareBoardView: View {
         VStack(spacing: 30) {
             if !state.lastOutcome.isEmpty {
                 Text(outcomeLine)
-                    .font(.system(.title2, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(0.55))
+                    .font(ShellTheme.display(32, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.75))
             }
             Text(state.currentName)
-                .font(.system(size: 110, weight: .heavy, design: .rounded))
+                .font(ShellTheme.display(170, weight: .black))
                 .foregroundStyle(Color.white)
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
             Text("Truth or dare?")
-                .font(.system(size: 54, weight: .bold, design: .rounded))
-                .foregroundStyle(ShellTheme.pink)
+                .font(ShellTheme.display(64, weight: .black))
+                .foregroundStyle(RumpusLook.accent)
         }
     }
 
@@ -216,15 +198,14 @@ struct TVTruthDareBoardView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 Text(kindLabel)
-                    .font(.system(.title2, design: .rounded, weight: .heavy))
-                    .tracking(4)
-                    .foregroundStyle(Color.black)
-                    .padding(.horizontal, 22).padding(.vertical, 8)
+                    .font(ShellTheme.display(36, weight: .black))
+                    .foregroundStyle(RumpusLook.ink)
+                    .padding(.horizontal, 28).padding(.vertical, 10)
                     .background(Capsule().fill(accent))
             }
             TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: accent, padding: 0) {
                 Text(state.prompt)
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
+                    .font(ShellTheme.display(66, weight: .black))
                     .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.55)
@@ -232,6 +213,8 @@ struct TVTruthDareBoardView: View {
                     .padding(.vertical, 48)
                     .frame(maxWidth: .infinity)
             }
+            .id(state.prompt)
+            .tvStaggeredAppear(index: 0)
             if state.fromFriend {
                 Label("A friend wrote this dare", systemImage: "envelope.fill")
                     .font(.system(.title2, design: .rounded, weight: .heavy))
@@ -273,18 +256,7 @@ struct TVTruthDareBoardView: View {
         HStack(spacing: 14) {
             ForEach(state.people.sorted { $0.score > $1.score }) { person in
                 let isCurrent = person.id == state.currentID && state.phase != "setup"
-                HStack(spacing: 10) {
-                    Text(person.name)
-                        .font(.system(.headline, design: .rounded))
-                        .foregroundStyle(Color.white)
-                        .lineLimit(1)
-                    Text("\(person.score)")
-                        .font(.system(.headline, design: .rounded, weight: .bold))
-                        .foregroundStyle(ShellTheme.pink)
-                }
-                .padding(.horizontal, 18).padding(.vertical, 10)
-                .background(Capsule().fill(isCurrent ? ShellTheme.pink.opacity(0.28)
-                                                       : Color.white.opacity(0.08)))
+                TVScorePod(id: person.id, name: person.name, score: person.score, leads: isCurrent)
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)

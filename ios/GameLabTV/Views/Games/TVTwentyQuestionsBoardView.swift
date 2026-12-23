@@ -160,7 +160,7 @@ enum TwentyQCategoryArt {
         case "places":  return TVTheme.blue
         case "movies":  return TVTheme.pink
         case "objects": return TVTheme.gold
-        default:        return ShellTheme.cyan
+        default:        return RumpusLook.sceneGlow
         }
     }
 }
@@ -227,13 +227,13 @@ struct TVTwentyQuestionsBoardView: View {
     private var podBadges: [String: TalkPodBadge] {
         var out: [String: TalkPodBadge] = [:]
         for pid in state.typingIDs {
-            out[pid] = TalkPodBadge(text: "I KNOW IT", color: TalkPalette.wrongGuess)
+            out[pid] = TalkPodBadge(text: "I know it", color: TalkPalette.wrongGuess)
         }
         if !state.answererID.isEmpty {
-            out[state.answererID] = TalkPodBadge(text: "ANSWERER", color: accent)
+            out[state.answererID] = TalkPodBadge(text: "Answerer", color: accent)
         }
         if phase == "reveal", let r = state.result, r.solved, !r.solverID.isEmpty {
-            out[r.solverID] = TalkPodBadge(text: "GOT IT", color: TalkPalette.gold)
+            out[r.solverID] = TalkPodBadge(text: "Got it", color: TalkPalette.gold)
         }
         return out
     }
@@ -321,9 +321,8 @@ private struct TwentyQCategoryPanel: View {
     var body: some View {
         ShellGlassCard(cornerRadius: ShellTheme.cardRadius, tint: accent, padding: 26) {
             VStack(spacing: 14) {
-                Text("CATEGORY")
-                    .font(ShellTheme.eyebrow(24))
-                    .tracking(6)
+                Text("Category")
+                    .font(ShellTheme.display(28, weight: .bold))
                     .foregroundStyle(accent)
                 ShellIconOrb(symbol: TwentyQCategoryArt.symbol(state.categoryKey),
                              top: accent, bottom: accent.opacity(0.5), accent: accent,
@@ -347,9 +346,8 @@ private struct TwentyQCategoryPanel: View {
                         ShellAvatarToken(id: state.answererID, name: state.answererName, size: 64)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("THE ANSWERER")
-                            .font(ShellTheme.eyebrow(18))
-                            .tracking(3)
+                        Text("The answerer")
+                            .font(ShellTheme.display(22, weight: .bold))
                             .foregroundStyle(ShellTheme.textTertiary)
                         Text(state.answererName.isEmpty ? "Waiting" : state.answererName)
                             .font(ShellTheme.display(36, weight: .heavy))
@@ -388,9 +386,8 @@ private struct TwentyQQuestionMeter: View {
                     .foregroundStyle(left <= 5 ? TalkPalette.no : Color.white)
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.spring(response: 0.4, dampingFraction: 0.7), value: left)
-                Text(left == 1 ? "QUESTION LEFT" : "QUESTIONS LEFT")
-                    .font(ShellTheme.eyebrow(28))
-                    .tracking(4)
+                Text(left == 1 ? "question left" : "questions left")
+                    .font(ShellTheme.display(32, weight: .bold))
                     .foregroundStyle(ShellTheme.textSecondary)
             }
             VStack(spacing: 18) {
@@ -435,13 +432,13 @@ private struct TwentyQLight: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(color ?? Color.white.opacity(0.07))
+                .fill(color ?? RumpusLook.sceneBottom.opacity(0.85))
             Circle()
                 .fill(RadialGradient(colors: [Color.white.opacity(color == nil ? 0.05 : 0.55), Color.clear],
                                      center: UnitPoint(x: 0.35, y: 0.3),
                                      startRadius: 0, endRadius: 40))
             Circle()
-                .strokeBorder(isNext ? accent : Color.white.opacity(color == nil ? 0.18 : 0.5),
+                .strokeBorder(isNext ? RumpusLook.accent : Color.white.opacity(color == nil ? 0.18 : 0.5),
                               lineWidth: isNext ? 4 : 2)
             Text("\(number)")
                 .font(ShellTheme.display(24, weight: .heavy))
@@ -508,16 +505,15 @@ private struct TwentyQTallyPanel: View {
     let state: TwentyQBoardState
 
     var body: some View {
-        ShellGlassCard(cornerRadius: ShellTheme.cardRadius, tint: ShellTheme.violet, padding: 26) {
+        ShellGlassCard(cornerRadius: ShellTheme.cardRadius, tint: RumpusLook.sceneGlow, padding: 26) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 12) {
-                    tallyChip("YES", state.yesCount, TalkPalette.yes)
-                    tallyChip("NO", state.noCount, TalkPalette.no)
-                    tallyChip("SOMETIMES", state.sometimesCount, TalkPalette.sometimes)
+                    tallyChip("Yes", state.yesCount, TalkPalette.yes)
+                    tallyChip("No", state.noCount, TalkPalette.no)
+                    tallyChip("Sometimes", state.sometimesCount, TalkPalette.sometimes)
                 }
-                Text("THE STORY SO FAR")
-                    .font(ShellTheme.eyebrow(18))
-                    .tracking(4)
+                Text("The story so far")
+                    .font(ShellTheme.display(22, weight: .bold))
                     .foregroundStyle(ShellTheme.textTertiary)
                 VStack(alignment: .leading, spacing: 10) {
                     if state.log.isEmpty {
@@ -545,8 +541,7 @@ private struct TwentyQTallyPanel: View {
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.6), value: count)
             Text(label)
-                .font(ShellTheme.eyebrow(label.count > 5 ? 13 : 17))
-                .tracking(2)
+                .font(ShellTheme.display(label.count > 5 ? 17 : 21, weight: .bold))
                 .foregroundStyle(ShellTheme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -578,7 +573,7 @@ private struct TwentyQLogRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             } else {
-                Text(entry.answer.uppercased())
+                Text(entry.answer.capitalized)
                     .font(ShellTheme.display(24, weight: .black))
                     .foregroundStyle(Color.black)
                     .padding(.horizontal, 14)
@@ -608,9 +603,8 @@ private struct TwentyQRevealStage: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            Text("IT WAS...")
-                .font(ShellTheme.eyebrow(30))
-                .tracking(8)
+            Text("It was…")
+                .font(ShellTheme.display(34, weight: .bold))
                 .foregroundStyle(accent)
             TVFlipCard(isFaceUp: faceUp) {
                 card(text: secretText, glow: accent, big: true)
@@ -635,8 +629,7 @@ private struct TwentyQRevealStage: View {
             ShellGlassSurface(cornerRadius: ShellTheme.cardRadius, tint: glow)
             Text(text)
                 .font(ShellTheme.display(big ? 110 : 60, weight: .black))
-                .foregroundStyle(LinearGradient(colors: [Color.white, glow],
-                                                startPoint: .top, endPoint: .bottom))
+                .foregroundStyle(RumpusLook.accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .shadow(color: glow.opacity(0.8), radius: 24)
@@ -691,10 +684,10 @@ struct TwentyRaceStage: View {
                     .foregroundStyle(Color.white.opacity(0.6))
                 Text(state.secret)
                     .font(.system(size: 76, weight: .black, design: .rounded))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(RumpusLook.accent)
                 Text(state.raceSolverName.map { "\($0) got it first!" } ?? "Nobody got it this time")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .foregroundStyle(state.raceSolverName == nil ? Color.white.opacity(0.6) : TVTheme.green)
+                    .foregroundStyle(state.raceSolverName == nil ? Color.white.opacity(0.7) : Color.white)
             } else {
                 Text("Category: \(state.category)")
                     .font(.system(size: 44, weight: .heavy, design: .rounded))
@@ -716,7 +709,7 @@ struct TwentyRaceStage: View {
                                 .foregroundStyle(color(item.answer))
                         }
                         .padding(.horizontal, 24).padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))
+                        .tvPanel()
                     }
                 }
                 .frame(maxWidth: 1300)
@@ -726,10 +719,10 @@ struct TwentyRaceStage: View {
 
     private func label(_ answer: String?) -> String {
         switch answer {
-        case "yes": return "YES"
-        case "no": return "NO"
-        case "sometimes": return "SOMETIMES"
-        case "unsure": return "CAN'T SAY"
+        case "yes": return "Yes"
+        case "no": return "No"
+        case "sometimes": return "Sometimes"
+        case "unsure": return "Can't say"
         default: return "thinking…"
         }
     }

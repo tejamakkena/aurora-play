@@ -248,7 +248,7 @@ private struct ShellMeshField: View {
             return inner ? color.opacity(glow) : color
         }
         return MeshGradient(width: 4, height: 4, points: points, colors: colors)
-            .background(ShellTheme.ink)
+            .background(RumpusLook.night)
     }
 }
 
@@ -278,7 +278,7 @@ enum ShellAmbientPainter {
         // Keep the argument to sin/cos small so precision never degrades.
         let t: CGFloat = CGFloat(time.truncatingRemainder(dividingBy: 20_000))
         if showsBlobs {
-            let base = Gradient(colors: [ShellTheme.ink, ShellTheme.night, ShellTheme.deepBlue])
+            let base = Gradient(colors: [RumpusLook.night, RumpusLook.sceneBottom, RumpusLook.night])
             context.fill(Path(rect),
                          with: .linearGradient(base,
                                                startPoint: CGPoint(x: 0, y: 0),
@@ -369,24 +369,17 @@ struct ShellGlassSurface: View {
 
     var body: some View {
         ZStack {
-            shape.fill(ShellTheme.panel.opacity(0.62))
-            shape.fill(LinearGradient(colors: [Color.white.opacity(0.13), Color.white.opacity(0.02)],
-                                      startPoint: .topLeading,
-                                      endPoint: .bottomTrailing))
-            shape.fill(RadialGradient(colors: [tint.opacity(0.22), Color.clear],
+            shape.fill(LinearGradient(colors: [RumpusLook.sceneTop.opacity(0.72), RumpusLook.sceneBottom.opacity(0.94)],
+                                      startPoint: .top,
+                                      endPoint: .bottom))
+            shape.fill(RadialGradient(colors: [tint.opacity(0.10), Color.clear],
                                       center: .topLeading,
                                       startRadius: 0,
                                       endRadius: 560))
-            shape.strokeBorder(LinearGradient(colors: [Color.white.opacity(0.45),
-                                                       Color.white.opacity(0.06),
-                                                       tint.opacity(0.35)],
-                                              startPoint: .topLeading,
-                                              endPoint: .bottomTrailing),
-                               lineWidth: 1.5)
+            shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 1.5)
         }
         .compositingGroup()
-        .shadow(color: Color.black.opacity(0.45), radius: 36, x: 0, y: 24)
-        .shadow(color: tint.opacity(0.14), radius: 30, x: 0, y: 0)
+        .shadow(color: Color.black.opacity(0.4), radius: 30, x: 0, y: 20)
     }
 }
 

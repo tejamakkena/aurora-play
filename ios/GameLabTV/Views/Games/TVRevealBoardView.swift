@@ -25,7 +25,7 @@ struct TVRevealRow: Identifiable, Equatable {
 
 /// The final spotlight card, shown after every row has appeared.
 struct TVRevealSpotlight: Equatable {
-    let title: String           // small caps, e.g. "MOST VOTED"
+    let title: String           // e.g. "Most voted"
     let name: String            // the winner's name, large
     var detail: String? = nil   // e.g. "7 votes"
 }
@@ -35,8 +35,6 @@ struct TVRevealSpotlight: Equatable {
 struct TVRevealBoardView: View {
     /// Unique per reveal (round + prompt); a change restarts the animation.
     let roundKey: String
-    /// Small-caps label above the headline, e.g. "the room has spoken".
-    let header: String
     /// The prompt, letter, or lot being revealed.
     let headline: String
     let rows: [TVRevealRow]
@@ -47,6 +45,8 @@ struct TVRevealBoardView: View {
     @State private var revealedCount = 0
     @State private var spotlightShown = false
     @State private var elapsed = 0.0
+    /// Goes up when the winner is shown: Rumpo jumps and the confetti flies.
+    @State private var cheers = 0
 
     private let tick = 0.12
     /// Fixed-rate ticker; the stagger interval is derived from the row count
@@ -62,13 +62,12 @@ struct TVRevealBoardView: View {
     var body: some View {
         VStack(spacing: 44) {
             VStack(spacing: 10) {
-                Text(header.uppercased())
-                    .font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                    .foregroundStyle(TVTheme.cyan.opacity(0.8))
                 Text(headline)
-                    .font(.system(size: 54, weight: .heavy, design: .rounded))
+                    .font(.system(size: 60, weight: .black, design: .rounded))
                     .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
                     .padding(.horizontal, 120)
             }
 
@@ -114,6 +113,7 @@ struct TVRevealBoardView: View {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.55)) {
                 spotlightShown = true
             }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { cheers += 1 }
         }
     }
 
@@ -143,40 +143,39 @@ struct TVRevealBoardView: View {
                 .lineLimit(2)
         }
         .padding(.horizontal, 30).padding(.vertical, 16)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(row.isWinner ? TVTheme.yellow.opacity(0.15)
-                                   : Color.white.opacity(0.06))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(row.isWinner ? TVTheme.yellow.opacity(0.7) : .clear,
-                        lineWidth: 2)
-        )
+        .tvPanel(lit: row.isWinner)
     }
 
+    /// The winner on solid yellow, with Rumpo in his crown beside it.
     private func spotlightCard(_ spotlight: TVRevealSpotlight) -> some View {
-        VStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(spotlight.title)
-                .font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                .foregroundStyle(TVTheme.yellow.opacity(0.85))
-            HStack(spacing: 18) {
-                Image(systemName: "crown.fill")
-                    .font(.system(size: 54, weight: .regular, design: .rounded)).foregroundStyle(TVTheme.yellow)
-                Text(spotlight.name)
-                    .font(.system(size: 64, weight: .heavy, design: .rounded))
-                    .foregroundStyle(TVTheme.yellow)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-            }
+                .font(ShellTheme.display(28, weight: .bold))
+                .foregroundStyle(RumpusLook.ink.opacity(0.7))
+            Text(spotlight.name)
+                .font(ShellTheme.display(68, weight: .black))
+                .foregroundStyle(RumpusLook.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
             if let detail = spotlight.detail {
                 Text(detail)
-                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white.opacity(0.85))
+                    .font(ShellTheme.display(28, weight: .bold))
+                    .foregroundStyle(RumpusLook.ink.opacity(0.8))
             }
         }
-        .padding(.horizontal, 60).padding(.vertical, 28)
-        .background(RoundedRectangle(cornerRadius: ShellTheme.cardRadius).fill(TVTheme.yellow.opacity(0.12)))
-        .overlay(RoundedRectangle(cornerRadius: ShellTheme.cardRadius).stroke(TVTheme.yellow, lineWidth: 3))
-        .shadow(color: TVTheme.yellow.opacity(0.5), radius: 40)
+        .padding(.leading, 230).padding(.trailing, 60).padding(.vertical, 26)
+        .background {
+            RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
+                .fill(RumpusLook.accent)
+        }
+        .overlay(alignment: .bottomLeading) {
+            RumpoView(art: .crown, cheers: cheers)
+                .frame(width: 230, height: 220, alignment: .bottom)
+                .padding(.leading, 4)
+        }
+        .background {
+            TVConfettiBurst(trigger: cheers, origin: UnitPoint(x: 0.5, y: 0.5))
+                .frame(width: 1500, height: 900)
+        }
     }
 }

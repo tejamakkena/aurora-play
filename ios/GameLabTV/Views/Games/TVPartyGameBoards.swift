@@ -8,8 +8,9 @@ import SwiftUI
 
 // MARK: - Shared chrome
 
+/// Rumpo playing this game, its name, what is happening, the round and the
+/// clock. Used by every round-based board.
 struct TVRoundHeader: View {
-    let symbol: String
     let title: String
     let round: Int
     let totalRounds: Int
@@ -17,47 +18,23 @@ struct TVRoundHeader: View {
     var phaseLabel: String? = nil
 
     var body: some View {
-        HStack(alignment: .center, spacing: 28) {
-            VStack(alignment: .leading, spacing: 4) {
-                if let phaseLabel {
-                    Text(phaseLabel.uppercased())
-                        .font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                        .foregroundStyle(TVTheme.cyan.opacity(0.8))
-                        // A long player name in "X's turn" must truncate,
-                        // never wrap mid-word.
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
-                HStack(spacing: 12) {
-                        Image(systemName: symbol).foregroundStyle(Color.white.opacity(0.85))
-                        Text(title)
-                    }
-                    .font(.system(size: 38, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-            }
-            Spacer()
+        HStack(alignment: .center, spacing: 24) {
+            TVBoardTitle(title: title, detail: phaseLabel, pulse: round)
+            Spacer(minLength: 20)
             if totalRounds > 0 {
-                VStack(spacing: 2) {
-                    Text("ROUND").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                        .foregroundStyle(Color.white.opacity(0.4))
-                    Text("\(round)/\(totalRounds)")
-                        .font(.system(size: 30, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
-                }
+                TVRoundPill(round: round, total: totalRounds)
             }
             if secondsLeft > 0 {
-                Text("\(secondsLeft)")
-                    .font(.system(size: 48, weight: .heavy, design: .rounded))
-                    .foregroundStyle(secondsLeft <= 5 ? TVTheme.red : TVTheme.cyan)
-                    .frame(minWidth: 90)
-                    .contentTransition(.numericText())
-                    .animation(.default, value: secondsLeft)
+                TVBoardClock(secondsLeft: secondsLeft)
+                    .transition(.scale.combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 70).padding(.top, 44)
+        .frame(minHeight: 92)
+        .padding(.horizontal, 60).padding(.top, 40)
     }
 }
 
-/// A scoreboard strip. Used by every round-based board.
+/// A scoreboard strip, leader first. Used by every round-based board.
 struct TVScoreStrip: View {
     let players: [BoardPlayer]
     var highlight: Set<String> = []
@@ -65,33 +42,28 @@ struct TVScoreStrip: View {
     var body: some View {
         let sorted: [BoardPlayer] = players.sorted { $0.score > $1.score }
         let hidden: Int = max(0, sorted.count - Self.maxShown)
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) {
-                ForEach(sorted.prefix(Self.maxShown)) { p in
-                    HStack(spacing: 10) {
-                        Circle()
-                            .fill(highlight.contains(p.id) ? TVTheme.green : Color.white.opacity(0.15))
-                            .frame(width: 12, height: 12)
-                        Text(p.name).font(.system(.headline, design: .rounded)).foregroundStyle(Color.white)
-                        Text("\(p.score)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
-                    }
-                    .padding(.horizontal, 20).padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.06)))
-                }
-                if hidden > 0 {
-                    Text("+\(hidden) more")
-                        .font(.system(.headline, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.6))
-                        .padding(.horizontal, 20).padding(.vertical, 12)
-                }
+        let best: Int = sorted.first?.score ?? 0
+        HStack(spacing: 14) {
+            ForEach(sorted.prefix(Self.maxShown)) { p in
+                TVScorePod(id: p.id, name: p.name, score: p.score,
+                           leads: best > 0 && p.score == best,
+                           done: highlight.contains(p.id))
             }
-            .padding(.horizontal, 70)
+            if hidden > 0 {
+                Text("+\(hidden) more")
+                    .font(ShellTheme.display(24, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.7))
+                    .padding(.horizontal, 10)
+            }
         }
-        .padding(.bottom, 40)
+        .animation(.spring(response: 0.5, dampingFraction: 0.75), value: sorted.map(\.id))
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 40)
+        .padding(.bottom, 34)
     }
 
     /// The leaders a TV width can show; the rest become "+N more".
-    static let maxShown = 10
+    static let maxShown = 6
 }
 
 /// A player row as it appears inside `boardState`.
@@ -186,7 +158,7 @@ struct TVBluffItBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "eye.slash.fill", title: "Bluff It",
+            TVRoundHeader(title: "Bluff It",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft,
                           phaseLabel: vm.state.base.phase == "write" ? "write a lie"
@@ -195,13 +167,13 @@ struct TVBluffItBoardView: View {
             VStack(spacing: 34) {
                 // The reveal view carries the prompt as its own headline.
                 if vm.state.base.phase != "reveal" {
-                    PartyPromptCard(text: vm.state.prompt, size: 46, accent: TVTheme.festival.accent)
+                    PartyPromptCard(text: vm.state.prompt)
                 }
 
                 if vm.state.base.phase == "write" {
                     PartySubmissionTracker(players: vm.state.base.players,
                                            submitted: vm.state.base.submitted,
-                                           verb: "have written", accent: TVTheme.festival.accent)
+                                           verb: "have written")
                 } else if vm.state.base.phase == "reveal" {
                     stagedReveal
                 } else {
@@ -211,7 +183,6 @@ struct TVBluffItBoardView: View {
             Spacer()
             TVScoreStrip(players: vm.state.base.players, highlight: vm.state.base.submitted)
         }
-        .background(TVAnimatedBackground(palette: TVTheme.festival))
         .onAppear { vm.bind(roomCode: room.code) }
     }
 
@@ -239,11 +210,10 @@ struct TVBluffItBoardView: View {
         }
         let spotlight: TVRevealSpotlight? = {
             guard let truth = vm.state.truth, !truth.isEmpty else { return nil }
-            return TVRevealSpotlight(title: "THE TRUTH", name: truth)
+            return TVRevealSpotlight(title: "The truth", name: truth)
         }()
         return TVRevealBoardView(
             roundKey: "bluff-\(vm.state.base.round)-\(vm.state.prompt)",
-            header: "reveal",
             headline: vm.state.prompt,
             rows: rows,
             spotlight: spotlight,
@@ -347,10 +317,7 @@ struct TVLastTapBoardView: View {
         if vm.state.kind == "colour" && vm.state.phase == "go" && !vm.state.targetHex.isEmpty {
             return Color(hex: vm.state.targetHex)
         }
-        switch vm.state.phase {
-        case "arming": return Color(hex: "1a0d2e")
-        default:       return .black.opacity(0.4)
-        }
+        return .clear
     }
 
     var body: some View {
@@ -359,7 +326,7 @@ struct TVLastTapBoardView: View {
                 .animation(.easeIn(duration: 0.05), value: vm.state.phase)
 
             VStack(spacing: 0) {
-                TVRoundHeader(symbol: "bolt.fill", title: "Last Tap Standing",
+                TVRoundHeader(title: "Last Tap Standing",
                               round: vm.state.round, totalRounds: 0, secondsLeft: 0,
                               phaseLabel: "\(vm.state.aliveCount) still in")
                 Spacer()
@@ -379,11 +346,9 @@ struct TVLastTapBoardView: View {
         case "go":
             playing
         case "final":
-            VStack(spacing: 16) {
-                Image(systemName: "trophy.fill").font(.system(size: 100, weight: .regular, design: .rounded)).foregroundStyle(TVTheme.yellow)
-                Text(vm.state.players.first { $0.id == vm.state.winner }?.name ?? "Winner")
-                    .font(.system(size: 62, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.yellow)
-            }
+            TVRumpoMoment(art: .crown,
+                          headline: vm.state.players.first { $0.id == vm.state.winner }?.name ?? "Winner",
+                          detail: "Last tap standing", celebrate: true)
         default:
             reveal
         }
@@ -392,18 +357,18 @@ struct TVLastTapBoardView: View {
     private var arming: some View {
         VStack(spacing: 18) {
             if vm.state.kind == "reaction" {
-                Text("WAIT…")
-                    .font(.system(size: 120, weight: .heavy, design: .rounded)).tracking(10)
-                    .foregroundStyle(Color.white.opacity(0.25))
+                Text("Wait…")
+                    .font(.system(size: 170, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.35))
                 Text(vm.state.howTo)
                     .font(.system(size: 34, weight: .semibold, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.6))
             } else {
-                Text("NEXT UP")
-                    .font(.system(size: 28, weight: .bold, design: .rounded)).tracking(6)
-                    .foregroundStyle(TVTheme.cyan)
-                Text(vm.state.title.uppercased())
-                    .font(.system(size: 104, weight: .heavy, design: .rounded))
+                Text("Next up")
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.75))
+                Text(vm.state.title)
+                    .font(.system(size: 130, weight: .black, design: .rounded))
                     .foregroundStyle(Color.white)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 Text(vm.state.howTo)
@@ -424,13 +389,13 @@ struct TVLastTapBoardView: View {
     private var playing: some View {
         switch vm.state.kind {
         case "reaction":
-            Text("TAP!")
-                .font(.system(size: 190, weight: .heavy, design: .rounded)).tracking(12)
+            Text("Tap!")
+                .font(.system(size: 190, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color.black)
         case "colour":
             VStack(spacing: 10) {
                 Text("TAP")
-                    .font(.system(size: 44, weight: .bold, design: .rounded)).tracking(10)
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.9))
                 Text(vm.state.targetName.uppercased())
                     .font(.system(size: 190, weight: .heavy, design: .rounded))
@@ -441,8 +406,8 @@ struct TVLastTapBoardView: View {
             }
         default:
             VStack(spacing: 28) {
-                Text(vm.state.title.uppercased())
-                    .font(.system(size: 84, weight: .heavy, design: .rounded))
+                Text(vm.state.title)
+                    .font(.system(size: 92, weight: .black, design: .rounded))
                     .foregroundStyle(Color.white)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 progressBars
@@ -471,7 +436,7 @@ struct TVLastTapBoardView: View {
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.white.opacity(0.12))
                             Capsule()
-                                .fill(TVTheme.cyan)
+                                .fill(RumpusLook.accent)
                                 .frame(width: max(14, geo.size.width * CGFloat(min(1, vm.state.progress[p.id] ?? 0))))
                                 .animation(.easeOut(duration: 0.12), value: vm.state.progress[p.id] ?? 0)
                         }
@@ -485,9 +450,9 @@ struct TVLastTapBoardView: View {
 
     private var reveal: some View {
         VStack(spacing: 14) {
-            Text(vm.state.title.uppercased())
-                .font(.system(size: 34, weight: .bold, design: .rounded)).tracking(6)
-                .foregroundStyle(TVTheme.cyan)
+            Text(vm.state.title)
+                .font(.system(size: 56, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
             ForEach(Array(vm.state.results.prefix(8).enumerated()), id: \.offset) { i, r in
                 HStack(spacing: 20) {
                     Text("\(i + 1)").font(.system(.title2, design: .rounded, weight: .bold))
@@ -495,7 +460,7 @@ struct TVLastTapBoardView: View {
                     Text(r.name).font(.system(.title2, design: .rounded)).foregroundStyle(Color.white)
                     Spacer()
                     if r.out {
-                        Text("OUT")
+                        Text("Out")
                             .font(.system(.headline, design: .rounded, weight: .heavy))
                             .foregroundStyle(TVTheme.red)
                     } else {
@@ -505,11 +470,11 @@ struct TVLastTapBoardView: View {
                     }
                     Text(r.detail)
                         .font(.system(.title3, design: .rounded, weight: .bold))
-                        .foregroundStyle(r.falseStart || r.out ? TVTheme.red : TVTheme.cyan)
+                        .foregroundStyle(r.falseStart || r.out ? TVTheme.red : RumpusLook.accent)
                         .frame(minWidth: 220, alignment: .trailing)
                 }
                 .padding(.horizontal, 30).padding(.vertical, 12)
-                .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(0.05)))
+                .tvPanel()
             }
         }
         .padding(.horizontal, 200)
@@ -530,7 +495,7 @@ struct TVLastTapBoardView: View {
                             .foregroundStyle(alive ? TVTheme.red : Color.white.opacity(0.35))
                     }
                     .padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(Capsule().fill(.white.opacity(alive ? 0.1 : 0.04)))
+                    .background(Capsule().fill(RumpusLook.sceneBottom.opacity(alive ? 0.88 : 0.4)))
                 }
             }
             .padding(.horizontal, 60)
@@ -563,18 +528,17 @@ struct TVHerdBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "person.3.fill", title: "Herd",
+            TVRoundHeader(title: "Herd",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft,
                           phaseLabel: "match the majority")
             Spacer()
             VStack(spacing: 32) {
                 if vm.state.base.phase == "answer" {
-                    HerdFlock(count: vm.state.base.players.count, answered: vm.state.base.submitted.count)
-                    PartyPromptCard(text: vm.state.prompt, size: 52, accent: TVTheme.aurora.accent)
+                    PartyPromptCard(text: vm.state.prompt)
                     PartySubmissionTracker(players: vm.state.base.players,
                                            submitted: vm.state.base.submitted,
-                                           verb: "answered", accent: TVTheme.aurora.accent)
+                                           verb: "answered")
                 } else {
                     // The reveal view carries the prompt as its own headline.
                     stagedReveal
@@ -583,7 +547,6 @@ struct TVHerdBoardView: View {
             Spacer()
             TVScoreStrip(players: vm.state.base.players, highlight: vm.state.base.submitted)
         }
-        .background(TVAnimatedBackground(palette: TVTheme.aurora))
         .onAppear { vm.bind(roomCode: room.code) }
     }
 
@@ -598,12 +561,11 @@ struct TVHerdBoardView: View {
         }
         let spotlight: TVRevealSpotlight? = {
             guard let top = vm.state.clusters.first, top.size >= 2 else { return nil }
-            return TVRevealSpotlight(title: "BIGGEST HERD", name: top.text,
+            return TVRevealSpotlight(title: "Biggest herd", name: top.text,
                                      detail: "\(top.size) players thought alike")
         }()
         return TVRevealBoardView(
             roundKey: "herd-\(vm.state.base.round)-\(vm.state.prompt)",
-            header: "reveal",
             headline: vm.state.prompt,
             rows: rows,
             spotlight: spotlight,
@@ -635,7 +597,7 @@ struct TVEmojiMovieBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "clapperboard.fill", title: "Emoji Charades",
+            TVRoundHeader(title: "Emoji Charades",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft,
                           phaseLabel: vm.state.base.phase)
@@ -646,7 +608,7 @@ struct TVEmojiMovieBoardView: View {
                     Text("Everyone is describing their secret title")
                         .font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
                     Text("\(vm.state.composedCount) submitted")
-                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.cyan)
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(RumpusLook.accent)
                 }
             } else if vm.state.base.phase == "reveal" {
                 stagedReveal
@@ -661,7 +623,7 @@ struct TVEmojiMovieBoardView: View {
                             Text(e.owner).font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
                         }
                         .frame(maxWidth: .infinity).padding(.vertical, 22)
-                        .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(.white.opacity(0.06)))
+                        .tvPanel()
                     }
                 }
                 .padding(.horizontal, 90)
@@ -683,7 +645,6 @@ struct TVEmojiMovieBoardView: View {
         }
         return TVRevealBoardView(
             roundKey: "emoji-\(vm.state.base.round)",
-            header: "reveal",
             headline: "The films",
             rows: rows,
             spotlight: nil,
@@ -723,19 +684,17 @@ struct TVNPATBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "a.circle.fill", title: "Name Place Animal Thing",
+            TVRoundHeader(title: "Name Place Animal Thing",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft)
             Spacer()
             if vm.state.base.phase == "fill" {
                 VStack(spacing: 26) {
-                    Text("LETTER").font(.system(.caption, design: .rounded, weight: .bold)).tracking(5)
-                        .foregroundStyle(TVTheme.textSecondary)
-                    TVHeroLetter(letter: vm.state.letter, palette: TVTheme.aurora, tileSize: 230)
+                    TVHeroLetter(letter: vm.state.letter, tileSize: 250)
                     categoryChips
                     PartySubmissionTracker(players: vm.state.base.players,
                                            submitted: vm.state.base.submitted,
-                                           verb: "submitted", accent: TVTheme.aurora.accent)
+                                           verb: "submitted")
                 }
             } else {
                 stagedReveal
@@ -743,7 +702,6 @@ struct TVNPATBoardView: View {
             Spacer()
             TVScoreStrip(players: vm.state.base.players, highlight: vm.state.base.submitted)
         }
-        .background(TVAnimatedBackground(palette: TVTheme.aurora))
         .onAppear { vm.bind(roomCode: room.code) }
     }
 
@@ -756,14 +714,14 @@ struct TVNPATBoardView: View {
     private var categoryChips: some View {
         HStack(spacing: 22) {
             ForEach(Array(TVNPATBoardView.categories.enumerated()), id: \.offset) { index, category in
-                TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: TVTheme.aurora.blobs[index % 3], padding: 0) {
-                    HStack(spacing: 12) {
-                        Image(systemName: category.symbol)
-                            .foregroundStyle(TVTheme.aurora.accent)
-                        Text(category.title).font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
-                    }
-                    .padding(.horizontal, 26).padding(.vertical, 14)
+                HStack(spacing: 12) {
+                    Image(systemName: category.symbol)
+                    Text(category.title)
                 }
+                .font(ShellTheme.display(32, weight: .black))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 30).padding(.vertical, 16)
+                .tvPanel()
                 .tvStaggeredAppear(index: index, step: 0.1)
             }
         }
@@ -786,12 +744,11 @@ struct TVNPATBoardView: View {
             guard let best = ranked.first,
                   (vm.state.totals[best.id] ?? 0) > 0 else { return nil }
             let pts = vm.state.totals[best.id] ?? 0
-            return TVRevealSpotlight(title: "TOP SCORER", name: best.name,
+            return TVRevealSpotlight(title: "Top scorer", name: best.name,
                                      detail: pts == 1 ? "1 pt" : "\(pts) pts")
         }()
         return TVRevealBoardView(
             roundKey: "npat-\(vm.state.base.round)-\(vm.state.letter)",
-            header: "reveal",
             headline: "Letter \(vm.state.letter)",
             rows: rows,
             spotlight: spotlight,
@@ -799,26 +756,32 @@ struct TVNPATBoardView: View {
     }
 }
 
-// MARK: - Party chrome (Bluff It, Herd, NPAT)
+// MARK: - Party chrome (Bluff It, Herd, NPAT, Most Likely To)
 
-/// The round's question on a frosted card that swings in whenever the
+/// The round's question, large, on a purple card that swings in whenever the
 /// prompt changes.
 private struct PartyPromptCard: View {
     let text: String
-    let size: CGFloat
-    let accent: Color
+    var lead: String? = nil
 
     var body: some View {
-        TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: accent, padding: 0) {
+        VStack(spacing: 10) {
+            if let lead {
+                Text(lead)
+                    .font(ShellTheme.display(30, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.75))
+            }
             Text(text)
-                .font(.system(size: size, weight: .bold, design: .rounded))
+                .font(ShellTheme.display(64, weight: .black))
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
-                .shadow(color: accent.opacity(0.35), radius: 14)
-                .padding(.horizontal, 56)
-                .padding(.vertical, 36)
-                .frame(maxWidth: .infinity)
+                .lineLimit(3)
+                .minimumScaleFactor(0.5)
         }
+        .padding(.horizontal, 60)
+        .padding(.vertical, 40)
+        .frame(maxWidth: .infinity)
+        .tvPanel(radius: ShellTheme.cardRadius)
         .padding(.horizontal, 110)
         .tvStaggeredAppear(index: 0)
         // Outermost, so a new prompt is a new view and the entrance replays.
@@ -826,61 +789,15 @@ private struct PartyPromptCard: View {
     }
 }
 
-/// "3 of 6 answered", with the count popping and one chip per player that
-/// lights up the moment they lock in.
+/// "3 of 6 answered", with one token per player that lights up and hops the
+/// moment they lock in.
 private struct PartySubmissionTracker: View {
     let players: [BoardPlayer]
     let submitted: Set<String>
     let verb: String
-    let accent: Color
-
-    private var doneCount: Int {
-        players.filter { submitted.contains($0.id) }.count
-    }
 
     var body: some View {
-        VStack(spacing: 18) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                TVPopNumber(value: doneCount, size: 44, color: accent)
-                Text("of \(players.count) \(verb)")
-                    .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .foregroundStyle(TVTheme.textSecondary)
-            }
-            // Wraps onto a second row for a big room instead of running off
-            // the screen.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 200, maximum: 300), spacing: 14)], spacing: 14) {
-                ForEach(Array(players.enumerated()), id: \.element.id) { index, player in
-                    PartyPlayerChip(name: player.name, done: submitted.contains(player.id), accent: accent)
-                        .tvStaggeredAppear(index: index, step: 0.05)
-                }
-            }
-            .padding(.horizontal, 120)
-        }
-    }
-}
-
-private struct PartyPlayerChip: View {
-    let name: String
-    let done: Bool
-    let accent: Color
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: done ? "checkmark.circle.fill" : "ellipsis.circle")
-                .foregroundStyle(done ? accent : TVTheme.textTertiary)
-            Text(name)
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(done ? Color.white : TVTheme.textSecondary)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 10)
-        .background(
-            Capsule().fill(done ? accent.opacity(0.22) : Color.white.opacity(0.06))
-        )
-        .overlay(Capsule().strokeBorder(done ? accent.opacity(0.8) : Color.white.opacity(0.1), lineWidth: 1.5))
-        .shadow(color: done ? accent.opacity(0.55) : Color.clear, radius: 12)
-        .scaleEffect(done ? 1.06 : 1)
-        .animation(.spring(response: 0.45, dampingFraction: 0.6), value: done)
+        TVWaitingRow(players: players.map { ($0.id, $0.name) }, done: submitted, verb: verb)
     }
 }
 
@@ -895,53 +812,21 @@ private struct BluffOptionCard: View {
     }
 
     var body: some View {
-        TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: TVTheme.festival.blobs[index % 3], padding: 0) {
-            HStack(spacing: 18) {
-                Text(letter)
-                    .font(TVTheme.display(30))
-                    .foregroundStyle(Color.black)
-                    .frame(width: 54, height: 54)
-                    .background(Circle().fill(TVTheme.festival.accent2))
-                    .shadow(color: TVTheme.festival.accent2.opacity(0.6), radius: 10)
-                Text(text)
-                    .font(.system(.title3, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .lineLimit(2)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 24).padding(.vertical, 18)
+        HStack(spacing: 20) {
+            Text(letter)
+                .font(ShellTheme.display(34, weight: .black))
+                .foregroundStyle(RumpusLook.ink)
+                .frame(width: 64, height: 64)
+                .background(Circle().fill(Color.white))
+            Text(text)
+                .font(ShellTheme.display(32, weight: .bold))
+                .foregroundStyle(Color.white)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
         }
-    }
-}
-
-/// Herd's mascot row: one glowing figure per player that fills in as they
-/// answer, bobbing gently so the waiting screen is never static.
-private struct HerdFlock: View {
-    let count: Int
-    let answered: Int
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: RumpusMotion.reduce)) { timeline in
-            let t: Double = timeline.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 18) {
-                ForEach(0..<max(count, 0), id: \.self) { i in
-                    figure(index: i, time: t)
-                }
-            }
-        }
-        .frame(height: 70)
-    }
-
-    private func figure(index: Int, time: Double) -> some View {
-        let lit: Bool = index < answered
-        let bob: CGFloat = CGFloat(sin(time * 2.2 + Double(index) * 0.7)) * 5
-        let tint: Color = lit ? TVTheme.aurora.accent : Color.white.opacity(0.22)
-        return Image(systemName: "figure.stand")
-            .font(.system(size: 44, weight: .bold, design: .rounded))
-            .foregroundStyle(tint)
-            .shadow(color: lit ? tint.opacity(0.8) : Color.clear, radius: 10)
-            .offset(y: lit ? bob : 0)
-            .animation(.spring(response: 0.4, dampingFraction: 0.6), value: lit)
+        .padding(.horizontal, 24).padding(.vertical, 18)
+        .tvPanel()
     }
 }
 
@@ -984,47 +869,27 @@ struct TVMostLikelyToBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "hand.thumbsup.fill", title: "Most Likely To",
+            TVRoundHeader(title: "Most Likely To",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft,
                           phaseLabel: isReveal ? "the room has spoken" : "secret ballot")
             Spacer()
             VStack(spacing: 40) {
-                // Prompts already read "Most likely to ...".
-                Text("Who is…")
-                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white.opacity(0.5))
-                Text(vm.state.prompt)
-                    .font(.system(size: 54, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 120)
-
                 if isReveal {
+                    // The reveal view carries the prompt as its own headline.
                     stagedReveal
                 } else {
-                    ballotProgress
+                    // Prompts already read "Most likely to ...".
+                    PartyPromptCard(text: vm.state.prompt, lead: "Who is…")
+                    PartySubmissionTracker(players: vm.state.base.players,
+                                           submitted: vm.state.base.submitted,
+                                           verb: "votes in. Vote on your phone.")
                 }
             }
             Spacer()
             TVScoreStrip(players: vm.state.base.players, highlight: vm.state.base.submitted)
         }
         .onAppear { vm.bind(roomCode: room.code) }
-    }
-
-    private var ballotProgress: some View {
-        let total = vm.state.base.players.count
-        return VStack(spacing: 16) {
-            HStack(spacing: 12) {
-                ForEach(vm.state.base.players) { p in
-                    let voted = vm.state.base.submitted.contains(p.id)
-                    Image(systemName: voted ? "checkmark.seal.fill" : "hourglass")
-                        .font(.system(size: 30, weight: .regular, design: .rounded))
-                        .foregroundStyle(voted ? TVTheme.green : Color.white.opacity(0.25))
-                }
-            }
-            Text("\(vm.state.votesSoFar) of \(total) votes in. Vote on your phone.")
-                .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-        }
     }
 
     /// The staged big-screen reveal: tallies appear one by one, then the
@@ -1039,13 +904,12 @@ struct TVMostLikelyToBoardView: View {
         let spotlight: TVRevealSpotlight? = {
             guard let first = tops.first else { return nil }
             return TVRevealSpotlight(
-                title: "MOST VOTED",
+                title: "Most voted",
                 name: tops.map(\.name).joined(separator: ", "),
                 detail: first.votes == 1 ? "1 vote" : "\(first.votes) votes")
         }()
         return TVRevealBoardView(
             roundKey: "most-likely-\(vm.state.base.round)-\(vm.state.prompt)",
-            header: "the room has spoken",
             headline: vm.state.prompt,
             rows: rows,
             spotlight: spotlight,

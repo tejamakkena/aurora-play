@@ -67,23 +67,24 @@ struct TVWouldRatherBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "arrow.left.arrow.right", title: "Would You Rather",
+            TVRoundHeader(title: "Would You Rather",
                           round: state.base.round, totalRounds: state.base.totalRounds,
                           secondsLeft: state.base.secondsLeft,
                           phaseLabel: isDefend ? "defend your pick"
                               : (isReveal ? "the room has split" : "pick a side on your phone"))
             Spacer(minLength: 12)
-            Text("Would you rather...")
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.55))
             HStack(spacing: 28) {
                 half(label: "A", text: state.a, percent: state.aPercent, names: state.aNames,
-                     colors: [TVTheme.blue, ShellTheme.violet])
+                     color: TVTheme.blue)
                 Text("or")
-                    .font(.system(size: 36, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.6))
+                    .font(ShellTheme.display(40, weight: .black))
+                    .foregroundStyle(RumpusLook.ink)
+                    .frame(width: 96, height: 96)
+                    .background(Circle().fill(RumpusLook.accent))
+                    .padding(.horizontal, -50)
+                    .zIndex(1)
                 half(label: "B", text: state.b, percent: state.bPercent, names: state.bNames,
-                     colors: [TVTheme.orange, TVTheme.red])
+                     color: ShellTheme.pink)
             }
             .padding(.horizontal, 70)
             .padding(.vertical, 24)
@@ -107,21 +108,18 @@ struct TVWouldRatherBoardView: View {
     }
 
     private func half(label: String, text: String, percent: Int, names: [String],
-                      colors: [Color]) -> some View {
-        VStack(spacing: 18) {
-            Text(label)
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .tracking(4)
-                .foregroundStyle(Color.white.opacity(0.8))
+                      color: Color) -> some View {
+        let mine: Int = percent, other: Int = 100 - percent
+        return VStack(spacing: 18) {
             Text(text)
-                .font(.system(size: 46, weight: .heavy, design: .rounded))
+                .font(ShellTheme.display(isReveal ? 46 : 60, weight: .black))
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.55)
                 .frame(maxHeight: .infinity)
             if isReveal {
                 Text("\(percent)%")
-                    .font(.system(size: 76, weight: .heavy, design: .rounded))
+                    .font(ShellTheme.display(110, weight: .black))
                     .foregroundStyle(Color.white)
                 Text(names.isEmpty ? "Nobody" : names.joined(separator: ", "))
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
@@ -132,12 +130,21 @@ struct TVWouldRatherBoardView: View {
         }
         .padding(30)
         .frame(maxWidth: .infinity, minHeight: 420)
-        .background(
-            RoundedRectangle(cornerRadius: 36, style: .continuous)
-                .fill(LinearGradient(colors: colors.map { $0.opacity(isReveal ? 0.9 : 0.55) },
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-        )
-        .animation(.easeInOut(duration: 0.4), value: isReveal)
+        .background {
+            // Two solid blocks, like the choice itself. The bigger side
+            // brightens at the reveal and the smaller one steps back.
+            let shape = RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
+            ZStack {
+                shape.fill(color).overlay { shape.fill(Color.black.opacity(0.4)) }.offset(y: 12)
+                shape.fill(color)
+                shape.fill(LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0)],
+                                          startPoint: .top, endPoint: .center))
+            }
+        }
+        .scaleEffect(isReveal ? (mine >= other ? 1.02 : 0.95) : 1)
+        .opacity(isReveal && mine < other ? 0.75 : 1)
+        .accessibilityLabel("\(label): \(text)")
+        .animation(.spring(response: 0.5, dampingFraction: 0.65), value: isReveal)
     }
 
     private var defendBanner: some View {
@@ -150,12 +157,11 @@ struct TVWouldRatherBoardView: View {
                 .minimumScaleFactor(0.6)
             Text("Convinced: \(state.convinced) of \(state.listeners)")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundStyle(TVTheme.orange)
+                .foregroundStyle(RumpusLook.accent)
         }
         .padding(.horizontal, 60)
         .padding(.vertical, 18)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .fill(Color.white.opacity(0.08)))
+        .tvPanel()
         .padding(.horizontal, 70)
     }
 

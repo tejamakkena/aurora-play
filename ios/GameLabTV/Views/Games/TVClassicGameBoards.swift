@@ -5,37 +5,18 @@ import SwiftUI
 struct PlaceholderBoardView: View {
     let game: GameID
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: game.sfSymbol).font(.system(size: 80, weight: .regular, design: .rounded)).foregroundStyle(Color.white.opacity(0.7))
-            Text(game.displayName).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
-            Text("No longer available. Pick another game.").foregroundStyle(Color.white.opacity(0.5))
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TVTheme.bg.ignoresSafeArea())
+        TVRumpoMoment(art: game.rumpo, headline: game.displayName,
+                      detail: "No longer available. Pick another game.", color: .white)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-// Shared score header used by multiple board views
+// Shared score row used by multiple board views, leader first
 private struct TVScoreHeader: View {
     let players: [Player]
-    let currentPlayerID: String?
 
     var body: some View {
-        HStack(spacing: 16) {
-            ForEach(players) { p in
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(p.id == currentPlayerID ? TVTheme.cyan : Color.white.opacity(0.15))
-                        .frame(width: 12, height: 12)
-                    Text(p.name).foregroundStyle(p.id == currentPlayerID ? Color.white : Color.white.opacity(0.5))
-                    Text("\(p.score)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
-                }
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .background(Capsule().fill(p.id == currentPlayerID ? TVTheme.cyan.opacity(0.15) : Color.white.opacity(0.05)))
-            }
-            Spacer()
-        }
-        .padding(.horizontal, 48)
+        TVScoreStrip(players: players.map { BoardPlayer(id: $0.id, name: $0.name, score: $0.score) })
     }
 }
 
@@ -173,18 +154,7 @@ struct TVConnect4BoardView: View {
 
     private var topBar: some View {
         HStack(alignment: .center, spacing: 24) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("CONNECT 4")
-                    .font(.system(size: 44, weight: .black, design: .rounded))
-                    .tracking(3)
-                    .foregroundStyle(
-                        LinearGradient(colors: [Color.white, Color(hex: "9fc4ff")],
-                                       startPoint: .top, endPoint: .bottom)
-                    )
-                Text(subtitle)
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.5))
-            }
+            TVBoardTitle(title: "Four in a Row", detail: subtitle, pulse: vm.state.filledCount, rumpoHeight: 112)
             Spacer(minLength: 20)
             Connect4TurnBanner(
                 bannerKey: bannerKey,
@@ -202,7 +172,7 @@ struct TVConnect4BoardView: View {
         // bug where two phones sharing a device id shared one seat.
         let count = seats.count
         let who = count == 1 ? "1 player" : "\(count) players"
-        return "\(who)  |  \(vm.state.rows) x \(vm.state.cols)  |  four in a row wins"
+        return "\(who), \(vm.state.rows) by \(vm.state.cols) board"
     }
 
     private var winnerName: String {
@@ -227,7 +197,7 @@ struct TVConnect4BoardView: View {
 
     private var bannerText: String {
         if vm.state.winner != nil { return "\(winnerName) wins!" }
-        if vm.state.isDraw { return "Board full -- it's a draw" }
+        if vm.state.isDraw { return "Board full, it's a draw" }
         if vm.state.currentPlayerName.isEmpty { return "Get ready" }
         return "\(vm.state.currentPlayerName)'s turn"
     }
@@ -254,10 +224,6 @@ struct TVConnect4BoardView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("PLAYERS")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .tracking(4)
-                .foregroundStyle(Color.white.opacity(0.45))
             ForEach(seats) { seat in
                 Connect4PlayerChip(
                     seat: seat,
@@ -278,14 +244,14 @@ struct TVConnect4BoardView: View {
         HStack(spacing: 10) {
             Image(systemName: "circle.grid.3x3.fill")
                 .font(.system(size: 22, weight: .regular, design: .rounded))
-                .foregroundStyle(Color(hex: "7fa8ff"))
+                .foregroundStyle(Color.white.opacity(0.7))
             Text("\(vm.state.filledCount) / \(vm.state.rows * vm.state.cols) discs played")
-                .font(.system(size: 22, weight: .medium, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.55))
+                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.75))
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
-        .background(Capsule().fill(Color.white.opacity(0.06)))
+        .background(Capsule().fill(RumpusLook.sceneBottom.opacity(0.85)))
     }
 
     private func isWinner(_ seat: Connect4Seat) -> Bool {
@@ -868,20 +834,19 @@ private struct Connect4PlayerChip: View {
         .padding(.vertical, 14)
         .background(
             RoundedRectangle(cornerRadius: ShellTheme.cardRadius)
-                .fill(highlighted ? palette.base.opacity(0.22) : Color.white.opacity(0.05))
+                .fill(highlighted ? RumpusLook.sceneTop : RumpusLook.sceneBottom.opacity(0.8))
         )
         .overlay(
             RoundedRectangle(cornerRadius: ShellTheme.cardRadius)
-                .strokeBorder(highlighted ? palette.glow.opacity(0.9) : Color.white.opacity(0.08),
+                .strokeBorder(highlighted ? RumpusLook.accent : Color.white.opacity(0.13),
                               lineWidth: highlighted ? 3 : 1)
         )
-        .shadow(color: highlighted ? palette.glow.opacity(0.45) : Color.clear, radius: 16)
         .scaleEffect(isCurrent ? 1.04 : 1.0)
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: isCurrent)
     }
 
     private var statusText: String {
-        if isWinner { return "WINNER" }
+        if isWinner { return "Winner" }
         if isCurrent { return "Dropping now" }
         return discCount == 1 ? "1 disc" : "\(discCount) discs"
     }
@@ -891,10 +856,9 @@ private struct Connect4PlayerChip: View {
             Text("\(seat.score)")
                 .font(.system(size: 30, weight: .black, design: .rounded))
                 .foregroundStyle(Color.white)
-            Text("WINS")
-                .font(.system(size: 12, weight: .bold, design: .rounded))
-                .tracking(2)
-                .foregroundStyle(Color.white.opacity(0.45))
+            Text(seat.score == 1 ? "win" : "wins")
+                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.7))
         }
         .frame(width: 66)
         .padding(.vertical, 6)
@@ -902,47 +866,17 @@ private struct Connect4PlayerChip: View {
     }
 }
 
-/// Slow drifting light blobs behind everything, one tinted with the colour
-/// of the player to move.
+/// One soft light behind the board, in the colour of the player to move. The
+/// party room itself is behind every board already.
 private struct Connect4AmbientBackground: View {
     let accent: Color
-    @State private var drift = false
 
     var body: some View {
-        // The oversized blobs live in an overlay so they never grow the
-        // board's layout past the screen.
-        Color(hex: "02040d")
-            .overlay(blobs)
-            .clipped()
+        RadialGradient(colors: [accent.opacity(0.3), Color.clear], center: .center,
+                       startRadius: 0, endRadius: 760)
+            .animation(.easeInOut(duration: 0.8), value: accent)
             .ignoresSafeArea()
-            .onAppear {
-                // Next runloop, so the forever-animation never captures the
-                // view's own initial layout.
-                DispatchQueue.main.async {
-                    withAnimation(.easeInOut(duration: 14).repeatForeverUnlessReduced(autoreverses: true)) {
-                        drift = true
-                    }
-                }
-            }
-    }
-
-    private var blobs: some View {
-        ZStack {
-            blob(color: Color(hex: "1d4ed8").opacity(0.45), size: 1100)
-                .offset(x: drift ? -420 : -560, y: drift ? -260 : -140)
-            blob(color: Color(hex: "7c3aed").opacity(0.25), size: 900)
-                .offset(x: drift ? 620 : 480, y: drift ? 320 : 180)
-            blob(color: accent.opacity(0.22), size: 1000)
-                .animation(.easeInOut(duration: 0.8), value: accent)
-                .offset(x: drift ? 160 : 300, y: drift ? -120 : 60)
-        }
-    }
-
-    private func blob(color: Color, size: CGFloat) -> some View {
-        Circle()
-            .fill(RadialGradient(colors: [color, Color.clear], center: .center,
-                                 startRadius: 0, endRadius: size / 2))
-            .frame(width: size, height: size)
+            .allowsHitTesting(false)
     }
 }
 
@@ -1125,62 +1059,57 @@ struct TVMafiaBoardView: View {
     @StateObject private var vm = MafiaBoardViewModel()
 
     var body: some View {
-        VStack(spacing: 32) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Mafia").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
-                    Text(vm.state.phase == "day" ? "Day \(vm.state.round) — Vote to eliminate"
-                         : "Night — Mafia is choosing")
-                        .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-                }
+        VStack(spacing: 26) {
+            HStack(spacing: 24) {
+                TVBoardTitle(title: "Mafia",
+                             detail: isDay ? "Vote on your phone" : "The mafia is choosing",
+                             pulse: vm.state.round)
                 Spacer()
-                TimerRing(secondsLeft: vm.state.secondsLeft, total: vm.state.phase == "day" ? 60 : 30)
+                TVAccentPill(text: isDay ? "Day \(vm.state.round)" : "Night",
+                             symbol: isDay ? "sun.max.fill" : "moon.stars.fill")
+                if vm.state.secondsLeft > 0 {
+                    TVBoardClock(secondsLeft: vm.state.secondsLeft)
+                }
             }
             .padding(.horizontal, 60).padding(.top, 40)
 
-            // Players grid
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 20) {
-                ForEach(vm.state.players) { p in
-                    MafiaPlayerTile(player: p)
+            Spacer(minLength: 0)
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 22),
+                                     count: vm.state.players.count > 8 ? 6 : 4), spacing: 22) {
+                ForEach(Array(vm.state.players.enumerated()), id: \.element.id) { index, p in
+                    MafiaPlayerTile(player: p, votes: isDay ? (vm.state.votes[p.name] ?? 0) : 0,
+                                    leads: isDay && topVotes > 0 && vm.state.votes[p.name] == topVotes,
+                                    asleep: !isDay)
+                        .tvStaggeredAppear(index: index, step: 0.05)
                 }
             }
             .padding(.horizontal, 60)
 
-            // Vote tally (day only)
-            if vm.state.phase == "day" && !vm.state.votes.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Vote Tally").font(.system(.headline, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-                    ForEach(vm.state.votes.sorted(by: { $0.value > $1.value }), id: \.key) { name, count in
-                        HStack {
-                            Text(name).foregroundStyle(Color.white)
-                            Spacer()
-                            HStack(spacing: 4) {
-                                ForEach(0..<count, id: \.self) { _ in
-                                    Circle().fill(TVTheme.red).frame(width: 12, height: 12)
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(20)
-                .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(Color.white.opacity(0.05)))
-                .padding(.horizontal, 60)
-            }
-
-            if let eliminated = vm.state.lastEliminated {
-                Text("\(eliminated) was eliminated!")
-                    .font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
+            if let eliminated = vm.state.lastEliminated, !eliminated.isEmpty {
+                TVAccentPill(text: "\(eliminated) is out", symbol: "person.fill.xmark", size: 36)
+                    .id(eliminated)
+                    .transition(.scale.combined(with: .opacity))
             }
 
             MafiaGhostStrip(reactions: vm.state.ghostReactions, seq: vm.state.ghostReactSeq,
-                            betsToday: vm.state.phase == "day" ? vm.state.ghostBets : 0,
+                            betsToday: isDay ? vm.state.ghostBets : 0,
                             right: vm.state.ghostRight, lastCount: vm.state.ghostBetCount)
 
-            Spacer()
+            Spacer(minLength: 24)
         }
-        .background((vm.state.phase == "day" ? TVTheme.bg : Color(hex: "00000a")).ignoresSafeArea())
+        // Night dims the party room; the players stay readable on top of it.
+        .background {
+            Color.black.opacity(isDay ? 0 : 0.55)
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 1.2), value: isDay)
+        }
+        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: vm.state.lastEliminated)
         .onAppear { vm.bind(roomCode: room.code) }
     }
+
+    private var isDay: Bool { vm.state.phase == "day" }
+    private var topVotes: Int { vm.state.votes.values.max() ?? 0 }
 }
 
 /// What the eliminated players are up to: their reactions, and who of them
@@ -1197,9 +1126,9 @@ private struct MafiaGhostStrip: View {
     var body: some View {
         if total > 0 || betsToday > 0 || lastCount > 0 {
             HStack(spacing: 28) {
-                Label("GHOSTS", systemImage: "eye.slash.fill")
-                    .font(.system(.headline, design: .rounded, weight: .heavy))
-                    .foregroundStyle(Color.white.opacity(0.5))
+                Label("Ghosts", systemImage: "eye.slash.fill")
+                    .font(.system(.title3, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Color.white.opacity(0.75))
                 if total > 0 {
                     HStack(spacing: 18) {
                         Label("\(reactions["spooky"] ?? 0)", systemImage: "moon.stars.fill")
@@ -1213,14 +1142,14 @@ private struct MafiaGhostStrip: View {
                 }
                 if betsToday > 0 {
                     Text("\(betsToday) ghost bet\(betsToday == 1 ? "" : "s") on today's vote")
-                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.purple)
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.85))
                 } else if lastCount > 0 {
                     Text(right.isEmpty ? "No ghost called it" : "\(right.joined(separator: ", ")) called it")
-                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.purple)
+                        .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.85))
                 }
             }
             .padding(.horizontal, 28).padding(.vertical, 14)
-            .background(Capsule().fill(Color.white.opacity(0.06)))
+            .background(Capsule().fill(RumpusLook.sceneBottom.opacity(0.88)))
         }
     }
 }
@@ -1234,23 +1163,45 @@ struct MafiaPlayer: Identifiable {
 
 private struct MafiaPlayerTile: View {
     let player: MafiaPlayer
+    /// Votes against them today.
+    let votes: Int
+    /// They have the most votes right now.
+    let leads: Bool
+    let asleep: Bool
+
     var body: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                Circle()
-                    .fill(player.isAlive ? Color.white.opacity(0.1) : TVTheme.red.opacity(0.15))
-                    .frame(width: 64, height: 64)
-                Text(player.isAlive ? String(player.name.prefix(1)) : "–")
-                    .font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
-            }
-            Text(player.name).font(.system(.subheadline, design: .rounded))
-                .foregroundStyle(player.isAlive ? Color.white : Color.white.opacity(0.3))
+        VStack(spacing: 12) {
+            ShellAvatarToken(id: player.id, name: player.name, size: 88)
+                .grayscale(player.isAlive ? 0 : 1)
+                .opacity(asleep && player.isAlive ? 0.8 : 1)
+            Text(player.name)
+                .font(ShellTheme.display(28, weight: .bold))
+                .foregroundStyle(Color.white)
                 .strikethrough(!player.isAlive)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             if let role = player.revealedRole {
-                Text(role).font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
+                Text(role)
+                    .font(ShellTheme.display(24, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.75))
             }
         }
-        .opacity(player.isAlive ? 1 : 0.5)
+        .padding(.horizontal, 14).padding(.vertical, 20)
+        .frame(maxWidth: .infinity)
+        .tvPanel(lit: leads)
+        .overlay(alignment: .topTrailing) {
+            if votes > 0 {
+                TVPopNumber(value: votes, size: 34, color: RumpusLook.ink)
+                    .frame(width: 60, height: 60)
+                    .background(Circle().fill(RumpusLook.accent))
+                    .offset(x: 12, y: -14)
+                    .transition(.scale)
+                    .accessibilityLabel("\(votes) votes")
+            }
+        }
+        .opacity(player.isAlive ? 1 : 0.45)
+        .animation(.spring(response: 0.4, dampingFraction: 0.6), value: votes)
+        .animation(.easeOut(duration: 0.4), value: player.isAlive)
     }
 }
 
@@ -1318,47 +1269,39 @@ struct TVRajaMantriBoard: View {
     @StateObject private var vm = RajaMantriViewModel()
 
     var body: some View {
-        VStack(spacing: 32) {
-            HStack {
-                Text("Raja Mantri").font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
+        VStack(spacing: 28) {
+            HStack(spacing: 24) {
+                TVBoardTitle(title: "Raja Mantri", detail: vm.state.phaseLabel, pulse: vm.state.round)
                 Spacer()
-                Text("Round \(vm.state.round)").font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
+                TVRoundPill(round: vm.state.round, total: 0)
             }
             .padding(.horizontal, 60).padding(.top, 40)
 
-            Text(vm.state.phaseLabel).font(.system(.title2, design: .rounded)).foregroundStyle(TVTheme.cyan.opacity(0.8))
+            Spacer(minLength: 0)
 
             // Player role cards (revealed after round ends)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: min(room.players.count, 4)),
-                      spacing: 20) {
-                ForEach(vm.state.playerRoles) { p in
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24),
+                                     count: max(1, min(room.players.count, 4))),
+                      spacing: 24) {
+                ForEach(Array(vm.state.playerRoles.enumerated()), id: \.element.id) { index, p in
                     RajaMantriPlayerCard(player: p)
+                        .tvStaggeredAppear(index: index)
                 }
             }
             .padding(.horizontal, 60)
 
-            if let result = vm.state.roundResult {
-                Text(result).font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.yellow)
+            if let result = vm.state.roundResult, !result.isEmpty {
+                Text(result)
+                    .font(ShellTheme.display(44, weight: .black))
+                    .foregroundStyle(RumpusLook.accent)
+                    .multilineTextAlignment(.center)
+                    .id(result)
+                    .tvStaggeredAppear(index: 0)
             }
 
-            // Score table
-            VStack(spacing: 10) {
-                ForEach(room.players.sorted(by: { $0.score > $1.score })) { p in
-                    HStack {
-                        Text(p.name).foregroundStyle(Color.white)
-                        Spacer()
-                        Text("\(p.score) pts").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
-                    }
-                    .padding(.horizontal, 24)
-                }
-            }
-            .padding(.vertical, 16)
-            .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(Color.white.opacity(0.04)))
-            .padding(.horizontal, 60)
-
-            Spacer()
+            Spacer(minLength: 0)
+            TVScoreHeader(players: room.players)
         }
-        .background(TVTheme.bg.ignoresSafeArea())
         .onAppear { vm.bind(roomCode: room.code) }
     }
 }
@@ -1370,28 +1313,50 @@ struct RajaPlayer: Identifiable {
     var isAccused: Bool
 }
 
+/// A role card that turns over when the role is revealed.
 private struct RajaMantriPlayerCard: View {
     let player: RajaPlayer
+
+    private var isOpen: Bool { player.revealedRole != nil }
+
     var body: some View {
-        VStack(spacing: 10) {
-            Text(player.revealedRole.map { roleEmoji($0) } ?? "?").font(.system(size: 48, weight: .regular, design: .rounded))
-            Text(player.name).font(.system(.headline, design: .rounded)).foregroundStyle(Color.white)
-            if let role = player.revealedRole {
-                Text(role).font(.system(.caption, design: .rounded, weight: .bold)).foregroundStyle(roleColor(role))
-            }
+        VStack(spacing: 14) {
+            Image(systemName: roleSymbol)
+                .font(.system(size: 72, weight: .black, design: .rounded))
+                .foregroundStyle(isOpen ? RumpusLook.ink : Color.white)
+                .frame(width: 150, height: 150)
+                .background(Circle().fill(isOpen ? RumpusLook.accent : RumpusLook.sceneGlow))
+            Text(player.revealedRole ?? "?")
+                .font(ShellTheme.display(42, weight: .black))
+                .foregroundStyle(Color.white)
+            Text(player.name)
+                .font(ShellTheme.display(28, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.8))
+                .lineLimit(1)
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity)
+        .tvPanel(radius: ShellTheme.cardRadius, lit: player.isAccused)
+        .overlay(alignment: .top) {
             if player.isAccused {
-                Text("← ACCUSED").font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
+                TVAccentPill(text: "Accused", symbol: "hand.point.down.fill", size: 26)
+                    .offset(y: -26)
+                    .transition(.scale)
             }
         }
-        .padding(20)
-        .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(Color.white.opacity(0.06)))
+        .rotation3DEffect(.degrees(isOpen ? 360 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
+        .animation(.spring(response: 0.7, dampingFraction: 0.75), value: isOpen)
+        .animation(.spring(response: 0.4, dampingFraction: 0.6), value: player.isAccused)
     }
 
-    private func roleEmoji(_ r: String) -> String {
-        switch r { case "Raja": return "R"; case "Mantri": return "M"; case "Chor": return "C"; default: return "?" }
-    }
-    private func roleColor(_ r: String) -> Color {
-        switch r { case "Raja": return TVTheme.yellow; case "Mantri": return TVTheme.purple; case "Chor": return TVTheme.red; default: return TVTheme.cyan }
+    private var roleSymbol: String {
+        switch player.revealedRole {
+        case "Raja":   return "crown.fill"
+        case "Mantri": return "scroll.fill"
+        case "Chor":   return "theatermasks.fill"
+        case "Sipahi": return "shield.fill"
+        default:       return "questionmark"
+        }
     }
 }
 
@@ -1443,66 +1408,91 @@ struct TVTambolaBoardView: View {
     @StateObject private var vm = TambolaBoardViewModel()
 
     var body: some View {
-        HStack(spacing: 60) {
-            // Left — caller column
-            VStack(spacing: 20) {
-                Text("Tambola").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
-
-                if let last = vm.state.lastCalled {
-                    VStack(spacing: 8) {
-                        Text("\(last)").font(.system(size: 96, weight: .black, design: .rounded))
-                            .foregroundStyle(TVTheme.yellow)
-                        Text("Last Called").font(.system(.subheadline, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
-                    }
-                    .padding(24)
-                    .background(RoundedRectangle(cornerRadius: ShellTheme.cardRadius).fill(TVTheme.yellow.opacity(0.1)))
-                }
-
-                Text("Called: \(vm.state.calledNumbers.count)").font(.system(.body, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-
+        VStack(spacing: 20) {
+            HStack(spacing: 24) {
+                TVBoardTitle(title: "Tambola",
+                             detail: vm.state.calledNumbers.isEmpty ? "Eyes on your ticket"
+                                 : "\(vm.state.calledNumbers.count) numbers called",
+                             pulse: vm.state.calledNumbers.count)
                 Spacer()
+            }
+            HStack(alignment: .top, spacing: 56) {
+                callerColumn.frame(width: 440)
+                numberGrid
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 60).padding(.top, 40)
+        .onAppear { vm.bind(roomCode: room.code) }
+    }
 
-                // Prize board: every prize and who took it.
+    /// The number just called, then every prize and who took it.
+    private var callerColumn: some View {
+        VStack(spacing: 28) {
+            if let last = vm.state.lastCalled {
+                Text("\(last)")
+                    .font(ShellTheme.display(150, weight: .black))
+                    .foregroundStyle(RumpusLook.ink)
+                    .frame(width: 270, height: 270)
+                    .background {
+                        Circle().fill(RumpusLook.accent)
+                            .overlay { Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 10) }
+                    }
+                    .id(last)
+                    .transition(.asymmetric(insertion: .scale(scale: 0.2).combined(with: .opacity),
+                                            removal: .opacity))
+                    .accessibilityLabel("Last called, \(last)")
+            }
+            VStack(alignment: .leading, spacing: 14) {
                 if vm.state.prizes.isEmpty {
                     ForEach(vm.state.claims, id: \.self) { claim in
-                        Text("\(claim)").font(.system(.headline, design: .rounded)).foregroundStyle(TVTheme.green)
+                        Text("\(claim)")
+                            .font(ShellTheme.display(26, weight: .bold)).foregroundStyle(Color.white)
                     }
                 } else {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(vm.state.prizes, id: \.label) { prize in
-                            HStack(spacing: 10) {
-                                Image(systemName: prize.winner == nil ? "circle" : "checkmark.seal.fill")
-                                    .foregroundStyle(prize.winner == nil ? Color.white.opacity(0.3) : TVTheme.green)
-                                Text(prize.label).font(.system(.headline, design: .rounded))
-                                    .foregroundStyle(prize.winner == nil ? Color.white : Color.white.opacity(0.5))
-                                Spacer()
-                                Text(prize.winner ?? "open").font(.system(.headline, design: .rounded))
-                                    .foregroundStyle(prize.winner == nil ? Color.white.opacity(0.3) : TVTheme.green)
-                                    .lineLimit(1)
-                            }
+                    ForEach(vm.state.prizes, id: \.label) { prize in
+                        HStack(spacing: 12) {
+                            Image(systemName: prize.winner == nil ? "gift.fill" : "crown.fill")
+                                .foregroundStyle(prize.winner == nil ? Color.white.opacity(0.6) : RumpusLook.accent)
+                            Text(prize.label).foregroundStyle(Color.white)
+                            Spacer(minLength: 8)
+                            Text(prize.winner ?? "Open")
+                                .foregroundStyle(prize.winner == nil ? Color.white.opacity(0.6) : RumpusLook.accent)
                         }
+                        .font(ShellTheme.display(26, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     }
-                }
-            }
-            .frame(width: 320)
-
-            // Right — number board (1–90 grid)
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(56)), count: 10), spacing: 8) {
-                ForEach(1...90, id: \.self) { num in
-                    Text("\(num)")
-                        .font(.system(.body, design: .monospaced).bold())
-                        .foregroundStyle(vm.state.calledNumbers.contains(num) ? Color.black : Color.white)
-                        .frame(width: 50, height: 40)
-                        .background(RoundedRectangle(cornerRadius: 6)
-                            .fill(vm.state.calledNumbers.contains(num)
-                                  ? TVTheme.yellow : Color.white.opacity(0.06)))
                 }
             }
             .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .tvPanel()
+            .opacity(vm.state.prizes.isEmpty && vm.state.claims.isEmpty ? 0 : 1)
         }
-        .padding(60)
-        .background(TVTheme.bg.ignoresSafeArea())
-        .onAppear { vm.bind(roomCode: room.code) }
+        .animation(.spring(response: 0.5, dampingFraction: 0.55), value: vm.state.lastCalled)
+    }
+
+    /// 1 to 90; called numbers light up yellow and pop.
+    private var numberGrid: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 10), spacing: 10) {
+            ForEach(1...90, id: \.self) { num in
+                let called: Bool = vm.state.calledNumbers.contains(num)
+                Text("\(num)")
+                    .font(ShellTheme.display(30, weight: .black))
+                    .foregroundStyle(called ? RumpusLook.ink : Color.white.opacity(0.7))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 72)
+                    .background {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(called ? RumpusLook.accent : RumpusLook.sceneBottom.opacity(0.85))
+                    }
+                    .scaleEffect(num == vm.state.lastCalled ? 1.18 : 1)
+                    .zIndex(num == vm.state.lastCalled ? 1 : 0)
+                    .animation(.spring(response: 0.45, dampingFraction: 0.5), value: called)
+                    .animation(.spring(response: 0.45, dampingFraction: 0.5), value: vm.state.lastCalled)
+            }
+        }
     }
 }
 
@@ -1541,58 +1531,61 @@ struct TVMindMeldBoardView: View {
     @StateObject private var vm = MindMeldBoardViewModel()
 
     var body: some View {
-        VStack(spacing: 32) {
-            Text("Mind Meld").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
-                .padding(.top, 40)
+        VStack(spacing: 24) {
+            HStack(spacing: 24) {
+                TVBoardTitle(title: "Mind Meld",
+                             detail: vm.state.showReveal ? "Who thought alike?" : "Think of the same word")
+                Spacer()
+            }
+            .padding(.horizontal, 60).padding(.top, 40)
+
+            Spacer(minLength: 0)
 
             if let category = vm.state.category {
-                Text("Category: \(category)").font(.system(.title2, design: .rounded)).foregroundStyle(TVTheme.cyan)
+                VStack(spacing: 4) {
+                    Text("Name something in")
+                        .font(ShellTheme.display(32, weight: .bold))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                    Text(category)
+                        .font(ShellTheme.display(vm.state.showReveal ? 64 : 110, weight: .black))
+                        .foregroundStyle(vm.state.showReveal ? Color.white : RumpusLook.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                }
+                .padding(.horizontal, 100)
+                .animation(.spring(response: 0.5, dampingFraction: 0.75), value: vm.state.showReveal)
             }
 
             if vm.state.showReveal {
-                // Reveal all words
-                VStack(spacing: 16) {
-                    Text("Words submitted:").font(.system(.headline, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 12) {
-                        ForEach(vm.state.submissions) { sub in
-                            VStack(spacing: 4) {
-                                Text(sub.word).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Color.white)
-                                Text(sub.playerName).font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-                                if sub.isMeld {
-                                    Text("MELD +\(sub.meldCount)!").font(.system(.caption, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.green)
-                                }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 22), count: 3), spacing: 22) {
+                    ForEach(Array(vm.state.submissions.enumerated()), id: \.element.id) { index, sub in
+                        VStack(spacing: 6) {
+                            Text(sub.word)
+                                .font(ShellTheme.display(42, weight: .black)).foregroundStyle(Color.white)
+                                .lineLimit(1).minimumScaleFactor(0.5)
+                            Text(sub.playerName)
+                                .font(ShellTheme.display(24, weight: .bold))
+                                .foregroundStyle(Color.white.opacity(0.75))
+                            if sub.isMeld {
+                                TVAccentPill(text: "Meld +\(sub.meldCount)", size: 24)
                             }
-                            .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 12)
-                                .fill(sub.isMeld ? TVTheme.green.opacity(0.2) : Color.white.opacity(0.06)))
                         }
+                        .padding(20)
+                        .frame(maxWidth: .infinity)
+                        .tvPanel(lit: sub.isMeld)
+                        .tvStaggeredAppear(index: index, step: 0.12)
                     }
                 }
                 .padding(.horizontal, 60)
             } else {
-                // Waiting for submissions
-                VStack(spacing: 16) {
-                    let submitted = vm.state.submissions.count
-                    let total = room.players.count
-                    Text("\(submitted) / \(total) submitted").font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
-                    HStack(spacing: 12) {
-                        ForEach(room.players) { p in
-                            VStack(spacing: 6) {
-                                Image(systemName: vm.state.submittedIDs.contains(p.id)
-                                      ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(.title, design: .rounded)).foregroundStyle(vm.state.submittedIDs.contains(p.id) ? TVTheme.green : Color.white.opacity(0.3))
-                                Text(p.name).font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
-                            }
-                        }
-                    }
-                }
+                TVWaitingRow(players: room.players.map { ($0.id, $0.name) },
+                             done: vm.state.submittedIDs, verb: "answered")
+                    .padding(.top, 30)
             }
 
-            TVScoreHeader(players: room.players, currentPlayerID: nil)
-
-            Spacer()
+            Spacer(minLength: 0)
+            TVScoreHeader(players: room.players)
         }
-        .background(TVTheme.bg.ignoresSafeArea())
         .onAppear { vm.bind(roomCode: room.code) }
     }
 }
@@ -1647,41 +1640,55 @@ struct TVSpeedSculptorBoardView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            HStack {
-                Text("Speed Sculptor").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
+            HStack(spacing: 24) {
+                TVBoardTitle(title: "Speed Sculptor",
+                             detail: vm.state.votingPhase ? "Vote for your favorite" : "Everyone is drawing",
+                             pulse: vm.state.submittedCount)
                 Spacer()
-                if let prompt = vm.state.prompt {
-                    Text("Drawing: \(prompt)").font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.yellow)
+                if vm.state.votingPhase, let prompt = vm.state.prompt {
+                    TVAccentPill(text: prompt, symbol: "pencil.tip", size: 34)
                 }
             }
             .padding(.horizontal, 60).padding(.top, 40)
 
+            Spacer(minLength: 0)
+
             if vm.state.votingPhase {
-                // Show all drawings + vote tally
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: min(room.players.count, 3)),
-                          spacing: 20) {
-                    ForEach(vm.state.drawings) { drawing in
-                        DrawingCard(drawing: drawing)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 26),
+                                         count: max(1, min(room.players.count, 3))),
+                          spacing: 26) {
+                    ForEach(Array(vm.state.drawings.enumerated()), id: \.element.id) { index, drawing in
+                        DrawingCard(drawing: drawing, leads: bestVotes > 0 && drawing.voteCount == bestVotes)
+                            .tvStaggeredAppear(index: index)
                     }
                 }
                 .padding(.horizontal, 60)
             } else {
                 // Countdown while players draw
-                VStack(spacing: 24) {
-                    TimerRing(secondsLeft: vm.state.secondsLeft, total: 20)
-                        .frame(width: 120, height: 120)
-                    Text("Players are drawing…").font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-                    let submitted = vm.state.submittedCount
-                    Text("\(submitted) / \(room.players.count) submitted")
-                        .font(.system(.subheadline, design: .rounded)).foregroundStyle(Color.white.opacity(0.4))
+                VStack(spacing: 34) {
+                    if let prompt = vm.state.prompt {
+                        Text(prompt)
+                            .font(ShellTheme.display(120, weight: .black))
+                            .foregroundStyle(RumpusLook.accent)
+                            .lineLimit(1).minimumScaleFactor(0.4)
+                    }
+                    TVBoardClock(secondsLeft: vm.state.secondsLeft, size: 260)
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        TVPopNumber(value: vm.state.submittedCount, size: 48, color: RumpusLook.accent)
+                        Text("of \(room.players.count) drawings in")
+                            .font(ShellTheme.display(30, weight: .bold))
+                            .foregroundStyle(Color.white.opacity(0.75))
+                    }
                 }
+                .padding(.horizontal, 100)
             }
 
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .background(TVTheme.bg.ignoresSafeArea())
         .onAppear { vm.bind(roomCode: room.code) }
     }
+
+    private var bestVotes: Int { vm.state.drawings.map(\.voteCount).max() ?? 0 }
 }
 
 struct PlayerDrawing: Identifiable {
@@ -1693,6 +1700,8 @@ struct PlayerDrawing: Identifiable {
 
 private struct DrawingCard: View {
     let drawing: PlayerDrawing
+    let leads: Bool
+
     var body: some View {
         VStack(spacing: 8) {
             Canvas { ctx, size in
@@ -1709,18 +1718,25 @@ private struct DrawingCard: View {
                 }
             }
             .background(Color.white)
-            .frame(height: 220)
-            .cornerRadius(12)
+            .frame(height: 260)
+            .clipShape(RoundedRectangle(cornerRadius: ShellTheme.chipRadius, style: .continuous))
 
             HStack {
-                Text(drawing.playerName).font(.system(.headline, design: .rounded)).foregroundStyle(Color.white)
+                Text(drawing.playerName)
+                    .font(ShellTheme.display(28, weight: .bold)).foregroundStyle(Color.white)
+                    .lineLimit(1)
                 Spacer()
-                HStack(spacing: 4) {
-                    Image(systemName: "hand.thumbsup.fill").foregroundStyle(TVTheme.cyan)
-                    Text("\(drawing.voteCount)").font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
+                HStack(spacing: 8) {
+                    Image(systemName: "hand.thumbsup.fill").foregroundStyle(Color.white)
+                    TVPopNumber(value: drawing.voteCount, size: 32,
+                                color: leads ? RumpusLook.accent : Color.white)
                 }
             }
+            .padding(.horizontal, 6)
         }
+        .padding(16)
+        .tvPanel(lit: leads)
+        .animation(.spring(response: 0.4, dampingFraction: 0.65), value: leads)
     }
 }
 
@@ -1773,21 +1789,7 @@ struct TimerRing: View {
     let secondsLeft: Int
     let total: Int
 
-    private var progress: Double { total > 0 ? Double(secondsLeft) / Double(total) : 0 }
-
     var body: some View {
-        ZStack {
-            Circle().stroke(Color.white.opacity(0.1), lineWidth: 6)
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(progress > 0.4 ? TVTheme.cyan : TVTheme.red,
-                        style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: secondsLeft)
-            Text("\(secondsLeft)")
-                .font(.system(size: 22, weight: .bold, design: .monospaced))
-                .foregroundStyle(Color.white)
-        }
-        .frame(width: 70, height: 70)
+        TVBoardClock(secondsLeft: secondsLeft)
     }
 }

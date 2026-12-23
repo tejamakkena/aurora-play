@@ -38,8 +38,8 @@ enum RouletteWheel {
     }
 
     static func name(for n: Int) -> String {
-        if n == 0 { return "GREEN" }
-        return isRed(n) ? "RED" : "BLACK"
+        if n == 0 { return "Green" }
+        return isRed(n) ? "Red" : "Black"
     }
 }
 
@@ -412,7 +412,6 @@ struct TVRouletteBoardView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-        .background(feltBackground.ignoresSafeArea())
         .onAppear { vm.bind(roomCode: room.code) }
         .onReceive(audioTicker) { now in wheel.advanceAudio(at: now) }
         .onChange(of: vm.state.isSpinning) { _, spinning in
@@ -489,18 +488,13 @@ struct TVRouletteBoardView: View {
 
     private var tablePanel: some View {
         VStack(alignment: .leading, spacing: 26) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Roulette")
-                    .font(.system(size: 46, weight: .black, design: .rounded))
-                    .foregroundStyle(
-                        LinearGradient(colors: [Color(hex: "ffe9a8"), Color(hex: "d4a531")],
-                                       startPoint: .leading, endPoint: .trailing)
-                    )
+            HStack(spacing: 20) {
+                TVBoardTitle(title: "Roulette",
+                             detail: vm.state.isSpinning ? "No more bets" : "Bet on your phone",
+                             pulse: vm.state.round)
                 Spacer()
                 if vm.state.maxRounds > 0 {
-                    Text("Round \(min(vm.state.round + 1, vm.state.maxRounds)) / \(vm.state.maxRounds)")
-                        .font(.system(.title3, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.55))
+                    TVRoundPill(round: min(vm.state.round + 1, vm.state.maxRounds), total: vm.state.maxRounds)
                 }
             }
 
@@ -519,17 +513,17 @@ struct TVRouletteBoardView: View {
             if wheel.isSpinning || vm.state.isSpinning {
                 ProgressView()
                     .scaleEffect(1.6)
-                    .tint(Color(hex: "ffe9a8"))
+                    .tint(RumpusLook.accent)
                     .frame(width: 104, height: 104)
-                Text("No more bets…")
-                    .font(.system(size: 34, weight: .semibold, design: .rounded))
+                Text("Round and round…")
+                    .font(.system(size: 44, weight: .black, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.75))
             } else if let result = vm.state.lastResult {
                 ZStack {
                     Circle()
                         .fill(RouletteWheel.fill(for: result))
                         .frame(width: 104, height: 104)
-                        .overlay(Circle().strokeBorder(Color(hex: "ffe9a8"), lineWidth: 4))
+                        .overlay(Circle().strokeBorder(RumpusLook.accent, lineWidth: 4))
                         .shadow(color: RouletteWheel.fill(for: result).opacity(0.8), radius: 24)
                     Text("\(result)")
                         .font(.system(size: 52, weight: .black, design: .rounded))
@@ -545,8 +539,8 @@ struct TVRouletteBoardView: View {
                 }
             } else {
                 Text("Place your bets")
-                    .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.6))
+                    .font(.system(size: 44, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                     .frame(height: 104)
             }
             Spacer()
@@ -594,10 +588,10 @@ struct TVRouletteBoardView: View {
 
             HStack(spacing: 6) {
                 outsideCell("1–18", target: "low")
-                outsideCell("EVEN", target: "even")
-                outsideCell("RED", target: "red", tint: Color(hex: "c0202a"))
-                outsideCell("BLACK", target: "black", tint: Color(hex: "15161a"))
-                outsideCell("ODD", target: "odd")
+                outsideCell("Even", target: "even")
+                outsideCell("Red", target: "red", tint: Color(hex: "c0202a"))
+                outsideCell("Black", target: "black", tint: Color(hex: "15161a"))
+                outsideCell("Odd", target: "odd")
                 outsideCell("19–36", target: "high")
             }
         }
@@ -614,12 +608,12 @@ struct TVRouletteBoardView: View {
             .background(RoundedRectangle(cornerRadius: 5).fill(RouletteWheel.fill(for: n)))
             .overlay(
                 RoundedRectangle(cornerRadius: 5)
-                    .strokeBorder(isWinner ? Color(hex: "ffe9a8") : .white.opacity(0.18),
+                    .strokeBorder(isWinner ? RumpusLook.accent : .white.opacity(0.18),
                                   lineWidth: isWinner ? 4 : 1)
             )
             .overlay(alignment: .bottom) { chipStack(for: "\(n)") }
             .scaleEffect(isWinner ? 1.14 : 1)
-            .shadow(color: isWinner ? Color(hex: "ffe9a8").opacity(0.9) : .clear, radius: 14)
+            .shadow(color: isWinner ? RumpusLook.accent.opacity(0.9) : .clear, radius: 14)
             .animation(.spring(response: 0.4, dampingFraction: 0.6), value: isWinner)
     }
 
@@ -632,15 +626,15 @@ struct TVRouletteBoardView: View {
             .frame(height: 46)
             .background(
                 RoundedRectangle(cornerRadius: 7)
-                    .fill(tint ?? Color.white.opacity(0.07))
+                    .fill(tint ?? RumpusLook.sceneTop)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 7)
-                    .strokeBorder(isWinner ? Color(hex: "ffe9a8") : .white.opacity(0.18),
+                    .strokeBorder(isWinner ? RumpusLook.accent : .white.opacity(0.18),
                                   lineWidth: isWinner ? 4 : 1)
             )
             .overlay(alignment: .topTrailing) { chipStack(for: target) }
-            .shadow(color: isWinner ? Color(hex: "ffe9a8").opacity(0.8) : .clear, radius: 12)
+            .shadow(color: isWinner ? RumpusLook.accent.opacity(0.8) : .clear, radius: 12)
             .animation(.spring(response: 0.4, dampingFraction: 0.6), value: isWinner)
     }
 
@@ -715,28 +709,18 @@ struct TVRouletteBoardView: View {
                         .lineLimit(1)
                     Text("$\(vm.state.chips[player.id] ?? player.score)")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(hex: "ffe9a8"))
+                        .foregroundStyle(RumpusLook.accent)
                     let bet = vm.state.playerBets[player.id] ?? 0
-                    Text(bet > 0 ? "Bet $\(bet)" : "—")
-                        .font(.system(.caption, design: .rounded))
-                        .foregroundStyle(bet > 0 ? TVTheme.cyan : Color.white.opacity(0.3))
+                    Text(bet > 0 ? "Bet $\(bet)" : "No bet")
+                        .font(ShellTheme.display(20, weight: .bold))
+                        .foregroundStyle(bet > 0 ? Color.white : Color.white.opacity(0.5))
                 }
                 .frame(minWidth: 120)
                 .padding(.vertical, 12)
                 .padding(.horizontal, 16)
-                .background(RoundedRectangle(cornerRadius: ShellTheme.chipRadius).fill(.white.opacity(0.06)))
+                .tvPanel(radius: ShellTheme.chipRadius)
             }
             Spacer()
-        }
-    }
-
-    private var feltBackground: some View {
-        ZStack {
-            RadialGradient(colors: [Color(hex: "13512f"), Color(hex: "062617"), Color(hex: "03130c")],
-                           center: .center, startRadius: 80, endRadius: 1400)
-            // Vignette so the wheel reads as lit from above.
-            RadialGradient(colors: [.clear, .black.opacity(0.55)],
-                           center: .center, startRadius: 500, endRadius: 1500)
         }
     }
 }

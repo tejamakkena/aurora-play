@@ -32,7 +32,6 @@ struct TVPokerBoardView: View {
                 .scaleEffect(scale)
                 .frame(width: geo.size.width, height: geo.size.height)
         }
-        .background(Color(hex: "040507"))
         .ignoresSafeArea()
         .onAppear { vm.bind(roomCode: room.code) }
         .onDisappear { vm.shutdown() }
@@ -649,14 +648,14 @@ private enum PKTFormat {
 }
 
 private enum PKTColors {
-    static let gold = Color(hex: "f5c451")
+    static let gold = RumpusLook.accent
     static let goldDeep = Color(hex: "b8862b")
-    static let feltLight = Color(hex: "1f8a63")
-    static let feltMid = Color(hex: "11583f")
-    static let feltDark = Color(hex: "0a3527")
-    static let feltEdge = Color(hex: "051d15")
-    static let leatherTop = Color(hex: "3b2b21")
-    static let leatherBottom = Color(hex: "120d0a")
+    static let feltLight = RumpusLook.sceneGlow
+    static let feltMid = RumpusLook.sceneTop
+    static let feltDark = RumpusLook.sceneBottom
+    static let feltEdge = RumpusLook.night
+    static let leatherTop = Color(hex: "4A2A7A")
+    static let leatherBottom = Color(hex: "1B0D38")
     static let ink = Color(hex: "0b0f17")
     static let red = Color(hex: "ef4444")
     static let mint = TVTheme.green
@@ -918,22 +917,11 @@ private struct PKTStageView: View {
 /// Near-black room with one warm spotlight falling on the table.
 private struct PKTRoomBackdrop: View {
     var body: some View {
-        Canvas { ctx, size in
-            let full = CGRect(origin: .zero, size: size)
-            ctx.fill(Path(full), with: .linearGradient(
-                Gradient(colors: [Color(hex: "0b0d14"), Color(hex: "06070b"), Color(hex: "020203")]),
-                startPoint: CGPoint(x: size.width / 2, y: 0),
-                endPoint: CGPoint(x: size.width / 2, y: size.height)))
-            let c = CGPoint(x: size.width / 2, y: size.height * 0.5)
-            ctx.fill(Path(full), with: .radialGradient(
-                Gradient(colors: [Color(hex: "ffe2b0").opacity(0.13), Color(hex: "ffe2b0").opacity(0.04),
-                                  Color.clear]),
-                center: c, startRadius: 0, endRadius: size.width * 0.55))
-            ctx.fill(Path(full), with: .radialGradient(
-                Gradient(colors: [Color.clear, Color.black.opacity(0.65)]),
-                center: c, startRadius: size.width * 0.32, endRadius: size.width * 0.72))
-        }
-        .allowsHitTesting(false)
+        // The party room is behind every board already; this is the lamp
+        // over the table.
+        RadialGradient(colors: [RumpusLook.sceneGlow.opacity(0.35), RumpusLook.sceneGlow.opacity(0)],
+                       center: .center, startRadius: 0, endRadius: 1050)
+            .allowsHitTesting(false)
     }
 }
 
@@ -957,14 +945,14 @@ private struct PKTTableSurface: View {
 
             // Rail thickness: a darker copy peeking out below.
             ctx.fill(Path(ellipseIn: outer.offsetBy(dx: 0, dy: 18)),
-                     with: .linearGradient(Gradient(colors: [Color(hex: "0c0806"), Color(hex: "020101")]),
+                     with: .linearGradient(Gradient(colors: [Color(hex: "160A30"), Color(hex: "0A0418")]),
                                            startPoint: CGPoint(x: outer.midX, y: outer.midY),
                                            endPoint: CGPoint(x: outer.midX, y: outer.maxY + 18)))
 
             // Leather rail.
             let railPath = Path(ellipseIn: outer)
             ctx.fill(railPath, with: .linearGradient(
-                Gradient(colors: [PKTColors.leatherTop, Color(hex: "1d1510"), PKTColors.leatherBottom]),
+                Gradient(colors: [PKTColors.leatherTop, Color(hex: "2B1656"), PKTColors.leatherBottom]),
                 startPoint: CGPoint(x: outer.midX, y: outer.minY),
                 endPoint: CGPoint(x: outer.midX, y: outer.maxY)))
             ctx.fill(railPath, with: .radialGradient(
@@ -1030,9 +1018,8 @@ private struct PKTFeltPrint: View {
         HStack(spacing: 18) {
             Image(systemName: "suit.spade.fill")
                 .font(.system(size: 26, weight: .bold, design: .rounded))
-            Text("RUMPUS HOLD'EM")
-                .font(.system(size: 30, weight: .heavy, design: .serif))
-                .tracking(10)
+            Text("Rumpus Hold'em")
+                .font(.system(size: 38, weight: .black, design: .rounded))
             Image(systemName: "suit.spade.fill")
                 .font(.system(size: 26, weight: .bold, design: .rounded))
         }
@@ -1444,10 +1431,9 @@ private struct PKTPotView: View {
             }
             .frame(width: 76, height: 70)
             VStack(alignment: .leading, spacing: 0) {
-                Text("POT")
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .tracking(5)
-                    .foregroundStyle(PKTColors.gold.opacity(0.85))
+                Text("Pot")
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.8))
                 PKTCountingText(value: Double(amount), size: 50, color: Color.white)
                     .animation(.easeOut(duration: 0.9), value: amount)
                     .shadow(color: PKTColors.gold.opacity(0.35), radius: 10)
@@ -1457,7 +1443,7 @@ private struct PKTPotView: View {
         .padding(.trailing, 26)
         .padding(.vertical, 10)
         .background(
-            Capsule().fill(Color.black.opacity(0.42))
+            Capsule().fill(RumpusLook.night.opacity(0.6))
         )
         .overlay(Capsule().strokeBorder(PKTColors.gold.opacity(0.35), lineWidth: 1.5))
         .opacity(amount > 0 ? 1 : 0.55)
@@ -1609,16 +1595,16 @@ private struct PKTSeatPod: View {
     }
 
     private var tag: PKTSeatTag? {
-        if isBusted { return PKTSeatTag(text: "OUT", color: Color.white.opacity(0.35)) }
-        if isFolded { return PKTSeatTag(text: "FOLD", color: Color.white.opacity(0.35)) }
-        if seat.status == "all-in" { return PKTSeatTag(text: "ALL IN", color: PKTColors.red) }
+        if isBusted { return PKTSeatTag(text: "Out", color: Color.white.opacity(0.35)) }
+        if isFolded { return PKTSeatTag(text: "Fold", color: Color.white.opacity(0.35)) }
+        if seat.status == "all-in" { return PKTSeatTag(text: "All in", color: PKTColors.red) }
         guard let action else { return nil }
         switch action.action {
-        case "check": return PKTSeatTag(text: "CHECK", color: Color(hex: "64748b"))
+        case "check": return PKTSeatTag(text: "Check", color: Color(hex: "64748b"))
         case "call": return PKTSeatTag(text: "CALL \(PKTFormat.chips(action.amount))", color: Color(hex: "0ea5e9"))
         case "bet": return PKTSeatTag(text: "BET \(PKTFormat.chips(action.amount))", color: Color(hex: "f59e0b"))
         case "raise": return PKTSeatTag(text: "RAISE \(PKTFormat.chips(action.amount))", color: Color(hex: "f97316"))
-        case "allIn": return PKTSeatTag(text: "ALL IN", color: PKTColors.red)
+        case "allIn": return PKTSeatTag(text: "All in", color: PKTColors.red)
         default: return nil
         }
     }
@@ -1657,7 +1643,6 @@ private struct PKTNamePlate: View {
                 if let tag {
                     Text(tag.text)
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .tracking(1)
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 3)
@@ -1671,7 +1656,7 @@ private struct PKTNamePlate: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: ShellTheme.buttonRadius, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: "1a1f2b").opacity(0.94), Color(hex: "0a0d13").opacity(0.94)],
+                .fill(LinearGradient(colors: [RumpusLook.sceneTop, RumpusLook.sceneBottom],
                                      startPoint: .top, endPoint: .bottom))
         )
         .overlay(
@@ -1756,22 +1741,7 @@ private struct PKTTitleBlock: View {
 
     var body: some View {
         HStack(spacing: 18) {
-            Image(systemName: "suit.spade.fill")
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundStyle(PKTColors.ink)
-                .frame(width: 60, height: 60)
-                .background(Circle().fill(LinearGradient(colors: [Color(hex: "fde68a"), PKTColors.gold],
-                                                         startPoint: .top, endPoint: .bottom)))
-                .shadow(color: PKTColors.gold.opacity(0.5), radius: 12)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("POKER")
-                    .font(.system(size: 38, weight: .black, design: .rounded))
-                    .tracking(4)
-                    .foregroundStyle(Color.white)
-                Text(subtitle)
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.6))
-            }
+            TVBoardTitle(title: "Poker", detail: subtitle, pulse: handNumber, rumpoHeight: 120)
         }
     }
 
@@ -1784,7 +1754,7 @@ private struct PKTTitleBlock: View {
         }
         let small: Int = max(bigBlind / 2, 1)
         parts.append("Blinds \(PKTFormat.chips(small)) / \(PKTFormat.chips(bigBlind))")
-        return parts.joined(separator: "   |   ")
+        return parts.joined(separator: ", ")
     }
 }
 
@@ -1792,7 +1762,7 @@ private struct PKTStreetTracker: View {
     let phase: String
 
     private static let streets: [(key: String, label: String)] = [
-        ("preflop", "PRE-FLOP"), ("flop", "FLOP"), ("turn", "TURN"), ("river", "RIVER"), ("showdown", "SHOWDOWN"),
+        ("preflop", "Pre-flop"), ("flop", "Flop"), ("turn", "Turn"), ("river", "River"), ("showdown", "Showdown"),
     ]
 
     var body: some View {
@@ -1800,9 +1770,8 @@ private struct PKTStreetTracker: View {
         return HStack(spacing: 8) {
             ForEach(Array(Self.streets.enumerated()), id: \.offset) { i, street in
                 Text(street.label)
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .tracking(2)
-                    .foregroundStyle(i == current ? PKTColors.ink : Color.white.opacity(i < current ? 0.7 : 0.3))
+                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(i == current ? RumpusLook.ink : Color.white.opacity(i < current ? 0.8 : 0.55))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .background(
@@ -1811,7 +1780,7 @@ private struct PKTStreetTracker: View {
             }
         }
         .padding(6)
-        .background(Capsule().fill(Color.black.opacity(0.4)))
+        .background(Capsule().fill(RumpusLook.sceneBottom.opacity(0.85)))
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
         .animation(.spring(response: 0.4, dampingFraction: 0.75), value: phase)
     }
@@ -1866,7 +1835,7 @@ private struct PKTAllInFlash: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text("ALL IN!")
+            Text("All in!")
                 .font(.system(size: 120, weight: .black, design: .rounded))
                 .foregroundStyle(LinearGradient(colors: [Color(hex: "fff1c1"), PKTColors.gold, Color(hex: "f97316")],
                                                 startPoint: .top, endPoint: .bottom))
@@ -1907,7 +1876,6 @@ private struct PKTWinnerBanner: View {
                 .minimumScaleFactor(0.6)
             Text(detail.uppercased())
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .tracking(3)
                 .foregroundStyle(PKTColors.ink.opacity(0.75))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -1946,10 +1914,10 @@ private struct PKTScoreboard: View {
     }
 
     private var title: String {
-        if maxHands > 0 && handNumber >= maxHands { return "FINAL STANDINGS" }
+        if maxHands > 0 && handNumber >= maxHands { return "Final standings" }
         if maxHands > 0 { return "AFTER HAND \(handNumber) OF \(maxHands)" }
         if unlimited && handNumber > 0 { return "AFTER HAND \(handNumber)" }
-        return "STANDINGS"
+        return "Standings"
     }
 
     /// Reminders for an open-ended table: broke players can buy back in, and
@@ -1970,7 +1938,6 @@ private struct PKTScoreboard: View {
         return VStack(spacing: 10) {
             Text(title)
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .tracking(6)
                 .foregroundStyle(PKTColors.gold)
                 .padding(.bottom, 6)
             ForEach(Array(ranked.enumerated()), id: \.element.id) { i, seat in
@@ -2031,7 +1998,7 @@ private struct PKTScoreboard: View {
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.5))
             }
-            Text(seat.chips > 0 ? PKTFormat.chips(seat.chips) : (rebuys ? "BROKE" : "OUT"))
+            Text(seat.chips > 0 ? PKTFormat.chips(seat.chips) : (rebuys ? "Broke" : "Out"))
                 .font(.system(size: 30, weight: .black, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(seat.chips > 0 ? Color.white : Color.white.opacity(0.4))

@@ -18,6 +18,8 @@ enum RumpoArt: String, CaseIterable {
     case party
     /// The same party without him: the backdrop of the TV's game list.
     case stage
+    /// Only the room and its lights, still enough to read a game board over.
+    case garland
     case headsUp
     case guessSong
     case truthOrDare

@@ -82,7 +82,7 @@ struct TVTournamentOverlay: View {
         VStack {
             HStack(spacing: 18) {
                 Text("Match \(state.match) of \(state.totalMatches)")
-                    .foregroundStyle(TVTheme.orange)
+                    .foregroundStyle(RumpusLook.accent)
                 Text("\(state.challenger) vs \(state.champion)")
                     .foregroundStyle(Color.white)
                 if !state.upNext.isEmpty {
@@ -93,7 +93,7 @@ struct TVTournamentOverlay: View {
             .font(.system(size: 26, weight: .bold, design: .rounded))
             .padding(.horizontal, 26)
             .padding(.vertical, 10)
-            .background(Capsule().fill(Color.black.opacity(0.6)))
+            .background(Capsule().fill(RumpusLook.sceneBottom.opacity(0.92)))
             .padding(.top, 14)
             Spacer()
         }
@@ -101,11 +101,11 @@ struct TVTournamentOverlay: View {
 
     private var card: some View {
         ZStack {
-            Color.black.opacity(0.82).ignoresSafeArea()
+            RumpusLook.night.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 26) {
                 Text("Winner stays on · Match \(state.match) of \(state.totalMatches)")
                     .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(TVTheme.orange)
+                    .foregroundStyle(RumpusLook.accent)
                 if state.phase == "predict" {
                     HStack(spacing: 50) {
                         side(name: state.challenger, label: "Challenger", picks: state.picksForChallenger)
@@ -120,6 +120,8 @@ struct TVTournamentOverlay: View {
                         .font(.system(size: 30, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.white.opacity(0.75))
                 } else {
+                    RumpoView(art: .crown, cheers: 1)
+                        .frame(width: 340, height: 270)
                     Text(state.lastDraw ? "It's a draw! \(state.champion) stays on."
                          : "\(state.lastWinner) wins and stays on!")
                         .font(.system(size: 60, weight: .heavy, design: .rounded))
@@ -128,7 +130,7 @@ struct TVTournamentOverlay: View {
                     Text(state.goodCalls.isEmpty ? "Nobody called it."
                          : "Called it: \(state.goodCalls.joined(separator: ", "))")
                         .font(.system(size: 32, weight: .semibold, design: .rounded))
-                        .foregroundStyle(TVTheme.orange)
+                        .foregroundStyle(RumpusLook.accent)
                         .lineLimit(2)
                     if !state.upNext.isEmpty {
                         Text("Up next: \(state.upNext.joined(separator: ", "))")
@@ -143,10 +145,9 @@ struct TVTournamentOverlay: View {
 
     private func side(name: String, label: String, picks: Int) -> some View {
         VStack(spacing: 10) {
-            Text(label.uppercased())
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .tracking(3)
-                .foregroundStyle(Color.white.opacity(0.6))
+            Text(label)
+                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.75))
             Text(name)
                 .font(.system(size: 64, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color.white)
@@ -154,9 +155,11 @@ struct TVTournamentOverlay: View {
                 .minimumScaleFactor(0.5)
             Text("\(picks) backing")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundStyle(TVTheme.orange)
+                .foregroundStyle(RumpusLook.accent)
         }
-        .frame(minWidth: 380)
+        .padding(.horizontal, 40).padding(.vertical, 30)
+        .frame(minWidth: 460)
+        .tvPanel(radius: ShellTheme.cardRadius)
     }
 
     private func announce(_ phase: String) {

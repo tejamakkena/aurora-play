@@ -1,66 +1,17 @@
 import SwiftUI
 
-/// A small shared visual kit for the TV boards: design tokens, an animated
-/// backdrop, frosted glass cards, particle bursts, glowing text, a popping
-/// score counter, a 3D card flip and the winner banner.
+/// A small shared visual kit for the TV boards: design tokens, purple cards,
+/// particle bursts, big text, a popping score counter, a 3D card flip and the
+/// winner banner. The backdrop, titles, clock and score pods are in
+/// TVBoardKit.swift.
 ///
 /// Everything here is plain SwiftUI available on tvOS 17 (no MeshGradient,
-/// no SceneKit), drawn mostly through Canvas so a full-screen backdrop or a
-/// burst of a hundred particles costs one layer, not a hundred views.
+/// no SceneKit), drawn mostly through Canvas so a burst of a hundred particles
+/// costs one layer, not a hundred views.
 
 // MARK: - Tokens
 
-/// One board's colour story: three deep backdrop stops, three slowly
-/// drifting glow blobs, and two accents for text and highlights.
-///
-/// These seven moods are deliberately the TV's own -- a lit room's backdrop
-/// has no counterpart on a phone held at arm's length -- so their hexes are
-/// not expected to match `PhonePlayDesign`. Everything a board draws *on
-/// top* of a mood (text, chips, cards, win/lose colour) comes from the
-/// shared tokens in `TVTheme` below.
-struct TVPalette {
-    let background: [Color]
-    let blobs: [Color]
-    let accent: Color
-    let accent2: Color
-}
-
 enum TVTheme {
-    static let aurora = TVPalette(
-        background: [Color(hex: "070a1f"), Color(hex: "140a33"), Color(hex: "03050d")],
-        blobs: [Color(hex: "7c3aed"), Color(hex: "0891b2"), Color(hex: "db2777")],
-        accent: Color(hex: "67e8f9"), accent2: Color(hex: "f472b6"))
-
-    static let neon = TVPalette(
-        background: [Color(hex: "04020f"), Color(hex: "12052b"), Color(hex: "020617")],
-        blobs: [Color(hex: "2563eb"), Color(hex: "c026d3"), Color(hex: "0d9488")],
-        accent: Color(hex: "22d3ee"), accent2: Color(hex: "f472b6"))
-
-    static let ice = TVPalette(
-        background: [Color(hex: "020b1a"), Color(hex: "06213f"), Color(hex: "01060f")],
-        blobs: [Color(hex: "0284c7"), Color(hex: "1d4ed8"), Color(hex: "0e7490")],
-        accent: Color(hex: "7dd3fc"), accent2: Color(hex: "fb7185"))
-
-    static let ember = TVPalette(
-        background: [Color(hex: "140904"), Color(hex: "2a0f05"), Color(hex: "080302")],
-        blobs: [Color(hex: "b45309"), Color(hex: "be123c"), Color(hex: "7c2d12")],
-        accent: Color(hex: "fbbf24"), accent2: Color(hex: "fb7185"))
-
-    static let ocean = TVPalette(
-        background: [Color(hex: "020617"), Color(hex: "06243d"), Color(hex: "010812")],
-        blobs: [Color(hex: "0369a1"), Color(hex: "0f766e"), Color(hex: "1e3a8a")],
-        accent: Color(hex: "38bdf8"), accent2: Color(hex: "f97316"))
-
-    static let jungle = TVPalette(
-        background: [Color(hex: "03140f"), Color(hex: "062a24"), Color(hex: "020b08")],
-        blobs: [Color(hex: "059669"), Color(hex: "0891b2"), Color(hex: "65a30d")],
-        accent: Color(hex: "6ee7b7"), accent2: Color(hex: "fde047"))
-
-    static let festival = TVPalette(
-        background: [Color(hex: "0b0620"), Color(hex: "1e0b3a"), Color(hex: "05030f")],
-        blobs: [Color(hex: "9333ea"), Color(hex: "e11d48"), Color(hex: "2563eb")],
-        accent: Color(hex: "f0abfc"), accent2: Color(hex: "fde047"))
-
     // MARK: Shared palette
     //
     // One palette for the whole product: these all forward to `ShellTheme`,
@@ -68,9 +19,9 @@ enum TVTheme {
     // board reaches for a name here instead of a raw SwiftUI colour, so
     // "red" means the same red on the TV and in your hand.
 
-    static let bg = ShellTheme.ink
-    static let surface = ShellTheme.panel
-    static let surface2 = ShellTheme.panel2
+    static let bg = RumpusLook.night
+    static let surface = RumpusLook.sceneBottom
+    static let surface2 = RumpusLook.sceneTop
 
     static let green = ShellTheme.green
     static let cyan = ShellTheme.cyan
@@ -107,69 +58,10 @@ enum TVTheme {
     }
 }
 
-// MARK: - Animated background
-
-/// A deep gradient with soft glow blobs drifting slowly behind a board. The
-/// blobs are radial gradients (no blur pass), painted in a single Canvas.
-///
-/// Rendered on the GPU (`drawingGroup`) at 20 fps: painted on the CPU at
-/// 30 fps it re-rasterised a full-screen 4K gradient every frame behind the
-/// board, the same cost ShellAmbientBackground was already fixed for. The
-/// blobs drift slowly enough that 20 fps looks identical. Paused entirely
-/// when Reduce Motion is on. Shapes only -- no Text -- so the offscreen
-/// Metal pass is safe (see RouletteWheelFace for the Text caveat).
-struct TVAnimatedBackground: View {
-    var palette: TVPalette = TVTheme.aurora
-    var intensity: Double = 1.0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion)) { timeline in
-            Canvas { ctx, size in
-                TVAnimatedBackground.paint(&ctx, size: size,
-                                           time: timeline.date.timeIntervalSinceReferenceDate,
-                                           palette: palette, intensity: intensity)
-            }
-            .drawingGroup()
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-    }
-
-    static func paint(_ ctx: inout GraphicsContext, size: CGSize, time: Double,
-                      palette: TVPalette, intensity: Double) {
-        let full = CGRect(origin: .zero, size: size)
-        ctx.fill(Path(full), with: .linearGradient(
-            Gradient(colors: palette.background),
-            startPoint: CGPoint(x: 0, y: 0),
-            endPoint: CGPoint(x: size.width, y: size.height)))
-
-        let base: CGFloat = max(size.width, size.height)
-        for (i, color) in palette.blobs.enumerated() {
-            let phase: Double = Double(i) * 2.1
-            let speed: Double = 0.05 + Double(i) * 0.017
-            let cx: CGFloat = size.width * CGFloat(0.5 + 0.38 * sin(time * speed + phase))
-            let cy: CGFloat = size.height * CGFloat(0.5 + 0.34 * cos(time * speed * 1.3 + phase * 0.7))
-            let radius: CGFloat = base * CGFloat(0.42 + 0.06 * sin(time * 0.11 + phase))
-            let rect = CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2)
-            let strength: Double = 0.42 * intensity
-            ctx.fill(Path(ellipseIn: rect), with: .radialGradient(
-                Gradient(colors: [color.opacity(strength), color.opacity(strength * 0.35), color.opacity(0)]),
-                center: CGPoint(x: cx, y: cy), startRadius: 0, endRadius: radius))
-        }
-
-        // A faint vignette keeps the edges dark so content reads centre-out.
-        ctx.fill(Path(full), with: .radialGradient(
-            Gradient(colors: [Color.black.opacity(0), Color.black.opacity(0.55)]),
-            center: CGPoint(x: size.width / 2, y: size.height / 2),
-            startRadius: base * 0.3, endRadius: base * 0.75))
-    }
-}
-
 // MARK: - Glass card
 
-/// A frosted card with a soft gradient border; pass `glow` to make it the
-/// highlighted one (current player, winning answer...).
+/// The shared purple card; pass `glow` to make it the highlighted one
+/// (current player, winning answer...), or `tint` for a hint of a team colour.
 struct TVGlassCard<Content: View>: View {
     private let cornerRadius: CGFloat
     private let tint: Color
@@ -199,45 +91,42 @@ struct TVGlassCard<Content: View>: View {
     }
 
     private var shadowColor: Color {
-        if let glow { return glow.opacity(0.55) }
-        return Color.black.opacity(0.4)
+        if let glow { return glow.opacity(0.45) }
+        return Color.black.opacity(0.35)
     }
 
     private var cardFill: some View {
-        ZStack {
-            // A dark translucent fill rather than a system Material: a
-            // Material re-blurs the animated background behind it every
-            // frame (and turns white on a light-mode Apple TV).
-            shape.fill(ShellTheme.panel.opacity(0.62))
-            shape.fill(LinearGradient(colors: [tint.opacity(0.18), tint.opacity(0.04)],
-                                      startPoint: .topLeading, endPoint: .bottomTrailing))
-        }
+        // Painted, not a system Material: a Material re-blurs whatever is
+        // behind it every frame.
+        shape.fill(LinearGradient(colors: glow == nil
+                                    ? [RumpusLook.sceneTop.opacity(0.8), RumpusLook.sceneBottom.opacity(0.95)]
+                                    : [RumpusLook.sceneGlow, RumpusLook.sceneTop],
+                                  startPoint: .top, endPoint: .bottom))
+            .overlay {
+                shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0)],
+                                          startPoint: .topLeading, endPoint: .center))
+            }
     }
 
     private var cardBorder: some View {
-        let edge: Color = glow ?? Color.white
-        return shape.strokeBorder(
-            LinearGradient(colors: [Color.white.opacity(0.5), edge.opacity(glow == nil ? 0.08 : 0.9)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing),
-            lineWidth: glow == nil ? 1.5 : 3)
+        shape.strokeBorder(glow ?? Color.white.opacity(0.14), lineWidth: glow == nil ? 1.5 : 4)
     }
 }
 
-// MARK: - Glow text
+// MARK: - Big text
 
+/// Big, flat and heavy: the size carries it, not a neon glow.
 struct TVGlowText: View {
     let text: String
     var size: CGFloat = 64
-    var weight: Font.Weight = .heavy
-    var color: Color = TVTheme.aurora.accent
+    var weight: Font.Weight = .black
+    var color: Color = RumpusLook.accent
 
     var body: some View {
         Text(text)
             .font(TVTheme.display(size, weight))
-            .foregroundStyle(LinearGradient(colors: [Color.white, color],
-                                            startPoint: .top, endPoint: .bottom))
-            .shadow(color: color.opacity(0.85), radius: size * 0.08)
-            .shadow(color: color.opacity(0.45), radius: size * 0.3)
+            .foregroundStyle(color)
+            .shadow(color: RumpusLook.night.opacity(0.6), radius: 0, x: 0, y: max(2, size * 0.05))
     }
 }
 
@@ -249,13 +138,13 @@ struct TVPopNumber: View {
     let value: Int
     var size: CGFloat = 48
     var color: Color = .white
-    var glow: Bool = true
+    var glow: Bool = false
 
     @State private var pop: CGFloat = 1
 
     var body: some View {
         Text("\(value)")
-            .font(TVTheme.display(size))
+            .font(TVTheme.display(size, .black))
             .monospacedDigit()
             .foregroundStyle(color)
             .contentTransition(.numericText())
@@ -350,11 +239,10 @@ private struct TVFlipFaceVisibility: ViewModifier, Animatable {
 
 // MARK: - Hero letter
 
-/// A big glowing letter on a glass tile that sways gently in 3D and spins in
-/// when the letter changes. Used by NPAT and Atlas.
+/// The round's letter on a chunky yellow tile that sways gently in 3D and
+/// spins in when the letter changes. Used by NPAT, Atlas and Antakshari.
 struct TVHeroLetter: View {
     let letter: String
-    var palette: TVPalette = TVTheme.aurora
     var tileSize: CGFloat = 260
 
     @State private var spin: Double = 0
@@ -378,21 +266,17 @@ struct TVHeroLetter: View {
     }
 
     private var tile: some View {
-        let shape = RoundedRectangle(cornerRadius: tileSize * 0.2, style: .continuous)
-        let top: Color = palette.blobs.first ?? palette.accent
-        let bottom: Color = palette.background.last ?? Color.black
+        let shape = RoundedRectangle(cornerRadius: tileSize * 0.24, style: .continuous)
         return ZStack {
-            shape.fill(LinearGradient(colors: [top.opacity(0.6), bottom.opacity(0.92)],
-                                      startPoint: .topLeading, endPoint: .bottomTrailing))
-            shape.fill(LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0)],
+            shape.fill(Color(hex: "C98A12")).offset(y: tileSize * 0.055)
+            shape.fill(RumpusLook.accent)
+            shape.fill(LinearGradient(colors: [Color.white.opacity(0.35), Color.white.opacity(0)],
                                       startPoint: .top, endPoint: .center))
-            shape.strokeBorder(LinearGradient(colors: [Color.white.opacity(0.7), palette.accent.opacity(0.4)],
-                                              startPoint: .topLeading, endPoint: .bottomTrailing),
-                               lineWidth: 4)
-            TVGlowText(text: letter.isEmpty ? "?" : letter, size: tileSize * 0.66, color: palette.accent)
+            Text(letter.isEmpty ? "?" : letter)
+                .font(TVTheme.display(tileSize * 0.68, .black))
+                .foregroundStyle(RumpusLook.ink)
         }
         .frame(width: tileSize, height: tileSize)
-        .shadow(color: palette.accent.opacity(0.45), radius: 40)
     }
 }
 
@@ -547,18 +431,17 @@ enum TVBurstPainter {
 
 // MARK: - Winner banner
 
-/// The end-of-game card: a 3D swing-in glass panel with a glowing headline
-/// and a confetti shower behind it. Sized to its content, so it can sit in
-/// an overlay or a ZStack without pushing the board's layout around.
+/// The end-of-game card: Rumpo in his crown, the winner's name and a confetti
+/// shower. Sized to its content, so it can sit in an overlay or a ZStack
+/// without pushing the board's layout around.
 struct TVWinnerBanner: View {
     let title: String
     let headline: String
     var detail: String? = nil
-    var symbol: String = "trophy.fill"
-    var accent: Color = TVTheme.gold
     var celebrate: Bool = true
 
     @State private var appeared = false
+    @State private var cheers: Int = 0
 
     var body: some View {
         card
@@ -569,6 +452,7 @@ struct TVWinnerBanner: View {
             .background(confetti)
             .onAppear {
                 withAnimation(.spring(response: 0.7, dampingFraction: 0.68)) { appeared = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { cheers += 1 }
             }
     }
 
@@ -580,27 +464,37 @@ struct TVWinnerBanner: View {
     }
 
     private var card: some View {
-        TVGlassCard(cornerRadius: ShellTheme.cardRadius, tint: accent, glow: accent, padding: 0) {
-            VStack(spacing: 14) {
-                Image(systemName: symbol)
-                    .font(.system(size: 54, weight: .bold, design: .rounded))
-                    .foregroundStyle(LinearGradient(colors: [Color.white, accent],
-                                                    startPoint: .top, endPoint: .bottom))
-                    .shadow(color: accent.opacity(0.8), radius: 16)
-                Text(title.uppercased())
-                    .font(.system(size: 24, weight: .heavy, design: .rounded)).tracking(6)
-                    .foregroundStyle(Color.white.opacity(0.75))
-                TVGlowText(text: headline, size: 76, color: accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                if let detail {
-                    Text(detail)
-                        .font(.system(.title3, design: .rounded, weight: .semibold))
-                        .foregroundStyle(TVTheme.textSecondary)
+        VStack(spacing: 6) {
+            // He stands half out of the card.
+            Color.clear
+                .frame(width: 300, height: 170)
+                .overlay(alignment: .bottom) {
+                    RumpoView(art: .crown, cheers: cheers)
+                        .frame(width: 320, height: 280, alignment: .bottom)
                 }
+            Text(title)
+                .font(ShellTheme.display(30, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.8))
+            Text(headline)
+                .font(ShellTheme.display(88, weight: .black))
+                .foregroundStyle(RumpusLook.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            if let detail {
+                Text(detail)
+                    .font(ShellTheme.display(28, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.8))
             }
-            .padding(.horizontal, 80)
-            .padding(.vertical, 44)
+        }
+        .padding(.horizontal, 90)
+        .padding(.top, 10)
+        .padding(.bottom, 44)
+        .background {
+            // Solid, so the board underneath never shows through the name.
+            let shape = RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
+            shape.fill(RumpusLook.sceneBottom)
+                .overlay { TVPanelSurface(radius: ShellTheme.cardRadius, lit: true) }
+                .shadow(color: Color.black.opacity(0.6), radius: 50, y: 24)
         }
     }
 }
