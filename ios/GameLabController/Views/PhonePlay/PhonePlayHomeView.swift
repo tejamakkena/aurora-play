@@ -118,6 +118,7 @@ struct PhonePlayHomeView: View {
                                    onQuick: { play.open(.daily) },
                                    onWord: { play.open(.wordOfDay) },
                                    onMindScore: play.openMindScore)
+                        .rumpusScrollPop()
 
                     arcadeSection
 
@@ -173,6 +174,7 @@ struct PhonePlayHomeView: View {
                         play.open(pair.element)
                     }
                     .opacity(note == nil ? 1 : 0.45)
+                    .rumpusScrollPop()
                 }
             }
 
@@ -183,6 +185,7 @@ struct PhonePlayHomeView: View {
                              title: "Road Trip Quiz",
                              detail: "Riddles and quizzes, read aloud",
                              action: onRoadTrip)
+                .rumpusScrollPop()
         }
     }
 
@@ -194,6 +197,7 @@ struct PhonePlayHomeView: View {
                     PhoneArcadeTile(game: game, best: arcadeBadge(for: game)) {
                         play.openArcade(game)
                     }
+                    .rumpusScrollPop()
                 }
             }
         }
@@ -323,11 +327,8 @@ private struct PhonePlayGameCard: View {
     @ViewBuilder
     private var picture: some View {
         if let art = info.art {
-            art.image
-                .resizable()
-                .scaledToFit()
+            RumpoView(art: art)
                 .padding(.top, 8)
-                .phonePlayIdle(dy: 1.5, degrees: 1.2, duration: 1.8 + Double(index % 4) * 0.2)
         } else {
             Image(systemName: info.symbol)
                 .font(.scaled(size: 44, weight: .bold, design: .rounded))
@@ -372,9 +373,7 @@ struct PhoneWideArtCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 18)
 
-                art.image
-                    .resizable()
-                    .scaledToFit()
+                RumpoView(art: art)
                     .frame(width: 138, height: 124)
             }
             .padding(.leading, 18)
@@ -399,9 +398,7 @@ private struct PhoneArcadeTile: View {
             action()
         } label: {
             VStack(spacing: 6) {
-                game.art.image
-                    .resizable()
-                    .scaledToFit()
+                RumpoView(art: game.art)
                     .frame(height: 74)
                 Text(game.title)
                     .font(.scaled(size: 14, weight: .black, design: .rounded))

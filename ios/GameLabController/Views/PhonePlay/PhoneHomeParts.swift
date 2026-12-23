@@ -16,6 +16,8 @@ struct PhoneHomeHero: View {
     let onPlay: () -> Void
     let onAnother: () -> Void
 
+    @State private var cheers: Int = 0
+
     /// The picture's height, and how far it reaches up behind the clock.
     private let pictureHeight: CGFloat = 470
     private let underClock: CGFloat = 64
@@ -23,15 +25,18 @@ struct PhoneHomeHero: View {
     var body: some View {
         VStack(spacing: 0) {
             PhoneHomeTopBar(onStats: onStats)
-            Color.clear.frame(height: 252)
+            // Tap Rumpo and he jumps.
+            Color.clear
+                .frame(height: 252)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: cheer)
+                .accessibilityHidden(true)
             words
                 .padding(.horizontal, 20)
         }
         .frame(maxWidth: .infinity)
         .background(alignment: .top) {
-            RumpoArt.hero.image
-                .resizable()
-                .scaledToFill()
+            RumpoView(art: .party, cheers: cheers, contentMode: .fill)
                 .frame(height: pictureHeight)
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .clipped()
@@ -42,8 +47,22 @@ struct PhoneHomeHero: View {
                         .init(color: PhonePlayDesign.bg, location: 1),
                     ], startPoint: .top, endPoint: .bottom)
                 )
+                // The party trails the words as you scroll, and stretches
+                // instead of tearing away when you pull down.
+                .visualEffect { [underClock, pictureHeight] content, space in
+                    let top = space.frame(in: .scrollView).minY + underClock
+                    let pull = max(0, top)
+                    return content
+                        .scaleEffect(1 + pull / pictureHeight, anchor: .bottom)
+                        .offset(y: RumpusMotion.reduce ? 0 : min(0, top) * -0.35)
+                }
                 .offset(y: -underClock)
         }
+    }
+
+    private func cheer() {
+        PhonePlayHaptics.thump()
+        cheers += 1
     }
 
     private var words: some View {
@@ -68,8 +87,12 @@ struct PhoneHomeHero: View {
             HStack(spacing: 12) {
                 RumpusPrimaryButton(title: "Play now", symbol: "play.fill", action: onPlay)
                     .accessibilityLabel("Play \(game.title)")
-                Button(action: onAnother) {
+                Button {
+                    cheers += 1
+                    onAnother()
+                } label: {
                     Image(systemName: "shuffle")
+                        .symbolEffect(.bounce, value: cheers)
                         .font(.scaled(size: 19, weight: .black, design: .rounded))
                         .foregroundStyle(Color.white)
                         .frame(width: 58, height: 58)

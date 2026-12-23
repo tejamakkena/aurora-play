@@ -183,9 +183,7 @@ struct PhoneContinueRow: View {
                         } label: {
                             HStack(spacing: 8) {
                                 if let art = item.art {
-                                    art.image
-                                        .resizable()
-                                        .scaledToFit()
+                                    RumpoView(art: art, moves: false)
                                         .frame(width: 40, height: 40)
                                 } else {
                                     Image(systemName: item.symbol)
@@ -327,6 +325,8 @@ struct PhoneTodayCard: View {
                 Image(systemName: done ? "checkmark.circle.fill" : symbol)
                     .font(.scaled(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(done ? RumpusLook.accent : Color.white)
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: done)
                 Text(title)
                     .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.white)

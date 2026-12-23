@@ -218,10 +218,10 @@ private struct ShellMeshField: View {
     let time: Double
 
     private static let palette: [Color] = [
-        ShellTheme.ink, ShellTheme.night, ShellTheme.deepBlue, ShellTheme.ink,
-        ShellTheme.night, ShellTheme.violet, ShellTheme.blue, ShellTheme.deepBlue,
-        ShellTheme.deepBlue, ShellTheme.cyan, ShellTheme.pink, ShellTheme.night,
-        ShellTheme.ink, ShellTheme.deepBlue, ShellTheme.night, ShellTheme.ink,
+        RumpusLook.night, RumpusLook.sceneBottom, RumpusLook.sceneBottom, RumpusLook.night,
+        RumpusLook.sceneBottom, RumpusLook.sceneTop, RumpusLook.sceneGlow, RumpusLook.sceneBottom,
+        RumpusLook.night, RumpusLook.sceneTop, RumpusLook.sceneTop, RumpusLook.night,
+        RumpusLook.night, RumpusLook.night, RumpusLook.sceneBottom, RumpusLook.night,
     ]
 
     var body: some View {
@@ -265,11 +265,11 @@ enum ShellAmbientPainter {
     }
 
     static let blobs: [Blob] = [
-        Blob(color: ShellTheme.violet, x: 0.18, y: 0.22, radius: 0.42, driftX: 0.10, driftY: 0.08, speed: 0.11, phase: 0.0),
-        Blob(color: ShellTheme.cyan, x: 0.82, y: 0.20, radius: 0.36, driftX: 0.08, driftY: 0.10, speed: 0.09, phase: 1.7),
-        Blob(color: ShellTheme.pink, x: 0.70, y: 0.78, radius: 0.38, driftX: 0.12, driftY: 0.06, speed: 0.07, phase: 3.1),
-        Blob(color: ShellTheme.blue, x: 0.28, y: 0.80, radius: 0.34, driftX: 0.09, driftY: 0.07, speed: 0.13, phase: 4.4),
-        Blob(color: ShellTheme.purple, x: 0.52, y: 0.45, radius: 0.26, driftX: 0.14, driftY: 0.09, speed: 0.06, phase: 5.2)
+        Blob(color: RumpusLook.sceneTop, x: 0.18, y: 0.22, radius: 0.42, driftX: 0.10, driftY: 0.08, speed: 0.11, phase: 0.0),
+        Blob(color: RumpusLook.sceneGlow, x: 0.82, y: 0.20, radius: 0.36, driftX: 0.08, driftY: 0.10, speed: 0.09, phase: 1.7),
+        Blob(color: RumpusLook.sceneTop, x: 0.70, y: 0.78, radius: 0.38, driftX: 0.12, driftY: 0.06, speed: 0.07, phase: 3.1),
+        Blob(color: RumpusLook.sceneGlow, x: 0.28, y: 0.80, radius: 0.34, driftX: 0.09, driftY: 0.07, speed: 0.13, phase: 4.4),
+        Blob(color: RumpusLook.sceneTop, x: 0.52, y: 0.45, radius: 0.26, driftX: 0.14, driftY: 0.09, speed: 0.06, phase: 5.2)
     ]
 
     static func paint(_ context: inout GraphicsContext, size: CGSize, time: Double,
