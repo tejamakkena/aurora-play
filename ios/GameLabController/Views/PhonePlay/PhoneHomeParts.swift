@@ -3,9 +3,92 @@ import SwiftUI
 // MARK: - Home screen pieces
 //
 // The app's home is the Phone Play grid (PhonePlayHomeView); these are the
-// bits on top of it: the wordmark bar with the profile chip, the "Play on
-// TV" row that opens the join sheet, and the "Back to your TV game"
-// banner.
+// bits on top of it: today's pick with Rumpo behind it, the wordmark bar
+// with the profile chip, the "Play on TV" card that opens the join sheet,
+// and the "Back to your TV game" banner.
+
+/// Today's pick: Rumpo's party, one game, one yellow button. The words
+/// sit below his face and push down as text grows, never over it.
+struct PhoneHomeHero: View {
+    let game: PhonePlayGame
+    let appeared: Bool
+    let onStats: () -> Void
+    let onPlay: () -> Void
+    let onAnother: () -> Void
+
+    /// The picture's height, and how far it reaches up behind the clock.
+    private let pictureHeight: CGFloat = 470
+    private let underClock: CGFloat = 64
+
+    var body: some View {
+        VStack(spacing: 0) {
+            PhoneHomeTopBar(onStats: onStats)
+            Color.clear.frame(height: 252)
+            words
+                .padding(.horizontal, 20)
+        }
+        .frame(maxWidth: .infinity)
+        .background(alignment: .top) {
+            RumpoArt.hero.image
+                .resizable()
+                .scaledToFill()
+                .frame(height: pictureHeight)
+                .frame(minWidth: 0, maxWidth: .infinity)
+                .clipped()
+                .overlay(
+                    LinearGradient(stops: [
+                        .init(color: PhonePlayDesign.bg.opacity(0), location: 0.52),
+                        .init(color: PhonePlayDesign.bg.opacity(0.85), location: 0.82),
+                        .init(color: PhonePlayDesign.bg, location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                )
+                .offset(y: -underClock)
+        }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("TODAY'S PICK")
+                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                .tracking(2)
+                .foregroundStyle(RumpusLook.accent)
+            Text(game.title)
+                .font(.scaled(size: 42, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .fixedSize(horizontal: false, vertical: true)
+                .id(game.id)
+                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                        removal: .opacity))
+            Text(game.blurb)
+                .font(.scaled(size: 16, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                RumpusPrimaryButton(title: "Play now", symbol: "play.fill", action: onPlay)
+                    .accessibilityLabel("Play \(game.title)")
+                Button(action: onAnother) {
+                    Image(systemName: "shuffle")
+                        .font(.scaled(size: 19, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 58, height: 58)
+                        .background {
+                            RumpusGlassBackground(shape: Circle()) {
+                                Circle().fill(Color.white.opacity(0.14))
+                            }
+                        }
+                }
+                .buttonStyle(PhonePlayPressStyle())
+                .accessibilityLabel("Pick another game")
+            }
+            .padding(.top, 12)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 18)
+    }
+}
 
 /// Wordmark and server dot on the left, profile chip on the right.
 struct PhoneHomeTopBar: View {
@@ -17,18 +100,15 @@ struct PhoneHomeTopBar: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rumpus")
-                    .font(.scaled(size: 26, weight: .black, design: .rounded))
-                    .foregroundStyle(
-                        LinearGradient(colors: [PhonePlayDesign.orange, PhonePlayDesign.pink, PhonePlayDesign.purple],
-                                       startPoint: .leading, endPoint: .trailing)
-                    )
+                    .font(.scaled(size: 28, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
                 HStack(spacing: 5) {
                     Circle()
-                        .fill(socket.isConnected ? PhonePlayDesign.green : PhonePlayDesign.text3)
+                        .fill(socket.isConnected ? PhonePlayDesign.green : Color.white.opacity(0.5))
                         .frame(width: 6, height: 6)
                     Text(socket.isConnected ? "TV server online" : "Phone games work offline")
                         .font(.scaled(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.text3)
+                        .foregroundStyle(Color.white.opacity(0.75))
                 }
             }
             Spacer(minLength: 8)
@@ -39,9 +119,13 @@ struct PhoneHomeTopBar: View {
                 } label: {
                     Image(systemName: "chart.bar.fill")
                         .font(.scaled(size: 15, weight: .bold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.text2)
-                        .frame(width: 36, height: 36)
-                        .background(Circle().fill(PhonePlayDesign.surface2))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 38, height: 38)
+                        .background {
+                            RumpusGlassBackground(shape: Circle()) {
+                                Circle().fill(Color.black.opacity(0.28))
+                            }
+                        }
                 }
                 .buttonStyle(PhonePlayPressStyle())
                 .accessibilityLabel("Your stats")
@@ -54,48 +138,20 @@ struct PhoneHomeTopBar: View {
     }
 }
 
-/// The "Play on TV" entry at the top of the home screen: one quiet row on
-/// the same surface every other non-game card uses. It is the way into a
-/// TV room, not the point of the app, so nothing here is louder than the
-/// games below it -- no gradient, badge, glow or idle animation.
+/// The way into a TV room, right under today's pick. Its picture is a
+/// cheerful TV; it stays off the accent colour, which belongs to the pick.
 struct PhoneHomeTVEntry: View {
     let appeared: Bool
     let action: () -> Void
 
     var body: some View {
-        Button {
-            PhonePlayHaptics.tap()
-            action()
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "tv.fill")
-                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
-                    .foregroundStyle(PhonePlayDesign.text2)
-                    .frame(width: 44, height: 44)
-                    .background(
-                        RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                            .fill(PhonePlayDesign.surface2)
-                    )
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Play on TV")
-                        .font(.scaled(size: 17, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Color.white)
-                    Text("Join a room with a code or QR")
-                        .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.text3)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.scaled(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundStyle(PhonePlayDesign.text3)
-            }
-            .phonePlaySurfaceCard(padding: 14)
-        }
-        .buttonStyle(PhonePlayPressStyle())
-        .accessibilityLabel("Play on TV. Join a TV room.")
-        .scaleEffect(appeared ? 1 : 0.96)
-        .opacity(appeared ? 1 : 0)
-        .animation(PhonePlayDesign.pop, value: appeared)
+        PhoneWideArtCard(art: .tv,
+                         title: "Play on TV",
+                         detail: "Join a room with a code or QR",
+                         action: action)
+            .scaleEffect(appeared ? 1 : 0.96)
+            .opacity(appeared ? 1 : 0)
+            .animation(PhonePlayDesign.pop, value: appeared)
     }
 }
 

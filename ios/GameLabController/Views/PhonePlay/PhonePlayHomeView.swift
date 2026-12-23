@@ -1,11 +1,11 @@
 import SwiftUI
 
-// MARK: - Phone Play root and home grid
+// MARK: - Phone Play root and home
 //
-// This is the app's home screen (ControllerScreen.join): a "Play on TV"
-// hero that opens the join sheet, then the party games (with Road Trip Quiz,
-// Travel Mode, as a wide card), then "Brain and solo": the Mind Gym card and
-// every solo game as its own tile.
+// This is the app's home screen (ControllerScreen.join). Top to bottom:
+// today's pick with its one yellow button, "Play on TV" (opens the join
+// sheet), the last games played, the party games with Road Trip Quiz
+// (Travel Mode) as a wide card, today's three short habits, and the arcade.
 
 struct PhonePlayRootView: View {
     @EnvironmentObject var vm: ControllerRootViewModel
@@ -70,37 +70,48 @@ struct PhonePlayHomeView: View {
     let onRoadTrip: () -> Void
 
     @State private var appeared: Bool = false
-    @State private var dailyDone: Bool = false
-    @State private var dailyStreak: Int = 0
-    @State private var wordSeen: Bool = false
-    @State private var mindGym: NeuroHomeState = NeuroHomeState(mode: .start, streak: 0)
     @State private var today = PhoneTodayState(mindGymPulse: nil, mindGymStep: nil, mindGymStreak: 0,
                                                quickCorrect: nil, quickStreak: 0, wordSeen: false)
     @State private var recents: [PhoneRecentItem] = []
     @State private var groupSize: PhoneGroupSize? = PhoneGroupSize.saved
     @State private var showStats = false
+    /// How far "pick another" has moved on from today's pick.
+    @State private var pickOffset: Int = 0
 
     private let partyGames: [PhonePlayGame] = PhonePlayGame.allCases
         .filter { !$0.isSolo && $0.isGridCard }
-    private let soloGames: [PhonePlayGame] = PhonePlayGame.allCases
-        .filter { $0.isSolo && $0.isGridCard }
 
-    private let columns: [GridItem] = [
-        GridItem(.flexible(), spacing: 14),
-        GridItem(.flexible(), spacing: 14),
+    /// Two columns on an iPhone, more on a wider screen.
+    private let columns: [GridItem] = [GridItem(.adaptive(minimum: 150), spacing: 14)]
+    private let arcadeColumns: [GridItem] = [
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
     ]
 
     var body: some View {
-        VStack(spacing: 0) {
-            PhoneHomeTopBar(onStats: { showStats = true })
-            ScrollView {
-                VStack(spacing: 22) {
-                    if let code = resumableRoomCode {
-                        PhoneHomeResumeBanner(code: code, onResume: onResumeTV, onDismiss: onDismissResume)
-                            .transition(.move(edge: .top).combined(with: .opacity))
+        ScrollView {
+            VStack(spacing: 0) {
+                PhoneHomeHero(game: todaysPick,
+                              appeared: appeared,
+                              onStats: { showStats = true },
+                              onPlay: { play.open(todaysPick) },
+                              onAnother: pickAnother)
+
+                VStack(spacing: 28) {
+                    VStack(spacing: 14) {
+                        if let code = resumableRoomCode {
+                            PhoneHomeResumeBanner(code: code, onResume: onResumeTV, onDismiss: onDismissResume)
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
+                        PhoneHomeTVEntry(appeared: appeared, action: onPlayOnTV)
                     }
 
-                    PhoneHomeTVEntry(appeared: appeared, action: onPlayOnTV)
+                    if !recents.isEmpty {
+                        PhoneContinueRow(items: recents, onOpen: play.openRecent)
+                    }
+
+                    partySection
 
                     PhoneTodayCard(state: today,
                                    onMindGym: { play.open(.mindGym) },
@@ -108,84 +119,104 @@ struct PhonePlayHomeView: View {
                                    onWord: { play.open(.wordOfDay) },
                                    onMindScore: play.openMindScore)
 
-                    if !recents.isEmpty {
-                        PhoneContinueRow(items: recents, onOpen: play.openRecent)
-                    }
-
-                    PhonePlaySectionLabel(text: "Party games")
-                        .padding(.top, 4)
-
-                    PhoneGroupSizePicker(size: $groupSize)
-
-                    LazyVGrid(columns: columns, spacing: 14) {
-                        ForEach(Array(sortedPartyGames.enumerated()), id: \.element.id) { pair in
-                            let note: String? = groupSize?.note(for: pair.element)
-                            PhonePlayGameCard(game: pair.element,
-                                              badge: note ?? badge(for: pair.element),
-                                              index: pair.offset,
-                                              appeared: appeared) {
-                                play.open(pair.element)
-                            }
-                            .opacity(note == nil ? 1 : 0.4)
-                        }
-                    }
-
-                    // Travel Mode, as a party game: one phone reads riddles
-                    // and quiz questions aloud for the whole car.
-                    PhonePlayGameCard(info: PhonePlayCardInfo.roadTrip,
-                                      badge: "Hands-free",
-                                      index: partyGames.count,
-                                      appeared: appeared,
-                                      wide: true,
-                                      action: onRoadTrip)
-
-                    // The arcade games, each as its own tile. Mind Gym, Quick 5
-                    // and Word of the Day live on the Today card at the top.
-                    PhonePlaySectionLabel(text: "Arcade")
-                        .padding(.top, 6)
-
-                    LazyVGrid(columns: columns, spacing: 14) {
-                        ForEach(Array(soloGames.enumerated()), id: \.element.id) { pair in
-                            PhonePlayGameCard(game: pair.element,
-                                              badge: badge(for: pair.element),
-                                              index: partyGames.count + 1 + pair.offset,
-                                              appeared: appeared) {
-                                play.open(pair.element)
-                            }
-                        }
-                        ForEach(Array(PocketArcadeGame.allCases.enumerated()), id: \.element.id) { pair in
-                            PhonePlayGameCard(info: PhonePlayCardInfo(arcade: pair.element),
-                                              badge: arcadeBadge(for: pair.element),
-                                              index: partyGames.count + 1 + soloGames.count + pair.offset,
-                                              appeared: appeared) {
-                                play.openArcade(pair.element)
-                            }
-                        }
-                    }
+                    arcadeSection
 
                     Text("Phone games work offline. No TV or Wi-Fi needed.")
                         .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.text3)
-                        .padding(.top, 4)
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 6)
+                .padding(.top, 24)
                 .padding(.bottom, 34)
                 .animation(PhonePlayDesign.smooth, value: resumableRoomCode)
             }
+        }
+        .scrollIndicators(.hidden)
+        // Keeps the clock readable once cards scroll up behind it.
+        .overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 0)
+                .background(
+                    LinearGradient(colors: [PhonePlayDesign.bg.opacity(0.7), PhonePlayDesign.bg.opacity(0)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .top)
+                )
+                .allowsHitTesting(false)
         }
         .sheet(isPresented: $showStats) {
             PhoneStatsSheet(today: today)
         }
         .onAppear {
-            refreshDaily()
-            mindGym = NeuroHomeState.load()
             today = PhoneTodayState.load()
             recents = PhonePlayRecents.ids.compactMap(PhoneRecentItem.from)
             withAnimation(PhonePlayDesign.pop) {
                 appeared = true
             }
         }
+    }
+
+    // MARK: Sections
+
+    private var partySection: some View {
+        VStack(spacing: 14) {
+            RumpusSectionTitle(text: "Party games")
+            PhoneGroupSizePicker(size: $groupSize)
+
+            LazyVGrid(columns: columns, spacing: 14) {
+                ForEach(Array(sortedPartyGames.enumerated()), id: \.element.id) { pair in
+                    let note: String? = groupSize?.note(for: pair.element)
+                    PhonePlayGameCard(info: PhonePlayCardInfo(game: pair.element),
+                                      badge: note ?? badge(for: pair.element),
+                                      badgeIsLoud: note == nil,
+                                      index: pair.offset,
+                                      appeared: appeared) {
+                        play.open(pair.element)
+                    }
+                    .opacity(note == nil ? 1 : 0.45)
+                }
+            }
+
+            // Travel Mode, as a party game: one phone reads riddles
+            // and quiz questions aloud for the whole car.
+            PhoneWideArtCard(art: .roadTrip,
+                             eyebrow: "Hands-free",
+                             title: "Road Trip Quiz",
+                             detail: "Riddles and quizzes, read aloud",
+                             action: onRoadTrip)
+        }
+    }
+
+    private var arcadeSection: some View {
+        VStack(spacing: 14) {
+            RumpusSectionTitle(text: "Arcade")
+            LazyVGrid(columns: arcadeColumns, spacing: 10) {
+                ForEach(PocketArcadeGame.allCases) { game in
+                    PhoneArcadeTile(game: game, best: arcadeBadge(for: game)) {
+                        play.openArcade(game)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Today's pick
+
+    /// The games worth offering to this group, in home-grid order.
+    private var pickable: [PhonePlayGame] {
+        guard let size = groupSize else { return partyGames }
+        let fitting = partyGames.filter { size.fits($0) }
+        return fitting.isEmpty ? partyGames : fitting
+    }
+
+    /// A different game each day, the same one all day.
+    private var todaysPick: PhonePlayGame {
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 0
+        return pickable[(day + pickOffset) % pickable.count]
+    }
+
+    private func pickAnother() {
+        PhonePlayHaptics.tap()
+        withAnimation(RumpusMotion.reduce ? nil : PhonePlayDesign.pop) { pickOffset += 1 }
     }
 
     /// The party games, the ones that suit the chosen group size first.
@@ -210,152 +241,187 @@ struct PhonePlayHomeView: View {
     }
 
     private func badge(for game: PhonePlayGame) -> String? {
-        switch game {
-        case .daily:
-            if dailyDone { return "Done today" }
-            if dailyStreak > 0 { return "\(dailyStreak) day streak" }
-            return "New today"
-        case .wordOfDay:
-            return wordSeen ? nil : "New word"
-        case .guessSong:
-            return "New"
-        case .headsUp, .spy, .mafia, .truthOrDare, .wouldYouRather, .hotPotato,
-             .pointAt, .arcade, .mindGym:
-            return nil
-        }
-    }
-
-    private func refreshDaily() {
-        let now = Date()
-        let today = DailyBrain.dateKey(for: now)
-        let before = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now.addingTimeInterval(-86_400)
-        let yesterday = DailyBrain.dateKey(for: before)
-        dailyDone = DailyStore.result(for: today) != nil
-        dailyStreak = DailyStore.currentStreak(today: today, yesterday: yesterday)
-        wordSeen = WordDayStore.seen(today)
+        game == .guessSong ? "New" : nil
     }
 }
 
 // MARK: - Cards
 
-/// What a home card shows. Phone Play games build one from PhonePlayGame;
-/// Road Trip Quiz (Travel Mode) is routed specially and has its own.
+/// What a party game card shows.
 struct PhonePlayCardInfo {
     let title: String
     let blurb: String
     let symbol: String
-    let colors: [Color]
+    let art: RumpoArt?
     let players: String
-    /// About how long a sitting takes ("5 min"); empty when it varies.
+    /// About how long a sitting takes ("5 min").
     let minutes: String
 
-    init(title: String, blurb: String, symbol: String, colors: [Color], players: String,
-         minutes: String = "") {
-        self.title = title
-        self.blurb = blurb
-        self.symbol = symbol
-        self.colors = colors
-        self.players = players
-        self.minutes = minutes
-    }
-
     init(game: PhonePlayGame) {
-        self.init(title: game.title, blurb: game.blurb, symbol: game.symbol,
-                  colors: game.colors, players: game.players, minutes: game.minutes)
+        title = game.title
+        blurb = game.blurb
+        symbol = game.symbol
+        art = game.art
+        players = game.players
+        minutes = game.minutes
     }
-
-    init(arcade game: PocketArcadeGame) {
-        self.init(title: game.title, blurb: game.blurb, symbol: game.symbol,
-                  colors: game.colors, players: "Solo", minutes: "2 min")
-    }
-
-    static let roadTrip = PhonePlayCardInfo(
-        title: "Road Trip Quiz",
-        blurb: "Hands-free riddles, quiz and brain teasers, spoken aloud. Everyone shouts the answer.",
-        symbol: "car.fill",
-        colors: [PhonePlayDesign.green, PhonePlayDesign.cyan],
-        players: "Whole car",
-        minutes: "As long as the drive"
-    )
 }
 
+/// One party game: Rumpo playing it, its name, and who it is for.
 private struct PhonePlayGameCard: View {
     let info: PhonePlayCardInfo
     let badge: String?
+    let badgeIsLoud: Bool
     let index: Int
     let appeared: Bool
-    var wide: Bool = false
     let action: () -> Void
 
-    init(info: PhonePlayCardInfo, badge: String?, index: Int, appeared: Bool,
-         wide: Bool = false, action: @escaping () -> Void) {
-        self.info = info
-        self.badge = badge
-        self.index = index
-        self.appeared = appeared
-        self.wide = wide
-        self.action = action
-    }
-
-    init(game: PhonePlayGame, badge: String?, index: Int, appeared: Bool,
-         action: @escaping () -> Void) {
-        self.init(info: PhonePlayCardInfo(game: game), badge: badge, index: index,
-                  appeared: appeared, action: action)
-    }
-
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top) {
-                    Image(systemName: info.symbol)
-                        .font(.scaled(size: 34, weight: .bold, design: .rounded))
+        Button {
+            PhonePlayHaptics.tap()
+            action()
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                picture
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 138)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(info.title)
+                        .font(.scaled(size: 19, weight: .black, design: .rounded))
                         .foregroundStyle(Color.white)
-                        .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
-                        .phonePlayIdle(dy: 3, degrees: 4, duration: 1.4 + Double(index) * 0.15)
-                    Spacer(minLength: 4)
-                    if let text = badge {
-                        Text(text)
-                            .font(.scaled(size: 11, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Color.black)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.white.opacity(0.9)))
-                    }
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.leading)
+                    Text("\(info.minutes)  \u{00B7}  \(info.players)")
+                        .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.78))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                Spacer(minLength: 0)
-                Text(info.title)
-                    .font(.scaled(size: wide ? 26 : 23, weight: .black, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(info.blurb)
-                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.85))
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(info.minutes.isEmpty ? info.players : "\(info.players)  \u{00B7}  \(info.minutes)")
-                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.65))
+                .frame(maxWidth: .infinity, minHeight: 66, alignment: .topLeading)
+                .padding(.horizontal, 14)
+                .padding(.top, 6)
+                .padding(.bottom, 10)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: wide ? 150 : 180, alignment: .topLeading)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.gradient(info.colors))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-            )
-            .shadow(color: (info.colors.first ?? .clear).opacity(0.35), radius: 14, y: 8)
+            .background(RumpusScene())
+            .overlay(alignment: .topLeading) {
+                if let badge {
+                    RumpusTag(text: badge, loud: badgeIsLoud)
+                        .padding(10)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous))
         }
         .buttonStyle(PhonePlayPressStyle())
-        .scaleEffect(appeared ? 1 : 0.8)
+        .accessibilityLabel([info.title, badge, info.minutes, info.players].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityHint(info.blurb)
+        .scaleEffect(appeared ? 1 : 0.85)
         .opacity(appeared ? 1 : 0)
-        .rotation3DEffect(.degrees(appeared ? 0 : 25), axis: (x: 1, y: 0, z: 0))
-        .animation(PhonePlayDesign.pop.delay(Double(index) * 0.07), value: appeared)
+        .animation(PhonePlayDesign.pop.delay(Double(index) * 0.05), value: appeared)
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if let art = info.art {
+            art.image
+                .resizable()
+                .scaledToFit()
+                .padding(.top, 8)
+                .phonePlayIdle(dy: 1.5, degrees: 1.2, duration: 1.8 + Double(index % 4) * 0.2)
+        } else {
+            Image(systemName: info.symbol)
+                .font(.scaled(size: 44, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
+        }
+    }
+}
+
+/// A full-width card with its picture on the right: Play on TV, Road Trip.
+struct PhoneWideArtCard: View {
+    let art: RumpoArt
+    var eyebrow: String? = nil
+    let title: String
+    let detail: String
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            PhonePlayHaptics.tap()
+            action()
+        } label: {
+            HStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 5) {
+                    if let eyebrow {
+                        Text(eyebrow.uppercased())
+                            .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                            .tracking(1.4)
+                            .foregroundStyle(RumpusLook.accent)
+                    }
+                    Text(title)
+                        .font(.scaled(size: 24, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                    Text(detail)
+                        .font(.scaled(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.78))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 18)
+
+                art.image
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 138, height: 124)
+            }
+            .padding(.leading, 18)
+            .padding(.trailing, 8)
+            .background(RumpusScene())
+            .contentShape(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous))
+        }
+        .buttonStyle(PhonePlayPressStyle())
+        .accessibilityLabel("\(title). \(detail)")
+    }
+}
+
+/// One arcade game: its toy, its name, and your best once there is one.
+private struct PhoneArcadeTile: View {
+    let game: PocketArcadeGame
+    let best: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            PhonePlayHaptics.tap()
+            action()
+        } label: {
+            VStack(spacing: 6) {
+                game.art.image
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 74)
+                Text(game.title)
+                    .font(.scaled(size: 14, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(best ?? "2 min")
+                    .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(best == nil ? Color.white.opacity(0.78) : RumpusLook.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 8)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
+            .background(RumpusScene(radius: PhonePlayDesign.buttonRadius))
+        }
+        .buttonStyle(PhonePlayPressStyle())
+        .accessibilityLabel("\(game.title), \(best ?? "2 min")")
+        .accessibilityHint(game.blurb)
     }
 }
