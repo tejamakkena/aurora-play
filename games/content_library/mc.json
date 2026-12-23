@@ -8391,5 +8391,335 @@
   ],
   "correct_answer": 0,
   "category": "Games"
+ },
+ {
+  "question": "Which of the following landmarks is not located in New York City?",
+  "options": [
+   "Central Park",
+   "Empire State Building",
+   "Lincoln Memorial",
+   "Times Square"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What are Panama hats made out of?",
+  "options": [
+   "Silk",
+   "Straw",
+   "Hemp",
+   "Flax"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "In which year did Ghana gain independence?",
+  "options": [
+   "1947",
+   "1960",
+   "1958",
+   "1957"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "How long did it take the motorized window washers of the original World Trade Center to clean the entire exterior of the building?",
+  "options": [
+   "2 Months",
+   "1 Week",
+   "1 Month",
+   "3 Weeks"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is the airspeed velocity of an unladen swallow?",
+  "options": [
+   "24 MPH",
+   "200 MPH",
+   "20 MPH",
+   "15 MPH"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Which company did Valve cooperate with in the creation of the Vive?",
+  "options": [
+   "Google",
+   "Oculus",
+   "Razer",
+   "HTC"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Which Italian automobile manufacturer gained majority control of U.S. automobile manufacturer Chrysler in 2011?",
+  "options": [
+   "Fiat",
+   "Ferrari",
+   "Alfa Romeo",
+   "Maserati"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What does the 'S' stand for in the abbreviation SIM, as in SIM card?",
+  "options": [
+   "Subscriber",
+   "Solid",
+   "Single",
+   "Secure"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "The early part of which decade, did the Goth Subculture begin?",
+  "options": [
+   "1990s",
+   "2000s",
+   "1980s",
+   "1970s"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "The American company \"Campbell's\" is most well known for making what food product?",
+  "options": [
+   "Soft drinks",
+   "Sausages",
+   "Chocolate",
+   "Canned soups"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What is the name of the popular animatronic singing fish prop, singing such hits such as \"Don't Worry, Be Happy\"?",
+  "options": [
+   "Singing Fish",
+   "Big Billy Bass",
+   "Big Mouth Billy Bass",
+   "Sardeen"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Who is depicted on the US hundred dollar bill?",
+  "options": [
+   "Thomas Jefferson",
+   "Benjamin Franklin",
+   "George Washington",
+   "Abraham Lincoln"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "The New York Times slogan is, “All the News That’s Fit to…”",
+  "options": [
+   "Print",
+   "Look",
+   "Read",
+   "Digest"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Which of the following presidents is not on Mount Rushmore?",
+  "options": [
+   "Theodore Roosevelt",
+   "Thomas Jefferson",
+   "John F. Kennedy",
+   "Abraham Lincoln"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What was the original name of the search engine \"Google\"?",
+  "options": [
+   "SearchPro",
+   "BackRub",
+   "Netscape Navigator",
+   "CatMassage"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Where did the pineapple plant originate?",
+  "options": [
+   "Asia",
+   "South America",
+   "Europe",
+   "Hawaii"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "What is H2O?",
+  "options": [
+   "Hydrogen",
+   "None",
+   "Oxygen",
+   "Water"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What is the shape of the toy invented by Hungarian professor Ernő Rubik?",
+  "options": [
+   "Pyramid",
+   "Cylinder",
+   "Cube",
+   "Sphere"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is the name of the alcoholic beverage made from potatoes or grains that originates from Poland and Russia?",
+  "options": [
+   "Rum",
+   "Sake",
+   "Absinthe",
+   "Vodka"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Apple co-founder Steve Jobs died from complications of which form of cancer?",
+  "options": [
+   "Pancreatic",
+   "Stomach",
+   "Bone",
+   "Liver"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Death Valley's Badwater Basin is North America's point of lowest elevation at how many feet below sea level?",
+  "options": [
+   "79 feet",
+   "12,092 feet",
+   "282 feet",
+   "1,640 feet"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is the romanized Arabic word for \"moon\"?",
+  "options": [
+   "Shams",
+   "Najma",
+   "Qamar",
+   "Kawkab"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "The new One World Trade Center in Manhattan, New York City was designed by which architect?",
+  "options": [
+   "David Childs",
+   "Michael Arad",
+   "Fumihiko Maki",
+   "Bjarke Ingels"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Who is a co-founder of music streaming service Spotify?",
+  "options": [
+   "Michael Breidenbruecker",
+   "Sean Parker",
+   "Daniel Ek",
+   "Felix Miller"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is the name of the extra pedal on a manual or standard transmission car?",
+  "options": [
+   "Parking Brake",
+   "Shifter",
+   "Clutch",
+   "Booster"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is the largest rapid transit system in the world by number of stations, with 472 stations in operation?",
+  "options": [
+   "Shanghai Metro",
+   "New York City Subway",
+   "London Underground",
+   "Berlin U-Bahn"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which country, not including Japan, has the most people of Japanese descent?",
+  "options": [
+   "Brazil",
+   "United States of America",
+   "China",
+   "South Korea"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What is the highest number of Michelin stars a restaurant can receive?",
+  "options": [
+   "Five",
+   "Three",
+   "Six",
+   "Four"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "A doctor with a PhD is a doctor of what?",
+  "options": [
+   "Philosophy",
+   "Physical Therapy",
+   "Phrenology",
+   "Psychology"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "When someone is cowardly, they are said to have what color belly?",
+  "options": [
+   "Blue",
+   "Yellow",
+   "Green",
+   "Red"
+  ],
+  "correct_answer": 1,
+  "category": "General"
  }
 ]
