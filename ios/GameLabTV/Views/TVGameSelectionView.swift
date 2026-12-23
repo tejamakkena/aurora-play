@@ -115,6 +115,7 @@ struct TVGameSelectionView: View {
         }
         .opacity(hasAppeared ? 1 : 0)
         .offset(y: hasAppeared ? 0 : 16)
+        .background { TVPartyBackdrop() }
         .fullScreenCover(isPresented: $showSettings) {
             TVSettingsView(onShowGuide: {
                 showSettings = false
@@ -198,9 +199,8 @@ struct TVGameSelectionView: View {
                 .foregroundStyle(ShellTheme.textSecondary)
 
             Capsule()
-                .fill(ShellTheme.brandGradient)
+                .fill(RumpusLook.accent)
                 .frame(width: 120, height: 4)
-                .opacity(0.8)
                 .padding(.vertical, 2)
 
             // Game Night: a playlist of games with one running scoreboard.
@@ -224,15 +224,13 @@ struct TVGameSelectionView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                CategoryPill(label: "All", accent: ShellTheme.cyan, isSelected: selectedCategory == nil) {
+                CategoryPill(label: "All", accent: RumpusLook.accent, isSelected: selectedCategory == nil) {
                     selectCategory(nil)
                 }
-                // Each pill carries its category's own accent (the same one
-                // its cards wear), so the sidebar doubles as the grid's
-                // colour legend rather than nine identical cyan pills.
+                // One accent, as on the phone: yellow marks the choice.
                 ForEach(GameID.listedCategories, id: \.self) { cat in
                     CategoryPill(label: cat.rawValue,
-                                 accent: cat.tvStyle.accent,
+                                 accent: RumpusLook.accent,
                                  isSelected: selectedCategory == cat) {
                         selectCategory(selectedCategory == cat ? nil : cat)
                     }
@@ -300,15 +298,11 @@ struct TVGameSelectionView: View {
 
     // MARK: Hero
 
-    /// Not focusable: a live preview of whichever card holds focus. Each game
-    /// change swaps the banner with a short rise-and-fade.
+    /// Not focusable: a live preview of whichever card holds focus, with
+    /// Rumpo playing it. It stands straight on the party backdrop, with no
+    /// panel, so changing game only swaps words and one picture.
     private var heroBanner: some View {
         ZStack {
-            // The glass panel (two large blurred shadows) stays put and is
-            // drawn once; only the game's content and its tint change. It
-            // used to be rebuilt -- shadows and all -- on every remote press.
-            ShellGlassSurface(cornerRadius: ShellTheme.cardRadius, tint: ShellTheme.violet)
-
             TVGameHero(game: heroGame)
                 .id(heroGame)
                 .transition(.asymmetric(
@@ -316,8 +310,7 @@ struct TVGameSelectionView: View {
                     removal: .opacity
                 ))
         }
-        .frame(width: Self.gridWidth, height: 220)
-        .padding(.top, 20)
+        .frame(width: Self.gridWidth, height: 310)
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: heroGame)
     }
 
@@ -440,28 +433,13 @@ struct TVGameSelectionView: View {
 
 // MARK: - Subviews
 
-/// One game tile, styled as a chunky 3D block in the Swift Playgrounds idiom.
+/// One game tile: Rumpo playing the game on the shared purple, as on the
+/// phone's cards, with a slab underneath that reads as thickness.
 ///
-/// History: reported twice, verbatim, "Game icons are still the emoji with the
-/// names which feels too basic", and later "the UI/UX is super basic". So each
-/// card is now a physical-looking object: a coloured face in its
-/// `GameCategory`'s gradient (see `TVCategoryStyle`) sitting on a darker slab
-/// that reads as thickness, a glossy icon orb, a top-edge highlight and layered
-/// contact + glow shadows. All drawn procedurally, no image assets.
-///
-/// Motion is spent only where the eye is:
-///
-///   * Every card bends with the scroll position (`scrollTransition`): rows
-///     entering or leaving the top/bottom edge tilt back and shrink, so the
-///     grid reads as a curved wall rather than a flat sheet.
-///   * Only the focused card animates: it lifts toward the viewer, tilts
-///     back, sways in 3D with the icon counter-moving for parallax, breathes a
-///     category-coloured glow, gets a holographic shine sweep, and its icon
-///     hops (KeyframeAnimator: anticipate, jump, squash, settle) the moment
-///     focus lands. Unfocused cards hold still; offscreen ones do not exist
-///     (LazyVGrid).
-///   * No `Timer`: repeatForever animations and TimelineViews that only exist
-///     while focused, so an idle card costs nothing.
+/// Motion is spent only where the eye is. The focused card lifts, tilts,
+/// glows and gets a yellow edge, and its Rumpo jumps and then plays; every
+/// other Rumpo holds still, so an idle card costs nothing. Rumpo's movements
+/// run in Core Animation (RumpoView), not in this view.
 ///
 /// Note what this deliberately does NOT touch: the enclosing `Button`,
 /// `NoChromeButtonStyle`, `.focused`, `.accessibilityIdentifier` and
@@ -477,13 +455,12 @@ private struct TVGameCard: View {
     // non-default) while this card is focused -- see `setMotion(_:)`.
     @State private var halo = false     // glow breathing
     @State private var sway = false     // slow 3D parallax tilt
-    @State private var hopTrigger: Int = 0
+    /// Goes up by one each time focus lands, which makes Rumpo jump.
+    @State private var cheers: Int = 0
 
     static let cardWidth: CGFloat = 280
     static let cardHeight: CGFloat = 268
     private static let corner: CGFloat = 30
-
-    private var style: TVCategoryStyle { game.category.tvStyle }
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Self.corner, style: .continuous)
@@ -496,8 +473,8 @@ private struct TVGameCard: View {
         // GPU budget: the card itself (slab, face, text, border and its
         // drop shadow) is drawn once per focus change and then left alone;
         // everything that moves every frame (the breathing glow, the shine
-        // sweep, the hopping, drifting icon and the sway below) is a separate
-        // layer that only changes transform or opacity. Animating inside the
+        // sweep, Rumpo and the sway below) is a separate layer that only
+        // changes transform or opacity. Animating inside the
         // shadowed card used to re-render the card and re-blur its two big
         // shadows on every frame of every animation, at 4K.
         ZStack {
@@ -511,8 +488,10 @@ private struct TVGameCard: View {
                 .transaction { $0.animation = nil }
             if isFocused {
                 shineLayer
-                floatingIcon
             }
+            // One view for both states, above the finished card, so focus
+            // never reloads his picture.
+            rumpo
         }
         .frame(width: Self.cardWidth, height: Self.cardHeight)
         .rotation3DEffect(.degrees(isFocused ? 8 : 0),
@@ -567,30 +546,33 @@ private struct TVGameCard: View {
     /// The card's "thickness": a darker copy of its shape peeking out below.
     private var slab: some View {
         shape
-            .fill(style.bottom)
-            .overlay { shape.fill(Color.black.opacity(0.5)) }
+            .fill(RumpusLook.sceneBottom)
+            .overlay { shape.fill(Color.black.opacity(0.45)) }
             .frame(width: Self.cardWidth, height: Self.cardHeight)
             .offset(y: depth)
     }
 
     private var face: some View {
-        ZStack {
-            backgroundLayers
-            // The focused card's icon is drawn by `floatingIcon`, above the
-            // composited card, so its hop and drift don't re-render it.
-            cardContent(showsText: true, showsIcon: !isFocused)
+        ZStack(alignment: .bottom) {
+            RumpusScene(radius: Self.corner, glow: isFocused ? 210 : 160)
+            // Guarantees the title and player count stay legible.
+            LinearGradient(stops: [.init(color: .clear, location: 0.5),
+                                   .init(color: RumpusLook.night.opacity(0.75), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+            textBlock
+                .padding(.horizontal, 14)
+                .padding(.bottom, 16)
         }
         .frame(width: Self.cardWidth, height: Self.cardHeight)
-        .overlay(alignment: .topLeading) { categoryGlyph }
         // Small fixed-size icon badges pinned to a corner, entirely
         // independent of the text layout.
         .overlay(alignment: .topTrailing) {
             VStack(spacing: 6) {
                 if game.hasPrivateInfo {
-                    GameBadge(systemImage: "eye.slash.fill", color: TVTheme.cyan)
+                    GameBadge(systemImage: "eye.slash.fill")
                 }
                 if game.supportsRemote {
-                    GameBadge(systemImage: "av.remote.fill", color: TVTheme.green)
+                    GameBadge(systemImage: "av.remote.fill")
                 }
             }
             .padding(12)
@@ -599,103 +581,40 @@ private struct TVGameCard: View {
         .overlay { borderStroke }
     }
 
-    private var backgroundLayers: some View {
-        ZStack {
-            shape.fill(Color(hex: "150F30"))
-
-            shape.fill(
-                LinearGradient(colors: [style.top, style.bottom],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-            )
-            .opacity(isFocused ? 0.95 : 0.55)
-
-            // Glossy top: light falling on the upper half of the block.
-            LinearGradient(
-                stops: [
-                    .init(color: Color.white.opacity(isFocused ? 0.26 : 0.14), location: 0.0),
-                    .init(color: Color.white.opacity(0), location: 0.45)
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-
-            // Soft category-tinted spotlight behind the icon.
-            RadialGradient(
-                colors: [style.accent.opacity(isFocused ? 0.5 : 0.18), .clear],
-                center: UnitPoint(x: 0.5, y: 0.36),
-                startRadius: 6,
-                endRadius: isFocused ? 160 : 120
-            )
-
-            // Bottom scrim: guarantees the title and player count stay legible
-            // no matter how bright a category's gradient or the shine gets.
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0.45),
-                    .init(color: .black.opacity(0.5), location: 1.0)
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-        }
-    }
-
-    /// The icon, title and player count. Laid out identically in the card and
-    /// in `floatingIcon` (which hides the text but keeps its space), so the
-    /// floating icon sits exactly where it would inside the card.
-    private func cardContent(showsText: Bool, showsIcon: Bool) -> some View {
-        VStack(spacing: 12) {
-            Group {
-                if showsIcon {
-                    ShellIconOrb(symbol: game.sfSymbol,
-                                 top: style.bottom,
-                                 bottom: style.top,
-                                 accent: style.accent,
-                                 size: 112,
-                                 isLit: isFocused)
-                        .shellHop(trigger: hopTrigger, height: 26)
-                        // Parallax: the icon drifts against the card's sway,
-                        // so it reads as floating above the face.
-                        .offset(x: isFocused ? (sway ? -7 : 7) : 0)
-                } else {
-                    // Same footprint, nothing animating inside the card.
-                    Color.clear.frame(width: 112, height: 112)
-                }
-            }
-            .frame(height: 124)
-
-            textBlock
-                .opacity(showsText ? 1 : 0)
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-        .padding(.bottom, 16)
+    /// Rumpo playing this game: still until the card has focus, then he
+    /// grows a little past the top edge, jumps and plays.
+    private var rumpo: some View {
+        RumpoView(art: game.rumpo, moves: isFocused, cheers: cheers)
+            .frame(width: Self.cardWidth - 36, height: 176)
+            .scaleEffect(isFocused ? 1.12 : 1, anchor: .bottom)
+            .frame(width: Self.cardWidth, height: Self.cardHeight, alignment: .top)
+            .offset(x: isFocused ? (sway ? -5 : 5) : 0, y: 6)
     }
 
     private var textBlock: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 4) {
             Text(game.displayName)
-                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .font(.system(size: 27, weight: .black, design: .rounded))
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .shadow(color: .black.opacity(0.6), radius: 4, y: 1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
 
             Text("\(game.playerRangeText) players")
                 .font(.system(size: 19, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color.white.opacity(isFocused ? 0.9 : 0.6))
+                .foregroundStyle(Color.white.opacity(isFocused ? 0.9 : 0.65))
                 .lineLimit(1)
-                .shadow(color: .black.opacity(0.6), radius: 3, y: 1)
         }
     }
 
     // MARK: Moving layers (focused card only)
 
-    /// The category glow, breathing. Drawn once (a blurred shape flattened to
+    /// The glow, breathing. Drawn once (a blurred shape flattened to
     /// a GPU texture) and then only faded and scaled -- it used to be a
     /// shadow whose blur radius itself animated, recomputed every frame.
     private var haloGlow: some View {
         shape
-            .fill(style.accent)
+            .fill(RumpusLook.sceneGlow)
             .frame(width: Self.cardWidth, height: Self.cardHeight)
             .padding(70)
             .blur(radius: 30)
@@ -712,34 +631,9 @@ private struct TVGameCard: View {
             .shellShine(isActive: true, cornerRadius: Self.corner, period: 3.0, intensity: 0.32)
     }
 
-    /// The focused card's icon, hopping and drifting above the card.
-    private var floatingIcon: some View {
-        cardContent(showsText: false, showsIcon: true)
-            .frame(width: Self.cardWidth, height: Self.cardHeight)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-
-    private var categoryGlyph: some View {
-        Image(systemName: style.symbol)
-            .font(.system(size: 16, weight: .bold, design: .rounded))
-            .foregroundStyle(Color.white.opacity(isFocused ? 0.95 : 0.6))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background { Capsule().fill(Color.black.opacity(0.3)) }
-            .padding(12)
-    }
-
     private var borderStroke: some View {
-        shape.strokeBorder(
-            LinearGradient(
-                colors: [Color.white.opacity(isFocused ? 0.85 : 0.35),
-                         style.top.opacity(isFocused ? 0.6 : 0.2),
-                         style.bottom.opacity(isFocused ? 0.5 : 0.1)],
-                startPoint: .top, endPoint: .bottom
-            ),
-            lineWidth: isFocused ? 2.5 : 1.4
-        )
+        shape.strokeBorder(isFocused ? RumpusLook.accent : Color.white.opacity(0.14),
+                           lineWidth: isFocused ? 5 : 1.4)
     }
 
     // MARK: Motion
@@ -755,7 +649,7 @@ private struct TVGameCard: View {
             }
             return
         }
-        hopTrigger += 1
+        cheers += 1
         withAnimation(.easeInOut(duration: 2.4).repeatForeverUnlessReduced(autoreverses: true)) {
             halo = true
         }
@@ -765,101 +659,72 @@ private struct TVGameCard: View {
     }
 }
 
-/// Large, non-focusable preview of the focused game above the grid: a
-/// slowly turning 3D icon orb, the title, and what the game needs.
+/// Large, non-focusable preview of the focused game above the grid: its
+/// name, what it needs, and Rumpo playing it.
 private struct TVGameHero: View {
     let game: GameID
 
-    private var style: TVCategoryStyle { game.category.tvStyle }
-
     var body: some View {
-        HStack(spacing: 40) {
-            ShellIconOrb(symbol: game.sfSymbol,
-                         top: style.top,
-                         bottom: style.bottom,
-                         accent: style.accent,
-                         size: 150,
-                         isLit: true)
-                .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
-                    content
-                        .rotation3DEffect(.degrees(phase ? 16 : -16),
-                                          axis: (x: 0, y: 1, z: 0),
-                                          perspective: 0.5)
-                        .offset(y: phase ? -6 : 6)
-                } animation: { _ in
-                    Animation.easeInOut(duration: 2.6)
-                }
-
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Image(systemName: style.symbol)
-                    Text(game.category.rawValue.uppercased())
-                        .tracking(4)
-                }
-                .font(ShellTheme.eyebrow(20))
-                .foregroundStyle(style.accent)
+        HStack(alignment: .bottom, spacing: 30) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(game.category.rawValue)
+                    .font(ShellTheme.display(26, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.75))
 
                 Text(game.displayName)
-                    .font(ShellTheme.display(58))
+                    .font(ShellTheme.display(84, weight: .black))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .shadow(color: style.accent.opacity(0.5), radius: 16)
+                    .minimumScaleFactor(0.5)
 
-                HStack(spacing: 12) {
-                    ShellChip(systemImage: "person.2.fill",
-                              text: "\(game.playerRangeText) players",
-                              tint: Color.white.opacity(0.85))
-                    if game.supportsRemote {
-                        ShellChip(systemImage: "av.remote.fill", text: "Remote ready", tint: ShellTheme.mint)
-                    }
-                    if game.soloPlayable {
-                        ShellChip(systemImage: "person.fill", text: "Solo", tint: ShellTheme.gold)
-                    }
-                    if game.hasPrivateInfo {
-                        ShellChip(systemImage: "eye.slash.fill", text: "Secret hands", tint: ShellTheme.cyan)
-                    }
+                HStack(spacing: 20) {
+                    Label("Select to play", systemImage: "play.fill")
+                        .font(ShellTheme.display(24, weight: .black))
+                        .foregroundStyle(RumpusLook.ink)
+                        .padding(.horizontal, 26)
+                        .padding(.vertical, 13)
+                        .background { Capsule().fill(RumpusLook.accent) }
+
+                    fact("person.2.fill", "\(game.playerRangeText) players")
+                    if game.supportsRemote { fact("av.remote.fill", "Remote ready") }
+                    if game.soloPlayable { fact("person.fill", "Solo") }
+                    if game.hasPrivateInfo { fact("eye.slash.fill", "Secret hands") }
                 }
             }
+            .padding(.bottom, 26)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer(minLength: 0)
-
-            VStack(spacing: 10) {
-                Image(systemName: "play.circle.fill")
-                    .font(.system(size: 54, weight: .bold, design: .rounded))
-                    .foregroundStyle(style.accent)
-                    .shadow(color: style.accent.opacity(0.7), radius: 12)
-                Text("Select to play")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundStyle(ShellTheme.textTertiary)
-            }
+            RumpoView(art: game.rumpo)
+                .frame(width: 340, height: 300, alignment: .bottom)
+                .background(alignment: .bottom) {
+                    // His shadow on the floor.
+                    Ellipse()
+                        .fill(RadialGradient(colors: [Color.black.opacity(0.45), Color.black.opacity(0)],
+                                             center: .center, startRadius: 4, endRadius: 130))
+                        .frame(width: 260, height: 34)
+                        .offset(y: 8)
+                }
         }
-        .padding(.horizontal, 40)
-        .padding(.vertical, 26)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            // The game's colour washing in from the top-left over the shared
-            // glass panel (see heroBanner): a plain gradient, no shadow, so
-            // swapping games costs nothing.
-            RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
-                .fill(RadialGradient(colors: [style.accent.opacity(0.24), Color.clear],
-                                     center: .topLeading, startRadius: 0, endRadius: 560))
-        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .accessibilityElement(children: .combine)
+    }
+
+    private func fact(_ symbol: String, _ text: String) -> some View {
+        Label(text, systemImage: symbol)
+            .font(ShellTheme.display(22, weight: .semibold))
+            .foregroundStyle(Color.white.opacity(0.85))
+            .lineLimit(1)
     }
 }
 
-/// The wordmark, extruded: stacked hard-edged shadows give it a few pixels
-/// of solid depth under a gradient face.
+/// The wordmark, white as on the phone, with a few pixels of solid depth.
 private struct AuroraLogo: View {
     var body: some View {
         Text("Rumpus")
-            .font(ShellTheme.display(60, weight: .black))
-            .foregroundStyle(ShellTheme.brandGradient)
-            .shadow(color: Color(hex: "3B1C7A"), radius: 0, x: 0, y: 2)
-            .shadow(color: Color(hex: "2A1358"), radius: 0, x: 0, y: 4)
-            .shadow(color: Color(hex: "1A0B3A"), radius: 0, x: 0, y: 6)
-            .shadow(color: ShellTheme.violet.opacity(0.6), radius: 24, x: 0, y: 8)
+            .font(ShellTheme.display(64, weight: .black))
+            .foregroundStyle(Color.white)
+            .shadow(color: RumpusLook.sceneBottom, radius: 0, x: 0, y: 5)
     }
 }
 
@@ -878,20 +743,17 @@ private struct NoChromeButtonStyle: ButtonStyle {
 
 private struct GameBadge: View {
     let systemImage: String
-    let color: Color
 
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(.caption2, design: .rounded, weight: .bold))
             .foregroundStyle(Color.white)
             .frame(width: 22, height: 22)
-            .background(Circle().fill(color.opacity(0.85)))
+            .background(Circle().fill(Color.black.opacity(0.35)))
     }
 }
 
-/// Sidebar category filter. Each carries its category's accent (the same one
-/// its cards wear), as a glowing dot when idle and a full fill when selected,
-/// so the sidebar doubles as the grid's colour legend. Drawn entirely by
+/// Sidebar category filter: quiet when idle, yellow when selected. Drawn entirely by
 /// ShellPillButtonStyle, which reads focus from the environment.
 private struct CategoryPill: View {
     let label: String

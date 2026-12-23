@@ -296,6 +296,16 @@ jobs:
         run: |
           set -x
           mkdir -p phone-screens
+          # A busy runner can take longer than usual to draw the first screen,
+          # and a blank one saves as about 70 KB. Retake until it has drawn.
+          shoot() {
+            for _ in 1 2 3 4 5 6 7 8; do
+              sleep 12
+              xcrun simctl io "$DEVICE" screenshot "$1"
+              if [ "$(stat -f %z "$1")" -gt 600000 ]; then sleep 5; xcrun simctl io "$DEVICE" screenshot "$1"; return 0; fi
+            done
+            echo "::warning::$1 still looks blank after 96 seconds"
+          }
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
@@ -304,13 +314,11 @@ jobs:
           xcrun simctl install "$DEVICE" "$APP"
           BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
           xcrun simctl launch "$DEVICE" "$BUNDLE"
-          sleep 12
-          xcrun simctl io "$DEVICE" screenshot phone-screens/phone-1-first-screen.png
+          shoot phone-screens/phone-1-first-screen.png
           xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
           xcrun simctl ui "$DEVICE" content_size accessibility-extra-extra-extra-large
           xcrun simctl launch "$DEVICE" "$BUNDLE"
-          sleep 12
-          xcrun simctl io "$DEVICE" screenshot phone-screens/phone-2-largest-text.png
+          shoot phone-screens/phone-2-largest-text.png
           ls -la phone-screens
 
       - name: Upload iPhone screenshots

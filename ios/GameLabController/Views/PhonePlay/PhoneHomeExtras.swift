@@ -1,12 +1,12 @@
 import SwiftUI
 
-// MARK: - Home screen helpers: today, continue, group size, stats
+// MARK: - Home screen helpers: today, play again, group size, stats
 //
 // The home screen stays small (eight party games, the brain games and the
 // arcade), so finding the right one is about presentation, not more games:
 //   * Today: the three short daily habits, ticked off as they are done, with a
 //     spoiler-free result to share.
-//   * Continue: the last games played, one tap away.
+//   * Play again: the last games played, one tap away.
 //   * How many of you: dims the party games that do not suit the group.
 //   * Stats: streaks, bests and the small print, out of the way.
 
@@ -103,7 +103,9 @@ struct PhoneGroupSizePicker: View {
         HStack(spacing: 8) {
             Text("How many of you?")
                 .font(.scaled(size: 13, weight: .bold, design: .rounded))
-                .foregroundStyle(PhonePlayDesign.text3)
+                .foregroundStyle(PhonePlayDesign.text2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             ForEach(PhoneGroupSize.allCases) { option in
                 let on: Bool = size == option
                 Button {
@@ -114,8 +116,10 @@ struct PhoneGroupSizePicker: View {
                     Text(option.title)
                         .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .foregroundStyle(on ? Color.black : Color.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 8)
                         .background(Capsule().fill(on ? Color.white : PhonePlayDesign.surface2))
                 }
                 .buttonStyle(PhonePlayPressStyle())
@@ -145,19 +149,19 @@ enum PhonePlayRecents {
     }
 }
 
-/// One "Continue" chip: what it shows and what it opens.
+/// One "Play again" chip: what it shows and what it opens.
 struct PhoneRecentItem: Identifiable {
     let id: String
     let title: String
     let symbol: String
-    let colors: [Color]
+    let art: RumpoArt?
 
     static func from(_ id: String) -> PhoneRecentItem? {
         if id.hasPrefix("arcade:"), let game = PocketArcadeGame(rawValue: String(id.dropFirst(7))) {
-            return PhoneRecentItem(id: id, title: game.title, symbol: game.symbol, colors: game.colors)
+            return PhoneRecentItem(id: id, title: game.title, symbol: game.symbol, art: game.art)
         }
         if let game = PhonePlayGame(rawValue: id) {
-            return PhoneRecentItem(id: id, title: game.title, symbol: game.symbol, colors: game.colors)
+            return PhoneRecentItem(id: id, title: game.title, symbol: game.symbol, art: game.art)
         }
         return nil
     }
@@ -169,7 +173,7 @@ struct PhoneContinueRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PhonePlaySectionLabel(text: "Continue")
+            RumpusSectionTitle(text: "Play again")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(items) { item in
@@ -178,19 +182,26 @@ struct PhoneContinueRow: View {
                             onOpen(item.id)
                         } label: {
                             HStack(spacing: 8) {
-                                Image(systemName: item.symbol)
-                                    .font(.scaled(size: 15, weight: .bold, design: .rounded))
+                                if let art = item.art {
+                                    RumpoView(art: art, moves: false)
+                                        .frame(width: 40, height: 40)
+                                } else {
+                                    Image(systemName: item.symbol)
+                                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
+                                        .frame(width: 40, height: 40)
+                                }
                                 Text(item.title)
                                     .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                                     .lineLimit(1)
                             }
                             .foregroundStyle(Color.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(Capsule().fill(PhonePlayDesign.gradient(item.colors)))
+                            .padding(.leading, 8)
+                            .padding(.trailing, 16)
+                            .padding(.vertical, 6)
+                            .background(RumpusScene(radius: PhonePlayDesign.buttonRadius))
                         }
                         .buttonStyle(PhonePlayPressStyle())
-                        .accessibilityLabel("Continue \(item.title)")
+                        .accessibilityLabel("Play \(item.title) again")
                     }
                 }
             }
@@ -248,7 +259,7 @@ struct PhoneTodayState: Equatable {
     }
 }
 
-/// The top-of-home card: today's three short habits, each a tap to open.
+/// The Today card: today's three short habits, each a tap to open.
 struct PhoneTodayCard: View {
     let state: PhoneTodayState
     let onMindGym: () -> Void
@@ -260,21 +271,21 @@ struct PhoneTodayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("TODAY")
-                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
-                    .tracking(2)
-                    .foregroundStyle(PhonePlayDesign.text3)
+                Text("Today")
+                    .font(.scaled(size: 24, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
+                    .accessibilityAddTraits(.isHeader)
                 if state.bestStreak > 1 {
                     Label("\(state.bestStreak)-day streak", systemImage: "flame.fill")
                         .font(.scaled(size: 12, weight: .heavy, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.orange)
+                        .foregroundStyle(RumpusLook.accent)
                 }
                 Spacer()
                 if state.doneCount > 0 {
                     ShareLink(item: state.shareText()) {
                         Label("Share", systemImage: "square.and.arrow.up")
                             .font(.scaled(size: 12, weight: .heavy, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.cyan)
+                            .foregroundStyle(Color.white)
                     }
                     .accessibilityLabel("Share today's results")
                 }
@@ -296,12 +307,12 @@ struct PhoneTodayCard: View {
                 } label: {
                     Label("Your Mind Score", systemImage: "chart.line.uptrend.xyaxis")
                         .font(.scaled(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.cyan)
+                        .foregroundStyle(PhonePlayDesign.text2)
                 }
                 .buttonStyle(PhonePlayPressStyle())
             }
         }
-        .phonePlaySurfaceCard(padding: 14)
+        .phonePlaySurfaceCard(padding: 16)
     }
 
     private func habit(title: String, detail: String, symbol: String, done: Bool,
@@ -313,20 +324,22 @@ struct PhoneTodayCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: done ? "checkmark.circle.fill" : symbol)
                     .font(.scaled(size: 20, weight: .bold, design: .rounded))
-                    .foregroundStyle(done ? PhonePlayDesign.green : Color.white)
+                    .foregroundStyle(done ? RumpusLook.accent : Color.white)
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: done)
                 Text(title)
                     .font(.scaled(size: 14, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
                 Text(detail)
                     .font(.scaled(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(PhonePlayDesign.text3)
+                    .foregroundStyle(PhonePlayDesign.text2)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                .fill(done ? PhonePlayDesign.green.opacity(0.14) : PhonePlayDesign.surface2))
+                .fill(done ? RumpusLook.accent.opacity(0.14) : PhonePlayDesign.surface2))
         }
         .buttonStyle(PhonePlayPressStyle())
         .accessibilityLabel("\(title), \(done ? "done" : detail)")
