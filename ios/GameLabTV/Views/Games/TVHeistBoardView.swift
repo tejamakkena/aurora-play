@@ -29,15 +29,13 @@ struct TVHeistBoardView: View {
         HStack(spacing: 0) {
             // Main board — 5/7 width
             ZStack {
-                TVTheme.bg.ignoresSafeArea()
-
                 HeistCinematicBoardSceneView(state: vm.state)
                     .ignoresSafeArea()
 
                 // Subtle top gradient so the header text stays readable over
                 // whatever is directly behind it in the live 3D scene.
                 VStack {
-                    LinearGradient(colors: [.black.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
+                    LinearGradient(colors: [RumpusLook.night.opacity(0.9), RumpusLook.night.opacity(0)], startPoint: .top, endPoint: .bottom)
                         .frame(height: 180)
                     Spacer()
                 }
@@ -54,8 +52,8 @@ struct TVHeistBoardView: View {
 
             // Right sidebar — player status
             playerSidebar
-                .frame(width: 320)
-                .background(Color.white.opacity(0.04))
+                .frame(width: 400)
+                .background(RumpusLook.sceneBottom.opacity(0.75))
         }
         .onAppear { vm.bind(roomCode: room.code) }
     }
@@ -63,135 +61,104 @@ struct TVHeistBoardView: View {
     // MARK: - Header
 
     private var headerBar: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Heist")
-                    .font(.system(size: 36, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-                Text("Round \(vm.state.round) of \(HeistConstants.maxRounds)")
-                    .font(.system(.body, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.5))
+        HStack(spacing: 24) {
+            TVBoardTitle(title: "Heist", detail: vm.state.phase.label, pulse: vm.state.round)
+            Spacer()
+            TVRoundPill(round: vm.state.round, total: HeistConstants.maxRounds)
+            if vm.state.secondsLeft > 0 {
+                TVBoardClock(secondsLeft: vm.state.secondsLeft)
             }
-
-            Spacer()
-
-            // Phase indicator
-            PhaseTag(phase: vm.state.phase)
-
-            Spacer()
-
-            // Countdown timer ring
-            TimerRing(
-                secondsLeft: vm.state.secondsLeft,
-                total: HeistConstants.secondsPerPhase
-            )
         }
     }
 
     // MARK: - Sidebar
 
     private var playerSidebar: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Players")
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.5))
-                .padding(24)
-
-            Divider().background(Color.white.opacity(0.1))
-
+        VStack(alignment: .leading, spacing: 14) {
             ScrollView {
-                VStack(spacing: 0) {
+                VStack(spacing: 14) {
                     ForEach(vm.state.playerStatuses) { status in
                         HeistPlayerRow(status: status)
-                        Divider().background(Color.white.opacity(0.06))
                     }
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
             if let winner = vm.state.winner {
                 WinnerBanner(winner: winner)
-                    .padding(24)
             }
         }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 48)
     }
 }
 
 // MARK: - Supporting views
 
-private struct PhaseTag: View {
-    let phase: HeistPhase
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Circle().fill(phase.color).frame(width: 10, height: 10)
-            Text(phase.label)
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(phase.color)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Capsule().fill(phase.color.opacity(0.15)))
-    }
-}
-
-// TimerRing defined in TVClassicGameBoards.swift
-
 private struct HeistPlayerRow: View {
     let status: HeistPlayerStatus
 
+    private var isGuard: Bool { status.role == .guard }
+
+    private var statusText: String {
+        if isGuard { return "Guard" }
+        if status.hasEscaped { return "Escaped" }
+        return status.isCaught ? "Caught" : "Thief"
+    }
+
     var body: some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(status.role == .guard ? TVTheme.red.opacity(0.3) : status.color.opacity(0.3))
-                .frame(width: 36, height: 36)
-                .overlay(
-                    Text(status.role == .guard ? "GUARD" : "THIEF").font(.system(.caption, design: .rounded, weight: .bold))
-                        .font(.system(size: 18, weight: .regular, design: .rounded))
-                )
-
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 14) {
+            Image(systemName: isGuard ? "shield.fill" : "theatermasks.fill")
+                .font(.system(size: 26, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
+                .frame(width: 60, height: 60)
+                .background(Circle().fill(isGuard ? TVTheme.red : status.color))
+            VStack(alignment: .leading, spacing: 0) {
                 Text(status.name)
-                    .font(.system(.body, design: .rounded))
-                    .foregroundStyle(status.isCaught ? Color.white.opacity(0.3) : Color.white)
-                Text(status.role == .guard ? "Guard" : status.isCaught ? "Caught" : "Thief")
-                    .font(.system(.caption, design: .rounded))
-                    .foregroundStyle(status.role == .guard ? TVTheme.red.opacity(0.7) : Color.white.opacity(0.4))
+                    .font(ShellTheme.display(28, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .lineLimit(1)
+                Text(statusText)
+                    .font(ShellTheme.display(22, weight: .bold))
+                    .foregroundStyle(status.hasEscaped ? RumpusLook.accent : Color.white.opacity(0.7))
             }
-
-            Spacer()
-
-            if status.hasEscaped {
-                Text("ESCAPED").font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.green)
-            } else if status.isCaught {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(TVTheme.red.opacity(0.5))
+            Spacer(minLength: 0)
+            if status.isCaught {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.white)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .opacity(status.isCaught ? 0.5 : 1)
+        .tvPanel(lit: status.hasEscaped)
+        .opacity(status.isCaught ? 0.55 : 1)
+        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: status.isCaught)
+        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: status.hasEscaped)
     }
 }
 
 private struct WinnerBanner: View {
     let winner: HeistWinner
+    @State private var cheers: Int = 0
 
     var body: some View {
-        VStack(spacing: 8) {
-            Text(winner == .guard ? "Guard Wins!" : "Thieves Win!")
-                .font(.system(.title3, design: .rounded, weight: .bold))
-                .foregroundStyle(winner == .guard ? TVTheme.red : TVTheme.green)
-            Text(winner == .guard ? "All thieves caught." : "A thief escaped!")
-                .font(.system(.caption, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.5))
+        VStack(spacing: 6) {
+            RumpoView(art: winner == .guard ? .spy : .loot, cheers: cheers)
+                .frame(width: 260, height: 210)
+            Text(winner == .guard ? "Guard wins!" : "Thieves win!")
+                .font(ShellTheme.display(42, weight: .black))
+                .foregroundStyle(RumpusLook.accent)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(winner == .guard ? "Every thief was caught." : "A thief escaped!")
+                .font(ShellTheme.display(24, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.8))
         }
         .frame(maxWidth: .infinity)
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: ShellTheme.buttonRadius)
-                .fill(winner == .guard ? TVTheme.red.opacity(0.15) : TVTheme.green.opacity(0.15))
-        )
+        .padding(20)
+        .tvPanel(radius: ShellTheme.cardRadius, lit: true)
+        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { cheers += 1 } }
     }
 }
 

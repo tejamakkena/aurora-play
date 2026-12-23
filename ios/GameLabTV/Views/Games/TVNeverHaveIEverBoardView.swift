@@ -66,7 +66,7 @@ struct TVNeverHaveIEverBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "hand.raised.fill", title: "Never Have I Ever",
+            TVRoundHeader(title: "Never Have I Ever",
                           round: state.base.round, totalRounds: state.base.totalRounds,
                           secondsLeft: phase == "reveal" ? 0 : state.base.secondsLeft,
                           phaseLabel: phaseLabel)
@@ -93,9 +93,8 @@ struct TVNeverHaveIEverBoardView: View {
         case "answer":
             VStack(spacing: 30) {
                 statementView
-                Text("\(state.base.submitted.count) of \(max(state.base.players.count, state.base.submitted.count)) answered")
-                    .font(.system(size: 30, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.55))
+                TVWaitingRow(players: state.base.players.map { ($0.id, $0.name) },
+                             done: state.base.submitted, verb: "answered")
             }
         default:
             reveal
@@ -104,11 +103,11 @@ struct TVNeverHaveIEverBoardView: View {
 
     private var statementView: some View {
         VStack(spacing: 18) {
-            Text("NEVER HAVE I EVER...")
-                .font(.system(size: 30, weight: .heavy, design: .rounded)).tracking(8)
-                .foregroundStyle(ShellTheme.orange)
+            Text("Never have I ever…")
+                .font(ShellTheme.display(36, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.75))
             Text(state.statement)
-                .font(.system(size: 62, weight: .heavy, design: .rounded))
+                .font(ShellTheme.display(76, weight: .black))
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
@@ -122,19 +121,19 @@ struct TVNeverHaveIEverBoardView: View {
                 VStack(spacing: 10) {
                     Image(systemName: pack.symbol)
                         .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundStyle(pack.adult ? ShellTheme.orange : ShellTheme.cyan)
+                        .foregroundStyle(Color.white)
                     Text(pack.name)
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color.white)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Text(pack.adult ? "18+" : pack.blurb)
                         .font(.system(size: 18, weight: .semibold, design: .rounded))
-                        .foregroundStyle(pack.adult ? ShellTheme.orange : Color.white.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.75))
                         .lineLimit(2).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 170)
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white.opacity(0.08)))
+                .tvPanel()
             }
         }
         .padding(.horizontal, 100)
@@ -144,8 +143,8 @@ struct TVNeverHaveIEverBoardView: View {
         VStack(spacing: 24) {
             statementView
             HStack(spacing: 80) {
-                count("I HAVE", state.haveCount, ShellTheme.orange)
-                count("NEVER", state.neverCount, ShellTheme.cyan)
+                count("I have", state.haveCount, RumpusLook.accent)
+                count("Never", state.neverCount, Color.white)
             }
             if !state.confessors.isEmpty {
                 HStack(spacing: 12) {
@@ -154,7 +153,7 @@ struct TVNeverHaveIEverBoardView: View {
                             .font(.system(size: 26, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.black)
                             .padding(.horizontal, 18).padding(.vertical, 8)
-                            .background(Capsule().fill(ShellTheme.orange))
+                            .background(Capsule().fill(Color.white))
                     }
                     if state.confessors.count > 8 {
                         Text("+\(state.confessors.count - 8)")
@@ -166,7 +165,7 @@ struct TVNeverHaveIEverBoardView: View {
             if let spotlight = state.spotlight {
                 Text("\(spotlight), tell us the story!")
                     .font(.system(size: 36, weight: .heavy, design: .rounded))
-                    .foregroundStyle(ShellTheme.gold)
+                    .foregroundStyle(RumpusLook.accent)
             }
             Text(state.verdict)
                 .font(.system(size: 30, weight: .medium, design: .rounded))
@@ -177,10 +176,10 @@ struct TVNeverHaveIEverBoardView: View {
     private func count(_ label: String, _ value: Int, _ tint: Color) -> some View {
         VStack(spacing: 4) {
             Text("\(value)")
-                .font(.system(size: 84, weight: .heavy, design: .rounded))
+                .font(ShellTheme.display(130, weight: .black))
                 .foregroundStyle(tint)
             Text(label)
-                .font(.system(size: 22, weight: .heavy, design: .rounded)).tracking(5)
+                .font(ShellTheme.display(30, weight: .bold))
                 .foregroundStyle(Color.white.opacity(0.55))
         }
     }

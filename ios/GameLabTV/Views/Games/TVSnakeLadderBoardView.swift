@@ -233,16 +233,16 @@ struct TVSnakeLadderBoardView: View {
 
             // A soft vignette, like a lamp-lit table in a dim room: the
             // board stays bright, the corners of the room fall off.
-            RadialGradient(colors: [.clear, .black.opacity(0.55)], center: .center,
+            RadialGradient(colors: [RumpusLook.night.opacity(0), RumpusLook.night.opacity(0.8)], center: .center,
                            startRadius: 420, endRadius: 1200)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
             VStack {
-                LinearGradient(colors: [.black.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 170)
+                LinearGradient(colors: [RumpusLook.night.opacity(0.9), RumpusLook.night.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 190)
                 Spacer()
-                LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [RumpusLook.night.opacity(0), RumpusLook.night.opacity(0.5)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 90)
             }
             .ignoresSafeArea()
@@ -255,7 +255,7 @@ struct TVSnakeLadderBoardView: View {
             }
 
             VStack(spacing: 0) {
-                TVRoundHeader(symbol: "arrow.up.right", title: "Snake & Ladder", round: 0, totalRounds: 0,
+                TVRoundHeader(title: "Snake & Ladder", round: 0, totalRounds: 0,
                               secondsLeft: vm.state.secondsLeft,
                               phaseLabel: vm.state.winner != nil ? "game over" : "\(currentName)'s turn")
 
@@ -287,21 +287,19 @@ struct TVSnakeLadderBoardView: View {
                             )
                         }
                         if let winnerName {
-                            // SF symbol, never an emoji (no-emoji gate).
-                            VStack(spacing: 8) {
-                                Image(systemName: "trophy.fill")
-                                    .font(.system(size: 44, weight: .bold))
+                            VStack(spacing: 4) {
+                                RumpoView(art: .crown, cheers: 1)
+                                    .frame(width: 260, height: 210)
                                 Text("\(winnerName) wins!")
-                                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                                    .font(ShellTheme.display(44, weight: .black))
+                                    .foregroundStyle(RumpusLook.accent)
                                     .lineLimit(2)
                                     .minimumScaleFactor(0.6)
                                     .multilineTextAlignment(.center)
                             }
-                            .foregroundStyle(TVTheme.yellow)
-                            .padding(.horizontal, 24).padding(.vertical, 16)
-                            .frame(maxWidth: 340)
-                            .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius)
-                                .fill(Color.black.opacity(0.55)))
+                            .padding(.horizontal, 24).padding(.vertical, 18)
+                            .frame(maxWidth: 360)
+                            .tvPanel(radius: ShellTheme.cardRadius, lit: true)
                         } else if vm.state.currentPlayerID != nil {
                             SnakeLadderTurnBanner(
                                 name: currentName,
@@ -343,13 +341,13 @@ private struct SnakeLadderBetsCard: View {
                     Text(right.isEmpty ? "Nobody called \(outcome)"
                                        : "\(right.joined(separator: ", ")) called \(outcome)!")
                         .font(.system(size: 20, weight: .semibold, design: .rounded))
-                        .foregroundStyle(right.isEmpty ? Color.white.opacity(0.6) : TVTheme.green)
+                        .foregroundStyle(right.isEmpty ? Color.white.opacity(0.7) : RumpusLook.accent)
                         .lineLimit(2).multilineTextAlignment(.trailing)
                 }
             }
             .padding(.horizontal, 20).padding(.vertical, 12)
             .frame(maxWidth: 380, alignment: .trailing)
-            .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(Color.black.opacity(0.5)))
+            .tvPanel()
         }
     }
 }
@@ -371,9 +369,9 @@ private struct SnakeLadderTurnBanner: View {
                     Image(systemName: "arrow.counterclockwise.circle.fill")
                 }
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .foregroundStyle(Color.black)
+                .foregroundStyle(RumpusLook.ink)
                 .padding(.horizontal, 20).padding(.vertical, 8)
-                .background(Capsule().fill(TVTheme.yellow))
+                .background(Capsule().fill(RumpusLook.accent))
                 .transition(.scale.combined(with: .opacity))
             }
             VStack(spacing: 6) {
@@ -388,14 +386,13 @@ private struct SnakeLadderTurnBanner: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
                 }
-                Text("your turn")
-                    .font(.system(size: 24, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.7))
+                Text("Your turn, roll!")
+                    .font(ShellTheme.display(26, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.8))
             }
             .padding(.horizontal, 24).padding(.vertical, 14)
             .frame(maxWidth: 340)
-            .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(Color.black.opacity(0.62)))
-            .overlay(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).stroke(color, lineWidth: 4))
+            .tvPanel(lit: true)
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.6), value: rollAgain)
     }
@@ -409,18 +406,18 @@ private struct SnakeLadderLastRollCard: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text("LAST ROLL").font(.system(.caption, design: .rounded, weight: .bold)).tracking(2)
-                .foregroundStyle(Color.white.opacity(0.6))
+            Text("Last roll").font(ShellTheme.display(24, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.75))
             SnakeLadderDieFace(value: value, size: 84)
             Text(rollerName)
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(color)
+                .font(ShellTheme.display(26, weight: .bold))
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: 180)
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius).fill(Color.black.opacity(0.45)))
+        .tvPanel()
     }
 }
 
@@ -501,25 +498,25 @@ private struct SnakeLadderPositionRow: View {
         HStack(spacing: 10) {
             Circle()
                 .fill(color)
-                .frame(width: 14, height: 14)
-                .overlay(Circle().stroke(Color.white.opacity(isCurrent ? 0.9 : 0), lineWidth: 2))
+                .frame(width: 26, height: 26)
+                .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 3))
             // A long name must truncate with an ellipsis, never wrap
             // mid-word ("Gand"/"hi" on two lines). The fixed-width parent
             // below gives the truncation a bound to work against.
-            Text(entry.name).font(.system(.headline, design: .rounded))
+            Text(entry.name).font(ShellTheme.display(26, weight: .bold))
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.6))
+                .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.75))
             Spacer()
-            Text(entry.position == 0 ? "start" : "\(entry.position)")
-                .font(.system(.subheadline, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.cyan)
+            Text(entry.position == 0 ? "Start" : "\(entry.position)")
+                .font(ShellTheme.display(28, weight: .black))
+                .foregroundStyle(isCurrent ? RumpusLook.accent : Color.white)
+                .contentTransition(.numericText())
+                .animation(.default, value: entry.position)
         }
-        .padding(.horizontal, 16).padding(.vertical, 8)
-        .frame(width: 260)
-        .background(RoundedRectangle(cornerRadius: 10)
-            .fill(isCurrent ? Color.white.opacity(0.14) : Color.white.opacity(0.05)))
-        .overlay(RoundedRectangle(cornerRadius: 10)
-            .stroke(isCurrent ? color : Color.clear, lineWidth: 2))
+        .padding(.horizontal, 18).padding(.vertical, 12)
+        .frame(width: 300)
+        .tvPanel(lit: isCurrent)
     }
 }
 
@@ -653,8 +650,9 @@ private struct SnakeLadderCinematicBoardSceneView: UIViewRepresentable {
             scene.rootNode.addChildNode(dice.rootNode)
         }
 
-        /// The dim, warm room around the table (background and fog).
-        static let roomColor = UIColor(red: 0.10, green: 0.06, blue: 0.035, alpha: 1)
+        /// The dim purple party room around the table (background and fog),
+        /// the same purple as RumpusLook.night.
+        static let roomColor = UIColor(red: 0.071, green: 0.039, blue: 0.169, alpha: 1)
 
         // MARK: - Board dressing (built once, the first time snakes/ladders arrive)
 

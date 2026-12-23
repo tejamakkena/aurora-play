@@ -77,7 +77,7 @@ struct TVGuessTheSongBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "music.mic", title: "Guess the Song",
+            TVRoundHeader(title: "Guess the Song",
                           round: state.base.round, totalRounds: state.base.totalRounds,
                           secondsLeft: phase == "reveal" ? 0 : state.base.secondsLeft,
                           phaseLabel: phaseLabel)
@@ -101,28 +101,29 @@ struct TVGuessTheSongBoardView: View {
 
     private var wordView: some View {
         VStack(spacing: 22) {
-            Text("NAME A SONG WITH...")
-                .font(.system(size: 28, weight: .heavy, design: .rounded)).tracking(8)
-                .foregroundStyle(Color.white.opacity(0.55))
+            Text("Name a song with…")
+                .font(ShellTheme.display(38, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.8))
             Text(state.word)
-                .font(.system(size: 150, weight: .heavy, design: .rounded))
-                .foregroundStyle(LinearGradient(colors: [ShellTheme.pink, ShellTheme.orange, ShellTheme.cyan],
-                                                startPoint: .leading, endPoint: .trailing))
-                .lineLimit(1).minimumScaleFactor(0.4)
+                .font(ShellTheme.display(200, weight: .black))
+                .foregroundStyle(RumpusLook.accent)
+                .lineLimit(1).minimumScaleFactor(0.3)
+                .id(state.word)
+                .tvStaggeredAppear(index: 0)
                 .padding(.horizontal, 100)
-            Text(state.hintLabel.isEmpty ? "the word in the title, or in the scene"
-                 : "a song with the word, its meaning, or the word in the scene")
+            Text(state.hintLabel.isEmpty ? "The word in the title, or in the scene"
+                 : "A song with the word, its meaning, or the word in the scene")
                 .font(.system(size: 26, weight: .medium, design: .rounded))
                 .foregroundStyle(Color.white.opacity(0.55))
             if let hint = state.hint {
                 Text("\(state.hintLabel.isEmpty ? "Hint" : state.hintLabel): \(hint)")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .foregroundStyle(ShellTheme.gold)
+                    .foregroundStyle(RumpusLook.accent)
             }
             if phase == "verdict" {
                 Text("Time is up! Waiting for the judge...")
                     .font(.system(size: 36, weight: .semibold, design: .rounded))
-                    .foregroundStyle(ShellTheme.orange)
+                    .foregroundStyle(Color.white)
             } else if let judge = state.judgeName {
                 Text("\(judge) is judging")
                     .font(.system(size: 26, weight: .medium, design: .rounded))
@@ -137,18 +138,16 @@ struct TVGuessTheSongBoardView: View {
                 .font(.system(size: 54, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color.white.opacity(0.6))
             if guessed {
-                Label("Good job!", systemImage: "checkmark.circle.fill")
-                    .font(.system(size: 100, weight: .heavy, design: .rounded))
-                    .foregroundStyle(ShellTheme.mint)
+                TVRumpoMoment(art: .guessSong, headline: "Good job!", celebrate: true)
             } else {
                 Label("Not guessed", systemImage: "xmark.circle.fill")
                     .font(.system(size: 84, weight: .heavy, design: .rounded))
                     .foregroundStyle(ShellTheme.red)
                 if !state.answers.isEmpty {
                     VStack(spacing: 10) {
-                        Text("IT COULD HAVE BEEN")
-                            .font(.system(size: 22, weight: .heavy, design: .rounded)).tracking(6)
-                            .foregroundStyle(Color.white.opacity(0.5))
+                        Text("It could have been")
+                            .font(ShellTheme.display(28, weight: .bold))
+                            .foregroundStyle(Color.white.opacity(0.75))
                         ForEach(state.answers, id: \.self) { song in
                             Text(song)
                                 .font(.system(size: 38, weight: .semibold, design: .rounded))
@@ -160,7 +159,7 @@ struct TVGuessTheSongBoardView: View {
             }
             Text(state.humor)
                 .font(.system(size: 34, weight: .medium, design: .rounded))
-                .foregroundStyle(ShellTheme.gold)
+                .foregroundStyle(RumpusLook.accent)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 160)
             if !state.filler.isEmpty {
@@ -179,17 +178,16 @@ struct TVGuessTheSongBoardView: View {
                 HStack(spacing: 12) {
                     Image(systemName: team.symbol)
                         .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .foregroundStyle(ShellTheme.cyan)
+                        .foregroundStyle(Color.white)
                     Text(team.name)
                         .font(.system(size: 28, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.white)
                     Text("\(team.score)")
                         .font(.system(size: 34, weight: .heavy, design: .rounded))
-                        .foregroundStyle(ShellTheme.gold)
+                        .foregroundStyle(RumpusLook.accent)
                 }
                 .padding(.horizontal, 24).padding(.vertical, 12)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(team.id == state.activeTeam?.id ? ShellTheme.cyan.opacity(0.2) : Color.white.opacity(0.06)))
+                .tvPanel(lit: team.id == state.activeTeam?.id)
             }
         }
         .padding(.bottom, 30)

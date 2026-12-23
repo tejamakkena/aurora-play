@@ -1,10 +1,21 @@
 import SwiftUI
 
-/// Routes to the correct game board based on the room's gameID.
+/// Routes to the correct game board based on the room's gameID, and puts the
+/// shared party room behind it. A board with a scene of its own covers it.
 struct TVGameBoardView: View {
     let room: Room
 
     var body: some View {
+        ZStack {
+            TVBoardStage()
+            board
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .environment(\.boardGame, room.gameID)
+    }
+
+    @ViewBuilder
+    private var board: some View {
         switch room.gameID {
         // Invented games
         case .heist:         TVHeistBoardView(room: room)

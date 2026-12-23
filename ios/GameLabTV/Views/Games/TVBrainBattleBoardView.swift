@@ -942,7 +942,7 @@ private struct BrainLockedPanel: View {
         }
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous).fill(Color.white.opacity(0.06)))
+        .tvPanel(radius: ShellTheme.cardRadius)
     }
 }
 
@@ -988,7 +988,7 @@ private struct BrainLeaderboard: View {
             }
         }
         .padding(20)
-        .background(RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous).fill(Color.white.opacity(0.05)))
+        .tvPanel(radius: ShellTheme.cardRadius)
         .animation(.spring(response: 0.7, dampingFraction: 0.8), value: orderKey)
     }
 }

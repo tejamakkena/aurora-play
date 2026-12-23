@@ -200,13 +200,13 @@ struct TVHotTakesBoardView: View {
     private var podBadges: [String: TalkPodBadge] {
         var out: [String: TalkPodBadge] = [:]
         if !state.forID.isEmpty {
-            out[state.forID] = TalkPodBadge(text: "FOR", color: TalkPalette.forColor)
+            out[state.forID] = TalkPodBadge(text: "For", color: TalkPalette.forColor)
         }
         if !state.againstID.isEmpty {
-            out[state.againstID] = TalkPodBadge(text: "AGAINST", color: TalkPalette.againstColor)
+            out[state.againstID] = TalkPodBadge(text: "Against", color: TalkPalette.againstColor)
         }
         if phase == "reveal", let winner = state.result?.winnerID, !winner.isEmpty {
-            out[winner] = TalkPodBadge(text: "WINNER", color: TalkPalette.gold)
+            out[winner] = TalkPodBadge(text: "Winner", color: TalkPalette.gold)
         }
         return out
     }
@@ -226,7 +226,7 @@ struct TVHotTakesBoardView: View {
 
     private var arena: some View {
         HStack(alignment: .center, spacing: 36) {
-            HotTakesDebaterPanel(side: "FOR", stance: state.forLabel,
+            HotTakesDebaterPanel(side: "For", stance: state.forLabel,
                                  playerID: state.forID, name: state.forName,
                                  color: TalkPalette.forColor, color2: TalkPalette.forColor2,
                                  isActive: phase == "for",
@@ -237,7 +237,7 @@ struct TVHotTakesBoardView: View {
                 .frame(maxWidth: .infinity)
             center
                 .frame(width: 560)
-            HotTakesDebaterPanel(side: "AGAINST", stance: state.againstLabel,
+            HotTakesDebaterPanel(side: "Against", stance: state.againstLabel,
                                  playerID: state.againstID, name: state.againstName,
                                  color: TalkPalette.againstColor, color2: TalkPalette.againstColor2,
                                  isActive: phase == "against",
@@ -338,12 +338,11 @@ private struct HotTakesPromptCard: View {
     }
 
     var body: some View {
-        ShellGlassCard(cornerRadius: ShellTheme.cardRadius, tint: ShellTheme.pink, padding: 24) {
+        ShellGlassCard(cornerRadius: ShellTheme.cardRadius, tint: RumpusLook.sceneGlow, padding: 24) {
             VStack(spacing: 10) {
-                Text("THE HOT TAKE")
-                    .font(ShellTheme.eyebrow(20))
-                    .tracking(6)
-                    .foregroundStyle(TalkPalette.forColor)
+                Text("The hot take")
+                    .font(ShellTheme.display(24, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.75))
                 Text(prompt.isEmpty ? " " : prompt)
                     .font(ShellTheme.display(fontSize, weight: .black))
                     .foregroundStyle(Color.white)
@@ -384,13 +383,11 @@ private struct HotTakesDebaterPanel: View {
         VStack(spacing: 10) {
             Text(side)
                 .font(ShellTheme.display(40, weight: .black))
-                .tracking(6)
                 .foregroundStyle(LinearGradient(colors: [Color.white, color],
                                                 startPoint: .top, endPoint: .bottom))
                 .shadow(color: color.opacity(0.8), radius: 14)
             Text(stance)
-                .font(ShellTheme.eyebrow(22))
-                .tracking(3)
+                .font(ShellTheme.display(26, weight: .bold))
                 .foregroundStyle(Color.black)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
@@ -414,9 +411,8 @@ private struct HotTakesDebaterPanel: View {
                 .minimumScaleFactor(0.5)
             ZStack {
                 if isActive {
-                    Text("TALK NOW")
-                        .font(ShellTheme.eyebrow(22))
-                        .tracking(5)
+                    Text("Talk now")
+                        .font(ShellTheme.display(26, weight: .bold))
                         .foregroundStyle(color)
                         .phaseAnimator(RumpusMotion.loopPhases) { content, on in
                             content.opacity(on ? 1 : 0.45)
@@ -507,10 +503,10 @@ private struct HotTakesDebateClock: View {
 
     private var centerLabel: String {
         switch phase {
-        case "for": return "FOR"
-        case "against": return "AGAINST"
-        case "switch": return "SWITCH"
-        default: return "GET READY"
+        case "for": return "For"
+        case "against": return "Against"
+        case "switch": return "Switch"
+        default: return "Get ready"
         }
     }
 
@@ -552,8 +548,7 @@ private struct HotTakesDebateClock: View {
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.default, value: centerNumber)
                 Text(centerLabel)
-                    .font(ShellTheme.eyebrow(24))
-                    .tracking(6)
+                    .font(ShellTheme.display(28, weight: .bold))
                     .foregroundStyle(centerColor)
             }
         }
@@ -574,14 +569,14 @@ private struct HotTakesSwitchOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.45).ignoresSafeArea()
+            RumpusLook.night.opacity(0.7).ignoresSafeArea()
             VStack(spacing: 20) {
                 Image(systemName: "arrow.left.arrow.right")
                     .font(.system(size: 120, weight: .black, design: .rounded))
                     .foregroundStyle(LinearGradient(colors: [TalkPalette.forColor, TalkPalette.againstColor],
                                                     startPoint: .leading, endPoint: .trailing))
                     .rotationEffect(.degrees(spin))
-                Text("SWITCH!")
+                Text("Switch!")
                     .font(ShellTheme.display(200, weight: .black))
                     .foregroundStyle(LinearGradient(colors: [TalkPalette.forColor, Color.white,
                                                              TalkPalette.againstColor],
@@ -613,13 +608,12 @@ private struct HotTakesVoteStatus: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("WHO ARGUED BETTER?")
+            Text("Who argued better?")
                 .font(ShellTheme.display(34, weight: .black))
-                .tracking(2)
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             TalkTimerRing(secondsLeft: secondsLeft, total: max(1, phaseSeconds),
-                          tint: ShellTheme.violet, label: "VOTE", size: 180)
+                          tint: ShellTheme.violet, label: "Vote", size: 180)
             HStack(spacing: 12) {
                 ForEach(0..<max(voterCount, 0), id: \.self) { i in
                     Circle()
@@ -655,9 +649,9 @@ private struct HotTakesRevealBars: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(alignment: .bottom, spacing: 50) {
-                column(votes: result.forVotes, label: "FOR",
+                column(votes: result.forVotes, label: "For",
                        color: TalkPalette.forColor, isWinner: result.winnerSide == "for")
-                column(votes: result.againstVotes, label: "AGAINST",
+                column(votes: result.againstVotes, label: "Against",
                        color: TalkPalette.againstColor, isWinner: result.winnerSide == "against")
             }
             .frame(height: 250)
@@ -685,8 +679,7 @@ private struct HotTakesRevealBars: View {
                 .frame(width: 140, height: height)
                 .shadow(color: color.opacity(isWinner ? 0.9 : 0.3), radius: isWinner ? 28 : 8)
             Text(label)
-                .font(ShellTheme.eyebrow(24))
-                .tracking(4)
+                .font(ShellTheme.display(28, weight: .bold))
                 .foregroundStyle(color)
         }
     }
@@ -694,17 +687,17 @@ private struct HotTakesRevealBars: View {
     @ViewBuilder
     private var verdict: some View {
         if result.totalVotes == 0 {
-            Text("NO VOTES")
+            Text("No votes")
                 .font(ShellTheme.display(44, weight: .black))
                 .foregroundStyle(ShellTheme.textSecondary)
         } else if result.tie {
-            Text("DEAD HEAT!")
+            Text("Dead heat!")
                 .font(ShellTheme.display(52, weight: .black))
                 .foregroundStyle(TalkPalette.gold)
         } else {
             VStack(spacing: 6) {
                 if result.landslide {
-                    Text("LANDSLIDE!")
+                    Text("Landslide!")
                         .font(ShellTheme.display(46, weight: .black))
                         .foregroundStyle(Color.black)
                         .padding(.horizontal, 26)
@@ -736,7 +729,7 @@ struct HotTakesReactionMeter: View {
             item("hand.thumbsdown.fill", counts["boo"] ?? 0, TalkPalette.againstColor)
         }
         .padding(.horizontal, 24).padding(.vertical, 12)
-        .background(Capsule().fill(Color.black.opacity(0.4)))
+        .background(Capsule().fill(RumpusLook.sceneBottom.opacity(0.88)))
         .scaleEffect(seq % 2 == 0 ? 1 : 1.06)
         .animation(.spring(response: 0.25, dampingFraction: 0.5), value: seq)
     }

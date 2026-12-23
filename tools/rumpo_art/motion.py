@@ -10,6 +10,7 @@ tracks to Core Animation, so nothing runs on the main thread while he moves.
 Tracks: r (degrees, clockwise), sx, sy (scale), x, y (share of the canvas width,
 y down), a (opacity), f (frame of a strip, held between keys).
 """
+import copy
 import json
 import math
 import pathlib
@@ -375,6 +376,29 @@ def stage():
     return {"loop": 6.0, "nodes": nodes + paper}
 
 
+def garland(sheet, rig, lift=70):
+    """Only the room and its party lights, higher up, for behind the TV's game
+    boards: nothing drifts across the board while people are reading it."""
+    tall = STAGE[3] - STAGE[1]
+    nodes = copy.deepcopy(rig["nodes"][:4])      # the room, then three strips of bulbs
+    glows = nodes[1:]
+    cuts = []
+    for n in glows:
+        x, y, w, h = n["uv"]
+        cuts.append(sheet.crop((round(x * sheet.width), round(y * sheet.height),
+                                round((x + w) * sheet.width), round((y + h) * sheet.height))))
+    small = Image.new("RGBA", (max(c.width for c in cuts), sum(c.height + 2 for c in cuts)))
+    y = 0
+    for n, cut in zip(glows, cuts):
+        small.paste(cut, (0, y))
+        n["uv"] = [round(v, 5) for v in (0, y / small.height, cut.width / small.width, cut.height / small.height)]
+        y += cut.height + 2
+    for n in nodes:
+        n["rect"][1] = round(n["rect"][1] - lift / tall, 5)
+        n["joint"][1] = round(n["joint"][1] - lift / tall, 4)
+    return small, dict(rig, nodes=nodes)
+
+
 # --- Packing --------------------------------------------------------------
 
 LINEAR = lambda k: k
@@ -630,6 +654,7 @@ def everything(layers, scene, only=None):
         if name == "hero":
             sheets["rumpo-party"], out["party"] = pack(name, party(rig), layers / name, 1344, scene)
             sheets["rumpo-stage"], out["stage"] = pack(name, stage(), layers / name, 1920, scene, wide=True)
+            sheets["rumpo-garland"], out["garland"] = garland(sheets["rumpo-stage"], out["stage"])
             sheets["rumpo-room"] = Image.open(scene / "room.png").convert("RGBA")
             sheets["rumpo-room-wide"] = Image.open(scene / "roomWide.png").convert("RGBA").crop(STAGE)
         else:

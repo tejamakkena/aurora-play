@@ -234,16 +234,16 @@ enum TShowPalette {
     static let letters: [String] = ["A", "B", "C", "D"]
     static let doorColors: [Color] = [Color(hex: "FF4D8D"), Color(hex: "3DA5FF"), Color(hex: "FFB020"),
                                       Color(hex: "7C5CFF"), Color(hex: "2FCB86"), Color(hex: "FF7A45")]
-    static let gold = TVTheme.gold
+    static let gold = RumpusLook.accent
 
     // The studio set: a violet stage under warm spotlights. Also identity,
     // and also named here rather than repeated as hexes down the file.
-    static let stageInk = Color(hex: "1A0640")
-    static let stageDeep = Color(hex: "3B1585")
+    static let stageInk = RumpusLook.ink
+    static let stageDeep = RumpusLook.sceneTop
     static let stageShadow = Color(hex: "120328")
     static let stageBack = Color(hex: "3B0A63")
-    static let stageFloor = Color(hex: "1E0A4F")
-    static let stageNight = Color(hex: "0C0322")
+    static let stageFloor = RumpusLook.sceneBottom
+    static let stageNight = RumpusLook.night
     static let spotlight = Color(hex: "FFF3B0")
     static let spotlightCore = Color(hex: "FFF6C8")
     static let goldWarm = Color(hex: "FF9F1C")
@@ -403,10 +403,10 @@ struct TVTriviaBoardView: View {
     private var stageAccent: Color {
         switch phase {
         case "category_vote", "category_reveal": return TShowPalette.magenta
-        case "power_pick", "power_reveal": return TVTheme.cyan
+        case "power_pick", "power_reveal": return RumpusLook.sceneGlow
         case "finale_intro", "finale_question", "finale_reveal": return TShowPalette.gold
         case "summary": return TShowPalette.gold
-        default: return TVTheme.purple
+        default: return RumpusLook.sceneGlow
         }
     }
 
@@ -510,103 +510,18 @@ struct TVTriviaBoardView: View {
 
 // MARK: - Stage background
 
-/// A game-show stage: a violet backdrop, sweeping spotlight cones, a row of
-/// marquee bulbs and a glowing floor. One Canvas, redrawn by a TimelineView.
-struct TShowStageBackground: View {
+/// One glow behind the question, in the colour of this part of the show. The
+/// party lights and the purple room are behind every board already.
+private struct TShowStageBackground: View {
     let accent: Color
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        // GPU-rendered at 20 fps: a full-screen 4K Canvas repainted on the
-        // CPU 30 times a second sat behind the whole quiz. Shapes only, no
-        // Text, so the drawingGroup pass is safe.
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion)) { timeline in
-            Canvas { context, size in
-                let t: Double = timeline.date.timeIntervalSinceReferenceDate
-                TShowStagePainter.paint(&context, size: size, time: t, accent: accent)
-            }
-            .drawingGroup()
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-enum TShowStagePainter {
-    static let coneColors: [Color] = [
-        TShowPalette.magenta, TVTheme.cyan, TShowPalette.gold, TVTheme.purple,
-    ]
-
-    static func paint(_ context: inout GraphicsContext, size: CGSize, time: Double, accent: Color) {
-        let full = Path(CGRect(origin: .zero, size: size))
-        let backdrop = Gradient(colors: [TShowPalette.stageInk, TShowPalette.stageBack, TShowPalette.stageShadow])
-        context.fill(full, with: .linearGradient(backdrop,
-                                                 startPoint: CGPoint(x: size.width / 2, y: 0),
-                                                 endPoint: CGPoint(x: size.width / 2, y: size.height)))
-        // Accent glow behind the host plate.
-        let glow = Gradient(colors: [accent.opacity(0.35), accent.opacity(0)])
-        context.fill(full, with: .radialGradient(glow,
-                                                 center: CGPoint(x: size.width / 2, y: size.height * 0.42),
-                                                 startRadius: 0,
-                                                 endRadius: size.width * 0.55))
-        paintCones(&context, size: size, time: time)
-        paintFloor(&context, size: size, time: time, accent: accent)
-        paintBulbs(&context, size: size, time: time)
-    }
-
-    private static func paintCones(_ context: inout GraphicsContext, size: CGSize, time: Double) {
-        var layer = context
-        layer.blendMode = .plusLighter
-        let count: Int = coneColors.count
-        for i in 0..<count {
-            let fraction: CGFloat = (CGFloat(i) + 0.5) / CGFloat(count)
-            let source = CGPoint(x: size.width * fraction, y: -40)
-            let swing: Double = sin(time * 0.45 + Double(i) * 1.7) * 0.42
-            let length: CGFloat = size.height * 1.1
-            let spread: CGFloat = size.width * 0.075
-            let tipX: CGFloat = source.x + CGFloat(sin(swing)) * length
-            let tipY: CGFloat = source.y + CGFloat(cos(swing)) * length
-            var cone = Path()
-            cone.move(to: source)
-            cone.addLine(to: CGPoint(x: tipX - spread, y: tipY))
-            cone.addLine(to: CGPoint(x: tipX + spread, y: tipY))
-            cone.closeSubpath()
-            let color: Color = coneColors[i]
-            let shade = Gradient(colors: [color.opacity(0.32), color.opacity(0.0)])
-            layer.fill(cone, with: .linearGradient(shade,
-                                                   startPoint: source,
-                                                   endPoint: CGPoint(x: tipX, y: tipY)))
-        }
-    }
-
-    private static func paintFloor(_ context: inout GraphicsContext, size: CGSize, time: Double, accent: Color) {
-        let floorRect = CGRect(x: -size.width * 0.1, y: size.height * 0.78,
-                               width: size.width * 1.2, height: size.height * 0.5)
-        let pulse: Double = 0.4 + 0.1 * sin(time * 1.3)
-        let floorGlow = Gradient(colors: [accent.opacity(pulse), TShowPalette.stageShadow.opacity(0)])
-        context.fill(Path(ellipseIn: floorRect),
-                     with: .radialGradient(floorGlow,
-                                           center: CGPoint(x: size.width / 2, y: size.height * 0.92),
-                                           startRadius: 0,
-                                           endRadius: size.width * 0.5))
-    }
-
-    private static func paintBulbs(_ context: inout GraphicsContext, size: CGSize, time: Double) {
-        let count: Int = 28
-        let radius: CGFloat = 7
-        for i in 0..<count {
-            let x: CGFloat = size.width * (CGFloat(i) + 0.5) / CGFloat(count)
-            let sag: CGFloat = 26 * sin(.pi * CGFloat(i) / CGFloat(count - 1))
-            let y: CGFloat = 14 + sag
-            let phase: Double = time * 3.0 + Double(i % 2) * .pi
-            let lit: Double = 0.45 + 0.55 * max(0, sin(phase))
-            let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-            context.fill(Path(ellipseIn: rect.insetBy(dx: -radius, dy: -radius)),
-                         with: .color(TShowPalette.gold.opacity(0.18 * lit)))
-            context.fill(Path(ellipseIn: rect), with: .color(TShowPalette.spotlight.opacity(lit)))
-        }
+        RadialGradient(colors: [accent.opacity(0.34), accent.opacity(0)],
+                       center: UnitPoint(x: 0.5, y: 0.45), startRadius: 0, endRadius: 1000)
+            .animation(.easeInOut(duration: 0.8), value: accent)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -617,48 +532,25 @@ private struct TShowTopBar: View {
 
     private var progress: String {
         switch state.phase {
-        case "intro": return state.isCustom ? "YOUR QUIZ" : "GET READY"
-        case "finale_intro": return "THE FINAL CLIMB"
+        case "intro": return state.isCustom ? "Your quiz" : "Get ready"
+        case "finale_intro": return "The Final Climb"
         case "finale_question", "finale_reveal":
-            return "FINAL CLIMB  \(state.finaleNumber) OF \(max(state.finaleTotal, 1))"
-        case "summary": return "AND THE WINNER IS"
-        case "standings": return "STANDINGS"
+            return "Final Climb, \(state.finaleNumber) of \(max(state.finaleTotal, 1))"
+        case "summary": return "And the winner is"
+        case "standings": return "Standings"
         case "category_vote", "category_reveal", "power_pick", "power_reveal":
-            return "ROUND \(max(state.round, 1)) OF \(max(state.totalRounds, 1))"
+            return "Round \(max(state.round, 1)) of \(max(state.totalRounds, 1))"
         default:
-            return "QUESTION \(max(state.questionNumber, 1)) OF \(max(state.totalQuestions, 1))"
+            return "Question \(max(state.questionNumber, 1)) of \(max(state.totalQuestions, 1))"
         }
     }
 
     var body: some View {
         HStack(spacing: 24) {
-            HStack(spacing: 10) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundStyle(TShowPalette.gold)
-                Text("TRIVIA")
-                    .font(.system(size: 44, weight: .black, design: .rounded))
-                    .foregroundStyle(Color.white)
-                Text("SHOWDOWN")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .tracking(4)
-                    .foregroundStyle(TShowPalette.stageInk)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(TShowPalette.gold))
-            }
-            Text(progress)
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .tracking(3)
-                .foregroundStyle(Color.white.opacity(0.85))
-                .padding(.horizontal, 18)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(Color.white.opacity(0.12)))
-                .contentTransition(.numericText())
-                .animation(.default, value: progress)
+            TVBoardTitle(title: "Trivia Showdown", detail: progress, pulse: state.questionNumber)
             Spacer()
         }
-        .padding(.leading, 70)
+        .padding(.leading, 60)
         .padding(.trailing, 640)       // the voice overlay lives top-right
         .padding(.top, 52)
     }
@@ -669,7 +561,7 @@ private struct TShowTopBar: View {
 private struct TShowTimer: View {
     let seconds: Int
     let total: Int
-    var tint: Color = TVTheme.cyan
+    var tint: Color = RumpusLook.accent
     var size: CGFloat = 130
 
     private var fraction: CGFloat {
@@ -682,7 +574,7 @@ private struct TShowTimer: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(Color.black.opacity(0.35))
+                .fill(RumpusLook.sceneBottom.opacity(0.85))
             Circle()
                 .stroke(Color.white.opacity(0.12), lineWidth: size * 0.09)
             Circle()
@@ -728,9 +620,8 @@ private struct TShowTitleCard: View {
                             .delay(0.08 * Double(index)), value: shown)
                 }
             }
-            Text("SHOWDOWN")
-                .font(.system(size: 54, weight: .black, design: .rounded))
-                .tracking(14)
+            Text("Showdown")
+                .font(.system(size: 64, weight: .black, design: .rounded))
                 .foregroundStyle(TShowPalette.stageInk)
                 .padding(.horizontal, 44)
                 .padding(.vertical, 14)
@@ -769,7 +660,7 @@ private struct TShowDoorsStage: View {
         VStack(spacing: 34) {
             HStack(alignment: .center, spacing: 30) {
                 VStack(spacing: 6) {
-                    Text(revealing ? "THE CATEGORY IS" : "PICK A DOOR!")
+                    Text(revealing ? "The category is" : "Pick a door!")
                         .font(.system(size: 64, weight: .black, design: .rounded))
                         .foregroundStyle(Color.white)
                     Text(revealing ? state.chosenCategory : "Vote on your phone")
@@ -940,7 +831,7 @@ private struct TShowPowerPickStage: View {
         VStack(spacing: 40) {
             HStack(spacing: 30) {
                 VStack(spacing: 6) {
-                    Text("POWER UP!")
+                    Text("Power up!")
                         .font(.system(size: 72, weight: .black, design: .rounded))
                         .foregroundStyle(Color.white)
                     Text("On your phone: throw a power at a rival, or raise a shield")
@@ -948,7 +839,7 @@ private struct TShowPowerPickStage: View {
                         .foregroundStyle(Color.white.opacity(0.8))
                 }
                 TShowTimer(seconds: state.secondsLeft, total: max(state.phaseSeconds, 1),
-                           tint: TVTheme.cyan, size: 110)
+                           tint: RumpusLook.accent, size: 110)
             }
             HStack(spacing: 44) {
                 ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
@@ -994,7 +885,7 @@ private struct TShowPowerRevealStage: View {
 
     var body: some View {
         VStack(spacing: 22) {
-            Text("POWERS UNLEASHED!")
+            Text("Powers unleashed!")
                 .font(.system(size: 64, weight: .black, design: .rounded))
                 .foregroundStyle(Color.white)
                 .padding(.bottom, 10)
@@ -1077,7 +968,7 @@ private struct TShowQuestionStage: View {
                 VStack(spacing: 14) {
                     TShowTimer(seconds: state.isReveal ? 0 : state.secondsLeft,
                                total: max(state.phaseSeconds, 1),
-                               tint: TVTheme.cyan,
+                               tint: RumpusLook.accent,
                                size: 140)
                     Text("\(state.answeredIDs.count)/\(state.players.count) locked")
                         .font(.system(size: 24, weight: .bold, design: .rounded))
@@ -1111,9 +1002,8 @@ private struct TShowHostPlate: View {
             HStack(spacing: 12) {
                 Image(systemName: "mic.fill")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                Text(category.uppercased())
+                Text(category)
                     .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .tracking(4)
                     .lineLimit(1)
             }
             .foregroundStyle(TShowPalette.stageInk)
@@ -1369,7 +1259,7 @@ private struct TShowPod: View {
         .padding(.horizontal, 12)
         .background(
             RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
-                .fill(isLocked ? Color.white.opacity(0.16) : Color.black.opacity(0.25))
+                .fill(isLocked ? RumpusLook.sceneTop : RumpusLook.sceneBottom.opacity(0.7))
         )
         .animation(.spring(response: 0.4, dampingFraction: 0.6), value: result)
         .onChange(of: isLocked) { _, nowLocked in
@@ -1430,7 +1320,7 @@ private struct TShowStandingsStage: View {
         let rowHeight: CGFloat = min(96, 760 / CGFloat(rows))
         VStack(spacing: 22) {
             VStack(spacing: 4) {
-                Text("STANDINGS")
+                Text("Standings")
                     .font(.system(size: 70, weight: .black, design: .rounded))
                     .foregroundStyle(Color.white)
                 Text(heading)
@@ -1498,7 +1388,7 @@ private struct TShowStandingRow: View {
         .frame(height: height)
         .background(
             RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
-                .fill(player.rank == 1 ? TShowPalette.stageDeep : Color.black.opacity(0.32))
+                .fill(player.rank == 1 ? TShowPalette.stageDeep : RumpusLook.sceneBottom.opacity(0.85))
         )
         .overlay(
             RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
@@ -1515,7 +1405,7 @@ private struct TShowFinaleStage: View {
     var body: some View {
         if state.phase == "finale_intro" {
             VStack(spacing: 20) {
-                Text("THE FINAL CLIMB")
+                Text("The Final Climb")
                     .font(.system(size: 76, weight: .black, design: .rounded))
                     .foregroundStyle(TShowPalette.gold)
                     .shadow(color: TShowPalette.goldWarm.opacity(0.8), radius: 0, x: 0, y: 6)

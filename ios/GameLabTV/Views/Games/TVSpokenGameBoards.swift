@@ -70,7 +70,7 @@ enum SpokenTVStyle {
         case "blue": return TVTheme.blue
         case "green": return TVTheme.green
         case "yellow", "gold": return TVTheme.yellow
-        default: return index == 0 ? ShellTheme.cyan : ShellTheme.pink
+        default: return index == 0 ? RumpusLook.sceneGlow : ShellTheme.pink
         }
     }
 
@@ -84,7 +84,7 @@ enum SpokenTVStyle {
 struct SpokenTimerRing: View {
     let secondsLeft: Int
     let total: Int
-    var tint: Color = ShellTheme.cyan
+    var tint: Color = RumpusLook.sceneGlow
     var size: CGFloat = 190
 
     private var progress: CGFloat {
@@ -107,13 +107,11 @@ struct SpokenTimerRing: View {
                 .trim(from: 0, to: progress)
                 .stroke(ringColor, style: StrokeStyle(lineWidth: 16, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .shadow(color: ringColor.opacity(0.8), radius: 14)
                 .animation(.linear(duration: 1), value: secondsLeft)
             VStack(spacing: 0) {
                 TVPopNumber(value: secondsLeft, size: size * 0.34, color: ringColor)
-                Text("SEC")
+                Text("seconds")
                     .font(ShellTheme.eyebrow(18))
-                    .tracking(4)
                     .foregroundStyle(ShellTheme.textTertiary)
             }
         }
@@ -311,16 +309,12 @@ struct TVAtlasBoardView: View {
     @StateObject private var voice = TVVoiceHost()
     @State private var spokenLetter: String = ""
 
-    private let palette: TVPalette = TVTheme.jungle
-
     private var state: SpokenAtlasBoardState { vm.state }
     private var turnKey: String { "\(state.round):\(state.phase)" }
     private var aliveCount: Int { state.players.filter { !$0.isOut }.count }
 
     var body: some View {
         ZStack {
-            ShellAmbientBackground()
-
             VStack(spacing: 0) {
                 topBar
                 Spacer(minLength: 10)
@@ -342,8 +336,7 @@ struct TVAtlasBoardView: View {
             if state.finished {
                 TVWinnerBanner(title: "Last one standing",
                                headline: state.winnerName.isEmpty ? "Game over" : state.winnerName,
-                               detail: "\(state.chainLength) places in the chain",
-                               symbol: "globe")
+                               detail: "\(state.chainLength) places in the chain")
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.8), value: state.phase)
@@ -356,22 +349,12 @@ struct TVAtlasBoardView: View {
 
     private var topBar: some View {
         HStack(spacing: 22) {
-            ShellIconOrb(symbol: "globe", top: ShellTheme.mint, bottom: ShellTheme.blue,
-                         accent: ShellTheme.cyan, size: 76, isLit: true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("ATLAS")
-                    .font(ShellTheme.eyebrow(22))
-                    .tracking(6)
-                    .foregroundStyle(ShellTheme.textTertiary)
-                Text("Say a place out loud")
-                    .font(ShellTheme.display(40))
-                    .foregroundStyle(Color.white)
-            }
+            TVBoardTitle(title: "Atlas", detail: "Say a place out loud", pulse: state.chainLength)
             Spacer()
             if state.spelling {
-                ShellChip(systemImage: "textformat.abc", text: "Spelling mode", tint: ShellTheme.gold)
+                ShellChip(systemImage: "textformat.abc", text: "Spelling mode", tint: RumpusLook.accent)
             }
-            ShellChip(systemImage: "link", text: "\(state.chainLength) in the chain", tint: ShellTheme.cyan)
+            ShellChip(systemImage: "link", text: "\(state.chainLength) in the chain", tint: RumpusLook.sceneGlow)
             ShellChip(systemImage: "person.3.fill",
                       text: "\(aliveCount) of \(state.players.count) still in",
                       tint: ShellTheme.mint)
@@ -384,12 +367,11 @@ struct TVAtlasBoardView: View {
         HStack(alignment: .center, spacing: 70) {
             VStack(spacing: 14) {
                 Text(letterCaption)
-                    .font(ShellTheme.eyebrow(26))
-                    .tracking(6)
-                    .foregroundStyle(ShellTheme.textSecondary)
-                TVHeroLetter(letter: state.letter, palette: palette, tileSize: 290)
+                    .font(ShellTheme.display(32, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.8))
+                TVHeroLetter(letter: state.letter, tileSize: 290)
                 if let skip = state.skipped {
-                    SpokenBanner(systemImage: "forward.fill", text: skip.caption, tint: ShellTheme.gold)
+                    SpokenBanner(systemImage: "forward.fill", text: skip.caption, tint: RumpusLook.accent)
                 }
             }
             .frame(width: 520)
@@ -400,7 +382,7 @@ struct TVAtlasBoardView: View {
                     HStack(spacing: 34) {
                         SpokenTimerRing(secondsLeft: state.secondsLeft,
                                         total: state.phaseSeconds,
-                                        tint: palette.accent,
+                                        tint: RumpusLook.accent,
                                         size: 180)
                         voteMeter
                     }
@@ -408,7 +390,7 @@ struct TVAtlasBoardView: View {
                 } else if state.phase == "letter" {
                     SpokenBanner(systemImage: "hand.tap.fill",
                                  text: "\(state.currentName) is tapping the last letter",
-                                 tint: ShellTheme.cyan)
+                                 tint: RumpusLook.sceneGlow)
                 }
             }
             .frame(width: 780, alignment: .leading)
@@ -416,20 +398,19 @@ struct TVAtlasBoardView: View {
     }
 
     private var letterCaption: String {
-        state.phase == "letter" ? "THAT PLACE STARTED WITH" : "NEXT PLACE STARTS WITH"
+        state.phase == "letter" ? "That place started with" : "Next place starts with"
     }
 
     private var speakerCard: some View {
-        ShellGlassCard(cornerRadius: ShellTheme.cardRadius, tint: ShellTheme.cyan, padding: 26) {
+        ShellGlassCard(cornerRadius: ShellTheme.cardRadius, tint: RumpusLook.sceneGlow, padding: 26) {
             HStack(spacing: 24) {
                 ShellAvatarToken(id: state.currentPlayerID.isEmpty ? "none" : state.currentPlayerID,
                                  name: state.currentName, size: 104)
                     .shellHop(trigger: state.round, height: 26)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(speakerEyebrow)
-                        .font(ShellTheme.eyebrow(22))
-                        .tracking(5)
-                        .foregroundStyle(ShellTheme.cyan)
+                        .font(ShellTheme.display(26, weight: .bold))
+                        .foregroundStyle(Color.white.opacity(0.75))
                     Text(state.currentName.isEmpty ? "Get ready" : state.currentName)
                         .font(ShellTheme.display(56))
                         .foregroundStyle(Color.white)
@@ -448,10 +429,10 @@ struct TVAtlasBoardView: View {
 
     private var speakerEyebrow: String {
         switch state.phase {
-        case "say": return "YOUR TURN"
-        case "letter": return "NICE ONE"
-        case "verdict": return "THE ROOM HAS SPOKEN"
-        default: return "ATLAS"
+        case "say": return "Your turn"
+        case "letter": return "Nice one"
+        case "verdict": return "The room has spoken"
+        default: return "Atlas"
         }
     }
 
@@ -504,7 +485,7 @@ struct TVAtlasBoardView: View {
                         if stop.id != state.chain.last?.id {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 22, weight: .bold, design: .rounded))
-                                .foregroundStyle(palette.accent.opacity(0.6))
+                                .foregroundStyle(RumpusLook.accent.opacity(0.7))
                         }
                     }
                 }
@@ -538,9 +519,9 @@ struct TVAtlasBoardView: View {
 
     private var verdictText: String {
         switch state.verdict?.kind ?? "" {
-        case "valid": return "VALID!"
-        case "out": return "OUT!"
-        case "timeout": return "TIME!"
+        case "valid": return "Valid!"
+        case "out": return "Out!"
+        case "timeout": return "Time!"
         default: return ""
         }
     }
@@ -599,7 +580,7 @@ private struct SpokenAtlasStopView: View {
     let isLatest: Bool
 
     var body: some View {
-        let tint: Color = isLatest ? ShellTheme.gold : ShellTheme.cyan
+        let tint: Color = isLatest ? RumpusLook.accent : RumpusLook.sceneGlow
         let shape = RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
         return VStack(spacing: 4) {
             HStack(spacing: 8) {
@@ -611,7 +592,7 @@ private struct SpokenAtlasStopView: View {
                     .foregroundStyle(ShellTheme.textTertiary)
                 Text(stop.endLetter.isEmpty ? "?" : stop.endLetter)
                     .font(ShellTheme.display(34))
-                    .foregroundStyle(ShellTheme.gold)
+                    .foregroundStyle(RumpusLook.accent)
             }
             if !stop.place.isEmpty {
                 Text(stop.place)
@@ -649,10 +630,10 @@ private struct SpokenAtlasPod: View {
             ShellAvatarToken(id: player.id, name: player.name, size: tokenSize)
                 .overlay {
                     Circle()
-                        .strokeBorder(ShellTheme.gold, lineWidth: 4)
+                        .strokeBorder(RumpusLook.accent, lineWidth: 4)
                         .padding(-9)
                         .opacity(player.isSpeaker ? 1 : 0)
-                        .shadow(color: ShellTheme.gold.opacity(0.8), radius: 10)
+                        .shadow(color: RumpusLook.accent.opacity(0.8), radius: 10)
                 }
                 .scaleEffect(player.isSpeaker ? 1.12 : 1.0)
             Text(player.name)
@@ -673,9 +654,8 @@ private struct SpokenAtlasPod: View {
         .opacity(player.isOut ? 0.4 : 1)
         .overlay(alignment: .top) {
             if player.isOut {
-                Text("OUT")
+                Text("Out")
                     .font(ShellTheme.eyebrow(18))
-                    .tracking(3)
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -783,17 +763,13 @@ struct TVAntakshariBoardView: View {
     @State private var beatToken: Int = 0
     @State private var spokenLetter: String = ""
 
-    private let palette: TVPalette = TVTheme.festival
-
     private var state: SpokenAntakshariBoardState { vm.state }
     private var phaseKey: String { "\(state.round):\(state.phase)" }
     private var singingName: String { state.team(state.singingTeam)?.name ?? "Team" }
-    private var singingColor: Color { state.team(state.singingTeam)?.color ?? ShellTheme.cyan }
+    private var singingColor: Color { state.team(state.singingTeam)?.color ?? RumpusLook.sceneGlow }
 
     var body: some View {
         ZStack {
-            ShellAmbientBackground()
-
             VStack(spacing: 0) {
                 topBar
                 Spacer(minLength: 8)
@@ -819,8 +795,7 @@ struct TVAntakshariBoardView: View {
             if state.finished {
                 TVWinnerBanner(title: "Antakshari",
                                headline: winnerHeadline,
-                               detail: finalScore,
-                               symbol: "music.mic")
+                               detail: finalScore)
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.8), value: state.phase)
@@ -836,22 +811,12 @@ struct TVAntakshariBoardView: View {
 
     private var topBar: some View {
         HStack(spacing: 22) {
-            ShellIconOrb(symbol: "music.note", top: ShellTheme.pink, bottom: ShellTheme.violet,
-                         accent: ShellTheme.gold, size: 76, isLit: true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("ANTAKSHARI")
-                    .font(ShellTheme.eyebrow(22))
-                    .tracking(6)
-                    .foregroundStyle(ShellTheme.textTertiary)
-                Text("Sing it out loud")
-                    .font(ShellTheme.display(40))
-                    .foregroundStyle(Color.white)
-            }
+            TVBoardTitle(title: "Antakshari", detail: "Sing it out loud", pulse: state.round)
             Spacer()
-            ShellChip(systemImage: "flag.checkered", text: "First to \(state.target)", tint: ShellTheme.gold)
+            ShellChip(systemImage: "flag.checkered", text: "First to \(state.target)", tint: RumpusLook.accent)
             ShellChip(systemImage: "clock.fill",
                       text: "\(SpokenTVStyle.clock(state.gameSecondsLeft)) left",
-                      tint: ShellTheme.cyan)
+                      tint: RumpusLook.sceneGlow)
         }
     }
 
@@ -874,14 +839,12 @@ struct TVAntakshariBoardView: View {
     private var centerStage: some View {
         VStack(spacing: 18) {
             Text(centerCaption)
-                .font(ShellTheme.eyebrow(26))
-                .tracking(5)
-                .foregroundStyle(singingColor)
+                .font(ShellTheme.display(34, weight: .bold))
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             HStack(spacing: 40) {
-                TVHeroLetter(letter: state.phase == "letter" ? "?" : state.letter,
-                             palette: palette, tileSize: 250)
+                TVHeroLetter(letter: state.phase == "letter" ? "?" : state.letter, tileSize: 250)
                 if state.phase == "sing" {
                     SpokenTimerRing(secondsLeft: state.secondsLeft, total: state.phaseSeconds,
                                     tint: singingColor, size: 170)
@@ -893,13 +856,13 @@ struct TVAntakshariBoardView: View {
                     SpokenBeatBars(tint: singingColor)
                         .frame(width: 420, height: 70)
                 } else if state.phase == "sing" && !state.hint.isEmpty {
-                    SpokenBanner(systemImage: "lightbulb.fill", text: state.hint, tint: ShellTheme.gold)
+                    SpokenBanner(systemImage: "lightbulb.fill", text: state.hint, tint: RumpusLook.accent)
                 } else if state.phase == "letter" {
                     SpokenBanner(systemImage: "hand.tap.fill",
                                  text: "\(singingName) is tapping the last letter",
                                  tint: singingColor)
                 } else if let skip = state.skipped {
-                    SpokenBanner(systemImage: "forward.fill", text: skip.caption, tint: ShellTheme.gold)
+                    SpokenBanner(systemImage: "forward.fill", text: skip.caption, tint: RumpusLook.accent)
                 }
             }
             .frame(height: 80)
@@ -908,10 +871,10 @@ struct TVAntakshariBoardView: View {
 
     private var centerCaption: String {
         switch state.phase {
-        case "beat": return "GET READY, \(singingName.uppercased())"
-        case "sing": return "\(singingName.uppercased()), SING A SONG STARTING WITH"
-        case "letter": return "WHAT DID YOUR SONG END WITH?"
-        default: return "ANTAKSHARI"
+        case "beat": return "Get ready, \(singingName)"
+        case "sing": return "\(singingName), sing a song starting with"
+        case "letter": return "What did your song end with?"
+        default: return "Antakshari"
         }
     }
 
@@ -921,7 +884,7 @@ struct TVAntakshariBoardView: View {
         HStack(spacing: 12) {
             ForEach(state.history) { turn in
                 SpokenSongTurnChip(turn: turn,
-                                   color: state.team(turn.team)?.color ?? ShellTheme.cyan)
+                                   color: state.team(turn.team)?.color ?? RumpusLook.sceneGlow)
                     .transition(.scale.combined(with: .opacity))
             }
         }
@@ -934,9 +897,9 @@ struct TVAntakshariBoardView: View {
 
     private var verdictText: String {
         switch state.verdict?.kind ?? "" {
-        case "sang": return "SANG IT!"
-        case "missed": return "MISSED!"
-        case "timeout": return "TIME!"
+        case "sang": return "Sang it!"
+        case "missed": return "Missed!"
+        case "timeout": return "Time!"
         default: return ""
         }
     }
@@ -1031,11 +994,11 @@ private struct SpokenTeamPanel: View {
     let phase: String
 
     private var roleText: String {
-        if !isOnTurn { return "JUDGING" }
+        if !isOnTurn { return "Judging" }
         switch phase {
-        case "sing": return "SINGING"
-        case "letter": return "PICKING THE LETTER"
-        default: return "UP NEXT"
+        case "sing": return "Singing"
+        case "letter": return "Picking the letter"
+        default: return "Up next"
         }
     }
 
@@ -1045,7 +1008,6 @@ private struct SpokenTeamPanel: View {
             VStack(spacing: 14) {
                 Text(roleText)
                     .font(ShellTheme.eyebrow(18))
-                    .tracking(4)
                     .foregroundStyle(isOnTurn ? Color.black : color)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 6)
@@ -1119,7 +1081,7 @@ private struct SpokenSongTurnChip: View {
                     .foregroundStyle(ShellTheme.textTertiary)
                 Text(turn.endLetter.isEmpty ? "?" : turn.endLetter)
                     .font(ShellTheme.display(32))
-                    .foregroundStyle(ShellTheme.gold)
+                    .foregroundStyle(RumpusLook.accent)
             }
             Image(systemName: resultSymbol)
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
