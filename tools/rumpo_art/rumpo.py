@@ -196,7 +196,7 @@ if __name__=='__main__':
             b=ball('bal',(x,1.6,z),(.46,.46,.56),mat('bal'+str(i),c,.18,coat=1,sss=.2)); tube('str',[(x,1.6,z-.55),(x+.1,1.6,z-1.2),(x-.05,1.6,z-2.0)],[.012]*3,mat('s','#ffffff',.5))
         for i in range(17):
             t=i/16; x=-4+8*t; z=3.93-.72*math.sin(math.pi*t); ball('bulb',(x,1.0,z),.085,mat('blb','#ffe08a',.3,emit=6))
-        tube('wire',[(-4+8*i/16,1.0,4.45-.75*math.sin(math.pi*i/16)) for i in range(17)],[.015]*17,mat('wr','#2a1a4a',.6))
+        tube('wire',[(-4+8*i/16,1.0,4.03-.72*math.sin(math.pi*i/16)) for i in range(17)],[.015]*17,mat('wr','#2a1a4a',.6))
         confetti(60,((-2.8,2.8),(-1.0,1.5),(.02,4.3)),seed=9); confetti(24,((-2.6,2.6),(-2.4,.5),(.01,.02)),seed=11)
         camera(*cam); render(out,(size,int(size*1.12)),samp)
     else:
