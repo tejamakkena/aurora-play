@@ -6,6 +6,7 @@ request that added this file. If one of these fails, a hole is open again.
 
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -321,6 +322,18 @@ PAGES = ["/", "/about", "/privacy", "/support", "/play", "/join/ABC234", "/nowhe
          "/roadfighter/"]
 
 
+class Tags(HTMLParser):
+    """Every tag of a page with its attributes, names in lower case."""
+
+    def __init__(self, html):
+        super().__init__()
+        self.found = []
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        self.found.append((tag, dict(attrs)))
+
+
 @pytest.mark.parametrize("path", PAGES)
 def test_pages_only_run_their_own_scripts(client, path):
     res = client.get(path)
@@ -328,11 +341,15 @@ def test_pages_only_run_their_own_scripts(client, path):
     scripts = next(p for p in policy.split("; ") if p.startswith("script-src"))
     assert "unsafe" not in scripts and "object-src 'none'" in policy and "base-uri 'none'" in policy
     nonce = re.search(r"'nonce-([\w-]+)'", scripts).group(1)
-    html = res.get_data(as_text=True)
-    for tag in re.findall(r"<script\b[^>]*>", html):
-        assert "src=" in tag or f'nonce="{nonce}"' in tag, tag
-        assert "src=\"http" not in tag or "https://accounts.google.com/gsi/client" in tag, tag
-    assert not re.search(r"<[^>]+\son\w+=", html), "inline handlers cannot run under the policy"
+    tags = Tags(res.get_data(as_text=True)).found
+    for attrs in (a for name, a in tags if name == "script"):
+        source = attrs.get("src")
+        if source is None:
+            assert attrs.get("nonce") == nonce, attrs
+        else:
+            assert source.startswith("/static/") or source == "https://accounts.google.com/gsi/client", source
+    handlers = [(name, key) for name, attrs in tags for key in attrs if key.startswith("on")]
+    assert not handlers, "inline handlers cannot run under the policy"
     assert client.get(path).headers["Content-Security-Policy"] != policy        # a fresh nonce each time
 
 
