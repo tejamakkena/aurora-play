@@ -8721,5 +8721,324 @@
   ],
   "correct_answer": 1,
   "category": "General"
+ },
+ {
+  "question": "On average, Americans consume 100 pounds of what per second?",
+  "options": [
+   "Chocolate",
+   "Cocaine",
+   "Donuts",
+   "Potatoes"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What is the nickname of the US state of California?",
+  "options": [
+   "Bay State",
+   "Sunshine State",
+   "Treasure State",
+   "Golden State"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "The “fairy” type made it’s debut in which generation of the Pokemon core series games?",
+  "options": [
+   "6th",
+   "2nd",
+   "4th",
+   "7th"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "How tall is the Burj Khalifa?",
+  "options": [
+   "2,717 ft",
+   "2,546 ft",
+   "3,024 ft",
+   "2,722 ft"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Earth is located in which galaxy?",
+  "options": [
+   "The Mars Galaxy",
+   "The Galaxy Note",
+   "The Black Hole",
+   "The Milky Way Galaxy"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "When was Hubba Bubba first introduced?",
+  "options": [
+   "1980",
+   "1984",
+   "1979",
+   "1972"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Which of these is NOT considered to be a colour that makes up the rainbow?",
+  "options": [
+   "Orange",
+   "Violet",
+   "Pink",
+   "Blue"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "How would one say goodbye in Spanish?",
+  "options": [
+   "Hola",
+   "Salir",
+   "Au Revoir",
+   "Adiós"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Which American manufactured submachine gun was informally known by the American soldiers that used it as \"Grease Gun\"?",
+  "options": [
+   "M3",
+   "Colt 9mm",
+   "Thompson",
+   "MAC-10"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What is the name of the currency used in Ethiopia?",
+  "options": [
+   "U.S. Dollar",
+   "Rand",
+   "Birr",
+   "Dirham"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is a dead mall?",
+  "options": [
+   "A mall with no stores",
+   "A mall that has been condemed",
+   "A mall with high vacancy rates or low consumer foot traffic",
+   "A mall after business hours"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "In ancient Greece, if your job were a \"hippeus\" which of these would you own?",
+  "options": [
+   "Weave",
+   "Horse",
+   "Guitar",
+   "Boat"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Whose greyscale face is on the kappa emoticon on Twitch?",
+  "options": [
+   "John DeSeno",
+   "Justin DeSeno",
+   "Josh DeSeno",
+   "Jimmy DeSeno"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Which famed architect, who died in 2019 aged 102, designed the glass pyramid at the Louvre museum in Paris?",
+  "options": [
+   "Frank Gehry",
+   "Pascale Guédot",
+   "Wang Shu",
+   "I. M. Pei"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Which is the most popular spoken language in the Southern Hemisphere?",
+  "options": [
+   "Portuguese",
+   "Spanish",
+   "French",
+   "English"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "The architect known as Le Corbusier was an important figure in what style of architecture?",
+  "options": [
+   "Baroque",
+   "Gothic Revival",
+   "Neoclassical",
+   "Modernism"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What is the most frequently used letter in the english alphabet?",
+  "options": [
+   "A",
+   "I",
+   "E",
+   "O"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "In which country was the Michelin tire company founded in 1889?",
+  "options": [
+   "Italy",
+   "France",
+   "Germany",
+   "United Kingdom"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "What year was Queen Elizabeth II born?",
+  "options": [
+   "1929",
+   "1930",
+   "1926",
+   "1923"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Located in Chile, El Teniente is the world's largest underground mine for what metal?",
+  "options": [
+   "Copper",
+   "Iron",
+   "Silver",
+   "Nickel"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "The Swedish word \"Grunka\" means what in English?",
+  "options": [
+   "People",
+   "Place",
+   "Pineapple",
+   "Thing"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "In linguistics, which of the following is not one of the Gricean Maxims under the Cooperative Principal?",
+  "options": [
+   "Relation",
+   "Manner",
+   "Quality",
+   "Length"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "In 2013 how much money was lost by Nigerian scams?",
+  "options": [
+   "$2.7 Billion",
+   "$95 Million",
+   "$12.7 Billion",
+   "$956 Million"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Named after the mallow flower, mauve is a shade of what?",
+  "options": [
+   "Brown",
+   "Purple",
+   "Red",
+   "Pink"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which of these words refers to something made, distributed, or sold illegally?",
+  "options": [
+   "Bootstrap",
+   "Bootleg",
+   "Bootblack",
+   "Bootlace"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Only 9% of US Households owned a television in",
+  "options": [
+   "1969",
+   "1913",
+   "1965",
+   "1950"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What is the name of the poker hand containing three of a kind and a pair?",
+  "options": [
+   "Flush",
+   "Full House",
+   "Straight",
+   "High card"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "What was the destination of the missing flight MH370?",
+  "options": [
+   "Beijing",
+   "Singapore",
+   "Tokyo",
+   "Kuala Lumpur"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What is the name of the main Character from the Series: Dead Space?",
+  "options": [
+   "Isaac Clarke",
+   "Commander Shepard",
+   "Ellen Ripley",
+   "Captain Kirk"
+  ],
+  "correct_answer": 0,
+  "category": "General"
  }
 ]
