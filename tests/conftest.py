@@ -8,6 +8,10 @@ def isolated_content_service(tmp_path, monkeypatch):
     """Keep games/content_service.py's histories and pool out of the repo's
     data/ directory and fresh for every test (it is module-level state)."""
     from games import content_service
+    from utils import flood, legacy_socket
+    for window in (flood.room_opens, flood.bad_codes, flood.quiz_requests,
+                   legacy_socket.room_entries):
+        window.clear()              # every test shares one address
     monkeypatch.setenv("CONTENT_HEARD_PATH", str(tmp_path / "content_heard.json"))
     monkeypatch.setenv("CONTENT_POOL_PATH", str(tmp_path / "content_pool.json"))
     monkeypatch.setenv("CONTENT_AUTO_REFILL", "0")

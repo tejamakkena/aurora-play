@@ -39,21 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.key === 'Enter') submitGuess();
     });
 
-    // Lobby / control buttons (were inline onclick handlers)
-    cleanup.addEventListener(document.getElementById('pict-join-btn'), 'click', joinRoom);
-    cleanup.addEventListener(document.getElementById('pict-create-btn'), 'click', createRoom);
-    cleanup.addEventListener(document.getElementById('startGameBtn'), 'click', startGame);
-    cleanup.addEventListener(document.getElementById('pict-leave-btn'), 'click', leaveRoom);
-    cleanup.addEventListener(document.getElementById('tool-pen'), 'click', () => selectTool('pen'));
-    cleanup.addEventListener(document.getElementById('tool-eraser'), 'click', () => selectTool('eraser'));
-    cleanup.addEventListener(document.getElementById('pict-clear-btn'), 'click', clearCanvas);
-    cleanup.addEventListener(document.getElementById('pict-send-btn'), 'click', submitGuess);
-    cleanup.addEventListener(document.getElementById('pict-next-turn-btn'), 'click', nextTurn);
-    cleanup.addEventListener(document.getElementById('pict-play-again-btn'), 'click', () => location.reload());
-
-    document.querySelectorAll('.color-btn').forEach(btn => {
-        cleanup.addEventListener(btn, 'click', () => selectColor(btn.dataset.color, btn));
-    });
+    // The buttons and colours carry data-click (static/js/actions.js).
 });
 
 function createRoom() {
@@ -198,8 +184,8 @@ function updatePlayersList(players, gameScreen = false) {
     const listElement = document.getElementById(gameScreen ? 'gamePlayersList' : 'playersList');
     listElement.innerHTML = players.map(p => `
         <div class="player-item ${p.is_drawing ? 'drawing' : ''}">
-            <span>${p.name} ${p.is_host ? '(Host)' : ''}</span>
-            <span>${gameScreen ? p.score + ' pts' : (p.ready ? 'Ready' : 'Waiting')}</span>
+            <span>${escapeHtml(p.name)} ${p.is_host ? '(Host)' : ''}</span>
+            <span>${gameScreen ? escapeHtml(p.score) + ' pts' : (p.ready ? 'Ready' : 'Waiting')}</span>
         </div>
     `).join('');
 }
@@ -331,7 +317,7 @@ cleanup.addSocketListener(socket, 'turn_end', function(data) {
     document.getElementById('revealedWord').textContent = data.word;
     document.getElementById('turnScores').innerHTML = data.players
         .sort((a, b) => b.score - a.score)
-        .map(p => `<p>${p.name}: ${p.score} points</p>`)
+        .map(p => `<p>${escapeHtml(p.name)}: ${escapeHtml(p.score)} points</p>`)
         .join('');
     document.getElementById('turnEndModal').classList.add('active');
 
@@ -341,7 +327,7 @@ cleanup.addSocketListener(socket, 'turn_end', function(data) {
 cleanup.addSocketListener(socket, 'game_over', function(data) {
     cleanup.clearInterval(timerInterval);
     document.getElementById('finalScores').innerHTML = data.final_results
-        .map(r => `<p>${r.rank}. ${r.name}: ${r.score} points</p>`)
+        .map(r => `<p>${escapeHtml(r.rank)}. ${escapeHtml(r.name)}: ${escapeHtml(r.score)} points</p>`)
         .join('');
     document.getElementById('gameOverModal').classList.add('active');
 });

@@ -16,7 +16,9 @@ Two design points worth stating up front:
     the whole payload decode to nil and the screen silently never updates.
 """
 
+import hmac
 import random
+import secrets
 import threading
 import time
 import uuid
@@ -31,6 +33,9 @@ CODE_LENGTH = 6
 
 EMPTY_GRACE_SECONDS = 600       # room with nobody in it survives this long (switching apps, a Wi-Fi blip)
 ROOM_TTL_SECONDS = 6 * 3600     # hard ceiling regardless of activity (a long Game Night)
+#: Rooms held at once. Each keeps its engine and history in memory, so without
+#: a ceiling a script opening rooms could use up the whole server.
+MAX_LIVE_ROOMS = 2000
 #: A lobby seat survives a dropped connection this long (a phone switching
 #: apps or tabs). Mid-game seats are never evicted: the seat holds the
 #: player's name, score and cards, and the player may come back at any time.
@@ -51,6 +56,16 @@ def generate_room_code(exists: Callable[[str], bool]) -> str:
         if not exists(code):
             return code
     raise RuntimeError("room code space exhausted")
+
+
+class ServerFull(RuntimeError):
+    """MAX_LIVE_ROOMS reached: no new room until some close."""
+
+
+def _same(a: str | None, b: str | None) -> bool:
+    """Compare two secrets without leaking, by timing, how much of them matched."""
+    return bool(a) and bool(b) and hmac.compare_digest(
+        a.encode("utf-8", "surrogatepass"), b.encode("utf-8", "surrogatepass"))
 
 
 @dataclass
@@ -79,6 +94,10 @@ class Player:
     #: join_room). Lets a returning phone reclaim its own seat while its old
     #: socket is still half-open. Never sent to other clients.
     client_id: str | None = None
+    #: Proof that a returning phone owns this seat. ``id`` cannot be that proof:
+    #: every phone in the room is sent every player's id. Handed only to this
+    #: phone (room_joined's ``seatKey``); None for an app too old to keep one.
+    seat_key: str | None = None
     #: The phone's Game Center player, hashed by the phone (utils.validators.
     #: gc_id). The TV's house leaderboard keys on it. None for a guest.
     gc_id: str | None = None
@@ -153,7 +172,15 @@ class Room:
     #: begins (or for any room that never passed through the gate).
     phase: str = "play"
     players: list[Player] = field(default_factory=list)   # phones only
-    tv_sids: set[str] = field(default_factory=set)        # TV / board sockets
+    tv_sids: set[str] = field(default_factory=set)        # the room's own TV: may act as host
+    #: Extra screens that only watch. They get every broadcast through the
+    #: Socket.IO room, and nothing they send is obeyed.
+    board_sids: set[str] = field(default_factory=set)
+    #: The device id of the TV that opened the room, and a random key the TV
+    #: gets inside its resume blob. Either one proves a rejoining socket is
+    #: that TV; the room code alone, which every guest has, does not.
+    tv_id: str | None = None
+    tv_key: str = field(default_factory=lambda: secrets.token_urlsafe(16), repr=False)
     solo: bool = False
     #: Content-pack id ("en", "te", "hi", ...) chosen at room creation.
     #: Engines read it via ``getattr(room, "content_pack", "en")``.
@@ -273,6 +300,21 @@ class Room:
             "feedback": _feedback_json(self),
         }
 
+    def public_json(self) -> dict:
+        """``to_json`` for phones and watching screens: without the resume
+        blob, which carries the key that proves a socket is the room's TV."""
+        out = self.to_json()
+        out["resume"] = None
+        return out
+
+    def is_own_tv(self, device_id: str | None = None, key: str | None = None) -> bool:
+        """Whether a socket offering this device id or key is the room's TV."""
+        if _same(key, self.tv_key):
+            return True
+        # A solo game seats the TV itself as the player, which shows its id to
+        # anyone watching, so from then on only the key counts.
+        return _same(device_id, self.tv_id) and self.player(device_id) is None
+
     # ---- mutations (callers hold self.lock) --------------------------------
 
     def touch(self) -> None:
@@ -351,8 +393,14 @@ class Room:
         return player
 
     def attach_tv(self, sid: str) -> None:
+        self.board_sids.discard(sid)
         self.tv_sids.add(sid)
         self.touch()
+
+    def attach_board(self, sid: str) -> None:
+        """A screen that watches but may not control anything. It does not
+        keep the room alive, either."""
+        self.board_sids.add(sid)
 
     def detach_sid(self, sid: str) -> str | None:
         """Detach whatever this socket was. Returns a player id (including a
@@ -371,6 +419,7 @@ class Room:
         player unconditionally, before deciding what to return, detaches
         both halves of a solo room's combined sid in one call.
         """
+        self.board_sids.discard(sid)
         was_tv = sid in self.tv_sids
         if was_tv:
             self.tv_sids.discard(sid)
@@ -469,6 +518,8 @@ class RoomRegistry:
 
     def create(self, game_id: str, *, solo: bool = False) -> Room:
         with self._lock:
+            if len(self._rooms) >= MAX_LIVE_ROOMS:
+                raise ServerFull
             room = Room(code=self.new_code(), game_id=game_id, solo=solo)
             self._rooms[room.code] = room
             return room
@@ -479,6 +530,8 @@ class RoomRegistry:
         with self._lock:
             if code in self._rooms:
                 return None
+            if len(self._rooms) >= MAX_LIVE_ROOMS:
+                raise ServerFull
             room = Room(code=code, game_id=game_id)
             self._rooms[code] = room
             return room

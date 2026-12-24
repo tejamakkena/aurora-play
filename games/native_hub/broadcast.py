@@ -64,8 +64,17 @@ def flush_host_lines(socketio, room) -> None:
 
 
 def push_room(socketio, room) -> None:
-    """Send the bare Room object. This is what drives every TV screen change."""
-    socketio.emit("room_updated", room.to_json(), to=room.code, namespace=NAMESPACE)
+    """Send the bare Room object. This is what drives every TV screen change.
+
+    The room's own TV gets it with the resume blob; everyone else without
+    (the blob holds the key that lets a socket act as the TV).
+    """
+    tvs = list(room.tv_sids)
+    full = room.to_json()
+    socketio.emit("room_updated", {**full, "resume": None}, to=room.code,
+                  skip_sid=tvs, namespace=NAMESPACE)
+    for sid in tvs:
+        socketio.emit("room_updated", full, to=sid, namespace=NAMESPACE)
     flush_host_lines(socketio, room)
 
 
@@ -103,7 +112,7 @@ def broadcast_state(socketio, room) -> None:
                 for p in room.connected_players() if p.sid
             ]
             heavy = engine.heavy_state
-            tv_sids = list(room.tv_sids)
+            tv_sids = [*room.tv_sids, *room.board_sids]
     except Exception:
         logger.exception("state build failed room=%s", room.code)
         return

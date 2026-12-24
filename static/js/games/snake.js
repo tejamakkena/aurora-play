@@ -379,17 +379,17 @@ function updatePlayersPanel() {
     if (!playersInfo) return;
     
     playersInfo.innerHTML = gameState.players.map(player => `
-        <div class="player-card ${player.id === gameState.currentPlayer ? 'active' : ''}" data-player="${player.id}">
-            <div class="player-piece" style="background: ${player.color};">
-                <span class="player-initial">${player.name[0]}</span>
+        <div class="player-card ${player.id === gameState.currentPlayer ? 'active' : ''}" data-player="${escapeHtml(player.id)}">
+            <div class="player-piece" style="background: ${escapeHtml(player.color)};">
+                <span class="player-initial">${escapeHtml(player.name[0])}</span>
             </div>
             <div class="player-details">
                 <div class="player-name">
-                    ${player.name} 
+                    ${escapeHtml(player.name)} 
                     ${player.id === gameState.currentPlayer ? '(turn)' : ''}
                 </div>
                 <div class="player-position">
-                    Position: <span id="pos-${player.id}" style="color: ${player.color}; font-weight: bold; font-size: 1.2em;">0</span>
+                    Position: <span id="pos-${escapeHtml(player.id)}" style="color: ${escapeHtml(player.color)}; font-weight: bold; font-size: 1.2em;">0</span>
                 </div>
             </div>
         </div>
@@ -619,9 +619,9 @@ function showResults(data) {
             return `
                 <div class="ranking-item ${index === 0 ? 'winner' : ''}">
                     <span class="rank">${medal || (index + 1)}</span>
-                    <div class="player-piece-small" style="background: ${player.color};">${player.name[0]}</div>
-                    <span class="player-name">${player.name}</span>
-                    <span class="final-position">Position: ${gameState.playerPositions[player.id]}</span>
+                    <div class="player-piece-small" style="background: ${escapeHtml(player.color)};">${escapeHtml(player.name[0])}</div>
+                    <span class="player-name">${escapeHtml(player.name)}</span>
+                    <span class="final-position">Position: ${escapeHtml(gameState.playerPositions[player.id])}</span>
                 </div>
             `;
         }).join('');
@@ -746,7 +746,7 @@ function updateWaitingRoom(players) {
             <div class="player-number" style="background: ${PLAYER_COLORS[index % PLAYER_COLORS.length]};">
                 ${index + 1}
             </div>
-            <span class="player-name">${player.name}</span>
+            <span class="player-name">${escapeHtml(player.name)}</span>
             ${player.is_host ? '<span class="host-badge">Host</span>' : ''}
         </div>
     `).join('');
@@ -905,17 +905,17 @@ function displayRoomsList(rooms) {
     roomsList.innerHTML = rooms.map(room => `
         <div class="room-item">
             <div class="room-info">
-                <div class="room-code">${room.code}</div>
-                <div class="room-status ${room.status}">
-                    ${room.player_count}/${room.max_players} players • ${room.status}
+                <div class="room-code">${escapeHtml(room.code)}</div>
+                <div class="room-status ${escapeHtml(room.status)}">
+                    ${escapeHtml(room.player_count)}/${escapeHtml(room.max_players)} players • ${escapeHtml(room.status)}
                 </div>
             </div>
             <button 
                 class="join-room-btn btn btn-primary" 
-                onclick="joinRoomByCode('${room.code}')"
+                data-click="joinRoomByCode" data-arg="${escapeHtml(room.code)}"
                 ${room.status !== 'waiting' ? 'disabled' : ''}
             >
-                ${room.status === 'waiting' ? 'Join' : room.status}
+                ${room.status === 'waiting' ? 'Join' : escapeHtml(room.status)}
             </button>
         </div>
     `).join('');

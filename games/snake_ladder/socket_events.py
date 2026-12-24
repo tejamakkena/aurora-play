@@ -3,9 +3,10 @@ from flask import request
 import random
 import string
 import threading
+from utils.legacy_socket import RoomTable
 
 # Store active rooms
-snake_rooms = {}
+snake_rooms = RoomTable()
 
 
 def generate_room_code():

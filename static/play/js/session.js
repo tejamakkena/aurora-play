@@ -16,6 +16,7 @@
   var NAME_KEY = 'aurora_player_name';
   var LAST_ROOM_KEY = 'aurora_last_room_code';
   var LAST_ROOM_AT_KEY = 'aurora_last_room_at';
+  var SEAT_KEYS_KEY = 'aurora_seat_keys';
   var RESUME_WINDOW_MS = 3 * 60 * 60 * 1000;
   var JOIN_TIMEOUT_MS = 8000;
 
@@ -75,6 +76,22 @@
     S.resumableRoomCode = null;
   }
 
+  // The key the server hands out with each seat (room_joined's seatKey). It
+  // is what proves a seat is ours after a reload: the player id cannot, since
+  // every phone in the room can see it. Kept for the latest room only; two
+  // tabs on one browser hold two seats, hence a list.
+  function seatKeys(code) {
+    try {
+      var kept = JSON.parse(AP.store(SEAT_KEYS_KEY) || '{}');
+      return kept.room === code && Array.isArray(kept.keys) ? kept.keys : [];
+    } catch (e) { return []; }
+  }
+  function rememberSeatKey(code, key) {
+    if (!key) { return; }
+    var keys = seatKeys(code).filter(function (k) { return k !== key; });
+    AP.store(SEAT_KEYS_KEY, JSON.stringify({ room: code, keys: [key].concat(keys).slice(0, 8) }));
+  }
+
   function currentRoom() {
     return (S.screen === 'waiting' || S.screen === 'rules' || S.screen === 'playing' || S.screen === 'results')
       ? S.room : null;
@@ -101,7 +118,7 @@
     S.playerID = AP.deviceID();
     S.pendingJoinCode = upper;
     setScreen('loading');
-    AP.net.emit('join_room', { roomCode: upper, playerName: name, playerID: S.playerID, isTV: false, clientID: CLIENT_ID });
+    AP.net.emit('join_room', { roomCode: upper, playerName: name, playerID: S.playerID, isTV: false, clientID: CLIENT_ID, seatKeys: seatKeys(upper) });
     cancelJoinTimer();
     joinTimer = setTimeout(function () {
       if (S.screen === 'loading') {
@@ -218,7 +235,7 @@
   function reseat(r) {
     AP.net.emit('join_room', {
       roomCode: r.code, playerName: playerName() || 'Player',
-      playerID: S.playerID, isTV: false, clientID: CLIENT_ID
+      playerID: S.playerID, isTV: false, clientID: CLIENT_ID, seatKeys: seatKeys(r.code)
     });
   }
 
@@ -264,6 +281,7 @@
         S.pendingJoinCode = '';
         var room = resp.room;
         if (resp.playerID) { S.playerID = resp.playerID; }
+        rememberSeatKey(room.code, resp.seatKey);
         rememberRoom(room.code);
         S.room = room;
         if (room.state === 'playing' && S.screen === 'playing') {

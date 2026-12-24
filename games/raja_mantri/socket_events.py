@@ -4,8 +4,9 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from utils.legacy_socket import RoomTable
 
-raja_rooms = {}
+raja_rooms = RoomTable()
 
 
 def generate_room_code():

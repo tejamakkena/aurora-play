@@ -46,3 +46,13 @@ class TambolaGame:
     available_numbers: Set[int] = field(default_factory=lambda: set(range(1, 91)))
     wins_claimed: dict = field(default_factory=dict)  # WinType -> player_id
     status: str = "waiting"  # waiting, active, finished
+    # player_id -> display name. The id is what proves who you are when you call
+    # a number or claim a prize, so only names are ever sent to other players.
+    names: dict = field(default_factory=dict)
+
+    def name_of(self, player_id: str) -> str:
+        return self.names.get(player_id) or "A player"
+
+    def winners(self) -> dict:
+        """Prize -> winner's name, for the end-of-game summary."""
+        return {prize.value: self.name_of(pid) for prize, pid in self.wins_claimed.items()}

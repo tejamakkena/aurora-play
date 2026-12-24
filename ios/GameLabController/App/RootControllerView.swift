@@ -411,6 +411,7 @@ final class ControllerRootViewModel: ObservableObject {
             self.roomRetries = 0
             let room = response.room
             if !response.playerID.isEmpty { self.playerID = response.playerID }
+            SeatKeys.remember(response.seatKey, room: room.code)
             self.rememberRoom(room.code)
             switch (room.state, self.screen) {
             case (.playing, .playing(_, let data)):
@@ -553,7 +554,8 @@ final class ControllerRootViewModel: ObservableObject {
             playerID: playerID,
             isTV: false,
             gcID: GameCenterManager.shared.gcID,
-            gcToken: GameCenterManager.shared.cachedServerToken
+            gcToken: GameCenterManager.shared.cachedServerToken,
+            seatKeys: SeatKeys.load(room: upper)
         ))
 
         // Reported directly: the screen got stuck on "Joining room..."
@@ -789,7 +791,8 @@ final class ControllerRootViewModel: ObservableObject {
             playerID: playerID,
             isTV: false,
             gcID: GameCenterManager.shared.gcID,
-            gcToken: GameCenterManager.shared.cachedServerToken
+            gcToken: GameCenterManager.shared.cachedServerToken,
+            seatKeys: SeatKeys.load(room: room.code)
         ))
     }
 

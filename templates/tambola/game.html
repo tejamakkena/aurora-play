@@ -95,11 +95,11 @@
             <div class="ticket-grid" id="ticketGrid"></div>
 
             <div class="controls">
-                <button id="btn-early_5" onclick="claimWin('early_5')">Early 5</button>
-                <button id="btn-top_line" onclick="claimWin('top_line')">— Top Line</button>
-                <button id="btn-middle_line" onclick="claimWin('middle_line')">— Middle Line</button>
-                <button id="btn-bottom_line" onclick="claimWin('bottom_line')">— Bottom Line</button>
-                <button id="btn-full_house" onclick="claimWin('full_house')">Full House</button>
+                <button id="btn-early_5" data-click="claimWin" data-arg="early_5">Early 5</button>
+                <button id="btn-top_line" data-click="claimWin" data-arg="top_line">— Top Line</button>
+                <button id="btn-middle_line" data-click="claimWin" data-arg="middle_line">— Middle Line</button>
+                <button id="btn-bottom_line" data-click="claimWin" data-arg="bottom_line">— Bottom Line</button>
+                <button id="btn-full_house" data-click="claimWin" data-arg="full_house">Full House</button>
             </div>
 
             <div class="called-numbers">
@@ -109,7 +109,8 @@
         </div>
     </div>
 
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/actions.js') }}"></script>
     <script src="{{ url_for('static', filename='js/tambola.js') }}"></script>
 </body>
 </html>

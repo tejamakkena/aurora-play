@@ -1,9 +1,13 @@
 version: 2
+# cooldown: wait a week before offering a brand-new release. Hijacked packages
+# are usually found and pulled within days. Security fixes are not delayed.
 updates:
   - package-ecosystem: pip
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       python-minor-and-patch:
@@ -12,9 +16,13 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
   - package-ecosystem: swift
     directory: "/ios"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3

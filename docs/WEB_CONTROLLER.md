@@ -43,5 +43,7 @@ transitions, the way SwiftUI keeps view state. `ctx.send(action, data)` emits
 controller has no engine, or when `games.js` drifts from the server registry. When a
 Swift controller changes, change the matching file in `static/play/js/games/`.
 
-`static/play/vendor/socket.io.min.js` is Socket.IO client 4.5.4 (MIT), vendored so the
-controller works on a LAN party with no internet.
+`static/play/vendor/socket.io.min.js` is Socket.IO client 4.8.4 (MIT), vendored so the
+controller works on a LAN party with no internet. The older browser games load the same
+copy; nothing comes from a CDN. To update it, take `dist/socket.io.min.js` and `LICENSE`
+from the `socket.io-client` npm package.

@@ -11,6 +11,8 @@ would shadow the helper it needs to call.
 """
 
 import logging
+import math
+import secrets
 import threading
 import time
 
@@ -26,9 +28,11 @@ from games.native_hub.broadcast import (
 )
 from games.native_hub.registry import engine_for
 from games.native_hub.rules import rules_for
+from utils import flood
 from utils import validators as v
+from utils.client_ip import client_ip
 from utils.player_manager import sanitize_name
-from utils.room_manager import RoomState, rooms
+from utils.room_manager import RoomState, ServerFull, rooms
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +70,8 @@ def _rate_limited(sid: str) -> bool:
 MAX_SEATS_PER_DEVICE = 8
 
 
-def _seat_for(room, player_id: str, sid: str, client_id: str | None = None) -> str | None:
+def _seat_for(room, player_id: str, sid: str, client_id: str | None = None,
+              keys: frozenset = frozenset()) -> str | None:
     """The seat id this socket owns. None when the id is exhausted.
 
     The first phone keeps the plain device id, so a normal reconnect (and
@@ -82,15 +87,29 @@ def _seat_for(room, player_id: str, sid: str, client_id: str | None = None) -> s
     and giving it ``<id>-2`` would leave a ghost on the old seat and a
     stranger on the new one (or "game already in progress" mid-game). The
     client's launch id tells the two apart: same launch id, same phone.
+
+    A seat nobody is holding is only handed back to its owner. Player ids are
+    no secret (every phone in the room is sent them all), so a seat that was
+    given a key wants that key, or the launch id that took it; anyone else is
+    seated separately. ``keys`` are the seat keys this phone has kept.
     """
     for index in range(1, MAX_SEATS_PER_DEVICE + 1):
         seat = player_id if index == 1 else f"{player_id}-{index}"
         held = room.player(seat)
-        if held is None or held.sid == sid or not held.connected:
+        if held is None or held.sid == sid:
             return seat
         if client_id and held.client_id == client_id:
             return seat
+        if not held.connected and (held.seat_key is None or held.seat_key in keys):
+            return seat
     return None
+
+
+def _seat_keys(raw) -> frozenset | None:
+    """The seat keys a phone sent, or None from an app too old to keep them."""
+    if not isinstance(raw, list):
+        return None
+    return frozenset(k for k in raw[:MAX_SEATS_PER_DEVICE] if isinstance(k, str) and 0 < len(k) <= 64)
 
 
 def _valid_pack(raw) -> str:
@@ -137,6 +156,46 @@ def _valid_seed_questions(raw) -> list:
 def register_native_events(socketio):
     """Attach every ``/native`` handler and start the room reaper."""
 
+    def _drop_socket(room, sid, who) -> None:
+        """After ``detach_sid`` in a running game: tell the engine who left."""
+        if (who and who != "__tv__" and room.engine is not None
+                and room.phase == "play"):
+            try:
+                room.engine.on_player_leave(who)
+            except Exception:
+                logger.exception("on_player_leave failed room=%s", room.code)
+
+    def _move_socket(sid, code) -> None:
+        """Bind this socket to a room, letting go of any other it was in: a
+        socket in two rooms kept the first one alive until the hard limit."""
+        old = rooms.get_by_sid(sid)
+        socket_join_room(code, namespace=NAMESPACE)
+        rooms.bind_sid(sid, code)
+        if old is None or old.code == code:
+            return
+        with old.lock:
+            _drop_socket(old, sid, old.detach_sid(sid))
+        socket_leave_room(old.code, namespace=NAMESPACE)
+        push_room(socketio, old)
+
+    def _may_open_room(sid) -> bool:
+        if flood.room_opens.hit(client_ip()):
+            return True
+        push_error(socketio, sid, "Too many new games at once", "TOO_MANY_ROOMS")
+        return False
+
+    def _find_room(sid, code):
+        """The room for a code someone typed, or None after telling them. An
+        address that keeps getting codes wrong is told to wait."""
+        ip = client_ip()
+        room = None if flood.bad_codes.blocked(ip) else rooms.get(code)
+        if room is None:
+            if flood.bad_codes.hit(ip):
+                push_error(socketio, sid, "Room not found", "ROOM_NOT_FOUND")
+            else:
+                push_error(socketio, sid, "Too many wrong room codes", "TOO_MANY_TRIES")
+        return room
+
     # ---- create_room ---------------------------------------------------
     # Sent only by the TV. Note it replies with room_updated, not room_joined:
     # room_updated is the TV's only listener and drives all its screen changes.
@@ -153,18 +212,25 @@ def register_native_events(socketio):
             return
 
         solo = bool(data.get("solo"))
-        room = rooms.create(gid, solo=solo)
+        if not _may_open_room(sid):
+            return
+        try:
+            room = rooms.create(gid, solo=solo)
+        except ServerFull:
+            logger.warning("room limit reached")
+            push_error(socketio, sid, "Too many new games at once", "TOO_MANY_ROOMS")
+            return
         room.content_pack = _valid_pack(data.get("contentPack"))
         # Travel Mode: the client may send a free-text topic and/or
         # pre-fetched questions; both are honored, both are sanitized.
         room.topic = str(data.get("topic", "") or "").strip()[:80]
         room.seed_questions = _valid_seed_questions(data.get("seedQuestions"))
-        socket_join_room(room.code, namespace=NAMESPACE)
-        rooms.bind_sid(sid, room.code)
+        _move_socket(sid, room.code)
 
         with room.lock:
             room.attach_tv(sid)
             host_id = v.player_id(data.get("hostID"))
+            room.tv_id = host_id
             if solo and host_id:
                 # Not added to room.players yet -- reported directly that
                 # solo games (e.g. Atlas, which needs phones to play) had no
@@ -200,14 +266,21 @@ def register_native_events(socketio):
             push_error(socketio, sid, "Invalid room code", "INVALID_CODE")
             return
         room = rooms.get(code)
+        saved = room_resume.parse(data.get("resume"))
         restored = False
         if room is None:
-            saved = room_resume.parse(data.get("resume"))
             gid = v.game_id((saved or {}).get("game"))
             if saved is None or gid is None:
                 push_error(socketio, sid, "Room not found", "ROOM_NOT_FOUND")
                 return
-            room = rooms.create_with_code(code, gid)
+            if not _may_open_room(sid):
+                return
+            try:
+                room = rooms.create_with_code(code, gid)
+            except ServerFull:
+                logger.warning("room limit reached")
+                push_error(socketio, sid, "Too many new games at once", "TOO_MANY_ROOMS")
+                return
             if room is None:                       # someone took the code meanwhile
                 room = rooms.get(code)
             else:
@@ -220,11 +293,17 @@ def register_native_events(socketio):
         if room is None:
             push_error(socketio, sid, "Room not found", "ROOM_NOT_FOUND")
             return
-        socket_join_room(code, namespace=NAMESPACE)
-        rooms.bind_sid(sid, code)
+        _move_socket(sid, code)
         with room.lock:
-            room.attach_tv(sid)
-        socketio.emit("room_joined", {"room": room.to_json(), "playerID": "", "restored": restored},
+            # Whoever makes the room again is its TV. A room that is still
+            # here belongs to the TV that can show its key.
+            own_tv = restored or room.is_own_tv(key=room_resume.tv_key(saved))
+            if own_tv:
+                room.attach_tv(sid)
+            else:
+                room.attach_board(sid)
+        socketio.emit("room_joined", {"room": room.to_json() if own_tv else room.public_json(),
+                                      "playerID": "", "restored": restored},
                       to=sid, namespace=NAMESPACE)
         push_room(socketio, room)
         if restored:
@@ -243,18 +322,23 @@ def register_native_events(socketio):
             push_error(socketio, sid, "Invalid room code", "INVALID_CODE")
             return
 
-        room = rooms.get(code)
+        room = _find_room(sid, code)
         if room is None:
-            push_error(socketio, sid, "Room not found", "ROOM_NOT_FOUND")
             return
 
-        # A second TV or a spectator board.
+        # The room's TV coming back, or an extra screen. Only the TV that
+        # opened the room may control it; saying "isTV" is not enough, since
+        # every guest has the code. Anyone else just gets to watch.
         if bool(data.get("isTV")):
-            socket_join_room(code, namespace=NAMESPACE)
-            rooms.bind_sid(sid, code)
+            _move_socket(sid, code)
             with room.lock:
-                room.attach_tv(sid)
-            socketio.emit("room_joined", {"room": room.to_json(), "playerID": ""},
+                own_tv = sid in room.tv_sids or room.is_own_tv(v.player_id(data.get("playerID")))
+                if own_tv:
+                    room.attach_tv(sid)
+                else:
+                    room.attach_board(sid)
+            socketio.emit("room_joined",
+                          {"room": room.to_json() if own_tv else room.public_json(), "playerID": ""},
                           to=sid, namespace=NAMESPACE)
             push_room(socketio, room)
             if room.state is RoomState.PLAYING and room.phase == "rules":
@@ -289,7 +373,8 @@ def register_native_events(socketio):
             # is what the room, the engine and this phone all key on, and
             # it is echoed back in room_joined so the phone adopts it.
             client_id = str(data.get("clientID") or "")[:64] or None
-            seat = _seat_for(room, pid, sid, client_id)
+            keys = _seat_keys(data.get("seatKeys"))
+            seat = _seat_for(room, pid, sid, client_id, keys or frozenset())
             if seat is None:
                 push_error(socketio, sid, "Too many phones on this device id",
                            "DEVICE_SEATS_EXHAUSTED")
@@ -327,12 +412,16 @@ def register_native_events(socketio):
                 added = room.add_player(pid, sanitize_name(data.get("playerName")), sid)
                 added.client_id = client_id
                 added.gc_id = gc_id
+            seated = room.player(pid)
+            if keys is not None and seated.seat_key is None:
+                seated.seat_key = secrets.token_urlsafe(16)
+            joined = {"room": room.public_json(), "playerID": pid}
+            if keys is not None:
+                joined["seatKey"] = seated.seat_key     # to this phone only
 
-        socket_join_room(code, namespace=NAMESPACE)
-        rooms.bind_sid(sid, code)
+        _move_socket(sid, code)
 
-        socketio.emit("room_joined", {"room": room.to_json(), "playerID": pid},
-                      to=sid, namespace=NAMESPACE)
+        socketio.emit("room_joined", joined, to=sid, namespace=NAMESPACE)
         push_room(socketio, room)
 
         if room.state is RoomState.PLAYING and room.phase == "rules":
@@ -702,6 +791,8 @@ def register_native_events(socketio):
     def handle_end_night(data):
         data = v.as_dict(data)
         sid = request.sid
+        if _rate_limited(sid):
+            return
         code = v.room_code(data.get("roomCode"))
         room = rooms.get(code) if code else None
         if room is None:
@@ -776,6 +867,8 @@ def register_native_events(socketio):
         from games import teams
         data = v.as_dict(data)
         sid = request.sid
+        if _rate_limited(sid):
+            return
         code = v.room_code(data.get("roomCode"))
         room = rooms.get(code) if code else None
         if room is None:
@@ -793,12 +886,18 @@ def register_native_events(socketio):
     @socketio.on("player_ready", namespace=NAMESPACE)
     def handle_player_ready(data):
         data = v.as_dict(data)
+        sid = request.sid
+        if _rate_limited(sid):
+            return
         code = v.room_code(data.get("roomCode"))
         pid = v.player_id(data.get("playerID"))
         room = rooms.get(code) if code else None
         if room is None or pid is None:
             return
         with room.lock:
+            actor = room.player(pid)
+            if actor is None or actor.sid != sid:
+                return                                  # only for yourself
             room.set_ready(pid, bool(data.get("ready", True)))
         push_room(socketio, room)
 
@@ -809,6 +908,8 @@ def register_native_events(socketio):
     def handle_start_game(data):
         data = v.as_dict(data)
         sid = request.sid
+        if _rate_limited(sid):
+            return
         code = v.room_code(data.get("roomCode"))
         room = rooms.get(code) if code else None
         if room is None:
@@ -889,6 +990,8 @@ def register_native_events(socketio):
     def handle_begin_game(data):
         data = v.as_dict(data)
         sid = request.sid
+        if _rate_limited(sid):
+            return
         code = v.room_code(data.get("roomCode"))
         room = rooms.get(code) if code else None
         if room is None:
@@ -1000,9 +1103,15 @@ def register_native_events(socketio):
             return
 
         with room.lock:
-            if pid:
+            # Only a phone itself may say it is leaving: anyone else naming
+            # its player id would be throwing it out.
+            actor = room.player(pid) if pid else None
+            if actor is not None and actor.sid != sid:
+                return
+            if actor is not None:
                 room.leave_player(pid)
             else:
+                pid = None
                 room.detach_sid(sid)
             # remove_player/detach_sid already reassign the host (oldest
             # remaining connected player) when the host leaves mid-rules, so
@@ -1073,7 +1182,7 @@ def register_native_events(socketio):
             return  # only the TV or the mic phone drives the loop
         socketio.emit("voice_state",
                       {"roomCode": code, "state": state,
-                       "questionID": str(data.get("questionID") or "")},
+                       "questionID": str(data.get("questionID") or "")[:64]},
                       room=code, namespace=NAMESPACE)
 
     @socketio.on("voice_transcript", namespace=NAMESPACE)
@@ -1089,11 +1198,15 @@ def register_native_events(socketio):
         pid, _ = _voice_sender(room, sid)
         if pid is None or pid != room.mic_player_id:
             return  # only the designated mic phone transcribes
+        confidence = data.get("confidence")
+        if (isinstance(confidence, bool) or not isinstance(confidence, (int, float))
+                or not math.isfinite(confidence)):
+            confidence = 0
         socketio.emit("voice_transcript",
                       {"roomCode": code, "playerID": pid,
                        "text": str(data.get("text") or "")[:500],
                        "isFinal": bool(data.get("isFinal")),
-                       "confidence": float(data.get("confidence") or 0)},
+                       "confidence": max(0.0, min(1.0, float(confidence)))},
                       room=code, namespace=NAMESPACE)
 
     @socketio.on("voice_verdict", namespace=NAMESPACE)
@@ -1111,7 +1224,8 @@ def register_native_events(socketio):
             return
         socketio.emit("voice_verdict",
                       {"roomCode": code,
-                       "correct": data.get("correct"),  # true/false/null
+                       # true/false/null
+                       "correct": data.get("correct") if isinstance(data.get("correct"), bool) else None,
                        "text": str(data.get("text") or "")[:500]},
                       room=code, namespace=NAMESPACE)
 
@@ -1128,13 +1242,7 @@ def register_native_events(socketio):
             return
 
         with room.lock:
-            who = room.detach_sid(sid)
-            if (who and who != "__tv__" and room.engine is not None
-                    and room.phase == "play"):
-                try:
-                    room.engine.on_player_leave(who)
-                except Exception:
-                    logger.exception("on_player_leave failed room=%s", room.code)
+            _drop_socket(room, sid, room.detach_sid(sid))
 
         push_room(socketio, room)
 

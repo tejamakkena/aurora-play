@@ -203,6 +203,7 @@ cleanup.addSocketListener(socket, 'room_created', (data) => {
     console.log('Room created:', data);
     gameState.roomCode = data.room_code;
     gameState.isHost = true;
+    gameState.playerName = data.player_name;
     multiplayerLobby.classList.add('hidden');
     waitingRoom.classList.remove('hidden');
     document.getElementById('waiting-room-code').textContent = data.room_code;
@@ -214,6 +215,7 @@ cleanup.addSocketListener(socket, 'room_created', (data) => {
 
 cleanup.addSocketListener(socket, 'room_joined', (data) => {
     console.log('Room joined:', data);
+    gameState.playerName = data.player_name;
     gameState.roomCode = data.room_code;
     gameState.isHost = false;
     multiplayerLobby.classList.add('hidden');
@@ -315,11 +317,11 @@ function displayRooms(rooms) {
     }
     
     roomsList.innerHTML = rooms.map(room => `
-        <div class="room-item" onclick="joinRoomFromList('${room.code}')">
-            <div class="room-code">${room.code}</div>
+        <div class="room-item" data-click="joinRoomFromList" data-arg="${escapeHtml(room.code)}">
+            <div class="room-code">${escapeHtml(room.code)}</div>
             <div class="room-info">
-                <span class="room-players">${room.player_count}/4</span>
-                <span class="room-status">${room.status}</span>
+                <span class="room-players">${escapeHtml(room.player_count)}/4</span>
+                <span class="room-status">${escapeHtml(room.status)}</span>
             </div>
         </div>
     `).join('');
@@ -342,7 +344,7 @@ function updatePlayersList(players) {
     playersList.innerHTML = players.map((player, index) => `
         <div class="player-item ${player.is_host ? 'host' : ''}">
             <span class="player-number">${index + 1}</span>
-            <span class="player-name">${player.name}</span>
+            <span class="player-name">${escapeHtml(player.name)}</span>
             ${player.is_host ? '<span class="host-badge">Host</span>' : ''}
             <span class="player-status">Ready</span>
         </div>
@@ -358,8 +360,8 @@ function updateLiveLeaderboard(scores) {
     leaderboard.innerHTML = sortedScores.map(([name, score], index) => `
         <div class="leaderboard-item">
             <span class="rank">${index + 1}</span>
-            <span class="player-name">${name}</span>
-            <span class="score">${score}</span>
+            <span class="player-name">${escapeHtml(name)}</span>
+            <span class="score">${escapeHtml(score)}</span>
         </div>
     `).join('');
 }
@@ -395,6 +397,7 @@ async function startSoloGame() {
         
         if (data.success) {
             gameState.questions = data.questions;
+            gameState.questionCount = data.questions.length;
             setTimeout(() => {
                 loadingScreen.classList.add('hidden');
                 gameScreen.classList.remove('hidden');
@@ -582,14 +585,14 @@ function showMultiplayerResults(finalScores) {
             return `
                 <div class="ranking-item ${index === 0 ? 'winner' : ''}">
                     <span class="rank">${medal || (index + 1)}</span>
-                    <span class="player-name">${name}</span>
-                    <span class="final-score">${score} pts</span>
+                    <span class="player-name">${escapeHtml(name)}</span>
+                    <span class="final-score">${escapeHtml(score)} pts</span>
                 </div>
             `;
         }).join('');
     }
     
-    const playerName = getUserName();
+    const playerName = gameState.playerName || getUserName();
     const playerScore = finalScores[playerName] || 0;
     document.getElementById('final-score').textContent = playerScore;
 }

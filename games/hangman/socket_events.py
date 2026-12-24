@@ -3,8 +3,9 @@ from flask import request
 import random
 import string
 from .game_logic import HangmanGame
+from utils.legacy_socket import RoomTable
 
-hangman_rooms = {}  # room_code -> HangmanGame
+hangman_rooms = RoomTable()  # room_code -> HangmanGame
 
 
 def _generate_room_code():

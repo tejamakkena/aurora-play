@@ -38,6 +38,7 @@ import io
 import json
 import logging
 import os
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 import time
@@ -49,10 +50,16 @@ from pathlib import Path
 from flask import Blueprint, Response, jsonify, request
 
 from games import openai_models, voice_styles
+from utils.client_input import json_object
 
 logger = logging.getLogger(__name__)
 
 voice_bp = Blueprint("voice", __name__)
+
+_NAME_RE = re.compile(r"[A-Za-z0-9_-]{1,40}")
+#: Longest question, option or spoken answer the grader reads: it may go into
+#: a paid prompt.
+_GRADE_MAX = 400
 
 _TTS_API = "https://api.openai.com/v1/audio/speech"
 _REALTIME_API = "wss://api.openai.com/v1/realtime?model={model}"
@@ -486,11 +493,18 @@ def warm():
     return jsonify({"ok": True, "voice": _voice_ready()})
 
 
+def _short_name(value) -> str | None:
+    """A voice or style name, or None (the default) for anything else."""
+    return value if isinstance(value, str) and _NAME_RE.fullmatch(value) else None
+
+
 def _tts_response(text: str, voice: str | None, style: str | None = None):
     try:
         audio, source = synthesize_speech(text, voice, style)
     except VoiceError as exc:
-        return jsonify({"success": False, "error": str(exc)}), 502
+        # The reason names settings and providers: for the log, not the caller.
+        logger.warning("tts unavailable: %s", exc)
+        return jsonify({"success": False, "error": "voice unavailable"}), 502
     return Response(
         audio,
         mimetype=audio_mimetype(audio),
@@ -506,8 +520,8 @@ def _tts_response(text: str, voice: str | None, style: str | None = None):
 def tts_get():
     """GET /api/voice/tts?text=...&voice=... -> audio/mpeg or audio/wav (cacheable)."""
     text = request.args.get("text", "")
-    voice = request.args.get("voice") or None
-    style = request.args.get("style") or None
+    voice = _short_name(request.args.get("voice"))
+    style = _short_name(request.args.get("style"))
     if len(text) > 2000:
         return jsonify({"success": False,
                         "error": "text too long for GET; use POST"}), 413
@@ -517,9 +531,9 @@ def tts_get():
 @voice_bp.route("/tts", methods=["POST"])
 def tts_post():
     """POST /api/voice/tts {"text": ..., "voice": ...} -> audio/mpeg or audio/wav."""
-    data = request.get_json(force=True, silent=True) or {}
+    data = json_object()
     return _tts_response(str(data.get("text") or ""),
-                        data.get("voice") or None, data.get("style") or None)
+                        _short_name(data.get("voice")), _short_name(data.get("style")))
 
 
 # ---------------------------------------------------------------------------
@@ -531,7 +545,6 @@ _LETTERS = ("a", "b", "c", "d")
 
 def _letter_match(transcript: str):
     """'B', 'option b', 'the second one' -> 1. None when no letter found."""
-    import re
     t = transcript.strip().lower()
     m = re.search(r"\boption\s+([a-d])\b", t) or re.search(r"\b([a-d])\b", t)
     if m:
@@ -578,15 +591,16 @@ def grade():
     match against the correct option), llm (one tiny model call),
     none (couldn't grade -- client falls back to host tap).
     """
-    data = request.get_json(force=True, silent=True) or {}
-    question = str(data.get("question") or "")
+    data = json_object()
+    question = str(data.get("question") or "")[:_GRADE_MAX]
     options = data.get("options") or []
     correct = data.get("correct_answer")
-    transcript = str(data.get("transcript") or "").strip()
+    transcript = str(data.get("transcript") or "").strip()[:_GRADE_MAX]
     if not transcript or not isinstance(correct, int) or not 0 <= correct <= 3 \
             or not isinstance(options, list) or len(options) != 4:
         return jsonify({"success": False,
                         "error": "need transcript, 4 options, correct_answer 0-3"}), 400
+    options = [str(opt)[:_GRADE_MAX] for opt in options]
 
     letter = _letter_match(transcript)
     if letter is not None:

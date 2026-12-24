@@ -5,12 +5,23 @@ Mafia game routes and Socket.IO handlers
 from flask import Blueprint, render_template, request
 from flask_socketio import emit, join_room, leave_room
 from .game_logic import MafiaGame
+from utils.legacy_socket import RoomTable
 
 # Game instances
-mafia_games = {}
+mafia_games = RoomTable()
 
 # Blueprint
 mafia_bp = Blueprint('mafia', __name__)
+
+
+def _channel(room_code):
+    """The Socket.IO room for a game.
+
+    Players choose the room code here, and Socket.IO gives every connection a
+    private room named after its id. Joining the bare code would let someone
+    enter another player's id as the "code" and receive their secret role.
+    """
+    return f'mafia_{room_code}'
 
 
 @mafia_bp.route('/mafia')
@@ -44,10 +55,10 @@ def register_mafia_handlers(socketio):
             emit('mafia_error', {'error': result['error']})
             return
         
-        join_room(room_code)
+        join_room(_channel(room_code))
         
         # Send state to everyone
-        emit('mafia_state', game.get_game_state(), room=room_code)
+        emit('mafia_state', game.get_game_state(), room=_channel(room_code))
         emit('mafia_joined', {'room_code': room_code})
 
     @socketio.on('mafia_start')
@@ -61,6 +72,9 @@ def register_mafia_handlers(socketio):
             return
         
         game = mafia_games[room_code]
+        if player_id not in game.players:
+            emit('mafia_error', {'error': 'You are not in this game'})
+            return
         result = game.start_game()
         
         if not result['success']:
@@ -73,7 +87,7 @@ def register_mafia_handlers(socketio):
             socketio.emit('mafia_state', player_state, room=pid)
         
         # Notify all that game started
-        emit('mafia_started', {}, room=room_code)
+        emit('mafia_started', {}, room=_channel(room_code))
 
     @socketio.on('mafia_night_action')
     def handle_night_action(data):
@@ -118,6 +132,9 @@ def register_mafia_handlers(socketio):
             return
         
         game = mafia_games[room_code]
+        if player_id not in game.players:
+            emit('mafia_error', {'error': 'You are not in this game'})
+            return
         result = game.start_voting()
         
         if not result['success']:
@@ -125,7 +142,7 @@ def register_mafia_handlers(socketio):
             return
         
         # Update state
-        emit('mafia_state', game.get_game_state(), room=room_code)
+        emit('mafia_state', game.get_game_state(), room=_channel(room_code))
 
     @socketio.on('mafia_vote')
     def handle_vote(data):
@@ -155,7 +172,7 @@ def register_mafia_handlers(socketio):
             result = game.resolve_voting()
             
             if 'winner' in result:
-                emit('mafia_game_over', {'winner': result['winner']}, room=room_code)
+                emit('mafia_game_over', {'winner': result['winner']}, room=_channel(room_code))
             
             # Send updated state
             for pid in game.players:
@@ -169,7 +186,7 @@ def register_mafia_handlers(socketio):
         player_id = request.sid
         
         if room_code in mafia_games:
-            leave_room(room_code)
+            leave_room(_channel(room_code))
             
             # Optionally clean up empty games
             game = mafia_games[room_code]
@@ -204,7 +221,7 @@ def register_mafia_handlers(socketio):
                     game.resolve_night()
 
                 # Notify room
-                emit('mafia_state', game.get_game_state(), room=room_code)
+                emit('mafia_state', game.get_game_state(), room=_channel(room_code))
                 
                 # Clean up empty games
                 if not game.players:

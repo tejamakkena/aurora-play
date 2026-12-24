@@ -214,15 +214,15 @@ function initSocket() {
         document.getElementById('networkResults').style.display = 'block';
 
         const playerMap = Object.fromEntries(data.players.map(p => [p.id, p.name]));
-        let html = `<p><strong>Sipahi guessed:</strong> ${data.guessed_name}</p>`;
-        html += `<p><strong>Actual Chor:</strong> ${data.chor_name}</p>`;
+        let html = `<p><strong>Sipahi guessed:</strong> ${escapeHtml(data.guessed_name)}</p>`;
+        html += `<p><strong>Actual Chor:</strong> ${escapeHtml(data.chor_name)}</p>`;
         html += `<p class="lead"><strong>${data.is_correct ? 'Correct guess!' : 'Wrong guess!'}</strong></p>`;
         html += '<h5>Scores:</h5><ul>';
         data.players.forEach(p => {
             const role = data.roles[p.id];
             const score = data.scores[p.id];
             const highlight = p.id === netPlayerId ? ' (you)' : '';
-            html += `<li><strong>${p.name}</strong>${highlight} — ${role}: ${score} pts</li>`;
+            html += `<li><strong>${escapeHtml(p.name)}</strong>${highlight} — ${escapeHtml(role)}: ${escapeHtml(score)} pts</li>`;
         });
         html += '</ul>';
         document.getElementById('netResultsContent').innerHTML = html;
@@ -268,7 +268,7 @@ function showNetWaiting() {
 function renderNetPlayerList() {
     const list = document.getElementById('netPlayerList');
     list.innerHTML = netPlayers.map((p, i) =>
-        `<span class="badge bg-secondary me-2">${p.name}${i === 0 ? ' (Host)' : ''}</span>`
+        `<span class="badge bg-secondary me-2">${escapeHtml(p.name)}${i === 0 ? ' (Host)' : ''}</span>`
     ).join('');
 }
 
@@ -282,7 +282,7 @@ function showNetRoleReveal(name, role) {
     document.getElementById('netRevealTitle').textContent = `${name}, here is your role:`;
     const icons = { Raja: 'R', Mantri: 'M', Chor: 'C', Sipahi: 'S' };
     document.getElementById('netRoleCard').innerHTML =
-        `${icons[role] || ''} <strong>${role}</strong>`;
+        `${icons[role] || ''} <strong>${escapeHtml(role)}</strong>`;
 }
 
 function netRoleRevealed() {

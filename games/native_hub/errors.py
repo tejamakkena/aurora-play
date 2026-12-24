@@ -57,6 +57,12 @@ CATALOG: dict[str, tuple[str, str, bool]] = {
     "INVALID_OPTION": (
         "That setting isn't available",
         "Pick one of the choices shown.", False),
+    "TOO_MANY_ROOMS": (
+        "Too many new games at once",
+        "Wait a few minutes, then start the game again.", False),
+    "TOO_MANY_TRIES": (
+        "Too many wrong room codes",
+        "Wait a minute, check the code on the TV and try again.", False),
     "BOTS_UNSUPPORTED": (
         "Bots can't play this game yet",
         "This one needs real players.", False),

@@ -2,8 +2,14 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from utils.legacy_socket import RoomTable
 
-roadfighter_rooms = {}
+roadfighter_rooms = RoomTable()
+
+
+def _in_room(room, sid):
+    """Only someone playing in a room may send its movement updates."""
+    return any(p['id'] == sid for p in room['players'])
 
 CAR_COLORS = ['#00f5ff', '#ff00cc', '#ffcc00', '#00ff88']
 
@@ -110,6 +116,8 @@ def register_roadfighter_events(socketio):
         """Relay car position to all other players."""
         room_code = data.get('room_code', '').upper()
         if room_code not in roadfighter_rooms:
+            return
+        if not _in_room(roadfighter_rooms[room_code], request.sid):
             return
         socketio.emit('rf_player_update', {
             'player_id': request.sid,

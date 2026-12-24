@@ -188,8 +188,8 @@
     </div>
 </div>
 
-<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
-<script>
+<script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
+<script nonce="{{ csp_nonce() }}">
     console.log('=== PAGE LOADED ===');
     console.log('Socket.IO available:', typeof io !== 'undefined');
 </script>
@@ -197,7 +197,7 @@
 
 {% block extra_js %}
 <script src="{{ url_for('static', filename='/js/games/snake.js') }}"></script>
-<script>
+<script nonce="{{ csp_nonce() }}">
     console.log('=== SNAKE-LADDER.JS TAG EXECUTED ===');
 </script>
 {% endblock %}

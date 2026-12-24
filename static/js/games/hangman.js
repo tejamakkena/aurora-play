@@ -44,7 +44,7 @@ function renderPlayers(players, containerId) {
     const el = document.getElementById(containerId);
     el.innerHTML = players.map(p => `
         <div class="player-item">
-            <span>${p.name}${p.is_host ? '<span class="host-badge">host</span>' : ''}</span>
+            <span>${escapeHtml(p.name)}${p.is_host ? '<span class="host-badge">host</span>' : ''}</span>
         </div>`).join('');
 }
 

@@ -5,7 +5,7 @@ login: the phone just reads and writes its own id.
 
     GET  /api/profile/<device>          -> {"profile": {...}}
     PUT  /api/profile/<device>          {"name", "color", "avatar"} -> {"profile": {...}}
-    GET  /api/profile/<device>/friends  -> {"friends": [{"id", "name", "color", "avatar"}]}
+    GET  /api/profile/<device>/friends  -> {"friends": [{"name", "color", "avatar"}]}
 
 Stats are recorded server-side whenever a native-hub game finishes
 (broadcast.finish_game -> record_results): games played, wins, podiums,
@@ -27,10 +27,14 @@ import threading
 import time
 from pathlib import Path
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
+
+from utils.client_input import json_object, keep_newest
 
 _lock = threading.RLock()
 _FRIENDS_CAP = 60
+#: Profiles kept. Anyone can make up a device id by joining a room.
+_PROFILES_CAP = 5000
 _COLORS = ("red", "orange", "yellow", "green", "teal", "blue", "indigo",
            "purple", "pink", "brown")
 _AVATAR_RE = re.compile(r"^[a-z0-9.]{1,40}$")      # an SF Symbol name
@@ -52,6 +56,7 @@ def _load() -> dict:
 
 
 def _save(data: dict) -> None:
+    keep_newest(data, _PROFILES_CAP)
     try:
         path = _path()
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -171,6 +176,12 @@ profiles_bp = Blueprint("profiles", __name__)
 _DEVICE_RE = re.compile(r"^[A-Za-z0-9._-]{4,64}$")
 
 
+def _public(profile: dict) -> dict:
+    """The profile without its friends' device ids. These addresses need no
+    sign-in, and one known id would otherwise lead to everybody else's."""
+    return {k: v for k, v in profile.items() if k != "friends"}
+
+
 def _device_ok(device: str) -> bool:
     return bool(_DEVICE_RE.match(device or ""))
 
@@ -179,7 +190,7 @@ def _device_ok(device: str) -> bool:
 def profile_get(device):
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device id"}), 400
-    return jsonify({"success": True, "profile": get(device)})
+    return jsonify({"success": True, "profile": _public(get(device))})
 
 
 @profiles_bp.route("/profile/<device>", methods=["PUT", "POST"])
@@ -190,12 +201,13 @@ def profile_put(device):
     _player, refused = gc_auth.require_player(device)
     if refused:
         return refused
-    body = request.get_json(force=True, silent=True) or {}
-    return jsonify({"success": True, "profile": update(device, body)})
+    body = json_object()
+    return jsonify({"success": True, "profile": _public(update(device, body))})
 
 
 @profiles_bp.route("/profile/<device>/friends", methods=["GET"])
 def profile_friends(device):
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device id"}), 400
-    return jsonify({"success": True, "friends": friends_of(device)})
+    friends = [{k: v for k, v in f.items() if k != "id"} for f in friends_of(device)]
+    return jsonify({"success": True, "friends": friends})

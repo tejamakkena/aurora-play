@@ -20,6 +20,9 @@ on:
         type: choice
         options: [both, ios, tvos]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ios-deploy-${{ github.ref }}
   cancel-in-progress: true
@@ -35,7 +38,9 @@ jobs:
         working-directory: ios
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
@@ -133,7 +138,9 @@ jobs:
         working-directory: ios
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
@@ -200,7 +207,7 @@ jobs:
 
       - name: Upload TV screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tv-screenshots
           path: ios/tv-screens
@@ -240,7 +247,7 @@ jobs:
 
       - name: Keep the UI test result bundle
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tvos-ui-test-results
           path: ios/TVUITests.xcresult
@@ -260,7 +267,9 @@ jobs:
         working-directory: ios
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
@@ -323,7 +332,7 @@ jobs:
 
       - name: Upload iPhone screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: phone-screenshots
           path: ios/phone-screens
@@ -343,7 +352,9 @@ jobs:
     environment: testflight       # requires approval in GitHub environments (optional)
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
@@ -498,7 +509,9 @@ jobs:
     environment: testflight
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app

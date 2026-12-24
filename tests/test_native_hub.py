@@ -133,8 +133,8 @@ class TestJoinRoom:
 
     def test_first_phone_becomes_host(self, server, tv):
         app, socketio = server
-        code, _ = open_room(app, socketio, tv, "trivia", players=3)
-        tv.emit("player_ready", {"roomCode": code, "playerID": "dev-0"}, namespace=NS)
+        code, phones = open_room(app, socketio, tv, "trivia", players=3)
+        phones[0].emit("player_ready", {"roomCode": code, "playerID": "dev-0"}, namespace=NS)
         roster = latest(tv, "room_updated")["players"]
         assert [p["isHost"] for p in roster] == [True, False, False]
 

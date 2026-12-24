@@ -80,6 +80,10 @@ struct JoinRoomPayload: Encodable {
     /// only keeps `gcID` when this proves it, so nobody can join as someone
     /// else's Game Center player.
     var gcToken: String? = nil
+    /// The keys this phone was handed with its seats (SeatKeys). A dropped
+    /// seat is only given back to a phone that shows its key, because the
+    /// player id alone is known to everyone in the room. nil from the TV.
+    var seatKeys: [String]? = nil
 
     static let launchID = UUID().uuidString
 }
@@ -124,6 +128,29 @@ struct GameActionPayload: Encodable {
 struct RoomJoinedResponse: Decodable {
     let room: Room
     let playerID: String
+    /// Proof that this seat is ours, for SeatKeys. nil on the TV and from
+    /// an older server.
+    let seatKey: String?
+}
+
+/// The seat keys of the latest room this phone joined, kept across launches
+/// so it can take its own seat back after the app was closed.
+enum SeatKeys {
+    private static let roomKey = "aurora_seat_keys_room"
+    private static let keysKey = "aurora_seat_keys"
+
+    static func load(room code: String) -> [String] {
+        let store = UserDefaults.standard
+        guard store.string(forKey: roomKey) == code else { return [] }
+        return store.stringArray(forKey: keysKey) ?? []
+    }
+
+    static func remember(_ key: String?, room code: String) {
+        guard let key, !key.isEmpty else { return }
+        let others: [String] = load(room: code).filter { $0 != key }
+        UserDefaults.standard.set(code, forKey: roomKey)
+        UserDefaults.standard.set(Array(([key] + others).prefix(8)), forKey: keysKey)
+    }
 }
 
 struct GameStateResponse: Decodable {

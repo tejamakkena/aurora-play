@@ -3,9 +3,10 @@ from flask import request
 import random
 import string
 import time
+from utils.legacy_socket import RoomTable
 
 # Store active pictionary rooms
-pictionary_rooms = {}
+pictionary_rooms = RoomTable()
 
 
 def generate_room_code():

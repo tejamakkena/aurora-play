@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         // Socket.IO Swift client — add via Xcode or SPM
-        .package(url: "https://github.com/socketio/socket.io-client-swift", from: "16.0.0"),
+        .package(url: "https://github.com/socketio/socket.io-client-swift", exact: "16.1.1"),
     ],
     targets: [
         .target(

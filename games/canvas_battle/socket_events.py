@@ -3,9 +3,10 @@ from flask import request
 import random
 import string
 import time
+from utils.legacy_socket import RoomTable
 
 # Store active canvas battle rooms
-canvas_rooms = {}
+canvas_rooms = RoomTable()
 
 
 def generate_room_code():

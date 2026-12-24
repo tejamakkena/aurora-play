@@ -20,6 +20,6 @@
 {% for src in scripts %}
   <script src="{{ url_for('static', filename=src) }}?v={{ asset_version }}"></script>
 {% endfor %}
-  <script>AP.start();</script>
+  <script nonce="{{ csp_nonce() }}">AP.start();</script>
 </body>
 </html>

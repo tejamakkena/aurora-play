@@ -319,10 +319,10 @@
     </div>
 </div>
 
-<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
 {% endblock %}
 
 {% block extra_js %}
-<script>window.user = {{ user | tojson | safe }};</script>
+<script nonce="{{ csp_nonce() }}">window.user = {{ user | tojson }};</script>
 <script src="{{ url_for('static', filename='js/games/hangman.js') }}"></script>
 {% endblock %}

@@ -3,9 +3,10 @@ from flask import request
 import random
 import string
 from .game_logic import validate_number, calculate_feedback, check_winner
+from utils.legacy_socket import RoomTable
 
 # Store active Digit Guess rooms
-digit_guess_rooms = {}
+digit_guess_rooms = RoomTable()
 
 
 def generate_room_code():

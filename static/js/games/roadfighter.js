@@ -447,8 +447,8 @@ function setupSocket() {
             $('final-scores').innerHTML = data.results.map((r, i) =>
                 `<div class="ranking-item${i === 0 ? ' winner' : ''}">
                   <span class="rank">${i === 0 ? '1st' : i === 1 ? '2nd' : '3rd'}</span>
-                  <span>${r.name}</span>
-                  <span style="margin-left:auto;color:var(--primary-color)">${r.score} pts</span>
+                  <span>${escapeHtml(r.name)}</span>
+                  <span style="margin-left:auto;color:var(--primary-color)">${escapeHtml(r.score)} pts</span>
                 </div>`
             ).join('');
         }
@@ -470,8 +470,8 @@ function updateWaiting() {
     $('display-room-code').textContent = gs.roomCode;
     $('waiting-players').innerHTML = gs.players.map(p =>
         `<div class="player-item${p.is_host ? ' host' : ''}">
-          <div class="player-number" style="background:${p.color}">${p.index + 1}</div>
-          <span>${p.name}</span>${p.is_host ? '<span class="host-badge">HOST</span>' : ''}
+          <div class="player-number" style="background:${escapeHtml(p.color)}">${p.index + 1}</div>
+          <span>${escapeHtml(p.name)}</span>${p.is_host ? '<span class="host-badge">HOST</span>' : ''}
          </div>`
     ).join('');
     const startBtn = $('start-btn');
