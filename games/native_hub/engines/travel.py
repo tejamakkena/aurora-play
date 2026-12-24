@@ -215,8 +215,6 @@ class StoryChainEngine(NativeGameEngine):
     def _tally_and_finish(self) -> None:
         counts: dict[str, int] = {}
         for target in self.votes.values():
-            if target not in self.scores:
-                continue                       # target left mid-vote
             counts[target] = counts.get(target, 0) + 1
         top = max(counts.values()) if counts else 0
         self.round_results = [

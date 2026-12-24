@@ -1,6 +1,23 @@
 """Shared test setup."""
 
+import urllib.error
+import urllib.request
+from urllib.parse import urlsplit
+
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def no_internet(monkeypatch):
+    """Nothing outside this machine, so no result depends on another website."""
+    real = urllib.request.urlopen
+
+    def urlopen(request, *args, **kwargs):
+        url = getattr(request, "full_url", request)
+        if urlsplit(url).hostname not in ("127.0.0.1", "localhost"):
+            raise urllib.error.URLError(f"tests may not reach {url}")
+        return real(request, *args, **kwargs)
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
 
 
 @pytest.fixture(autouse=True)

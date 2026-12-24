@@ -15,6 +15,7 @@ Round flow:
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 
@@ -99,8 +100,11 @@ class TwentyRaceEngine(RoundBasedEngine):
         if (len(text) < 3 or self.asked.get(player_id, 0) >= QUESTIONS_PER_PLAYER
                 or now - self.last_ask.get(player_id, 0.0) < ASK_GAP_SECONDS):
             return
-        if twenty_guess_matches(text.rstrip("?").removeprefix("is it ").removeprefix("Is it "), self.secret):
-            self._guess(player_id, text)         # "Is it a frog?" counts as a guess
+        named = re.sub(r"^is it\s+", "", text.rstrip("? "), flags=re.IGNORECASE)
+        if twenty_guess_matches(named, self.secret):
+            # "Is it a frog?" counts as a guess. Guess the thing, not the
+            # sentence: that never matched, so being right cost a guess.
+            self._guess(player_id, named)
             return
         self.asked[player_id] = self.asked.get(player_id, 0) + 1
         self.last_ask[player_id] = now

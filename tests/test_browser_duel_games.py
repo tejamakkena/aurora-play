@@ -44,11 +44,11 @@ class TestLobby:
         assert error(late) == "Room not found!"
         late.send("join_room", game_type=game, room_code=everyone[0].code)
         assert error(late) == "Room is full!"
-        everyone[-1].send("leave_room", game_type=game)
+        if game != "pong":                             # which needs both its seats taken to start
+            everyone[-1].send("leave_room", game_type=game)
         everyone[0].send("start_game", game_type=game)
-        if game != "pong":
-            late.send("join_room", game_type=game, room_code=everyone[0].code)
-            assert "already" in error(late)
+        late.send("join_room", game_type=game, room_code=everyone[0].code)
+        assert "already" in error(late)
 
     def test_starting(self, seat, game):
         host, guest = table(seat, game, "Ann", "Bo")

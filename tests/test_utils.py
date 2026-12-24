@@ -1,14 +1,40 @@
 """Comprehensive tests for utility modules"""
+import sys
+import types
+
 import pytest
 from unittest.mock import Mock, patch, MagicMock
 import logging
 from io import StringIO
 
 
+class _LoginManager:
+    """The three things utils/auth.py uses from flask_login."""
+
+    def init_app(self, app):
+        app.login_manager = self
+
+    def user_loader(self, callback):
+        self.user_callback = callback
+        return callback
+
+
+@pytest.fixture
+def flask_login(monkeypatch):
+    """Nothing in the app imports utils/auth.py, so its library is not a
+    requirement. A stand-in lets its tests run instead of being skipped."""
+    library = types.ModuleType("flask_login")
+    library.LoginManager, library.UserMixin = _LoginManager, type("UserMixin", (), {})
+    monkeypatch.setitem(sys.modules, "flask_login", library)
+    monkeypatch.delitem(sys.modules, "utils.auth", raising=False)
+    yield library
+    sys.modules.pop("utils.auth", None)
+
+
+@pytest.mark.usefixtures("flask_login")
 class TestAuthModule:
     """Tests for utils/auth.py"""
     
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_user_creation(self):
         """Test User class instantiation"""
         from utils.auth import User
@@ -17,28 +43,24 @@ class TestAuthModule:
         assert user.password_hash is not None
         assert user.password_hash != 'password123'  # Should be hashed
         
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_user_password_hashing(self):
         """Test that password is properly hashed"""
         from utils.auth import User
         user = User('testuser', 'mypassword')
         assert len(user.password_hash) > 20  # Hashed password should be long
         
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_user_check_password_correct(self):
         """Test password verification with correct password"""
         from utils.auth import User
         user = User('testuser', 'correct_password')
         assert user.check_password('correct_password') is True
         
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_user_check_password_incorrect(self):
         """Test password verification with incorrect password"""
         from utils.auth import User
         user = User('testuser', 'correct_password')
         assert user.check_password('wrong_password') is False
         
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_user_is_instance_of_usermixin(self):
         """Test that User inherits from UserMixin"""
         from utils.auth import User
@@ -46,7 +68,6 @@ class TestAuthModule:
         user = User('testuser', 'password')
         assert isinstance(user, UserMixin)
         
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_init_login_manager(self):
         """Test login manager initialization"""
         from utils.auth import init_login_manager
@@ -59,7 +80,6 @@ class TestAuthModule:
         assert login_manager is not None
         assert login_manager.login_view == 'login'
         
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_user_loader_function_exists(self):
         """Test that user_loader function is registered"""
         from utils.auth import init_login_manager
@@ -72,7 +92,6 @@ class TestAuthModule:
         # User loader should be registered
         assert login_manager.user_loader is not None
         
-    @pytest.mark.skip(reason="flask_login not installed in test environment")
     def test_load_user_returns_none(self):
         """Test that load_user returns None (not implemented)"""
         from utils.auth import init_login_manager

@@ -218,8 +218,6 @@ class TriviaEngine(NativeGameEngine):
                     for q in seeds]
         except Exception:
             return False
-        if not pool:
-            return False
         self._pack = "seeded"
         self._setup_custom(pool, topic or "Your quiz")
         return True
@@ -433,11 +431,9 @@ class TriviaEngine(NativeGameEngine):
             self._finale_reveal()
         elif phase == "finale_reveal":
             self._after_finale_reveal()
-        elif phase == "summary":
+        else:                                    # "summary", the last one
             self._finished = True
             self.deadline = 0.0
-        else:
-            self._finished = True
 
     # ---- rounds and category vote ------------------------------------------
 
@@ -464,15 +460,11 @@ class TriviaEngine(NativeGameEngine):
         return counts
 
     def _resolve_vote(self) -> None:
-        counts = self._vote_counts()
-        if not counts:
-            self.chosen_index = -1
-            self.chosen_category = MIXED_CATEGORY
-        else:
-            top = max(counts)
-            leaders = [i for i, n in enumerate(counts) if n == top]
-            self.chosen_index = random.choice(leaders)
-            self.chosen_category = self.categories[self.chosen_index]
+        counts = self._vote_counts()             # there is always at least one door
+        top = max(counts)
+        leaders = [i for i, n in enumerate(counts) if n == top]
+        self.chosen_index = random.choice(leaders)
+        self.chosen_category = self.categories[self.chosen_index]
         self._enter("category_reveal", self.CATEGORY_REVEAL_SECONDS)
 
     # ---- powers ---------------------------------------------------------------

@@ -1147,6 +1147,7 @@ class TestTambola:
         ticket = generate_ticket("t", "p")
         model = TambolaGame("G", "p", players={"p": ticket})
         assert verify_win(model, "stranger", WinType.EARLY_5) is False
+        assert verify_win(model, "p", "four_corners") is False
         assert ticket.mark_number(91) is False
         assert model.name_of("p") == "A player"
         model.available_numbers = set()

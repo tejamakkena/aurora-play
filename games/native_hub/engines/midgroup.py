@@ -979,13 +979,16 @@ class KBCEngine(NativeGameEngine):
         elif self.phase == "reveal":
             if self.seat_over:
                 self.seat_index += 1
+                # An empty chair used to get its full clock, twice over.
+                while self.seat_index < len(self.order) and not self._here(self.order[self.seat_index]):
+                    self.seat_index += 1
                 if self.seat_index >= len(self.order):
                     self._finished = True
                     self.phase = "final"
                     self.deadline = 0.0
                 else:
                     self._start_seat()
-            elif not self._hot_seat_here():
+            elif not self._here(self.hot_seat):
                 # Left during the reveal: walk away with what is banked
                 # rather than time out on the next question and lose it.
                 self.outcome = "walked"
@@ -994,8 +997,8 @@ class KBCEngine(NativeGameEngine):
                 self.rung += 1
                 self._load_question()
 
-    def _hot_seat_here(self) -> bool:
-        player = self.room.player(self.hot_seat) if self.hot_seat else None
+    def _here(self, player_id) -> bool:
+        player = self.room.player(player_id)
         return player is not None and player.present
 
     def on_player_leave(self, player_id):

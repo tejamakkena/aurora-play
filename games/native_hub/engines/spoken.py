@@ -130,17 +130,10 @@ class AtlasEngine(NativeGameEngine):
         return player is not None and player.present
 
     def _next_speaker(self) -> str | None:
-        if not self.alive:
-            return None
-        n = len(self.order)
-        start = self.order.index(self.speaker) if self.speaker in self.order else -1
+        start = self.order.index(self.speaker) + 1 if self.speaker in self.order else 0
+        alive = [pid for pid in self.order[start:] + self.order[:start] if pid in self.alive]
         # Skip anyone who is away from the room; fall back to any survivor.
-        for need_connected in (True, False):
-            for step in range(1, n + 1):
-                pid = self.order[(start + step) % n]
-                if pid in self.alive and (self._connected(pid) or not need_connected):
-                    return pid
-        return None
+        return next((pid for pid in alive if self._connected(pid)), alive[0] if alive else None)
 
     def _next_turn(self):
         nxt = self._next_speaker()
@@ -150,8 +143,10 @@ class AtlasEngine(NativeGameEngine):
         self._begin_turn(nxt)
 
     def _contenders(self) -> list[str]:
-        """Survivors still in the room (a dropped phone keeps its seat)."""
-        return [pid for pid in self.alive if self.room.player(pid) is not None]
+        """Survivors still in the room (a dropped phone keeps its seat). The
+        room remembers a player who tapped Leave, so that has to be asked: a
+        leaver used to outlast, and beat, the last person still playing."""
+        return [pid for pid in self.alive if not self.has_left(pid)]
 
     def _should_end(self) -> bool:
         if len(self.order) >= 2:

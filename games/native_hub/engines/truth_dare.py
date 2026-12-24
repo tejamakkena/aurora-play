@@ -150,6 +150,7 @@ class TruthOrDareEngine(NativeGameEngine):
         return True
 
     def _remove_participant(self, pid: str) -> None:
+        """Only from the setup screen, so it is never anyone's turn."""
         if not any(p["id"] == pid for p in self.participants):
             return
         self.participants = [p for p in self.participants if p["id"] != pid]
@@ -157,14 +158,6 @@ class TruthOrDareEngine(NativeGameEngine):
             self.bag.remove(pid)
         if self.last_id == pid:
             self.last_id = None
-        if self.current == pid and self.phase in ("choose", "prompt", "punish"):
-            self.current = None
-            self.kind, self.prompt = None, ""
-            if len(self.participants) < MIN_PARTICIPANTS:
-                self.phase = "setup"
-                self.say("Not enough players. Add a name to carry on.")
-            else:
-                self._next_turn("")
 
     def _name(self, pid) -> str:
         for p in self.participants:
@@ -364,8 +357,6 @@ class TruthOrDareEngine(NativeGameEngine):
 
     def _judge(self, action):
         pid = self.current
-        if pid is None:
-            return
         name = self._name(pid)
         if self.phase == "punish":
             if action == "done":
