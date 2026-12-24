@@ -125,7 +125,7 @@ class HeistEngine(NativeGameEngine):
             self.active_ids = []
             self.camera_positions = []
             self.camera_arc_tiles = set()
-        elif phase == "thieves_move":
+        else:
             self.moved_this_round = set()
 
     def seconds_left(self):
@@ -243,12 +243,8 @@ class HeistEngine(NativeGameEngine):
     def _finish(self):
         self._finished = True
         for pid in self.thieves:
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = 1000 if self.winner == "thieves" else 0
-        guard_player = self.room.player(self.guard_id) if self.guard_id else None
-        if guard_player is not None:
-            guard_player.score = 1000 if self.winner == "guard" else 0
+            self.show_score(pid, 1000 if self.winner == "thieves" else 0)
+        self.show_score(self.guard_id, 1000 if self.winner == "guard" else 0)
 
     def public_state(self):
         show = self.phase == "reveal" or self._finished
@@ -306,9 +302,7 @@ class HeistEngine(NativeGameEngine):
         goes to the guard, as when the rounds run out with nobody out. On a
         thieves' win, the ones who actually escaped rank above the rest."""
         winner = self.winner or "guard"
-        scores: dict[str, int] = {}
-        if self.guard_id:
-            scores[self.guard_id] = 1000 if winner == "guard" else 0
+        scores = {self.guard_id: 1000 if winner == "guard" else 0}
         for pid in self.thieves:
             scores[pid] = (1000 + (200 if self.escaped.get(pid) else 0)) if winner == "thieves" else 0
         rows = self.ranked_results(scores)
@@ -387,9 +381,7 @@ class StockPanicEngine(NativeGameEngine):
     def _update_net_worth(self, pid):
         worth = self.cash.get(pid, 0) + sum(
             qty * self.prices[s] for s, qty in self.portfolio.get(pid, {}).items())
-        player = self.room.player(pid)
-        if player is not None:
-            player.score = worth
+        self.show_score(pid, worth)
 
     def tick(self, dt):
         if self._finished:
@@ -513,9 +505,7 @@ class MindMeldEngine(NativeGameEngine):
         for pid in self.submissions:
             if self.melds[pid] >= 2:
                 self.scores[pid] = self.scores.get(pid, 0) + 100
-                player = self.room.player(pid)
-                if player is not None:
-                    player.score = self.scores[pid]
+                self.show_score(pid, self.scores[pid])
 
     def _group(self):
         """How many people share each player's word. "Idli", "idly" and "idlis"
@@ -614,9 +604,7 @@ class HotGridEngine(TurnBasedEngine):
         cell = self.cells[idx]
         delta = cell["value"] if cell["type"] in ("coin", "teleport") else -self.TRAP_PENALTY
         self.scores[player_id] = max(0, self.scores.get(player_id, 0) + delta)
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
         self.last_pick = {"playerID": player_id, "name": self.player_name(player_id),
                           "index": idx, "tile": self._tile_display(idx), "delta": delta}
         if len(self.revealed) >= len(self.cells):
@@ -779,9 +767,7 @@ class SpeedSculptorEngine(NativeGameEngine):
                 counts[target] = counts.get(target, 0) + 1
             for pid, count in counts.items():
                 self.scores[pid] = self.scores.get(pid, 0) + count * 50
-                player = self.room.player(pid)
-                if player is not None:
-                    player.score = self.scores[pid]
+                self.show_score(pid, self.scores[pid])
             self.showing_result = True
             self.deadline = now + self.RESULT_SECONDS
 

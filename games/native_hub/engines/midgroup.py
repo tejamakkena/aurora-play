@@ -380,7 +380,7 @@ class OddOneOutEngine(NativeGameEngine):
                 self._open_vote()
             elif self.phase == "vote":
                 self._resolve_vote()
-            elif self.phase == "reveal":
+            else:                         # "reveal"
                 if self.round >= self.TOTAL_ROUNDS:
                     self._finished = True
                     self.deadline = 0.0
@@ -411,9 +411,7 @@ class OddOneOutEngine(NativeGameEngine):
 
     def _award(self, pid, points):
         self.scores[pid] = self.scores.get(pid, 0) + points
-        player = self.room.player(pid)
-        if player is not None:
-            player.score = self.scores[pid]
+        self.show_score(pid, self.scores[pid])
 
     def public_state(self):
         tally: dict[str, int] = {}
@@ -941,9 +939,7 @@ class KBCEngine(NativeGameEngine):
         self.banked = amount
         if self.hot_seat:
             self.banked_by[self.hot_seat] = amount
-            player = self.room.player(self.hot_seat)
-            if player is not None:
-                player.score = amount
+            self.show_score(self.hot_seat, amount)
 
     def _resolve(self):
         if self.answer == self.correct:
@@ -976,7 +972,7 @@ class KBCEngine(NativeGameEngine):
         elif self.phase == "answer":
             self.answer = -1              # timed out counts as wrong
             self._resolve()
-        elif self.phase == "reveal":
+        else:                             # "reveal"
             if self.seat_over:
                 self.seat_index += 1
                 # An empty chair used to get its full clock, twice over.
@@ -1009,8 +1005,7 @@ class KBCEngine(NativeGameEngine):
     def _poll_tally(self):
         counts = [0] * len(self.choices)
         for idx in self.poll_votes.values():
-            if 0 <= idx < len(counts):
-                counts[idx] += 1
+            counts[idx] += 1
         total = sum(counts) or 1
         return [round(100 * c / total) for c in counts]
 

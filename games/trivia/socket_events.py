@@ -244,10 +244,7 @@ def register_trivia_events(socketio):
             return
 
         # Update player score
-        for player_name, player_data in room['players'].items():
-            if player_data.get('sid') == request.sid:
-                room['players'][player_name]['score'] = score
-                break
+        next(p for p in room['players'].values() if p.get('sid') == request.sid)['score'] = score
 
         # Send updated scores to all players
         scores = {name: player['score']

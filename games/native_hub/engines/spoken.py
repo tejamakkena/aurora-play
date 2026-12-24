@@ -197,9 +197,7 @@ class AtlasEngine(NativeGameEngine):
         pid = self.speaker
         self.turns_taken += 1
         self.places[pid] = self.places.get(pid, 0) + 1
-        player = self.room.player(pid)
-        if player is not None:
-            player.score = self.places[pid] * self.POINTS_PER_PLACE
+        self.show_score(pid, self.places[pid] * self.POINTS_PER_PLACE)
         self.chain.append({"playerID": pid, "name": self.player_name(pid),
                            "place": "", "letter": self.letter, "endLetter": ""})
         self._flash("valid", pid)
@@ -220,11 +218,10 @@ class AtlasEngine(NativeGameEngine):
         self.deadline = time.time() + self.VERDICT_SECONDS
 
     def _set_letter(self, letter, place="", reason="hard"):
-        entry = self.chain[-1] if self.chain else None
-        if entry is not None and entry.get("playerID") == self.speaker:
-            entry["endLetter"] = letter or ""
-            if place:
-                entry["place"] = place
+        entry = self.chain[-1]            # the place the speaker just named
+        entry["endLetter"] = letter or ""
+        if place:
+            entry["place"] = place
         if not letter or letter in HARD_LETTERS:
             recent = {cs.norm_key(x) for x in
                       [e.get("endLetter") for e in self.chain[-4:]] + [self.letter, letter]}
@@ -293,7 +290,7 @@ class AtlasEngine(NativeGameEngine):
                 self._strike("timeout")
         elif self.phase == "letter":
             self._set_letter(None, reason="timeout")
-        elif self.phase == "verdict":
+        else:                             # "verdict"
             if self._should_end():
                 self._finish()
             else:
@@ -564,9 +561,7 @@ class AntakshariEngine(NativeGameEngine):
     def _sync_player_scores(self):
         for team in range(len(self.teams)):
             for pid in self._members(team):
-                player = self.room.player(pid)
-                if player is not None:
-                    player.score = self.scores[team]
+                self.show_score(pid, self.scores[team])
 
     def _flash(self, kind, team):
         self.verdict_seq += 1
@@ -581,8 +576,7 @@ class AntakshariEngine(NativeGameEngine):
         self._flash(kind, team)
         if sang:
             points = self.HINT_SONG_POINTS if self.hint_taken else self.SONG_POINTS
-            if self.verdict is not None:
-                self.verdict["points"] = points
+            self.verdict["points"] = points
             self.scores[team] += points
             self._sync_player_scores()
             if self._should_end():
@@ -595,8 +589,7 @@ class AntakshariEngine(NativeGameEngine):
             self._enter("beat")
 
     def _set_letter(self, letter, reason="hard"):
-        if self.history and self.history[-1]["team"] == self.singing:
-            self.history[-1]["endLetter"] = letter or ""
+        self.history[-1]["endLetter"] = letter or ""      # of the song just sung
         if not letter or letter in HARD_LETTERS:
             fresh = self._new_letter()
             self.skipped = {"from": letter or "", "to": fresh,
@@ -647,7 +640,7 @@ class AntakshariEngine(NativeGameEngine):
                 self._start_turn()
         elif self.phase == "sing":
             self._resolve(False, "timeout")
-        elif self.phase == "letter":
+        else:                             # "letter"
             self._set_letter(None, reason="timeout")
 
     # ---- state -------------------------------------------------------------

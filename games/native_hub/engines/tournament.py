@@ -195,9 +195,7 @@ class TournamentEngine(NativeGameEngine):
 
     def _add(self, pid, points):
         self.scores[pid] = self.scores.get(pid, 0) + points
-        player = self.room.player(pid)
-        if player is not None:
-            player.score = self.scores[pid]
+        self.show_score(pid, self.scores[pid])
 
     def _end(self):
         self._finished = True
@@ -323,7 +321,7 @@ class TournamentEngine(NativeGameEngine):
     def on_player_join(self, player):
         if self.mode == "direct" and self.inner is not None:
             self.inner.on_player_join(player)
-        elif self.mode == "tournament":
+        else:
             self.scores.setdefault(player.id, 0)
             if player.id not in (self.champion, self.challenger, *self.queue):
                 self.queue.append(player.id)         # new here, or back after leaving

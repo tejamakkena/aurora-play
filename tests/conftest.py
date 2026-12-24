@@ -38,7 +38,14 @@ def isolated_content_service(tmp_path, monkeypatch):
                       ("DAILY_SCORES_PATH", "daily_scores.json"),
                       ("DECKS_CACHE_PATH", "decks_cache.json"),
                       ("NEURO_PATH", "neuropulse.json"),
-                      ("GC_OWNERS_PATH", "gc_owners.json")):
+                      ("GC_OWNERS_PATH", "gc_owners.json"),
+                      ("GAME_FEEDBACK_PATH", "game_feedback.json"),
+                      ("OPENTDB_TOKEN_PATH", "opentdb_token.json"),
+                      ("TOPIC_CACHE_PATH", "topic_cache.json"),
+                      ("TOPIC_SERVED_PATH", "topic_served.json"),
+                      ("TRAVEL_ITEMS_POOL_PATH", "travel_items_pool.json"),
+                      ("TRAVEL_ITEMS_SERVED_PATH", "travel_items_served.json"),
+                      ("TTS_CACHE_PATH", "tts_cache")):
         monkeypatch.setenv(var, str(tmp_path / name))
     content_service.reset_for_tests()
     yield

@@ -87,7 +87,7 @@ class MafiaEngine(NativeGameEngine):
             target = data.get("targetID")
             if isinstance(target, str) and self.alive.get(target):
                 self.ghost_bets[player_id] = target
-        elif action == "ghost_react":
+        elif action == "ghost_react":     # not a bet cast at night
             kind = data.get("kind")
             now = time.time()
             if kind in self.GHOST_REACTIONS and now - self._ghost_react_at.get(player_id, 0.0) >= self.GHOST_REACT_GAP:
@@ -124,7 +124,7 @@ class MafiaEngine(NativeGameEngine):
                 self.investigate_is_mafia[player_id] = is_mafia
             if self._night_done():
                 self._resolve_phase()
-        elif self.phase == "day":
+        else:                             # "day"
             if action == "vote" and target in self.alive and self.alive[target]:
                 self.day_votes[player_id] = target
                 if self._everyone_voted():
@@ -241,9 +241,7 @@ class MafiaEngine(NativeGameEngine):
         self._finished = True
         for pid in self.roles:
             on_winning_team = (self.roles[pid] == "mafia") == (self.winner == "mafia")
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = 1000 if on_winning_team else 0
+            self.show_score(pid, 1000 if on_winning_team else 0)
         return True
 
     def _vote_tally_by_name(self):
@@ -377,9 +375,7 @@ class RajaMantriEngine(NativeGameEngine):
             elif role == "Mantri":
                 awards[pid] = 800
         for pid, amount in awards.items():
-            player = self.room.player(pid)
-            if player is not None:
-                player.score += amount
+            self.add_score(pid, amount)
 
         chor_name = self.player_name(self.chor_id)
         sipahi_name = self.player_name(self.sipahi_id)

@@ -59,9 +59,7 @@ def pieces(text: str) -> list[str]:
         if ch in ".?!":
             at_end = i + 1 >= len(chars)
             if at_end or chars[i + 1].isspace():
-                piece = current.strip()
-                if piece:
-                    out.append(piece)
+                out.append(current.strip())
                 current = ""
     rest = current.strip()
     if rest:

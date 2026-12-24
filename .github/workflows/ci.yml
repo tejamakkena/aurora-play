@@ -31,4 +31,12 @@ jobs:
       - name: Install
         run: pip install -r dev-requirements.txt
       - name: Run the suite
+        if: matrix.python != '3.13'
         run: python -m pytest tests -p no:flask -q
+      # The same suite, counting what it reaches: every line of the server and
+      # every way out of every decision. It stands at 100%. Any gap is listed
+      # below the results; the run fails under 99.5 and not under 100, so that
+      # one unlucky shuffle in a game cannot turn an unrelated change red.
+      - name: Run the suite and measure coverage
+        if: matrix.python == '3.13'
+        run: python -m pytest tests -p no:flask -q --cov=. --cov-report=term-missing --cov-fail-under=99.5

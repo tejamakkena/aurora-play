@@ -284,13 +284,13 @@ class TruthOrDareEngine(NativeGameEngine):
             if action == "choose" and self._may_act_for_current(player_id):
                 self._choose(data.get("kind"))
             return
-        if self.phase in ("prompt", "punish"):
-            if action == "switch" and self._may_act_for_current(player_id):
-                self._switch()
-            elif action in ("done", "skip", "caught") and self._is_host(player_id):
-                self._judge(action)
-            elif action == "rate":
-                self._rate(player_id, data.get("stars"))
+        # "prompt" or "punish"
+        if action == "switch" and self._may_act_for_current(player_id):
+            self._switch()
+        elif action in ("done", "skip", "caught") and self._is_host(player_id):
+            self._judge(action)
+        elif action == "rate":
+            self._rate(player_id, data.get("stars"))
 
     def _rate(self, player_id, stars) -> None:
         if player_id == self.current or self.room.player(player_id) is None:
@@ -361,7 +361,7 @@ class TruthOrDareEngine(NativeGameEngine):
         if self.phase == "punish":
             if action == "done":
                 self._finish_turn("punished", f"{name} took the punishment.")
-            elif action == "skip":
+            elif action == "skip":        # "caught" means nothing on a punishment
                 self._score(pid, -SKIP_PUNISH_PENALTY)
                 self._finish_turn("refused", f"{name} chickened out of the punishment.")
             return
@@ -375,10 +375,10 @@ class TruthOrDareEngine(NativeGameEngine):
                 self.phase = "punish"
                 self.prompt = self._draw("punish")
                 self.say(f"Caught lying! {name}, your punishment. {self.prompt}")
-            elif action == "skip":
+            else:
                 self._score(pid, -SKIP_PENALTY)
                 self._finish_turn("skipped", f"{name} passed.")
-        elif self.kind == "dare":
+        else:
             if action == "done":
                 self._score(pid, DARE_POINTS)
                 self._finish_turn("dare", f"Well done {name}.")

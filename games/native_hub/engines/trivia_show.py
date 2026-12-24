@@ -455,8 +455,7 @@ class TriviaEngine(NativeGameEngine):
     def _vote_counts(self) -> list[int]:
         counts = [0] * len(self.categories)
         for idx in self.votes.values():
-            if 0 <= idx < len(counts):
-                counts[idx] += 1
+            counts[idx] += 1
         return counts
 
     def _resolve_vote(self) -> None:
@@ -745,9 +744,7 @@ class TriviaEngine(NativeGameEngine):
 
     def _award(self, player_id: str, points: int) -> None:
         self.scores[player_id] = self.scores.get(player_id, 0) + points
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
 
     def _ranks(self) -> dict[str, int]:
         ordered = sorted(self.scores.items(), key=lambda kv: kv[1], reverse=True)

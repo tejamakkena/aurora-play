@@ -110,9 +110,7 @@ class NeonSnakeEngine(NativeGameEngine):
         for pid, snake in self.snakes.items():
             if not snake["alive"]:
                 self.died_at.setdefault(pid, self.ticks)
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = snake["score"]
+            self.show_score(pid, snake["score"])
 
         if not any(s["alive"] for s in self.snakes.values()):
             self._finished = True
@@ -293,9 +291,7 @@ class Twenty48Engine(NativeGameEngine):
 
         self.scores[player_id] += gained
         self.best_tile[player_id] = max(board) if board else 0
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
         self.last_move_merged[player_id] = merged_ids
         self.last_move_spawned[player_id] = self._spawn(player_id, board)
 
@@ -624,9 +620,7 @@ class SimonSaysEngine(NativeGameEngine):
         if pad == self.sequence[self.progress]:
             self.progress += 1
             if self.progress >= len(self.sequence):
-                player = self.room.player(player_id)
-                if player is not None:
-                    player.score += len(self.sequence) * 10
+                self.add_score(player_id, len(self.sequence) * 10)
                 self.best[player_id] = max(self.best.get(player_id, 0), len(self.sequence))
                 # Pass the remote on in a group game.
                 self.turn_index += 1
@@ -638,7 +632,7 @@ class SimonSaysEngine(NativeGameEngine):
     def _knock_out(self, player_id):
         if len(self.order) <= 1:
             self._finished = True
-        elif player_id in self.order:
+        else:
             self.order.remove(player_id)
             self.out_order.append(player_id)
             self.turn_index %= len(self.order)

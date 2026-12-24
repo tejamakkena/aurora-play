@@ -134,6 +134,19 @@ class NativeGameEngine(ABC):
         player = self.room.player(player_id)
         return player.name if player else "Player"
 
+    def show_score(self, player_id: str, score: int) -> None:
+        """What the room shows next to their name; nothing to do once the
+        player's record is gone."""
+        player = self.room.player(player_id)
+        if player is not None:
+            player.score = score
+
+    def add_score(self, player_id: str, points: int) -> None:
+        """For games that keep the running total on the player."""
+        player = self.room.player(player_id)
+        if player is not None:
+            player.score += points
+
     def winner_first(self, ranked: list[dict], winner: str | None = None) -> list[dict]:
         """Put the winner (default ``self.winner``) alone at 1st; everyone
         else keeps shared ranks for equal scores, counted from 2nd."""

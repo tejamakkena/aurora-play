@@ -398,6 +398,18 @@ def test_a_live_voice_that_breaks_off(monkeypatch, replies, why):
         voice.synthesize_speech("Hello")
 
 
+@pytest.mark.parametrize("problem, why", [(OSError("no route"), "request failed: no route"),
+                                          (voice.VoiceError("not installed"), "^not installed")])
+def test_a_live_voice_that_cannot_be_reached(monkeypatch, problem, why):
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+
+    def refuse(*a):
+        raise problem
+    monkeypatch.setattr(voice, "_realtime_connect", refuse)
+    with pytest.raises(voice.VoiceError, match=why):
+        voice.synthesize_speech("Hello")
+
+
 def test_a_live_voice_that_never_finishes(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "k")
     monkeypatch.setattr(voice, "_realtime_connect", lambda *a: Socket(SOUND))
@@ -613,6 +625,11 @@ def test_making_a_pack(monkeypatch, studio, tmp_path, capsys):
     assert index["engine"] == "tone" and len(index["clips"]) == 50
     assert make_pack(monkeypatch, *args, "--max-mb", "0.0001") == 0 and len(studio) == 50
     assert "reached" in capsys.readouterr().out
+
+
+def test_a_pack_goes_into_the_app_unless_told_otherwise(monkeypatch, studio):
+    assert make_pack(monkeypatch, "--engine", "tone", "--sources", "wyr", "--no-swift", "--limit", "1") == 0
+    assert len(list(pack.PACK_DIR.glob("*.m4a"))) == 1
 
 
 def test_names_and_how_they_are_said(monkeypatch, studio, tmp_path, capsys):

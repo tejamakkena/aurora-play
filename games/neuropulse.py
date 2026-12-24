@@ -431,12 +431,7 @@ def _nback(level: int, rng: random.Random) -> dict:
     while len(set(letters)) < 4:
         letters = [rng.choice(_LETTERS) for _ in range(length)]
     answer = letters[-1 - back]
-    options = [answer]
-    for letter in reversed(letters):
-        if letter not in options:
-            options.append(letter)
-        if len(options) == 4:
-            break
+    options = list(dict.fromkeys([answer, *reversed(letters)]))[:4]
     rng.shuffle(options)
     ordinal = {2: "two", 3: "three"}[back]
     return _step("memory", "nback", level,

@@ -407,11 +407,9 @@ class PokerEngine(TurnBasedEngine):
         live = self._actionable()
         if not live:
             return
-        for _ in range(len(self.order)):
-            self.turn_index = (self.turn_index + 1) % len(self.order)
-            pid = self.order[self.turn_index]
-            if pid in live:
-                break
+        seats = len(self.order)
+        self.turn_index = next(seat % seats for seat in range(self.turn_index + 1, self.turn_index + seats + 1)
+                               if self.order[seat % seats] in live)
         self.reset_turn_clock()
 
     def _round_complete(self):
@@ -604,9 +602,7 @@ class PokerEngine(TurnBasedEngine):
         for pid in self.order:
             net = self._net(pid)
             self.scores[pid] = net
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = net
+            self.show_score(pid, net)
 
     def _status(self, pid):
         if pid in self.folded:
@@ -820,9 +816,7 @@ class TambolaEngine(NativeGameEngine):
             _, label, points = spec
             self.prize_winners[prize] = player_id
             self.scores[player_id] = self.scores.get(player_id, 0) + points
-            player = self.room.player(player_id)
-            if player is not None:
-                player.score = self.scores[player_id]
+            self.show_score(player_id, self.scores[player_id])
             self.claims.append(f"{self.player_name(player_id)} won {label}!")
             if prize == "full_house":
                 self.winner = player_id
@@ -1069,9 +1063,7 @@ class RouletteEngine(NativeGameEngine):
         self.ready = set()
         self.round += 1
         for pid in self.chips:
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = self.chips[pid]
+            self.show_score(pid, self.chips[pid])
         if self.round >= self.MAX_ROUNDS:
             self._finished = True
             return
@@ -1195,9 +1187,7 @@ class DigitGuessEngine(NativeGameEngine):
         if bulls == 4:
             self.winner = player_id
             self._finished = True
-            player = self.room.player(player_id)
-            if player is not None:
-                player.score = max(100, 1000 - 50 * len(self.guesses[player_id]))
+            self.show_score(player_id, max(100, 1000 - 50 * len(self.guesses[player_id])))
         else:
             self.tick(0)
 

@@ -217,7 +217,7 @@ class LastTapEngine(NativeGameEngine):
             self.cleared[player_id].add(index)
             if len(self.cleared[player_id]) >= self.COLOUR_TILE_COUNT:
                 self._record(player_id, elapsed, f"{elapsed:.2f} s")
-        elif self.kind == "numbers":
+        else:                             # "numbers"
             if index in self.cleared[player_id]:
                 return
             if tile["n"] == self.next_number[player_id]:
@@ -296,9 +296,7 @@ class LastTapEngine(NativeGameEngine):
         survivors_rank, weakest = ranked[:-cut], ranked[-cut:]
 
         for rank, pid in enumerate(survivors_rank):
-            player = self.room.player(pid)
-            if player is not None:
-                player.score += max(1, len(survivors_rank) - rank)
+            self.add_score(pid, max(1, len(survivors_rank) - rank))
 
         self.lost_life_this_round = list(weakest)
         out = []

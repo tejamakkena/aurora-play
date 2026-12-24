@@ -338,9 +338,13 @@ def _realtime_render(cfg: dict, model: str, voice: str, text: str, instructions:
                "User-Agent: AuroraPlay/1.0 (quizmaster)"]
     deadline = time.monotonic() + _TTS_TIMEOUT
     chunks: list[bytes] = []
-    ws = None
     try:
         ws = _realtime_connect(url, headers, _TTS_TIMEOUT)
+    except VoiceError:
+        raise
+    except Exception as exc:
+        raise VoiceError(f"TTS request failed: {exc}")
+    try:
         for event in events:
             ws.send(json.dumps(event))
         while True:
@@ -366,11 +370,10 @@ def _realtime_render(cfg: dict, model: str, voice: str, text: str, instructions:
     except Exception as exc:
         raise VoiceError(f"TTS request failed: {exc}")
     finally:
-        if ws is not None:
-            try:
-                ws.close()
-            except Exception:
-                pass
+        try:
+            ws.close()
+        except Exception:
+            pass
 
     pcm = b"".join(chunks)
     if not pcm:
