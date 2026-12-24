@@ -5,7 +5,7 @@ the text to paste. No payments are involved: the app is free with no in-app
 purchases, so no Paid Applications agreement, tax or banking forms are needed.
 
 Where this says "paste", the text is final and within Apple's length limits.
-The working name is **Rumpus**; see "Name" first.
+The app is named **Rumpus**; see "Name" first.
 
 ## 0. Name
 

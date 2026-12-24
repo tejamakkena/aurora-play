@@ -1,6 +1,6 @@
-# Docker Deployment Guide - Gamelab2
+# Docker Deployment Guide - Rumpus server
 
-This guide provides comprehensive instructions for deploying Gamelab2 using Docker and Docker Compose.
+This guide provides comprehensive instructions for deploying the Rumpus server (this repository, `gamelab2`) using Docker and Docker Compose.
 
 ## Table of Contents
 

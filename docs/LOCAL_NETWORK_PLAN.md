@@ -38,5 +38,5 @@ offline (no server at all) needs client-side engines that do not exist yet.
 
 ## Non-goals
 
-- Internet matchmaking / random opponents. AuroraPlay is a party-room
+- Internet matchmaking / random opponents. Rumpus is a party-room
   product: the room code is the lobby.
