@@ -83,8 +83,7 @@ struct BrainBattleControllerView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.buttonRadius)
         )
         .padding(.horizontal, 16)
     }
@@ -323,8 +322,7 @@ private struct BrainRevealFeedback: View {
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
                     .background(
-                        RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                            .fill(PhonePlayDesign.surface)
+                        RumpusPanel(radius: PhonePlayDesign.buttonRadius)
                     )
             }
         }
@@ -394,8 +392,7 @@ private struct BrainFinalCard: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 12).padding(.vertical, 14)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.buttonRadius)
         )
     }
 }

@@ -29,6 +29,18 @@
     return id;
   };
 
+  /** Proves a seat is this browser's (AppConstants.seatKey in the apps): the
+   *  player id is visible to the whole room, this never leaves the server. */
+  AP.seatKey = function () {
+    var key = store('aurora_seat_key') || AP.memorySeatKey;
+    if (!key) {
+      key = 'key-' + uuid() + uuid();
+      AP.memorySeatKey = key;           // private mode: at least for this page
+      store('aurora_seat_key', key);
+    }
+    return key;
+  };
+
   var socket = null;
   var connected = false;
   var statusListeners = [];

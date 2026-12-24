@@ -135,6 +135,9 @@ class TestVoting:
         _vote_all(engine, roster, {0: 1, 1: 2})
         assert engine.public_state()["votesSoFar"] == 2
         engine.on_player_leave("p0")
+        assert engine.public_state()["votesSoFar"] == 2      # only dropped: the vote stands
+        engine.room.player("p0").left = True
+        engine.on_player_leave("p0")
         assert engine.public_state()["votesSoFar"] == 1
 
 
@@ -192,16 +195,16 @@ class TestScoring:
         # p1 gets 3 votes, p2 gets 1.
         self._to_reveal(engine, roster, {0: 1, 1: 2, 2: 1, 3: 1})
         assert engine.scores["p1"] == 3 * 100 + 250
-        assert engine.scores["p2"] == 1 * 100
-        assert engine.scores["p0"] == 0
-        assert engine.scores["p3"] == 0
+        assert engine.scores["p2"] == 1 * 100 + 100   # and picked the winner
+        assert engine.scores["p0"] == 100             # picked who the group picked
+        assert engine.scores["p3"] == 100
 
     def test_tied_top_voters_both_get_bonus(self):
         engine, roster = make()
         # p1 and p2 each get 2 votes.
         self._to_reveal(engine, roster, {0: 1, 1: 2, 2: 1, 3: 2})
-        assert engine.scores["p1"] == 2 * 100 + 250
-        assert engine.scores["p2"] == 2 * 100 + 250
+        assert engine.scores["p1"] == 2 * 100 + 250 + 100
+        assert engine.scores["p2"] == 2 * 100 + 250 + 100
 
     def test_no_votes_means_no_points(self):
         engine, roster = make()
@@ -218,9 +221,9 @@ class TestScoring:
         assert engine.phase == "vote"
         assert engine.public_state()["votesSoFar"] == 0
         self._to_reveal(engine, roster, {0: 2, 1: 2, 2: 3, 3: 2})
-        # p2 carried 100 from round 1, then 3 votes + top bonus in round 2.
-        assert engine.scores["p2"] == 100 + 3 * 100 + 250
-        assert engine.scores["p1"] == first   # untouched this round
+        # p2 carried 200 from round 1, then 3 votes + top bonus in round 2.
+        assert engine.scores["p2"] == 200 + 3 * 100 + 250
+        assert engine.scores["p1"] == first + 100   # only the matching vote
 
 
 class TestFullGame:

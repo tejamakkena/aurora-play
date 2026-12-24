@@ -35,6 +35,8 @@ private struct GuardControllerView: View {
         HeistPhase(rawValue: privateData["phase"] as? String ?? "") ?? .guardSets
     }
     private var currentRound: Int { privateData["round"] as? Int ?? 0 }
+    /// Cameras that were on last round rest for this one.
+    private var recharging: Set<String> { Set(privateData.strings("rechargingCameras")) }
 
     private var cameraSlots: [CameraSlot] {
         let raw = privateData["cameraSlots"] as? [[String: Any]] ?? defaultSlots
@@ -57,9 +59,9 @@ private struct GuardControllerView: View {
         VStack(spacing: 0) {
             HeistHeader(symbol: "shield.fill",
                         title: "You are the Guard",
-                        detail: "Only YOU can see camera positions",
+                        detail: "Nobody else knows where you are looking",
                         tint: PhonePlayDesign.red,
-                        round: currentRound)
+                        round: currentRound, totalRounds: privateData.int("totalRounds"))
 
             Spacer()
 
@@ -95,10 +97,10 @@ private struct GuardControllerView: View {
                     .font(.scaled(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.white)
                     .multilineTextAlignment(.center)
-                Text("Max 2 cameras per round · \(activeCameras.count)/2")
+                Text("Pick two. A camera rests the round after you use it.")
                     .font(.scaled(size: 14, weight: .semibold, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.text3)
-                    .contentTransition(.numericText())
+                    .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 20)
 
@@ -108,7 +110,9 @@ private struct GuardControllerView: View {
                     CameraToggleTile(
                         slot: slot,
                         isActive: activeCameras.contains(slot.id),
-                        canActivate: activeCameras.count < 2 || activeCameras.contains(slot.id)
+                        isResting: recharging.contains(slot.id),
+                        canActivate: !hasSubmitted && !recharging.contains(slot.id)
+                            && (activeCameras.count < 2 || activeCameras.contains(slot.id))
                     ) { toggleCamera(slot.id) }
                 }
             }
@@ -135,7 +139,7 @@ private struct GuardControllerView: View {
                 .padding(.horizontal, 20)
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             } else {
-                BigButton(title: "Lock Cameras", systemImage: "shield.fill", tint: PhonePlayDesign.red) {
+                BigButton(title: "Lock cameras", systemImage: "shield.fill", enabled: !activeCameras.isEmpty) {
                     submitCameras()
                 }
                 .transition(.opacity)
@@ -197,6 +201,7 @@ private struct GuardControllerView: View {
     // MARK: - Helpers
 
     private func toggleCamera(_ id: String) {
+        guard !hasSubmitted, !recharging.contains(id) else { return }
         if activeCameras.contains(id) { activeCameras.remove(id) }
         else if activeCameras.count < 2 { activeCameras.insert(id) }
     }
@@ -230,22 +235,30 @@ private struct ThiefControllerView: View {
     private var isMovingPhase: Bool { phase == .thievesMove }
     private var hasReachedVault: Bool { privateData["hasReachedVault"] as? Bool ?? false }
     private var isCaught: Bool { privateData["isCaught"] as? Bool ?? false }
+    private var hasEscaped: Bool { privateData.bool("hasEscaped") }
+    private var moved: Bool { hasMoved || privateData.bool("hasMoved") }
+    private var needed: Int { privateData.int("escapesNeeded") }
 
     var body: some View {
         VStack(spacing: 0) {
             HeistHeader(symbol: "person.fill",
                         title: "You are a Thief",
-                        detail: "Reach the vault, then escape",
+                        detail: hasReachedVault ? "Get back out with the loot" : "Reach the vault, then get out",
                         tint: PhonePlayDesign.cyan,
-                        round: currentRound)
+                        round: currentRound, totalRounds: privateData.int("totalRounds"))
 
             Spacer()
 
             if isCaught {
                 caughtView
                     .transition(.scale(scale: 0.85).combined(with: .opacity))
+            } else if hasEscaped {
+                WaitingState(systemIcon: "door.left.hand.open", text: "You got away!",
+                             detail: needed > 1 ? "\(needed) of you must escape to win. Shout directions!"
+                                                : "Watch the TV to see how it ends.")
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
             } else {
-                VStack(spacing: 24) {
+                VStack(spacing: 18) {
                     positionIndicator
                     dpad
                     statusLabel
@@ -301,8 +314,7 @@ private struct ThiefControllerView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
         .padding(.horizontal, 20)
     }
@@ -310,20 +322,21 @@ private struct ThiefControllerView: View {
     private var dpad: some View {
         VStack(spacing: 14) {
             DirectionButton(symbol: "arrow.up",    label: "Up")    { move("up") }
-            HStack(spacing: 48) {
+            HStack(spacing: 14) {
                 DirectionButton(symbol: "arrow.left",  label: "Left")  { move("left") }
+                DirectionButton(symbol: "hand.raised.fill", label: "Stay") { move("stay") }
                 DirectionButton(symbol: "arrow.right", label: "Right") { move("right") }
             }
             DirectionButton(symbol: "arrow.down",  label: "Down")  { move("down") }
         }
-        .opacity(isMovingPhase && !hasMoved ? 1 : 0.3)
-        .disabled(!isMovingPhase || hasMoved)
+        .opacity(isMovingPhase && !moved ? 1 : 0.3)
+        .disabled(!isMovingPhase || moved)
     }
 
     private var statusLabel: some View {
         Group {
-            if hasMoved {
-                HeistPill(text: "Move sent — waiting for round end", systemImage: "hourglass",
+            if moved {
+                HeistPill(text: "Move sent. Hold your breath...", systemImage: "hourglass",
                           tint: PhonePlayDesign.cyan)
             } else if !isMovingPhase {
                 HeistPill(text: "Guard is setting cameras…", systemImage: "eye")
@@ -348,7 +361,7 @@ private struct ThiefControllerView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.scaled(size: 14, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.yellow)
-            Text("Avoid red-lit tiles on the TV!")
+            Text("Cameras stay hidden until everyone has moved")
                 .font(.scaled(size: 14, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.text2)
         }
@@ -360,7 +373,7 @@ private struct ThiefControllerView: View {
     }
 
     private func move(_ direction: String) {
-        guard isMovingPhase, !hasMoved, !isCaught else { return }
+        guard isMovingPhase, !moved, !isCaught else { return }
         hasMoved = true
         onAction("move", ["direction": direction])
     }
@@ -368,69 +381,34 @@ private struct ThiefControllerView: View {
 
 // MARK: - Shared subviews
 
-/// The role card at the top of both screens, in the ControllerShell style.
+/// The role card at the top of both screens.
 private struct HeistHeader: View {
     let symbol: String
     let title: String
     let detail: String
     let tint: Color
     let round: Int
+    var totalRounds: Int = 0
 
     var body: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(PhonePlayDesign.gradient([tint.opacity(0.75), tint.opacity(0.3)]))
-                    .frame(width: 48, height: 48)
-                Image(systemName: symbol)
-                    .font(.scaled(size: 21, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-            }
-            .phonePlayIdle(dy: 2, scale: 0.03, duration: 1.6)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(detail)
-                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(PhonePlayDesign.text2)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-            }
-            Spacer(minLength: 8)
-            Text("Round \(round)")
+        RumpusGameHeader(title: title, subtitle: detail) {
+            Text(totalRounds > 0 ? "Round \(round)/\(totalRounds)" : "Round \(round)")
                 .font(.scaled(size: 13, weight: .heavy, design: .rounded))
-                .foregroundStyle(tint)
+                .monospacedDigit()
+                .foregroundStyle(Color.white)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(tint.opacity(0.15)))
+                .background(Capsule().fill(tint.opacity(0.35)))
                 .fixedSize()
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-        .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
-                .padding(.horizontal, 10)
-        )
-        .padding(.top, 6)
     }
 }
 
-/// The Phone Play backdrop with a faint wash of the role colour.
+/// The party room with a wash of the role colour.
 private struct HeistBackdrop: View {
     let tint: Color
 
-    var body: some View {
-        ZStack {
-            PhonePlayDesign.bg
-            LinearGradient(colors: [tint.opacity(0.14), Color.clear],
-                           startPoint: .top, endPoint: .center)
-        }
-        .ignoresSafeArea()
-    }
+    var body: some View { RumpusStage(glow: tint) }
 }
 
 /// The big gently-bobbing icon for "watching" and "caught".
@@ -480,6 +458,7 @@ private struct HeistPill: View {
 private struct CameraToggleTile: View {
     let slot: CameraSlot
     let isActive: Bool
+    var isResting: Bool = false
     let canActivate: Bool
     let onToggle: () -> Void
 
@@ -496,7 +475,7 @@ private struct CameraToggleTile: View {
                     .font(.scaled(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(isActive ? Color.white : PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
-                Text(isActive ? "ACTIVE" : "OFF")
+                Text(isActive ? "ON" : (isResting ? "RESTING" : "OFF"))
                     .font(.scaled(size: 11, weight: .heavy, design: .rounded))
                     .tracking(1)
                     .foregroundStyle(isActive ? Color.white : PhonePlayDesign.text3)

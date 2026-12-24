@@ -272,7 +272,7 @@ class TestScanFixes:
         e.turn_index = e.order.index("p0")
         roster[0].disconnected_at = time.time() - 60
         e.tick(0.1)
-        assert e.is_over()
+        assert "p0" in e.folded and e.last_hand["winnerIDs"] == ["p1"]
 
 
 # ---- Sealed Auction: power lots and a lowest-first reveal --------------------
@@ -422,7 +422,8 @@ class TestSnakeLadderBets:
         e.handle_action(others[0], "bet", {"call": "ladder"})
         e.handle_action(others[1], "bet", {"call": "snake"})
         assert e.public_state()["bets"] == {"snake": 1, "ladder": 1, "safe": 0}
-        e.handle_action(roller, "roll", {"value": 2})
+        e._throw = lambda: 2
+        e.handle_action(roller, "roll", {})
         assert e.call_points[others[0]] == 3 and e.call_points[others[1]] == 0
         last = e.public_state()["lastBets"]
         assert last["outcome"] == "ladder" and last["right"] == [e.player_name(others[0])]

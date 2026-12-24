@@ -627,7 +627,8 @@ class TestSnakeLadder:
         engine, roster = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = head - 4
-        engine.handle_action(pid, "roll", {"value": 4})
+        engine._throw = lambda: 4
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == tail
 
     def test_landing_on_a_ladder_bottom_climbs_to_its_top(self):
@@ -637,21 +638,24 @@ class TestSnakeLadder:
         engine, roster = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = bottom - 3
-        engine.handle_action(pid, "roll", {"value": 3})
+        engine._throw = lambda: 3
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == top
 
     def test_overshooting_100_stays_put(self):
         engine, roster = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = 98
-        engine.handle_action(pid, "roll", {"value": 5})
+        engine._throw = lambda: 5
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == 98
 
     def test_landing_exactly_on_100_wins(self):
         engine, roster = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = 94
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == 100
         assert engine.is_over()
         assert engine.winner == pid
@@ -665,7 +669,8 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = head - 4
-        engine.handle_action(pid, "roll", {"value": 4})
+        engine._throw = lambda: 4
+        engine.handle_action(pid, "roll", {})
         slide = engine.public_state()["lastSlide"][pid]
         assert slide["kind"] == "snake"
         assert slide["from"] == head
@@ -684,7 +689,8 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = 25
-        engine.handle_action(pid, "roll", {"value": 3})
+        engine._throw = lambda: 3
+        engine.handle_action(pid, "roll", {})
         slide = engine.public_state()["lastSlide"][pid]
         assert slide["kind"] == "ladder"
         assert slide["from"] == 28
@@ -697,11 +703,13 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = 83
-        engine.handle_action(pid, "roll", {"value": 4})
+        engine._throw = lambda: 4
+        engine.handle_action(pid, "roll", {})
         first = engine.public_state()["lastSlide"][pid]["seq"]
         engine.turn_index = engine.order.index(pid)   # force the turn back
         engine.positions[pid] = 25
-        engine.handle_action(pid, "roll", {"value": 3})
+        engine._throw = lambda: 3
+        engine.handle_action(pid, "roll", {})
         second = engine.public_state()["lastSlide"][pid]["seq"]
         assert second > first
 
@@ -712,13 +720,15 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = head - 4
-        engine.handle_action(pid, "roll", {"value": 4})
+        engine._throw = lambda: 4
+        engine.handle_action(pid, "roll", {})
         assert engine.public_state()["lastSlide"][pid]["kind"] == "snake"
         engine.turn_index = engine.order.index(pid)   # force the turn back
         from games.native_hub.engines.legacy_boards import LADDERS
         assert 41 not in SNAKES and 41 not in LADDERS
         engine.positions[pid] = 40                    # 41: no snake/ladder
-        engine.handle_action(pid, "roll", {"value": 1})
+        engine._throw = lambda: 1
+        engine.handle_action(pid, "roll", {})
         assert pid not in engine.public_state()["lastSlide"]
         assert engine.private_state(pid)["lastSlide"] is None
 
@@ -726,7 +736,8 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = 98
-        engine.handle_action(pid, "roll", {"value": 5})
+        engine._throw = lambda: 5
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == 98
         assert pid not in engine.public_state()["lastSlide"]
 
@@ -747,7 +758,8 @@ class TestSnakeLadder:
         pid = engine.current_player_id()
         start = self._plain_square_before(6)
         engine.positions[pid] = start
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == start + 6
         assert engine.current_player_id() == pid
         public = engine.public_state()
@@ -764,10 +776,12 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = self._plain_square_before(6)
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.current_player_id() == pid
         engine.positions[pid] = self._plain_square_before(2)
-        engine.handle_action(pid, "roll", {"value": 2})
+        engine._throw = lambda: 2
+        engine.handle_action(pid, "roll", {})
         assert engine.current_player_id() != pid
         assert engine.public_state()["lastRollBonus"] is False
         assert engine.private_state(pid)["rollAgain"] is False
@@ -780,18 +794,21 @@ class TestSnakeLadder:
         pid = engine.current_player_id()
         for _ in range(MAX_BONUS_ROLLS):
             engine.positions[pid] = self._plain_square_before(6)
-            engine.handle_action(pid, "roll", {"value": 6})
+            engine._throw = lambda: 6
+            engine.handle_action(pid, "roll", {})
             assert engine.current_player_id() == pid
         start = self._plain_square_before(6)
         engine.positions[pid] = start
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == start + 6
         assert engine.current_player_id() != pid
         assert engine.public_state()["lastRollBonus"] is False
         # The streak resets for the next player.
         nxt = engine.current_player_id()
         engine.positions[nxt] = self._plain_square_before(6)
-        engine.handle_action(nxt, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(nxt, "roll", {})
         assert engine.current_player_id() == nxt
 
     def test_six_onto_a_snake_still_rolls_again(self):
@@ -800,7 +817,8 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = head - 6
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == SNAKES[head]
         assert engine.current_player_id() == pid
         assert engine.public_state()["lastSlide"][pid]["kind"] == "snake"
@@ -809,7 +827,8 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = 94
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.is_over() and engine.winner == pid
         assert engine.public_state()["lastRollBonus"] is False
 
@@ -817,7 +836,8 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = self._plain_square_before(6)
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.current_player_id() == pid
         engine.on_turn_timeout()
         assert engine.current_player_id() != pid
@@ -828,7 +848,8 @@ class TestSnakeLadder:
         engine, _ = make("snake_ladder", players=2)
         pid = engine.current_player_id()
         engine.positions[pid] = 97
-        engine.handle_action(pid, "roll", {"value": 6})
+        engine._throw = lambda: 6
+        engine.handle_action(pid, "roll", {})
         assert engine.positions[pid] == 97
         assert engine.current_player_id() == pid
         # The roll still counts as a fresh roll for the TV.

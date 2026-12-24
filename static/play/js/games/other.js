@@ -25,7 +25,7 @@
   }
 
   AP.controllers.snake_ladder = function (ctx) {
-    var lastRoll = null, rolling = false, busy = false, buzzedSeq = null, shakeOn = false;
+    var rolling = false, busy = false, buzzedSeq = null, rolledSeq = null, shakeOn = false;
     function roll() {
       var d = AP.S.privateData || {};
       if (!pd.bool(d, 'isMyTurn') || busy) { return; }
@@ -33,9 +33,8 @@
       AP.haptic.thump();
       ctx.refresh();
       ctx.after(320, function () {
-        var value = 1 + Math.floor(Math.random() * 6);
-        lastRoll = value;
-        ctx.send('roll', { value: value });
+        // The server throws the die; this phone only shows what came up.
+        ctx.send('roll', {});
         ctx.refresh();
         ctx.after(280, function () { rolling = false; ctx.refresh(); });
         ctx.after(600, function () { busy = false; });
@@ -65,7 +64,7 @@
       function choice(key, title, icon, tint) {
         var picked = myBet === key;
         return h('button', { class: 'col center grow press', style: { gap: '4px', padding: '12px 0', border: 'none',
-            borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff',
+            borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? C.ink : '#fff',
             fontSize: '14px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('bet', { call: key }); } },
           AP.icon(icon, 18), title);
       }
@@ -74,12 +73,15 @@
         h('div', { class: 'row gap8' },
           choice('snake', 'Snake', 'arrow.down.right', C.red),
           choice('ladder', 'Ladder', 'arrow.up.right', C.green),
-          choice('safe', 'Safe', 'checkmark', C.cyan)),
+          choice('safe', 'Safe', 'checkmark', C.ice)),
         h('div', { class: 'c-text3 txt-center', style: { fontSize: '12px' } },
           pts > 0 ? 'Your call points: ' + pts : 'Snake or ladder pays 3, safe pays 1'));
     }
     return function (d) {
       var mine = pd.bool(d, 'isMyTurn'), again = pd.bool(d, 'rollAgain');
+      var lastRoll = pd.int(d, 'lastRoll') || null, seq = pd.int(d, 'rollSeq');
+      if (rolledSeq !== null && seq !== rolledSeq && lastRoll) { AP.haptic.rigid(); }
+      rolledSeq = seq;
       var slide = d.lastSlide && typeof d.lastSlide === 'object' ? d.lastSlide : null;
       if (slide && typeof slide.seq === 'number' && slide.seq !== buzzedSeq) {
         buzzedSeq = slide.seq;
@@ -101,7 +103,7 @@
 
   // ---- Mind Meld ------------------------------------------------------------------
   AP.controllers.mind_meld = function (ctx) {
-    var word = '', submittedRound = null, trackedRound = -1;
+    var word = '', submittedRound = null, trackedRound = -1, clock = {};
     return function (d) {
       var category = pd.str(d, 'category'), round = pd.int(d, 'round'), total = pd.int(d, 'totalRounds');
       var showReveal = pd.bool(d, 'showReveal');
@@ -115,9 +117,10 @@
         ctx.send('word', { word: w.toLowerCase() });
         ctx.refresh();
       }
+      ui.sendsDraft(clock, pd.int(d, 'secondsLeft'), !showReveal && !submitted && !!word.trim(), submit);
       var card = h('div', { class: 'px20', style: { paddingTop: '14px' } },
         kit.card(C.purple, { cls: 'col center gap8 txt-center', style: { padding: '20px' } },
-          h('div', { style: { fontSize: '12px', fontWeight: 800, letterSpacing: '2px', color: C.purple } }, 'CATEGORY'),
+          h('div', { style: { fontSize: '15px', fontWeight: 800, color: C.text2 } }, 'Category'),
           h('div', { style: { fontSize: '26px', fontWeight: 900, lineHeight: 1.15 } }, category),
           h('div', { class: 'c-text2', style: { fontSize: '15px', whiteSpace: 'pre-line' } }, 'Type ONE word that fits the category.\nTry to match what others think!')));
       var content;
@@ -129,14 +132,15 @@
       } else {
         content = waiting('done', 'brain.filled.head.profile', 'You said "' + (myWord !== null ? myWord : word) + '"', 'Waiting for the others...');
       }
-      return ui.shell({ title: 'Mind Meld', subtitle: total > 0 ? 'Round ' + round + ' of ' + total : null },
+      return ui.shell({ title: 'Mind Meld', subtitle: total > 0 ? 'Round ' + round + ' of ' + total : null,
+          secondsLeft: showReveal ? null : pd.int(d, 'secondsLeft') },
         h('div', { class: 'col gap16', style: { flex: '1 1 auto', minHeight: 0 } }, card, content));
     };
   };
 
   // ---- Speed Sculptor --------------------------------------------------------------
   AP.controllers.speed_sculptor = function (ctx) {
-    var lines = [], current = null, submittedRound = null, trackedRound = -1, canvasEl = null, sizeCss = { w: 1, h: 1 };
+    var clock = {}, lines = [], current = null, submittedRound = null, trackedRound = -1, canvasEl = null, sizeCss = { w: 1, h: 1 };
     function ensure(cv) {
       canvasEl = cv;
       var r = cv.getBoundingClientRect();
@@ -166,15 +170,29 @@
     function pt(ev) { var r = ev.currentTarget.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
     return function (d) {
       var prompt = pd.str(d, 'prompt', '?'), round = pd.int(d, 'round');
-      var voting = pd.bool(d, 'votingPhase');
+      var voting = pd.bool(d, 'votingPhase'), result = pd.bool(d, 'showingResult'), won = pd.int(d, 'myVotesWon');
       var myVote = typeof d.myVote === 'string' ? d.myVote : null;
       if (round !== trackedRound) { if (trackedRound !== -1) { lines = []; current = null; submittedRound = null; } trackedRound = round; }
       var submitted = pd.bool(d, 'hasSubmitted') || submittedRound === round;
       var cands = pd.arr(d, 'candidates').filter(function (c) { return c && typeof c.id === 'string'; })
         .map(function (c) { return { id: c.id, name: typeof c.playerName === 'string' ? c.playerName : 'Player' }; });
 
+      function sendDrawing() {
+        if (submitted) { return; }
+        submittedRound = round;
+        if (current) { lines.push(current); current = null; }
+        var w = Math.max(sizeCss.w, 1), hh = Math.max(sizeCss.h, 1);
+        var enc = lines.map(function (ln) { return ln.map(function (p) { return [Math.round(p[0] / w * 1000) / 1000, Math.round(p[1] / hh * 1000) / 1000]; }); });
+        ctx.send('drawing', { lines: enc, prompt: prompt });
+        ctx.refresh();
+      }
+      ui.sendsDraft(clock, pd.int(d, 'secondsLeft'), !voting && !submitted && (lines.length > 0 || !!current), sendDrawing);
+
       var content;
-      if (voting) {
+      if (result) {
+        content = waiting('result', 'paintpalette.fill',
+          won === 0 ? 'No votes this time' : (won === 1 ? '1 vote for yours' : won + ' votes for yours'), 'See who won on the TV');
+      } else if (voting) {
         content = h('div', { class: 'scroll pop-in', key: 'vote' },
           h('div', { class: 'col gap10', style: { padding: '16px 20px 20px' } },
             h('div', { class: 'c-text2 txt-center', style: { fontSize: '15px', paddingBottom: '4px' } }, 'Look at the drawings on the TV and vote for your favourite'),
@@ -205,17 +223,10 @@
               onclick: function () { AP.haptic.tap(); lines = []; current = null; redraw(); } }, AP.icon('trash', 13), 'Clear')),
           h('div', { class: 'col', style: { flex: '1 1 auto', minHeight: 0, padding: '0 16px' } }, cv),
           submitted ? h('div', { class: 'center', style: { display: 'flex', padding: '18px 0' } }, kit.pill('Submitted! Watch the TV.', 'checkmark.circle.fill', C.green))
-            : h('div', { style: { padding: '0 0 12px' } }, ui.ctlButton({ title: 'Submit Drawing', icon: 'paperplane.fill', tint: C.purple, onClick: function () {
-                if (submitted) { return; }
-                submittedRound = round;
-                var w = Math.max(sizeCss.w, 1), hh = Math.max(sizeCss.h, 1);
-                var enc = lines.map(function (ln) { return ln.map(function (p) { return [Math.round(p[0] / w * 1000) / 1000, Math.round(p[1] / hh * 1000) / 1000]; }); });
-                ctx.send('drawing', { lines: enc, prompt: prompt });
-                ctx.refresh();
-              } })));
+            : h('div', { style: { padding: '0 0 12px' } }, ui.ctlButton({ title: 'Submit Drawing', icon: 'paperplane.fill', tint: C.purple, onClick: sendDrawing })));
         ctx.after(30, redraw);
       }
-      return ui.shell({ title: 'Speed Sculptor', subtitle: voting ? 'Vote: best ' + prompt : 'Draw: ' + prompt, secondsLeft: pd.int(d, 'secondsLeft') }, content);
+      return ui.shell({ title: 'Speed Sculptor', subtitle: result ? 'The votes are in' : (voting ? 'Vote: best ' + prompt : 'Draw: ' + prompt), secondsLeft: pd.int(d, 'secondsLeft') }, content);
     };
   };
 
@@ -235,14 +246,14 @@
         h('div', { class: 'num', key: 'lc' + last, style: { fontSize: '58px', fontWeight: 900, lineHeight: 1.1, background: AP.grad([C.yellow, C.orange]),
             WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' } }, String(last))) : null;
 
-      var grid = h('div', { class: 'col', style: { gap: '5px', padding: '10px', borderRadius: 'var(--r-card)', background: C.surface, border: '1px solid rgba(255,255,255,0.06)' } },
+      var grid = h('div', { class: 'col', style: { gap: '5px', padding: '10px', borderRadius: 'var(--r-card)', background: 'var(--panel)', border: '1px solid rgba(255,255,255,0.06)' } },
         ticket.map(function (row, ri) {
           return h('div', { key: 'r' + ri, style: { display: 'grid', gridTemplateColumns: 'repeat(' + Math.max(row.length, 1) + ', 1fr)', gap: '4px' } },
             row.map(function (n, ci) {
               if (n === null) { return h('div', { key: 'c' + ci, style: { height: '42px', borderRadius: '9px', background: 'rgba(255,255,255,0.03)' } }); }
               var m = marked.indexOf(n) >= 0, c = called.indexOf(n) >= 0;
               return h('button', { class: 'press', key: 'c' + ci,
-                style: { appearance: 'none', height: '42px', padding: 0, borderRadius: '9px', fontSize: '16px', fontWeight: 800, color: m ? '#000' : '#fff',
+                style: { appearance: 'none', height: '42px', padding: 0, borderRadius: '9px', fontSize: '16px', fontWeight: 800, color: m ? C.ink : '#fff',
                   background: m ? AP.grad([C.green, AP.alpha(C.green, 0.7)]) : C.surface2, border: (c && !m) ? '2px solid ' + C.yellow : '2px solid transparent' },
                 onclick: function () { AP.haptic.tap(); ctx.send(m ? 'unmark' : 'mark', { number: n }); } }, String(n));
             }));

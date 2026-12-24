@@ -14,7 +14,7 @@ struct HotPotatoRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .setup:
                 HotPotatoSetupView(game: game, onExit: onExit)
@@ -30,6 +30,7 @@ struct HotPotatoRootView: View {
                     .transition(.opacity)
             }
         }
+        .environment(\.sceneRumpo, .hotPotato)
         .animation(PhonePlayDesign.smooth, value: game.stage)
     }
 }
@@ -42,23 +43,11 @@ private struct HotPotatoSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PhonePlayTopBar(title: "Hot Potato", backTitle: "Games", onBack: onExit)
+            PhonePlayTopBar(title: "", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 22) {
-                    VStack(spacing: 10) {
-                        Image(systemName: "flame.fill")
-                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.gradient(HotPotatoStyle.flame))
-                            .phonePlayIdle(degrees: 6, scale: 0.06, duration: 0.5)
-                        Text("Hot Potato")
-                            .font(.scaled(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                        Text("Name something in the category, then pass the phone. A hidden fuse ticks faster and faster. Holding it when it blows? That is a burn.")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 6)
+                    RumpusGameIntro(title: "Hot Potato",
+                                    line: "Name one, pass the phone. Do not be holding it when it blows.")
 
                     PhonePlayNamesEditor(names: $game.names, range: game.playerRange,
                                          accent: PhonePlayDesign.orange)
@@ -75,8 +64,7 @@ private struct HotPotatoSetupView: View {
                     }
                     .tint(PhonePlayDesign.orange)
                     .padding(16)
-                    .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface))
+                    .background(RumpusPanel(radius: PhonePlayDesign.buttonRadius))
 
                     VStack(spacing: 8) {
                         Text("\(game.categoryCount) categories ready")
@@ -88,16 +76,17 @@ private struct HotPotatoSetupView: View {
                             game.fetchFreshCards()
                         }
                     }
-
-                    PhonePlayBigButton(title: "Start", symbol: "flame.fill",
-                                       colors: HotPotatoStyle.colors, enabled: game.canStart) {
-                        game.start()
-                    }
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 30)
             }
             .scrollDismissesKeyboard(.interactively)
+            .rumpusPinned {
+                PhonePlayBigButton(title: "Start", symbol: "flame.fill",
+                                   colors: HotPotatoStyle.colors, enabled: game.canStart) {
+                    game.start()
+                }
+            }
         }
     }
 }
@@ -210,8 +199,7 @@ private struct HotPotatoStandings: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface))
+                .background(RumpusPanel(radius: PhonePlayDesign.chipRadius))
             }
         }
     }
@@ -307,8 +295,6 @@ private struct HotPotatoBurningView: View {
                 .padding(.bottom, 18)
             }
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 }
 

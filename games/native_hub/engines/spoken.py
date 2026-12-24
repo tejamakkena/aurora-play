@@ -127,7 +127,7 @@ class AtlasEngine(NativeGameEngine):
 
     def _connected(self, pid) -> bool:
         player = self.room.player(pid)
-        return player is not None and player.connected
+        return player is not None and player.present
 
     def _next_speaker(self) -> str | None:
         if not self.alive:
@@ -171,7 +171,7 @@ class AtlasEngine(NativeGameEngine):
     def judges(self) -> list[str]:
         """Everyone in the room but the speaker -- knocked-out players too."""
         return [p.id for p in self.room.players
-                if p.connected and p.id != self.speaker]
+                if p.present and p.id != self.speaker]
 
     def votes_needed(self) -> int:
         count = len(self.judges())
@@ -306,7 +306,7 @@ class AtlasEngine(NativeGameEngine):
 
     def on_player_leave(self, player_id):
         self.votes.pop(player_id, None)
-        if self._finished or self.room.player(player_id) is not None:
+        if self._finished or not self.has_left(player_id):
             return                      # just a dropped phone: keep the seat
         if self._should_end():
             self._finish()
@@ -513,7 +513,7 @@ class AntakshariEngine(NativeGameEngine):
     def _judges_present(self) -> bool:
         for pid in self._members(self.judging()):
             player = self.room.player(pid)
-            if player is not None and player.connected:
+            if player is not None and player.present:
                 return True
         return False
 

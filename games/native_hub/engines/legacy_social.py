@@ -29,7 +29,11 @@ class MafiaEngine(NativeGameEngine):
     min_players = 5
     max_players = ROOM_CAP
 
+    #: The day is for arguing, so a bigger table gets a longer one: this much
+    #: for five, and a little more for each extra living player.
     DAY_SECONDS = 60
+    DAY_SECONDS_EACH = 10
+    DAY_SECONDS_MAX = 180
     NIGHT_SECONDS = 30
     #: Ghosts (eliminated players) keep playing: during the day they bet on
     #: who gets voted out, and they can send reactions to the TV.
@@ -126,15 +130,36 @@ class MafiaEngine(NativeGameEngine):
         elif self.phase == "day":
             if action == "vote" and target in self.alive and self.alive[target]:
                 self.day_votes[player_id] = target
-                if all(pid in self.day_votes for pid in self._alive_ids()):
-                    self._resolve_phase()       # everyone has voted
+                if self._everyone_voted():
+                    self._resolve_phase()
+
+    def _everyone_voted(self):
+        """Every living player at the table has voted (never on a phone
+        that has been gone too long to wait for)."""
+        here = [pid for pid in self._alive_ids()
+                if (p := self.room.player(pid)) is not None and p.present]
+        return bool(here) and all(pid in self.day_votes for pid in here)
+
+    def _day_seconds(self):
+        extra = max(0, len(self._alive_ids()) - 5) * self.DAY_SECONDS_EACH
+        return min(self.DAY_SECONDS + extra, self.DAY_SECONDS_MAX)
+
+    def on_player_leave(self, player_id):
+        """Someone who walks out is out of the story. Left standing, a missing
+        Mafia member could neither be waited for nor easily found."""
+        if self._finished or not self.has_left(player_id) or not self.alive.get(player_id):
+            return
+        self.alive[player_id] = False
+        self.night_actions.pop(player_id, None)
+        self.day_votes = {v: t for v, t in self.day_votes.items() if player_id not in (v, t)}
+        self._check_winner()
 
     def _night_done(self):
         """Every living special role has acted -- no need to wait the clock out."""
         for pid in self._alive_ids():
             if self.roles[pid] in ("mafia", "doctor", "sheriff") and pid not in self.night_actions:
                 player = self.room.player(pid)
-                if player is not None and player.connected and not player.is_bot:
+                if player is not None and player.present and not player.is_bot:
                     return False
         return True
 
@@ -143,6 +168,8 @@ class MafiaEngine(NativeGameEngine):
             return
         if self.deadline and time.time() >= self.deadline:
             self._resolve_phase()
+        elif self.phase == "day" and self.day_votes and self._everyone_voted():
+            self._resolve_phase()       # the last person we waited for has gone
 
     def _resolve_phase(self):
         if self.phase == "night":
@@ -151,7 +178,7 @@ class MafiaEngine(NativeGameEngine):
                 return
             self.phase = "day"
             self.day_votes = {}
-            self.deadline = time.time() + self.DAY_SECONDS
+            self.deadline = time.time() + self._day_seconds()
         else:
             self._resolve_day()
             if self._check_winner():
@@ -239,7 +266,9 @@ class MafiaEngine(NativeGameEngine):
             "votes": self._vote_tally_by_name(),
             "players": [
                 {"id": p.id, "name": p.name, "isAlive": self.alive.get(p.id, True),
-                 "revealedRole": self.roles.get(p.id) if not self.alive.get(p.id, True) else None}
+                 # The dead show their card; at the end everybody does.
+                 "revealedRole": (self.roles.get(p.id)
+                                  if self._finished or not self.alive.get(p.id, True) else None)}
                 for p in self.room.players
             ],
             "winner": self.winner,
@@ -334,8 +363,8 @@ class RajaMantriEngine(NativeGameEngine):
         target = data.get("targetID")
         if not isinstance(target, str):
             target = None
-        if target not in self.roles or target == player_id:
-            return
+        if target not in self.roles or target == player_id or self.roles[target] == "Raja":
+            return                      # the Raja is known; it is never them
         self._resolve_accusation(target)
 
     def _resolve_accusation(self, target):
@@ -370,7 +399,8 @@ class RajaMantriEngine(NativeGameEngine):
         if self._finished:
             return
         if self.phase == "guess":
-            if time.time() >= getattr(self, "guess_deadline", float("inf")):
+            if (time.time() >= getattr(self, "guess_deadline", float("inf"))
+                    or self.has_left(self.sipahi_id)):
                 self._resolve_accusation(None)      # time up: nobody caught
             return
         if self.phase != "reveal" or time.time() < self.reveal_until:
@@ -386,9 +416,17 @@ class RajaMantriEngine(NativeGameEngine):
             "round": self.round,
             "phase": self.phase,
             "roundResult": self.round_result,
+            "totalRounds": self.TOTAL_ROUNDS,
+            "secondsLeft": (max(0, int(round(self.guess_deadline - time.time())))
+                            if self.phase == "guess" else 0),
+            "sipahiName": self.player_name(self.sipahi_id) if self.sipahi_id else "",
             "players": [
                 {"id": pid, "name": self.player_name(pid),
-                 "role": self.roles.get(pid) if revealed else None,
+                 # As at the table: the Raja declares, the rest keep quiet. It
+                 # leaves the Sipahi two faces to read instead of a blind
+                 # guess between three.
+                 "role": (self.roles.get(pid)
+                          if revealed or self.roles.get(pid) == "Raja" else None),
                  "isAccused": pid == self.accused_id}
                 for pid in self.order
             ],
@@ -399,9 +437,16 @@ class RajaMantriEngine(NativeGameEngine):
         return {
             "role": self.roles.get(player_id, ""),
             "phase": self.phase,
-            "players": [{"id": pid, "name": self.player_name(pid)} for pid in self.order],
+            # Who can be accused: not the Raja, who has declared, or yourself.
+            "players": [{"id": pid, "name": self.player_name(pid)} for pid in self.order
+                        if pid != player_id and self.roles.get(pid) != "Raja"],
             "score": player.score if player else 0,
             "hasGuessed": self.accused_id is not None,
+            "round": self.round,
+            "totalRounds": self.TOTAL_ROUNDS,
+            "secondsLeft": (max(0, int(round(self.guess_deadline - time.time())))
+                            if self.phase == "guess" else 0),
+            "sipahiName": self.player_name(self.sipahi_id) if self.sipahi_id else "",
         }
 
     def is_over(self):

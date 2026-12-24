@@ -688,6 +688,9 @@ class SnakeLadderEngine(TurnBasedEngine):
         if self.current_player_id() == player_id:
             self._pass_turn()
 
+    def _throw(self) -> int:
+        return random.randint(1, 6)
+
     def roll_again_pending(self) -> bool:
         """True while the current turn holder is owed a bonus roll for a 6."""
         return (not self._finished and self.last_roll_bonus
@@ -719,9 +722,9 @@ class SnakeLadderEngine(TurnBasedEngine):
             return
         if action != "roll" or not self.is_my_turn(player_id):
             return
-        value = data.get("value")
-        if not isinstance(value, int) or not 1 <= value <= 6:
-            value = random.randint(1, 6)
+        # Always the server's die. The phone used to send its own roll, so a
+        # modified app could simply send a six every time.
+        value = self._throw()
         self.last_roll[player_id] = value
 
         new_pos = self.positions.get(player_id, 0) + value
@@ -807,6 +810,9 @@ class SnakeLadderEngine(TurnBasedEngine):
         state.update({
             "position": self.positions.get(player_id, 0),
             "lastRoll": self.last_roll.get(player_id, 0),
+            # Counts every roll at the table: the phone waits for it to move
+            # on before showing the number, so its die always matches the TV.
+            "rollSeq": self.roll_seq,
             # This player's own latest slide (drives the controller
             # haptic); absent/None when their last move was a plain hop.
             "lastSlide": dict(self.last_slide[player_id]) if player_id in self.last_slide else None,

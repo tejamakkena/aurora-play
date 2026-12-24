@@ -109,7 +109,7 @@ struct TVResultsView: View {
             .padding(.top, 20)
             .padding(.bottom, 20)
 
-            if stage >= 3 && !entries.isEmpty {
+            if stage >= 3 && !entries.isEmpty && ending != .togetherLost {
                 ShellConfetti(particleCount: isChampion ? 220 : 160,
                               duration: isChampion ? 7.0 : 5.5,
                               origin: UnitPoint(x: restEntries.isEmpty ? 0.5 : 0.34, y: 0.42))
@@ -171,9 +171,39 @@ struct TVResultsView: View {
         return room.gameID.displayName
     }
 
+    /// How this game ends. A podium only makes sense when players beat each
+    /// other: a bomb the whole room failed to defuse used to put three crowns
+    /// on it, say "It's a tie!" and throw confetti.
+    private enum Ending { case ranked, togetherWon, togetherLost, noWinner, draw }
+
+    private var ending: Ending {
+        guard !isChampion, let first = entries.first else { return .ranked }
+        if room.gameID == .defuse || room.gameID == .heistEscape {
+            return first.score > 0 ? .togetherWon : .togetherLost
+        }
+        // The server sends an empty score for everyone in games without a
+        // winner, such as Truth or Dare.
+        if entries.allSatisfy({ $0.scoreText.isEmpty }) { return .noWinner }
+        // Nobody scored: crowning the whole table for 0 points feels like a bug.
+        return entries.count > 1 && entries.allSatisfy { $0.score == 0 } ? .draw : .ranked
+    }
+
     private var winnerLine: String {
         guard let winner = entries.first else {
             return isChampion ? "Night over" : "Game over"
+        }
+        switch ending {
+        case .togetherWon:  return "You all did it!"
+        case .togetherLost: return "Not this time"
+        case .noWinner:     return "Good game, everyone!"
+        case .draw:         return "It's a draw!"
+        case .ranked:       break
+        }
+        if winner.scoreText == "Won" {
+            // Mafia and Heist are won by a side, not tied.
+            let names: [String] = entries.filter { $0.scoreText == "Won" }.map(\.name)
+            if names.count == 1 { return "\(winner.name) wins!" }
+            return names.count <= 3 ? names.joined(separator: " and ") + " win!" : "\(names.count) players win!"
         }
         if entries.count > 1, entries[1].rank == winner.rank {
             return "It's a tie!"
@@ -189,6 +219,25 @@ struct TVResultsView: View {
             nightBoard(night)
                 .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                         removal: .opacity))
+        } else if ending != .ranked {
+            VStack(spacing: 28) {
+                RumpoView(art: room.gameID.rumpo, cheers: stage >= 3 && ending != .togetherLost ? 1 : 0)
+                    .frame(width: 460, height: 400)
+                HStack(spacing: 26) {
+                    ForEach(entries.prefix(10)) { entry in
+                        VStack(spacing: 8) {
+                            ShellAvatarToken(id: entry.id, name: entry.name, size: 76)
+                            Text(entry.name)
+                                .font(ShellTheme.display(22, weight: .bold))
+                                .foregroundStyle(Color.white)
+                                .lineLimit(1)
+                                .frame(maxWidth: 130)
+                        }
+                        .shellHop(trigger: stage >= 3 && ending != .togetherLost ? 1 : 0, height: 30)
+                    }
+                }
+            }
+            .transition(.opacity)
         } else {
             HStack(alignment: .bottom, spacing: 56) {
                 ResultsPodium(entries: podiumEntries, stage: stage)

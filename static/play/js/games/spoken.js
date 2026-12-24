@@ -165,7 +165,7 @@
         })) : null;
       var toggle = (isHost && role !== 'pick' && !finished) ? h('div', { class: 'center', style: { display: 'flex', paddingBottom: '10px' } },
         h('button', { class: 'press', style: { appearance: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px',
-            borderRadius: '999px', background: C.surface, border: '1px solid rgba(255,255,255,0.08)', fontSize: '14px', fontWeight: 700,
+            borderRadius: '999px', background: 'var(--panel)', border: '1px solid rgba(255,255,255,0.08)', fontSize: '14px', fontWeight: 700,
             color: spelling ? C.yellow : C.text2 },
           onclick: function () { AP.haptic.tap(); ctx.send('toggle_spelling', { on: !spelling }); } },
           AP.icon(spelling ? 'textformat.abc' : 'textformat', 14),
@@ -213,7 +213,7 @@
           hintText ? h('div', { class: 'txt-center px20', style: { fontSize: '17px', fontWeight: 800, color: C.yellow } }, hintText)
             : (canHint ? h('div', { class: 'center', style: { display: 'flex' } },
                 h('button', { class: 'press', style: { border: 'none', borderRadius: '999px', padding: '12px 18px', background: C.yellow,
-                    color: '#000', fontSize: '15px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('hint', {}); } },
+                    color: C.ink, fontSize: '15px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('hint', {}); } },
                   'Stuck? Get a hint (song scores 1, not 2)'))
               : (hintIn > 0 ? h('div', { class: 'c-text3 txt-center', style: { fontSize: '13px' } }, 'A hint unlocks in ' + hintIn + 's') : null)),
           spacer(8)]);

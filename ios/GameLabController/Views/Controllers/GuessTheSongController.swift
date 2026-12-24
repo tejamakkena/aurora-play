@@ -124,8 +124,7 @@ struct GuessTheSongControllerView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface))
+            .background(RumpusPanel(radius: PhonePlayDesign.cardRadius))
             .padding(.horizontal, 20)
 
             if hint == nil, let hindi, !hindi.isEmpty, phase == "guess" {

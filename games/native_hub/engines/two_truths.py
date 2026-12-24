@@ -34,6 +34,7 @@ MAX_SEATS = 10           # hot seats per game, so a big room stays short
 
 class TwoTruthsEngine(RoundBasedEngine):
     game_id = "host_lies"
+    late_join = True
     min_players = 3
     max_players = ROOM_CAP
     total_rounds = 1               # set once everyone has written
@@ -169,7 +170,7 @@ class TwoTruthsEngine(RoundBasedEngine):
             "subject": self._subject_name() if seated else "",
             "statements": list(self.shown) if seated else [],
             "votesSoFar": len(self.votes),
-            "voters": max(0, len(self.room.connected_players()) - 1),
+            "voters": max(0, len(self.room.present_players()) - 1),
             "reveal": self.reveal if self.phase == "reveal" else None,
         })
         return state
@@ -195,7 +196,8 @@ class TwoTruthsEngine(RoundBasedEngine):
 
     def on_player_leave(self, player_id):
         super().on_player_leave(player_id)
-        self.votes.pop(player_id, None)
+        if self.has_left(player_id):
+            self.votes.pop(player_id, None)
 
 
 ENGINES = {

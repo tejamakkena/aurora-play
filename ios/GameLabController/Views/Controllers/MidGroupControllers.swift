@@ -17,8 +17,7 @@ private extension View {
                     radius: CGFloat = PhonePlayDesign.cardRadius) -> some View {
         self
             .background(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: radius)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -116,8 +115,9 @@ struct CipherGridControllerView: View {
 
     var body: some View {
         ControllerShell(title: "Cipher Grid",
-                        subtitle: isSpymaster ? "\(team.capitalized) spymaster — keep it secret"
-                                              : "\(team.capitalized) team") {
+                        subtitle: isSpymaster ? "\(team.capitalized) spymaster. Keep it secret"
+                                              : "\(team.capitalized) team",
+                        secondsLeft: privateData.int("secondsLeft")) {
             VStack(spacing: 12) {
                 if canClue {
                     clueComposer
@@ -140,8 +140,8 @@ struct CipherGridControllerView: View {
                             }
                         }) {
                             Text(word)
-                                .font(.scaled(size: 11, weight: .heavy, design: .rounded))
-                                .minimumScaleFactor(0.6).lineLimit(2)
+                                .font(.scaled(size: 13, weight: .heavy, design: .rounded))
+                                .minimumScaleFactor(0.5).lineLimit(1)
                                 .multilineTextAlignment(.center)
                                 .foregroundStyle(isRevealed(idx) ? Color.white.opacity(0.3) : Color.white)
                                 .strikethrough(isRevealed(idx), color: .white.opacity(0.3))
@@ -181,6 +181,13 @@ struct CipherGridControllerView: View {
 
     private var clueComposer: some View {
         VStack(spacing: 10) {
+            if !privateData.str("clueProblem").isEmpty {
+                Text(privateData.str("clueProblem"))
+                    .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(RumpusLook.accent)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+            }
             AnswerField(placeholder: "One-word clue", text: $clue,
                         autocapitalize: false)
             // Same 1...9 range as the system stepper this replaces.
@@ -203,7 +210,7 @@ struct CipherGridControllerView: View {
             .padding(.vertical, 10)
             .midPadCard(radius: PhonePlayDesign.buttonRadius)
             .padding(.horizontal, 20)
-            BigButton(title: "Give Clue", systemImage: "paperplane.fill", tint: teamColor,
+            BigButton(title: "Give Clue", systemImage: "paperplane.fill",
                       enabled: !clue.trimmingCharacters(in: .whitespaces).isEmpty) {
                 onAction("give_clue", ["word": clue, "count": count])
                 clue = ""
@@ -248,6 +255,9 @@ struct OddOneOutControllerView: View {
     }
     private var allLocations: [String] { privateData.strings("allLocations") }
 
+    /// One player used to be able to cut the talking short for everyone.
+    private var calledVote: Bool { privateData.bool("calledVote") }
+
     @State private var showGuess = false
 
     var body: some View {
@@ -265,9 +275,15 @@ struct OddOneOutControllerView: View {
                             MidPadPill(text: "Round over - look at the TV", systemImage: "tv",
                                        tint: PhonePlayDesign.text2)
                         } else if phase == "question" {
-                            BigButton(title: "Call a Vote", systemImage: "hand.raised.fill",
-                                      tint: PhonePlayDesign.orange) {
-                                onAction("call_vote", [:])
+                            VStack(spacing: 8) {
+                                BigButton(title: calledVote ? "You want to vote" : "Call a vote",
+                                          systemImage: calledVote ? "checkmark" : "hand.raised.fill",
+                                          enabled: !calledVote) {
+                                    onAction("call_vote", [:])
+                                }
+                                Text("\(privateData.int("voteCalls")) of \(privateData.int("voteCallsNeeded")) needed to start the vote")
+                                    .font(.scaled(size: 14, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(PhonePlayDesign.text2)
                             }
                         } else {
                             VStack(spacing: 10) {
@@ -416,7 +432,7 @@ struct SealedAuctionControllerView: View {
                         .transition(.midPadPop)
                 } else if let placed = myBid {
                     WaitingState(systemIcon: "lock.fill", text: "Bid sealed",
-                                 detail: "You bid \(placed) — nobody can see it yet")
+                                 detail: "You bid \(placed). Nobody can see it yet")
                         .transition(.midPadPop)
                 } else {
                     VStack(spacing: 18) {
@@ -646,6 +662,15 @@ struct BollywoodCharadesControllerView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
                     .transition(.midPadPop)
+
+                    let swaps: Int = privateData.int("passesLeft")
+                    if swaps > 0 {
+                        PhonePlayGhostButton(title: "Don't know it? Swap (\(swaps) left)",
+                                             symbol: "arrow.triangle.2.circlepath") {
+                            onAction("pass", [:])
+                        }
+                        .padding(.horizontal, 20)
+                    }
                 } else if gotIt {
                     WaitingState(systemIcon: "checkmark.circle.fill", text: "You got it!",
                                  detail: "Waiting for the round to end")

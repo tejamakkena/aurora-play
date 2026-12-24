@@ -44,6 +44,11 @@ class NativeGameEngine(ABC):
     #: pick). Real-time score games set it and implement ``time_up``.
     timed_adjustable: ClassVar[bool] = False
 
+    #: True when a friend who turns up mid-game can simply start playing (they
+    #: join on zero points). ``on_player_join`` must cope with a new id.
+    #: Board, card and hidden-role games leave it off.
+    late_join: ClassVar[bool] = False
+
     #: True routes ``game_state`` to the TV sockets only rather than the whole
     #: room. Use for high-frequency or large payloads the phones do not need.
     heavy_state: ClassVar[bool] = False
@@ -119,6 +124,11 @@ class NativeGameEngine(ABC):
         """Release anything held. Called when the room finishes or is reaped."""
 
     # ---- helpers for subclasses -------------------------------------------
+
+    def has_left(self, player_id: str) -> bool:
+        """They tapped Leave (or the seat is gone), rather than just dropping."""
+        player = self.room.player(player_id)
+        return player is None or player.left
 
     def player_name(self, player_id: str) -> str:
         player = self.room.player(player_id)

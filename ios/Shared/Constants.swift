@@ -81,6 +81,24 @@ enum AppConstants {
         let new = UUID().uuidString
         defaults.set(new, forKey: key)
         defaults.set(vendor, forKey: vendorKey)
+        // A new handset gets a new secret too, or it could claim the seat of
+        // the phone it was restored from.
+        defaults.removeObject(forKey: seatKeyName)
+        return new
+    }
+
+    private static let seatKeyName = "gamelab_seat_key"
+
+    /// The secret that proves a seat is this phone's. Everyone in a room can
+    /// see everyone's `deviceID` (it is the player id), so on its own it let
+    /// another phone sit down in your seat; this is only ever sent to the
+    /// server, which never passes it on.
+    static var seatKey: String {
+        _ = deviceID // mints a fresh pair on a new handset
+        let defaults = UserDefaults.standard
+        if let existing = defaults.string(forKey: seatKeyName), !existing.isEmpty { return existing }
+        let new = UUID().uuidString
+        defaults.set(new, forKey: seatKeyName)
         return new
     }
 }

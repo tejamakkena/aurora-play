@@ -54,9 +54,9 @@ enum GamePieceColors {
 // MARK: - Chrome
 //
 // Every TV-game controller is built from these pieces, so they carry the
-// Phone Play look (PhonePlayDesign): the same dark backdrop, rounded heavy
-// type, surface cards, gradient buttons that squash under the finger, and
-// haptics. Restyling here restyles every controller at once.
+// home screen's look (RumpusStage.swift): the purple party room, this game's
+// Rumpo beside its title, one yellow button, and cards that light up when
+// they are chosen. Restyling here restyles every controller at once.
 
 struct ControllerShell<Content: View>: View {
     let title: String
@@ -66,133 +66,132 @@ struct ControllerShell<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Color.white)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                    }
-                }
-                Spacer()
+            RumpusGameHeader(title: title, subtitle: subtitle) {
                 if let secondsLeft, secondsLeft > 0 {
                     ControllerTimerChip(secondsLeft: secondsLeft)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
-                    .padding(.horizontal, 10)
-            )
-            .padding(.top, 6)
-
             content()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(PhonePlayDesign.bg.ignoresSafeArea())
+        .background { RumpusStage() }
     }
 }
 
-/// The round countdown chip in the controller header: a shrinking ring that
-/// turns orange, then red, in the last seconds.
+/// Seconds left inside a yellow ring that drains, turning red and beating for
+/// the last five, with a tick under the thumb. The full ring is the most
+/// seconds this phase has shown, the same as on the TV.
 struct ControllerTimerChip: View {
     let secondsLeft: Int
 
-    private var tint: Color {
-        secondsLeft <= 5 ? PhonePlayDesign.red
-            : (secondsLeft <= 10 ? PhonePlayDesign.orange : PhonePlayDesign.cyan)
+    @State private var full: Int = 0
+
+    private var urgent: Bool { secondsLeft <= 5 }
+
+    private var share: CGFloat {
+        guard full > 0 else { return 1 }
+        return min(1, max(0, CGFloat(secondsLeft) / CGFloat(full)))
     }
 
     var body: some View {
+        let tint: Color = urgent ? PhonePlayDesign.red : RumpusLook.accent
         ZStack {
-            Circle().stroke(Color.white.opacity(0.1), lineWidth: 4)
+            Circle().fill(RumpusLook.night.opacity(0.6))
+            Circle().stroke(Color.white.opacity(0.14), lineWidth: 5).padding(2.5)
             Circle()
-                .trim(from: 0, to: min(1, CGFloat(secondsLeft) / 30))
-                .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .trim(from: 0, to: share)
+                .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .padding(2.5)
+                .animation(.linear(duration: 1), value: share)
             Text("\(secondsLeft)")
-                .font(.scaled(size: 18, weight: .heavy, design: .rounded))
-                .foregroundStyle(tint)
-                .contentTransition(.numericText())
+                .font(.scaled(size: 18, weight: .black, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(urgent ? PhonePlayDesign.red : Color.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .contentTransition(.numericText(countsDown: true))
+                .animation(.default, value: secondsLeft)
+                .padding(9)
         }
-        .frame(width: 46, height: 46)
-        .animation(.easeOut(duration: 0.3), value: secondsLeft)
+        .frame(width: 50, height: 50)
+        .scaleEffect(urgent && secondsLeft % 2 == 1 && !RumpusMotion.reduce ? 1.12 : 1)
+        .animation(.spring(response: 0.3, dampingFraction: 0.5), value: secondsLeft)
+        .onChange(of: secondsLeft, initial: true) { old, new in
+            // More time than a moment ago means a new phase began.
+            if full == 0 || new > old || new > full { full = new }
+            if new < old && new <= 5 && new > 0 { PhonePlayHaptics.tap() }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(secondsLeft) seconds left")
     }
 }
 
+/// Nothing to do right now: Rumpo keeps you company, still playing the game,
+/// and jumps when the news changes.
 struct WaitingState: View {
     let systemIcon: String
     let text: String
     var detail: String? = nil
 
+    @Environment(\.sceneRumpo) private var rumpo
+    @State private var cheers: Int = 0
+
     var body: some View {
-        VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .fill(PhonePlayDesign.gradient([PhonePlayDesign.indigo.opacity(0.55),
-                                                    PhonePlayDesign.cyan.opacity(0.35)]))
-                    .frame(width: 110, height: 110)
-                Image(systemName: systemIcon)
-                    .font(.scaled(size: 48, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
+        VStack(spacing: 12) {
+            if let rumpo {
+                RumpoView(art: rumpo, cheers: cheers)
+                    .frame(maxWidth: 230, maxHeight: 210)
+                    .overlay(alignment: .bottomTrailing) { badge(size: 46) }
+            } else {
+                badge(size: 96)
             }
-            .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
             Text(text)
-                .font(.scaled(size: 22, weight: .heavy, design: .rounded))
+                .font(.scaled(size: 24, weight: .black, design: .rounded))
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
+                .contentTransition(.opacity)
             if let detail {
                 Text(detail)
-                    .font(.scaled(size: 15, weight: .medium, design: .rounded))
+                    .font(.scaled(size: 16, weight: .semibold, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.text2)
                     .multilineTextAlignment(.center)
             }
         }
-        .padding(30)
+        .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onChange(of: text) { _, _ in cheers += 1 }
+    }
+
+    /// The small icon still says which kind of wait this is.
+    private func badge(size: CGFloat) -> some View {
+        Image(systemName: systemIcon)
+            .font(.scaled(size: size * 0.42, weight: .bold, design: .rounded))
+            .foregroundStyle(Color.white)
+            .frame(width: size, height: size)
+            .background(Circle().fill(RumpusLook.sceneTop))
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+            .accessibilityHidden(true)
     }
 }
 
-/// The primary action button. Disabled styling is deliberately obvious -- on a
-/// phone held at arm's length a subtly greyed button reads as broken.
+/// The primary action button. Yellow, unless it takes something back (red)
+/// or is only an extra (`PhonePlayDesign.surface2`).
 struct BigButton: View {
     let title: String
     var systemImage: String? = nil
-    var tint: Color = PhonePlayDesign.cyan
+    var tint: Color? = nil
     var enabled: Bool = true
     let action: () -> Void
 
     var body: some View {
         Button(action: {
             guard enabled else { return }
-            PhonePlayHaptics.tap()
+            PhonePlayHaptics.thump()
             action()
         }) {
-            HStack(spacing: 10) {
-                if let systemImage {
-                    Image(systemName: systemImage).font(.scaled(size: 19, weight: .bold, design: .rounded))
-                }
-                Text(title).font(.scaled(size: 19, weight: .heavy, design: .rounded))
-            }
-            .foregroundStyle(enabled ? Color.white : Color.white.opacity(0.35))
-            .shadow(color: .black.opacity(enabled ? 0.25 : 0), radius: 2, y: 1)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 18)
-            .background {
-                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous),
-                                      tint: enabled ? tint : nil) {
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(enabled ? PhonePlayDesign.gradient([tint, tint.opacity(0.7)])
-                                      : PhonePlayDesign.gradient([Color.white.opacity(0.08),
-                                                                  Color.white.opacity(0.08)]))
-                }
-            }
-            .shadow(color: tint.opacity(enabled ? 0.35 : 0), radius: 14, y: 6)
+            RumpusButtonLabel(title: title, symbol: systemImage,
+                              kind: RumpusButtonKind(tint: tint), enabled: enabled)
         }
         .buttonStyle(PhonePlayPressStyle())
         .disabled(!enabled)
@@ -213,15 +212,14 @@ struct AnswerField: View {
             .foregroundStyle(Color.white)
             .padding(16)
             .background {
-                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)) {
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface2)
-                }
+                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
+                    .fill(RumpusLook.night.opacity(0.72))
             }
             .overlay(
                 RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                    .strokeBorder(text.isEmpty ? Color.white.opacity(0.28) : RumpusLook.accent, lineWidth: 2)
             )
+            .tint(RumpusLook.accent)
             .textInputAutocapitalization(autocapitalize ? .words : .never)
             .autocorrectionDisabled()
             .padding(.horizontal, 20)
@@ -246,39 +244,40 @@ struct ChoiceRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(text)
                         .font(.scaled(size: 17, weight: .bold, design: .rounded))
-                        .foregroundStyle(disabled ? Color.white.opacity(0.3) : Color.white)
+                        .foregroundStyle(disabled && !selected ? Color.white.opacity(0.45) : Color.white)
                         .multilineTextAlignment(.leading)
                     if let detail {
                         Text(detail)
                             .font(.scaled(size: 13, weight: .medium, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text3)
+                            .foregroundStyle(PhonePlayDesign.text2)
                     }
                 }
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.scaled(size: 22, weight: .bold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.green)
+                        .foregroundStyle(RumpusLook.accent)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous),
-                                      tint: selected ? PhonePlayDesign.green.opacity(0.35) : nil) {
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(selected ? PhonePlayDesign.green.opacity(0.16) : PhonePlayDesign.surface)
-                }
-            }
-            .overlay(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .strokeBorder(selected ? PhonePlayDesign.green : Color.white.opacity(0.06),
-                                  lineWidth: selected ? 2 : 1)
-            )
+            .background { RumpusPanel(radius: PhonePlayDesign.buttonRadius, lit: selected) }
             .animation(PhonePlayDesign.pop, value: selected)
         }
         .buttonStyle(PhonePlayPressStyle())
         .disabled(disabled)
+    }
+}
+
+extension View {
+    /// Sends what is typed (or drawn) when the clock is about to run out.
+    /// Losing a finished answer because you had not reached the button was
+    /// the least fun way to score nothing.
+    func sendsDraft(whenLeft secondsLeft: Int, if ready: Bool, _ send: @escaping () -> Void) -> some View {
+        onChange(of: secondsLeft) { old, new in
+            guard ready, new < old, new <= 1 else { return }
+            send()
+        }
     }
 }

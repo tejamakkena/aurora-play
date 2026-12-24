@@ -9,7 +9,7 @@ def isolated_content_service(tmp_path, monkeypatch):
     data/ directory and fresh for every test (it is module-level state)."""
     from games import content_service
     from utils import flood, legacy_socket
-    for window in (flood.room_opens, flood.bad_codes, flood.quiz_requests,
+    for window in (flood.room_opens, flood.bad_codes, flood.tried_codes, flood.quiz_requests,
                    legacy_socket.room_entries):
         window.clear()              # every test shares one address
     monkeypatch.setenv("CONTENT_HEARD_PATH", str(tmp_path / "content_heard.json"))

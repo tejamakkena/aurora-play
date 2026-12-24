@@ -66,7 +66,7 @@ def native_room(connect, game="connect4", phones=2):
     for i in range(phones):
         p = connect(NS)
         p.emit("join_room", {"roomCode": code, "playerName": f"P{i}", "playerID": f"dev-{i}-{code}",
-                             "isTV": False, "clientID": f"launch-{i}", "seatKeys": []}, namespace=NS)
+                             "isTV": False, "clientID": f"launch-{i}", "seatKey": f"{i}" * 32}, namespace=NS)
         joined.append((p, events(p, "room_joined", NS)[-1]))
     tv.get_received(NS)
     return tv, code, joined
@@ -97,19 +97,19 @@ def test_a_guest_who_says_it_is_a_tv_only_gets_to_watch(connect):
 
 def test_a_dropped_seat_needs_its_key(connect):
     _tv, code, phones = native_room(connect)
-    seat, key = f"dev-0-{code}", phones[0][1]["seatKey"]
+    seat = f"dev-0-{code}"
     phones[0][0].disconnect(namespace=NS)
 
-    def rejoin(name, keys, launch):
+    def rejoin(name, key, launch):
         c = connect(NS)
         c.emit("join_room", {"roomCode": code, "playerName": name, "playerID": seat, "isTV": False,
-                             "clientID": launch, "seatKeys": keys}, namespace=NS)
+                             "clientID": launch, "seatKey": key}, namespace=NS)
         got = events(c, "room_joined", NS)
         return got[-1]["playerID"] if got else None
 
-    assert rejoin("Thief", [], "launch-x") != seat
-    assert rejoin("Thief", ["guess"], "launch-y") != seat
-    assert rejoin("Owner", [key], "launch-after-restart") == seat
+    assert rejoin("Thief", None, "launch-x") != seat
+    assert rejoin("Thief", "a-guess-that-is-long-enough", "launch-y") != seat
+    assert rejoin("Owner", "0" * 32, "launch-after-restart") == seat
 
 
 def test_only_the_tv_gets_the_resume_secret(connect):
@@ -132,6 +132,33 @@ def test_one_address_cannot_open_rooms_without_end(connect, monkeypatch):
         c.emit("create_room", {"gameID": "trivia"}, namespace=NS)
         codes |= {r["room"]["code"] for r in events(c, "room_joined", NS)}
     assert len(codes) == 3
+
+
+def test_a_full_server_says_so(connect, monkeypatch):
+    from utils import room_manager
+    monkeypatch.setattr(room_manager, "MAX_LIVE_ROOMS", 0)
+    c = connect(NS)
+    c.emit("create_room", {"gameID": "trivia"}, namespace=NS)
+    c.emit("restore_room", {"roomCode": "ABC234", "resume": '{"v":1,"game":"trivia"}'}, namespace=NS)
+    assert [e["code"] for e in events(c, "error", NS)] == ["SLOW_DOWN", "SLOW_DOWN"]
+
+
+def test_guessing_room_codes_is_stopped_but_knocking_again_is_not(connect, monkeypatch):
+    from utils import flood
+    monkeypatch.setattr(flood, "bad_codes", SlidingWindow(3, 60))
+    monkeypatch.setattr(flood, "tried_codes", SlidingWindow(1, 60))
+    _tv, real, _phones = native_room(connect)
+    c = connect(NS)
+
+    def ask(code, event="join_room"):
+        c.emit(event, {"roomCode": code, "playerName": "x", "playerID": "x", "isTV": False}, namespace=NS)
+        return [e["code"] for e in events(c, "error", NS)]
+
+    # A house full of phones asking for one room the server lost in a restart.
+    assert all(ask("ZZZ222") == ["ROOM_NOT_FOUND"] for _ in range(8))
+    # The TV's way back in counts too, or it would be the way round the limit.
+    assert ask("ZZZ333") == ask("ZZZ444", "restore_room") == ["ROOM_NOT_FOUND"]
+    assert ask(real) == ask(real, "restore_room") == ["TOO_MANY_TRIES"]
 
 
 def test_sliding_window_forgets_after_its_time():

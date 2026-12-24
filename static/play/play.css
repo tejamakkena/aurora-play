@@ -1,20 +1,28 @@
-/* Rumpus web controller: the Phone Play look.
+/* Rumpus web controller: Rumpo's party look.
  *
- * Every value here is the one PhonePlayDesign / TravelDesign carries in the
- * iOS app (ios/GameLabController/Views/PhonePlay/PhonePlayCore.swift): same
- * dark surfaces, same accents, radii 24 / 18 / 14, heavy rounded type, and
- * buttons that squash under the finger. If a token moves there, move it here.
+ * Every value here is the one PhonePlayDesign and RumpusLook carry in the iOS
+ * app: one purple family, one yellow for "do this now", radii 24 / 18 / 14,
+ * heavy rounded type, and buttons that squash under the finger. If a token
+ * moves there, move it here. --cyan keeps its old name but is the quiet lilac
+ * for hints and "you"; --ice is the blue of game pieces, as on the TV.
  */
 
 :root {
   color-scheme: dark;
-  --bg: #0b0b12;
-  --surface: #15151f;
-  --surface2: #1e1e2b;
-  --text2: #a7a7b8;
-  --text3: #6b6b7e;
+  --bg: #120a2b;
+  --surface: #24144f;
+  --surface2: #36216f;
+  --text2: #cfc5ec;
+  --text3: #a093c9;
   --green: #2fe07a;
-  --cyan: #38d6f5;
+  --cyan: #b9a5ff;
+  --ice: #38d6f5;
+  --ink: #22103f;
+  --scene-top: #5a2bc9;
+  --scene-bottom: #2a1163;
+  --scene-glow: #8a5cff;
+  --panel: linear-gradient(to bottom, color-mix(in srgb, var(--scene-top) 62%, transparent), color-mix(in srgb, var(--scene-bottom) 95%, transparent));
+  --panel-lit: linear-gradient(to bottom, color-mix(in srgb, var(--scene-glow) 95%, transparent), var(--scene-top));
   --yellow: #ffc531;
   --purple: #b07cff;
   --orange: #ff8a3d;
@@ -80,6 +88,17 @@ input, textarea { font: inherit; color: inherit; }
   background: var(--bg);
   animation: screen-in 0.3s ease-out;
 }
+/* Party lights along the top, fading into the dark the cards sit on. */
+.screen::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 240px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--scene-top) 45%, transparent), transparent),
+    url("rumpo/lights.webp") center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+  pointer-events: none;
+}
+.screen > * { position: relative; }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
 
 .scroll {
@@ -128,27 +147,57 @@ input, textarea { font: inherit; color: inherit; }
 .press:disabled, .press[aria-disabled="true"] { cursor: default; }
 
 /* ---- buttons ----------------------------------------------------------- */
-.btn-big {
-  --c1: var(--cyan);
-  --c2: var(--indigo);
+/* One yellow button per screen answers "what now?". .no takes something
+   back or gives something up, .quiet is anything else, .paint keeps a game
+   piece's own colours (the red and green buttons of a bomb). */
+.btn-big, .btn-ctl {
   appearance: none;
   border: 0;
+  position: relative;
+  overflow: hidden;
   width: 100%;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 18px 16px;
-  border-radius: var(--r-button);
-  background: linear-gradient(135deg, var(--c1), var(--c2));
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--c1) 35%, transparent);
-  color: #fff;
+  padding: 14px 18px;
+  border-radius: 999px;
+  background: var(--yellow);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--yellow) 35%, transparent);
+  color: var(--ink);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 900;
+  line-height: 1.1;
 }
-.btn-big.off {
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.35);
+/* A light runs across the yellow button every few seconds. */
+.btn-big.go::after, .btn-ctl.go::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -40%; width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: sheen 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sheen { 0%, 60% { left: -40%; } 85%, 100% { left: 120%; } }
+.btn-big.no, .btn-ctl.no {
+  background: linear-gradient(135deg, var(--red), color-mix(in srgb, var(--red) 75%, transparent));
+  color: #fff;
+  box-shadow: none;
+}
+.btn-big.quiet, .btn-ctl.quiet {
+  background: var(--surface2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  box-shadow: none;
+}
+.btn-big.paint, .btn-ctl.paint {
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  color: #fff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--c1) 35%, transparent);
+}
+.btn-big.off, .btn-ctl.off {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.45);
   box-shadow: none;
 }
 
@@ -160,38 +209,12 @@ input, textarea { font: inherit; color: inherit; }
   justify-content: center;
   gap: 8px;
   padding: 15px 16px;
-  border-radius: var(--r-button);
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.85);
   font-size: 17px;
   font-weight: 700;
-}
-
-/* The controller primary: ControllerKit.BigButton */
-.btn-ctl {
-  --tint: var(--cyan);
-  appearance: none;
-  border: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 18px 16px;
-  border-radius: var(--r-button);
-  background: linear-gradient(135deg, var(--tint), color-mix(in srgb, var(--tint) 70%, transparent));
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--tint) 35%, transparent);
-  color: #fff;
-  font-size: 19px;
-  font-weight: 800;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-.btn-ctl.off {
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.35);
-  box-shadow: none;
-  text-shadow: none;
 }
 
 .btn-round {
@@ -233,7 +256,8 @@ input, textarea { font: inherit; color: inherit; }
   min-width: 0;
   padding: 14px 6px;
   border-radius: var(--r-chip);
-  background: var(--surface);
+  background: var(--surface2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   color: var(--text2);
   font-size: 16px;
   font-weight: 800;
@@ -243,7 +267,7 @@ input, textarea { font: inherit; color: inherit; }
   text-overflow: ellipsis;
   transition: transform 0.38s var(--pop), background 0.2s, filter 0.25s ease;
 }
-.chip.sel { background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; }
+.chip.sel { background: var(--panel-lit); color: #fff; box-shadow: inset 0 0 0 2.5px var(--yellow); }
 .chip .sub { display: block; font-size: 11px; font-weight: 700; opacity: 0.8; }
 .chip.has-sub { padding: 10px 6px; }
 
@@ -262,9 +286,9 @@ input, textarea { font: inherit; color: inherit; }
   transition: transform 0.38s var(--pop);
 }
 .cap.sel {
-  background: linear-gradient(135deg, var(--tint), color-mix(in srgb, var(--tint) 75%, transparent));
+  background: var(--yellow);
   border-color: transparent;
-  color: #000;
+  color: var(--ink);
   transform: scale(1.04);
 }
 
@@ -274,30 +298,23 @@ input, textarea { font: inherit; color: inherit; }
   position: relative;
   padding: 16px;
   border-radius: var(--r-card);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--tint) 16%, transparent), transparent),
-    var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
-.card.tinted { border-color: color-mix(in srgb, var(--tint) 30%, transparent); }
+.card.tinted { border-color: color-mix(in srgb, var(--tint) 45%, transparent); }
 
 .card-onestop {
   --tint: var(--cyan);
   padding: 16px;
   border-radius: var(--r-card);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--tint) 22%, transparent), color-mix(in srgb, var(--tint) 2%, transparent)),
-    var(--surface);
-  border: 1px solid color-mix(in srgb, var(--tint) 32%, transparent);
-  box-shadow: 0 6px 12px color-mix(in srgb, var(--tint) 12%, transparent);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .label {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--text3);
+  color: var(--text2);
 }
 
 .tag {
@@ -306,8 +323,7 @@ input, textarea { font: inherit; color: inherit; }
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 1px;
-  color: #000;
+  color: var(--ink);
   background: var(--cyan);
 }
 .tag.orange { background: var(--orange); }
@@ -425,13 +441,6 @@ input, textarea { font: inherit; color: inherit; }
 }
 .answer-field:focus { border-color: color-mix(in srgb, var(--cyan) 80%, transparent); }
 
-.gradient-text {
-  background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--purple));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -446,15 +455,21 @@ input, textarea { font: inherit; color: inherit; }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--green); }
 .dot.bad { background: var(--red); }
 
-.badge-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--r-card);
-  background: linear-gradient(135deg, var(--cyan), var(--indigo));
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--cyan) 40%, transparent);
-  color: #fff;
+/* ---- Rumpo --------------------------------------------------------------- */
+.rumpo { position: relative; display: inline-block; flex: 0 0 auto; pointer-events: none; }
+.rumpo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+/* Two jumps and a wiggle, as in the apps. Played when his key changes. */
+@keyframes cheer {
+  0%, 100% { transform: translateY(0) scaleY(1) rotate(0); }
+  12% { transform: translateY(1.4%) scaleY(0.88); }
+  34% { transform: translateY(-12%) scaleY(1.07) rotate(-5deg); }
+  56% { transform: translateY(0) scaleY(0.9); }
+  64% { transform: translateY(0.8%) scaleY(0.95); }
+  82% { transform: translateY(-5%) scaleY(1.03) rotate(4deg); }
 }
+.rumpo.cheer { animation: cheer 0.95s ease-in-out both; transform-origin: 50% 90%; }
+.head-rumpo { width: 62px; height: 46px; position: relative; flex: 0 0 auto; }
+.head-rumpo .rumpo { position: absolute; left: -9px; bottom: -8px; width: 80px; height: 74px; }
 
 /* ---- lobby -------------------------------------------------------------- */
 .player-row {
@@ -463,10 +478,11 @@ input, textarea { font: inherit; color: inherit; }
   gap: 12px;
   padding: 10px 14px;
   border-radius: var(--r-button);
-  background: var(--surface);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   animation: rise-in 0.38s var(--pop) both;
 }
-.player-row.me { background: color-mix(in srgb, var(--cyan) 10%, transparent); }
+.player-row.me { background: var(--panel-lit); border: 2.5px solid var(--yellow); }
 .avatar {
   width: 36px; height: 36px;
   border-radius: 50%;
@@ -476,12 +492,12 @@ input, textarea { font: inherit; color: inherit; }
   color: #fff;
   flex: 0 0 auto;
 }
-.avatar.ready { background: linear-gradient(135deg, var(--green), var(--cyan)); color: #000; }
+.avatar.ready { background: var(--yellow); color: var(--ink); }
 
 .ready-banner {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   padding: 18px;
-  border-radius: var(--r-button);
+  border-radius: 999px;
   background: color-mix(in srgb, var(--green) 14%, transparent);
   border: 1.5px solid color-mix(in srgb, var(--green) 45%, transparent);
   color: var(--green);
@@ -496,8 +512,8 @@ input, textarea { font: inherit; color: inherit; }
   margin: auto 20px;
   padding: 22px;
   border-radius: var(--r-card);
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
   animation: pop-in 0.38s var(--pop) both;
 }
@@ -505,8 +521,8 @@ input, textarea { font: inherit; color: inherit; }
   width: 28px; height: 28px;
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 14px; font-weight: 800; color: #000;
-  background: linear-gradient(135deg, var(--green), var(--cyan));
+  font-size: 14px; font-weight: 800; color: var(--ink);
+  background: var(--yellow);
   flex: 0 0 auto;
 }
 
@@ -514,11 +530,15 @@ input, textarea { font: inherit; color: inherit; }
 .shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .shell-head {
   display: flex; align-items: center; gap: 12px;
-  margin: 6px 10px 0;
-  padding: 14px 20px;
+  margin: 14px 12px 0;
+  padding: 12px 14px 12px 12px;
+  min-height: 70px;
   border-radius: var(--r-card);
-  background: var(--surface);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
+.shell-head .name { font-size: 21px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+.shell-head .now { font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--text2); }
 .shell-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
 .timer-chip { position: relative; width: 46px; height: 46px; flex: 0 0 auto; }
@@ -536,10 +556,19 @@ input, textarea { font: inherit; color: inherit; }
   padding: 30px;
   text-align: center;
 }
+/* Rumpo with a badge saying what the wait is about. */
+.waiting-rumpo { position: relative; }
+.waiting-rumpo .badge {
+  position: absolute; right: -4px; bottom: 2px;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--yellow); color: var(--ink);
+  border: 3px solid var(--bg);
+}
 .waiting-orb {
   width: 110px; height: 110px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--indigo) 55%, transparent), color-mix(in srgb, var(--cyan) 35%, transparent));
+  background: var(--panel-lit);
   color: #fff;
 }
 
@@ -550,12 +579,12 @@ input, textarea { font: inherit; color: inherit; }
   padding: 18px;
   text-align: left;
   border-radius: var(--r-button);
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 17px; font-weight: 700;
   color: #fff;
 }
-.choice-row.sel { background: color-mix(in srgb, var(--green) 16%, transparent); border: 2px solid var(--green); }
+.choice-row.sel { background: var(--panel-lit); border: 2.5px solid var(--yellow); }
 .choice-row.dis { color: rgba(255, 255, 255, 0.3); }
 .choice-row .detail { display: block; font-size: 13px; font-weight: 500; color: var(--text3); }
 
@@ -609,7 +638,7 @@ input, textarea { font: inherit; color: inherit; }
 /* ---- playing chrome -------------------------------------------------- */
 #screen-root { position: absolute; inset: 0; }
 .play-top { position: relative; flex: 0 0 auto; height: calc(46px + var(--safe-top)); }
-.play-area { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+.play-area { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .play-area > * { min-height: 0; }
 
 @keyframes fog-clear { from { filter: blur(16px); } to { filter: blur(0); } }
@@ -663,7 +692,7 @@ input, textarea { font: inherit; color: inherit; }
 .tv-banner {
   position: fixed; left: 50%; top: calc(8px + var(--safe-top, 0px)); transform: translateX(-50%);
   z-index: 70; display: none; padding: 9px 16px; border-radius: 999px;
-  background: var(--yellow, #ffd60a); color: #000; font-size: 14px; font-weight: 800;
+  background: var(--yellow); color: var(--ink); font-size: 14px; font-weight: 800;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); pointer-events: none; white-space: nowrap;
 }
 

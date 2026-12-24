@@ -4,7 +4,7 @@ import SwiftUI
 
 private enum WouldRatherStyle {
     static let colors: [Color] = [PhonePlayDesign.blue, PhonePlayDesign.orange]
-    static let sideA: [Color] = [PhonePlayDesign.blue, PhonePlayDesign.cyan]
+    static let sideA: [Color] = [PhonePlayDesign.blue, PhonePlayDesign.ice]
     static let sideB: [Color] = [PhonePlayDesign.orange, PhonePlayDesign.red]
 
     static func colors(for side: WouldRatherViewModel.Side) -> [Color] {
@@ -21,7 +21,7 @@ struct WouldRatherRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .setup:
                 WouldRatherSetupView(game: game, onExit: onExit)
@@ -31,6 +31,7 @@ struct WouldRatherRootView: View {
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
+        .environment(\.sceneRumpo, .wouldYouRather)
         .animation(PhonePlayDesign.smooth, value: game.stage)
     }
 }
@@ -43,25 +44,11 @@ private struct WouldRatherSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PhonePlayTopBar(title: "Would You Rather", backTitle: "Games", onBack: onExit)
+            PhonePlayTopBar(title: "", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 22) {
-                    VStack(spacing: 10) {
-                        Image(systemName: "arrow.left.arrow.right")
-                            .font(.scaled(size: 50, weight: .bold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.gradient(WouldRatherStyle.colors))
-                            .phonePlayIdle(dx: 6, duration: 0.8)
-                        Text("Would You Rather")
-                            .font(.scaled(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Text("Two choices, no fence-sitting. Pick a side and argue for it, or pass the phone round for a secret vote.")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 6)
+                    RumpusGameIntro(title: "Would You Rather",
+                                    line: "Two choices, no sitting on the fence. Pick a side and argue for it.")
 
                     VStack(spacing: 10) {
                         PhonePlaySectionLabel(text: "How to play")
@@ -91,14 +78,15 @@ private struct WouldRatherSetupView: View {
                     PhonePlayAIButton(state: game.aiState, accent: PhonePlayDesign.blue) {
                         game.fetchFreshCards()
                     }
-
-                    PhonePlayBigButton(title: "Start", symbol: "play.fill",
-                                       colors: WouldRatherStyle.colors) {
-                        game.start()
-                    }
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 30)
+            }
+            .rumpusPinned {
+                PhonePlayBigButton(title: "Start", symbol: "play.fill",
+                                   colors: WouldRatherStyle.colors) {
+                    game.start()
+                }
             }
         }
     }

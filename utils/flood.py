@@ -69,5 +69,7 @@ class SlidingWindow:
 room_opens = SlidingWindow(60, 600)
 #: Quizzes one address may have written for it over the socket (a paid model).
 quiz_requests = SlidingWindow(60, 3600)
-#: Wrong room codes one address may try, so codes cannot be found by guessing.
+#: Different wrong room codes one address may try, so codes cannot be found by
+#: guessing. ``tried_codes`` ("address code") is what makes a repeat not count.
 bad_codes = SlidingWindow(60, 60)
+tried_codes = SlidingWindow(1, 60)

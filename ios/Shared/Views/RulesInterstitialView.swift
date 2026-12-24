@@ -3,24 +3,22 @@ import SwiftUI
 /// The design tokens this file is allowed to use.
 ///
 /// `Shared/` compiles into BOTH targets, so it can reference neither
-/// `PhonePlayDesign` (phone) nor `ShellTheme` (TV). One palette therefore
-/// exists in three copies, and these are the third: every hex below is the
-/// same number those two kits carry for the same role, and the radii are
-/// Phone Play's cards-24 / buttons-18 / chips-14. If a token moves in one
-/// kit, move it in all three.
+/// `PhonePlayDesign` (phone) nor `ShellTheme` (TV). The purples and the
+/// yellow come from `RumpusLook`; the few hexes left are the same numbers
+/// those two kits carry for the same role.
 private enum RulesDesign {
-    static let bg = Color(hex: "0B0B12")
-    static let surface = Color(hex: "15151F")
-    static let surface2 = Color(hex: "1E1E2B")
-    static let text2 = Color(hex: "A7A7B8")
-    static let text3 = Color(hex: "6B6B7E")
+    static let bg = RumpusLook.night
+    static let surface = Color(hex: "24144F")
+    static let surface2 = Color(hex: "36216F")
+    static let text2 = Color(hex: "CFC5EC")
+    static let text3 = Color(hex: "A093C9")
     static let green = Color(hex: "2FE07A")
-    static let cyan = Color(hex: "38D6F5")
+    static let cyan = Color(hex: "B9A5FF")
     static let indigo = Color(hex: "6C5CFF")
     static let pink = Color(hex: "FF5FC8")
-    /// The TV shell's own accent pair (ShellTheme.cyan / ShellTheme.violet).
-    static let tvAccent = Color(hex: "38D6F5")
-    static let tvViolet = Color(hex: "7C3AED")
+    /// The TV's accent pair: yellow for what to press, purple behind it.
+    static let tvAccent = RumpusLook.accent
+    static let tvViolet = RumpusLook.sceneTop
 
     static let cardRadius: CGFloat = 24
     static let buttonRadius: CGFloat = 18
@@ -145,12 +143,12 @@ struct RulesInterstitialView: View {
                     .background {
                         RoundedRectangle(cornerRadius: RulesDesign.buttonRadius, style: .continuous)
                             .fill(LinearGradient(colors: startFocused
-                                                    ? [Color.white, Color.white]
-                                                    : [Color.white.opacity(0.9), RulesDesign.tvAccent],
+                                                    ? [Color.white, RulesDesign.tvAccent]
+                                                    : [RulesDesign.tvAccent, RulesDesign.tvAccent],
                                                  startPoint: .top,
                                                  endPoint: .bottom))
                     }
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(RumpusLook.ink)
                     .compositingGroup()
                     .shadow(color: RulesDesign.tvAccent.opacity(startFocused ? 0.75 : 0.25),
                             radius: startFocused ? 34 : 12)
@@ -184,12 +182,12 @@ struct RulesInterstitialView: View {
 
     private var tvBackdrop: some View {
         ZStack {
-            Color.black.opacity(0.8)
-            RadialGradient(colors: [RulesDesign.tvViolet.opacity(0.35), Color.clear],
+            RumpusLook.night.opacity(0.86)
+            RadialGradient(colors: [RulesDesign.tvViolet.opacity(0.6), Color.clear],
                            center: .topLeading,
                            startRadius: 0,
                            endRadius: 900)
-            RadialGradient(colors: [RulesDesign.tvAccent.opacity(0.22), Color.clear],
+            RadialGradient(colors: [RumpusLook.sceneGlow.opacity(0.25), Color.clear],
                            center: .bottomTrailing,
                            startRadius: 0,
                            endRadius: 800)
@@ -217,37 +215,13 @@ struct RulesInterstitialView: View {
         .shadow(color: Color.black.opacity(0.5), radius: 40, x: 0, y: 28)
     }
 
-    /// A glossy controller orb that slowly turns in 3D beside the rules.
+    /// Rumpo already playing the game these rules are for. He jumps when
+    /// the last rule has landed.
+    @ViewBuilder
     private var tvBadge: some View {
-        ZStack {
-            Circle()
-                .fill(Color.black.opacity(0.4))
-                .offset(y: 12)
-            Circle()
-                .fill(LinearGradient(colors: [RulesDesign.tvAccent, RulesDesign.tvViolet],
-                                     startPoint: .topLeading,
-                                     endPoint: .bottomTrailing))
-            Circle()
-                .fill(RadialGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0)],
-                                     center: UnitPoint(x: 0.3, y: 0.24),
-                                     startRadius: 0,
-                                     endRadius: 110))
-            Circle()
-                .strokeBorder(Color.white.opacity(0.5), lineWidth: 3)
-            Image(systemName: "gamecontroller.fill")
-                .font(.scaled(size: 52, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.white)
-        }
-        .frame(width: 120, height: 120)
-        .shadow(color: RulesDesign.tvAccent.opacity(0.45), radius: 20)
-        .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
-            content
-                .rotation3DEffect(.degrees(phase ? 14 : -14),
-                                  axis: (x: 0, y: 1, z: 0),
-                                  perspective: 0.5)
-                .offset(y: phase ? -8 : 8)
-        } animation: { _ in
-            Animation.easeInOut(duration: 2.6)
+        if let game = GameID(rawValue: rules.gameID) {
+            RumpoView(art: game.rumpo, cheers: rulesShown ? 1 : 0)
+                .frame(width: 280, height: 260)
         }
     }
 
@@ -316,20 +290,18 @@ struct RulesInterstitialView: View {
                         .fill(Color.black.opacity(0.4))
                         .offset(y: 4)
                     Circle()
-                        .fill(LinearGradient(colors: [RulesDesign.tvAccent, RulesDesign.tvViolet],
-                                             startPoint: .topLeading,
-                                             endPoint: .bottomTrailing))
+                        .fill(LinearGradient(colors: [RumpusLook.sceneGlow, RulesDesign.tvViolet],
+                                             startPoint: .top,
+                                             endPoint: .bottom))
                     Circle()
-                        .strokeBorder(Color.white.opacity(0.45), lineWidth: 1.5)
+                        .strokeBorder(Color.white.opacity(0.3), lineWidth: 1.5)
                 }
             }
     }
 
     // MARK: - Phone card layout
 
-    // The phone wears the Phone Play look (dark surface card, party
-    // gradients, rounded heavy type, springy entrance), out of the
-    // `RulesDesign` tokens at the top of this file.
+    // Rumpo on his purple stage, the rules under him, one yellow button.
     private var cardBody: some View {
         ZStack {
             RulesDesign.bg.opacity(0.92).ignoresSafeArea()
@@ -337,30 +309,23 @@ struct RulesInterstitialView: View {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        HStack(alignment: .center, spacing: 14) {
-                            Image(systemName: "gamecontroller.fill")
-                                .font(.scaled(size: 26, weight: .bold, design: .rounded))
-                                .foregroundStyle(Color.white)
-                                .frame(width: 56, height: 56)
-                                .background(
-                                    RoundedRectangle(cornerRadius: RulesDesign.buttonRadius, style: .continuous)
-                                        .fill(LinearGradient(colors: [RulesDesign.cyan, RulesDesign.indigo],
-                                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                                )
-                                .shadow(color: RulesDesign.cyan.opacity(0.4), radius: 10, y: 4)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("HOW TO PLAY")
-                                    .font(.scaled(size: 12, weight: .heavy, design: .rounded))
-                                    .tracking(2)
-                                    .foregroundStyle(RulesDesign.text3)
-                                Text(rules.title)
-                                    .font(.scaled(size: 28, weight: .black, design: .rounded))
-                                    .foregroundStyle(Color.white)
-                                    .lineLimit(2)
-                                    .minimumScaleFactor(0.7)
+                        VStack(spacing: 4) {
+                            if let game = GameID(rawValue: rules.gameID) {
+                                RumpoView(art: game.rumpo, cheers: rulesShown ? 1 : 0)
+                                    .frame(height: 150)
                             }
+                            Text("How to play")
+                                .font(.scaled(size: 15, weight: .heavy, design: .rounded))
+                                .foregroundStyle(RulesDesign.text2)
+                            Text(rules.title)
+                                .font(.scaled(size: 32, weight: .black, design: .rounded))
+                                .foregroundStyle(Color.white)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
                         }
-    
+                        .frame(maxWidth: .infinity)
+
                         Text(rules.objective)
                             .font(.scaled(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(RulesDesign.cyan)
@@ -371,13 +336,9 @@ struct RulesInterstitialView: View {
                                 HStack(alignment: .top, spacing: 12) {
                                     Text("\(index + 1)")
                                         .font(.scaled(size: 14, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(Color.black)
+                                        .foregroundStyle(Color.white)
                                         .frame(width: 28, height: 28)
-                                        .background(
-                                            Circle().fill(LinearGradient(colors: [RulesDesign.green, RulesDesign.cyan],
-                                                                         startPoint: .topLeading,
-                                                                         endPoint: .bottomTrailing))
-                                        )
+                                        .background(Circle().fill(RumpusLook.sceneGlow))
                                     Text(rule)
                                         .font(.scaled(size: 15, weight: .semibold, design: .rounded))
                                         .foregroundStyle(Color.white.opacity(0.92))
@@ -418,16 +379,11 @@ struct RulesInterstitialView: View {
                                     Text(primaryTitle)
                                         .font(.scaled(size: 20, weight: .heavy, design: .rounded))
                                 }
-                                .foregroundStyle(Color.white)
+                                .foregroundStyle(RumpusLook.ink)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 18)
-                                .background(
-                                    RoundedRectangle(cornerRadius: RulesDesign.buttonRadius, style: .continuous)
-                                        .fill(LinearGradient(colors: [RulesDesign.green, RulesDesign.cyan],
-                                                             startPoint: .topLeading,
-                                                             endPoint: .bottomTrailing))
-                                )
-                                .shadow(color: RulesDesign.green.opacity(0.35), radius: 14, y: 6)
+                                .background(Capsule().fill(RumpusLook.accent))
+                                .shadow(color: RumpusLook.accent.opacity(0.35), radius: 14, y: 6)
                             }
                             .buttonStyle(RulesCardPressStyle())
                             .padding(.top, 4)
@@ -453,10 +409,7 @@ struct RulesInterstitialView: View {
                         }
                     }
                     .padding(22)
-                    .background(
-                        RoundedRectangle(cornerRadius: RulesDesign.cardRadius, style: .continuous)
-                            .fill(RulesDesign.surface)
-                    )
+                    .background { RumpusScene(radius: RulesDesign.cardRadius, glow: 260) }
                     .overlay(
                         RoundedRectangle(cornerRadius: RulesDesign.cardRadius, style: .continuous)
                             .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)

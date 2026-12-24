@@ -235,8 +235,7 @@ struct PokerControllerView: View {
             .padding(.vertical, 16)
             .padding(.horizontal, 12)
             .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: PhonePlayDesign.cardRadius)
             )
     }
 
@@ -282,8 +281,7 @@ struct PokerControllerView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
         .overlay(
             RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
@@ -391,8 +389,7 @@ extension PokerControllerView {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
-                            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                                .fill(PhonePlayDesign.surface)
+                            RumpusPanel(radius: PhonePlayDesign.buttonRadius)
                         )
                 }
             }
@@ -458,8 +455,7 @@ private struct PKCRankingsSheet: View {
                             Spacer(minLength: 0)
                         }
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                            .fill(PhonePlayDesign.surface))
+                        .background(RumpusPanel(radius: PhonePlayDesign.chipRadius))
                     }
                     Text("Each player makes the best five cards from their two cards plus the five on the table.")
                         .font(.scaled(size: 13, weight: .medium, design: .rounded))
@@ -495,16 +491,9 @@ private enum PKCFormat {
     }
 }
 
-/// The Phone Play backdrop with a faint green glow behind the cards, a
-/// nod to the table's felt.
+/// The party room with a faint green glow, a nod to the table's felt.
 private struct PKCBackground: View {
-    var body: some View {
-        ZStack {
-            PhonePlayDesign.bg
-            RadialGradient(colors: [PhonePlayDesign.green.opacity(0.16), Color.clear],
-                           center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: 420)
-        }
-    }
+    var body: some View { RumpusStage(glow: PhonePlayDesign.green) }
 }
 
 private struct PKCStat: View {
@@ -527,7 +516,7 @@ private struct PKCStat: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous).fill(PhonePlayDesign.surface))
+        .background(RumpusPanel(radius: PhonePlayDesign.chipRadius))
     }
 }
 

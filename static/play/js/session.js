@@ -16,7 +16,6 @@
   var NAME_KEY = 'aurora_player_name';
   var LAST_ROOM_KEY = 'aurora_last_room_code';
   var LAST_ROOM_AT_KEY = 'aurora_last_room_at';
-  var SEAT_KEYS_KEY = 'aurora_seat_keys';
   var RESUME_WINDOW_MS = 3 * 60 * 60 * 1000;
   var JOIN_TIMEOUT_MS = 8000;
 
@@ -44,6 +43,7 @@
     window.requestAnimationFrame(function () {
       renderQueued = false;
       renderFn();
+      holdScreen();
     });
   }
   AP.changed = changed;
@@ -76,22 +76,6 @@
     S.resumableRoomCode = null;
   }
 
-  // The key the server hands out with each seat (room_joined's seatKey). It
-  // is what proves a seat is ours after a reload: the player id cannot, since
-  // every phone in the room can see it. Kept for the latest room only; two
-  // tabs on one browser hold two seats, hence a list.
-  function seatKeys(code) {
-    try {
-      var kept = JSON.parse(AP.store(SEAT_KEYS_KEY) || '{}');
-      return kept.room === code && Array.isArray(kept.keys) ? kept.keys : [];
-    } catch (e) { return []; }
-  }
-  function rememberSeatKey(code, key) {
-    if (!key) { return; }
-    var keys = seatKeys(code).filter(function (k) { return k !== key; });
-    AP.store(SEAT_KEYS_KEY, JSON.stringify({ room: code, keys: [key].concat(keys).slice(0, 8) }));
-  }
-
   function currentRoom() {
     return (S.screen === 'waiting' || S.screen === 'rules' || S.screen === 'playing' || S.screen === 'results')
       ? S.room : null;
@@ -118,7 +102,7 @@
     S.playerID = AP.deviceID();
     S.pendingJoinCode = upper;
     setScreen('loading');
-    AP.net.emit('join_room', { roomCode: upper, playerName: name, playerID: S.playerID, isTV: false, clientID: CLIENT_ID, seatKeys: seatKeys(upper) });
+    AP.net.emit('join_room', { roomCode: upper, playerName: name, playerID: S.playerID, isTV: false, clientID: CLIENT_ID, seatKey: AP.seatKey() });
     cancelJoinTimer();
     joinTimer = setTimeout(function () {
       if (S.screen === 'loading') {
@@ -177,9 +161,9 @@
   A.leaveRoom = function () {
     var r = currentRoom();
     if (r) {
-      if (S.screen !== 'results') {
-        AP.net.emit('leave_room', { roomCode: r.code, playerID: S.playerID });
-      }
+      // From the results too: a phone that walked off after a game used to
+      // keep its seat, and the next game waited for a ghost.
+      AP.net.emit('leave_room', { roomCode: r.code, playerID: S.playerID, seatKey: AP.seatKey() });
       forgetResumable(r.code);
     }
     S.rules = null;
@@ -232,10 +216,33 @@
     ? window.crypto.randomUUID()
     : 'c' + Math.random().toString(36).slice(2) + Date.now().toString(36);
 
+  // Rejoins tried while the room is missing after a server restart: about 45
+  // seconds, like the app.
+  var roomRetries = 0;
+  var ROOM_RETRY_LIMIT = 15;
+
+  // Keep the phone's screen on while it is a controller: a phone that locks
+  // itself loses its connection, and with it a turn. Browsers without the
+  // Wake Lock API (older ones, or plain http) simply go without.
+  var wakeLock = null;
+  function holdScreen() {
+    var want = !!currentRoom() && document.visibilityState === 'visible';
+    if (want && !wakeLock && navigator.wakeLock) {
+      wakeLock = 'asking';
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        lock.addEventListener('release', function () { wakeLock = null; });
+        if (!currentRoom()) { lock.release(); }
+      }).catch(function () { wakeLock = null; });
+    } else if (!want && wakeLock && wakeLock !== 'asking') {
+      wakeLock.release();
+    }
+  }
+
   function reseat(r) {
     AP.net.emit('join_room', {
       roomCode: r.code, playerName: playerName() || 'Player',
-      playerID: S.playerID, isTV: false, clientID: CLIENT_ID, seatKeys: seatKeys(r.code)
+      playerID: S.playerID, isTV: false, clientID: CLIENT_ID, seatKey: AP.seatKey()
     });
   }
 
@@ -254,6 +261,7 @@
       // the socket's own backoff to notice.
       var wake = function () {
         if (document.visibilityState === 'hidden') { return; }
+        holdScreen();
         AP.net.wake();
         var r = currentRoom();
         if (r && AP.net.connected) { reseat(r); }
@@ -277,11 +285,11 @@
 
       AP.net.on('room_joined', function (resp) {
         cancelJoinTimer();
+        roomRetries = 0;
         S.autoResuming = false;
         S.pendingJoinCode = '';
         var room = resp.room;
         if (resp.playerID) { S.playerID = resp.playerID; }
-        rememberSeatKey(room.code, resp.seatKey);
         rememberRoom(room.code);
         S.room = room;
         if (room.state === 'playing' && S.screen === 'playing') {
@@ -359,6 +367,14 @@
           setScreen('error');
           AP.haptic.error();
           changed();
+        } else if (r && r.code === 'ROOM_NOT_FOUND' && currentRoom() && roomRetries < ROOM_RETRY_LIMIT) {
+          // The server restarted and lost the room; the TV brings it back
+          // under the same code once it reconnects. Keep knocking a while.
+          roomRetries += 1;
+          setTimeout(function () {
+            var room = currentRoom();
+            if (room && AP.net.connected) { reseat(room); }
+          }, 3000);
         } else if (r && r.fatal && currentRoom()) {
           roomIsGone(r.message, r.hint);
         }

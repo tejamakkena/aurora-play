@@ -40,7 +40,7 @@ reason written just before it.
 - **Who may control a TV room.** Only the TV that opened it, proved by its private
   `hostID` or the key inside its resume data. Anything else that says it is a TV
   may watch. A phone acts only for its own player, and gets a dropped seat back
-  with the private `seatKey` it was given on joining.
+  only by sending the same private `seatKey` it joined with.
 - **Browser games.** Register socket handlers through `GuardedSocketIO`
   (`utils/legacy_socket.py`), which cleans every payload, and keep rooms in a
   `RoomTable`, which has a size limit.

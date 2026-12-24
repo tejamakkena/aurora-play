@@ -1,7 +1,10 @@
+import Combine
 import SwiftUI
+import UIKit
 
 struct RootControllerView: View {
     @StateObject private var vm = ControllerRootViewModel()
+    @ObservedObject private var socket = GameSocketManager.shared
 
     // Mirrors the TV's mid-game quit confirmation (RootTVView): leaving a
     // game in progress has real consequences (the room, and anyone else in
@@ -10,6 +13,8 @@ struct RootControllerView: View {
     // there.
     @State private var showLeaveConfirm = false
     @Environment(\.scenePhase) private var scenePhase
+    /// When the app last stopped being in front, for the phone games' clocks.
+    @State private var awaySince: Date? = nil
 
     var body: some View {
         ZStack {
@@ -104,11 +109,15 @@ struct RootControllerView: View {
         // The TV app was switched away or lost its connection: say so, so
         // the table is not left wondering why nothing moves.
         .overlay(alignment: .top) {
-            if vm.tvOffline {
+            if vm.currentRoom != nil && !socket.isConnected {
+                RoomNoticeBanner(symbol: "wifi.exclamationmark", text: "Reconnecting. Your seat is safe.")
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            } else if vm.tvOffline {
                 TVOfflineBanner()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: socket.isConnected)
         .animation(.easeInOut(duration: 0.25), value: vm.tvOffline)
         // Joining a TV room: room code, name and the QR hint, over the home.
         .sheet(isPresented: joinSheetBinding) {
@@ -125,8 +134,16 @@ struct RootControllerView: View {
         // Switching apps and coming back is where a seat used to be lost:
         // reconnect at once and re-seat, so the game picks up where it was.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { vm.appBecameActive() }
+            applyIdleTimer()
+            if phase == .active {
+                if let left = awaySince { vm.phonePlay.absorbPause(Date().timeIntervalSince(left)) }
+                awaySince = nil
+                vm.appBecameActive()
+            } else if awaySince == nil {
+                awaySince = Date()
+            }
         }
+        .onChange(of: keepsScreenAwake, initial: true) { _, _ in applyIdleTimer() }
         .animation(.easeInOut(duration: 0.3), value: vm.screen.id)
         .confirmationDialog(
             "Leave this game?",
@@ -136,6 +153,17 @@ struct RootControllerView: View {
             Button("Leave Game", role: .destructive) { vm.leaveRoom() }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    /// A phone that locks itself loses its connection, and with it a turn;
+    /// a phone in the middle of the table stops narrating. So the screen stays
+    /// on for as long as a game is.
+    private var keepsScreenAwake: Bool {
+        vm.currentRoom != nil || vm.screen == .travel || vm.isPhoneGameOpen
+    }
+
+    private func applyIdleTimer() {
+        UIApplication.shared.isIdleTimerDisabled = keepsScreenAwake && scenePhase == .active
     }
 
     /// The join sheet only ever shows over the home screen; once a join
@@ -192,16 +220,8 @@ struct LoadingJoinView: View {
     var body: some View {
         VStack(spacing: 28) {
             Spacer()
-            ZStack {
-                Circle()
-                    .fill(PhonePlayDesign.gradient([PhonePlayDesign.cyan, PhonePlayDesign.indigo]))
-                    .frame(width: 120, height: 120)
-                    .shadow(color: PhonePlayDesign.cyan.opacity(0.45), radius: 24, y: 8)
-                Image(systemName: "tv.fill")
-                    .font(.scaled(size: 50, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .phonePlayIdle(dy: 4, scale: 0.05, duration: 0.9)
-            }
+            RumpoView(art: .tv)
+                .frame(height: 210)
             .scaleEffect(appeared ? 1 : 0.6)
             .opacity(appeared ? 1 : 0)
             VStack(spacing: 8) {
@@ -213,7 +233,7 @@ struct LoadingJoinView: View {
                     .font(.scaled(size: 15, weight: .semibold, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.text2)
             }
-            ProgressView().tint(PhonePlayDesign.cyan)
+            ProgressView().tint(RumpusLook.accent)
             Spacer()
             if let onCancel {
                 PhonePlayGhostButton(title: "Cancel", symbol: "xmark", action: onCancel)
@@ -221,6 +241,7 @@ struct LoadingJoinView: View {
                     .padding(.bottom, 24)
             }
         }
+        .background { RumpusStage() }
         .onAppear {
             withAnimation(PhonePlayDesign.pop) { appeared = true }
         }
@@ -230,13 +251,24 @@ struct LoadingJoinView: View {
 /// A thin notice at the top of the phone when the TV board is not connected.
 struct TVOfflineBanner: View {
     var body: some View {
+        RoomNoticeBanner(symbol: "exclamationmark.triangle.fill",
+                         text: "Lost the TV. Waiting for it to come back.")
+    }
+}
+
+/// The yellow pill for connection news. It never blocks a tap.
+struct RoomNoticeBanner: View {
+    let symbol: String
+    let text: String
+
+    var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: symbol)
                 .font(.scaled(size: 15, weight: .bold, design: .rounded))
-            Text("Lost the TV. Waiting for it to come back...")
+            Text(text)
                 .font(.scaled(size: 14, weight: .heavy, design: .rounded))
         }
-        .foregroundStyle(Color.black)
+        .foregroundStyle(RumpusLook.ink)
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
         .background(Capsule().fill(PhonePlayDesign.yellow))
@@ -267,16 +299,8 @@ struct ErrorJoinView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            ZStack {
-                Circle()
-                    .fill(PhonePlayDesign.gradient([PhonePlayDesign.red, PhonePlayDesign.orange]))
-                    .frame(width: 112, height: 112)
-                    .shadow(color: PhonePlayDesign.red.opacity(0.45), radius: 22, y: 8)
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.scaled(size: 48, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .phonePlayIdle(degrees: 5, duration: 0.8)
-            }
+            RumpoView(art: .bomb)
+                .frame(height: 200)
             .scaleEffect(appeared ? 1 : 0.6)
             .opacity(appeared ? 1 : 0)
             VStack(spacing: 8) {
@@ -303,6 +327,7 @@ struct ErrorJoinView: View {
             .padding(.horizontal, 32)
             .padding(.bottom, 24)
         }
+        .background { RumpusStage(glow: PhonePlayDesign.red) }
         .onAppear {
             PhonePlayHaptics.error()
             withAnimation(PhonePlayDesign.pop) { appeared = true }
@@ -377,6 +402,9 @@ final class ControllerRootViewModel: ObservableObject {
     /// socket handler involves it; leaving the home (joining a room,
     /// starting Road Trip Quiz) shuts its current game down.
     let phonePlay: PhonePlayViewModel
+    /// Mirrors `phonePlay.active != nil`: the root view only observes this
+    /// model, and it needs to know to keep the screen on.
+    @Published private(set) var isPhoneGameOpen = false
 
     var isHost: Bool {
         currentRoom?.players.first(where: { $0.id == playerID })?.isHost ?? false
@@ -399,6 +427,7 @@ final class ControllerRootViewModel: ObservableObject {
     init() {
         phonePlay = PhonePlayViewModel()
         resumableRoomCode = Self.loadResumableRoom()
+        phonePlay.$active.map { $0 != nil }.removeDuplicates().assign(to: &$isPhoneGameOpen)
 
         // Server confirms the join (or a reconnect re-seat) -- route by the
         // room's state so a phone that rejoins mid-game stays on its
@@ -411,7 +440,6 @@ final class ControllerRootViewModel: ObservableObject {
             self.roomRetries = 0
             let room = response.room
             if !response.playerID.isEmpty { self.playerID = response.playerID }
-            SeatKeys.remember(response.seatKey, room: room.code)
             self.rememberRoom(room.code)
             switch (room.state, self.screen) {
             case (.playing, .playing(_, let data)):
@@ -554,8 +582,7 @@ final class ControllerRootViewModel: ObservableObject {
             playerID: playerID,
             isTV: false,
             gcID: GameCenterManager.shared.gcID,
-            gcToken: GameCenterManager.shared.cachedServerToken,
-            seatKeys: SeatKeys.load(room: upper)
+            gcToken: GameCenterManager.shared.cachedServerToken
         ))
 
         // Reported directly: the screen got stuck on "Joining room..."
@@ -662,10 +689,11 @@ final class ControllerRootViewModel: ObservableObject {
             return
         }
         switch screen {
-        case .playing(let room, _), .waiting(let room), .rules(let room, _):
-            socket.emit(.leaveRoom, payload: ["roomCode": room.code, "playerID": playerID])
-            forgetResumableRoom(ifCode: room.code)
-        case .results(let room):
+        case .playing(let room, _), .waiting(let room), .rules(let room, _), .results(let room):
+            // From the results too: a phone that walked off after a game used
+            // to keep its seat, and the next game waited for a ghost.
+            socket.emit(.leaveRoom, payload: ["roomCode": room.code, "playerID": playerID,
+                                              "seatKey": AppConstants.seatKey])
             // The seat is given up on purpose, so the home must not offer
             // "Back to your TV game" for it.
             forgetResumableRoom(ifCode: room.code)
@@ -791,8 +819,7 @@ final class ControllerRootViewModel: ObservableObject {
             playerID: playerID,
             isTV: false,
             gcID: GameCenterManager.shared.gcID,
-            gcToken: GameCenterManager.shared.cachedServerToken,
-            seatKeys: SeatKeys.load(room: room.code)
+            gcToken: GameCenterManager.shared.cachedServerToken
         ))
     }
 

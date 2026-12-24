@@ -515,7 +515,7 @@ class TestLeaveAndReconnect:
         # gate is still up (phase "rules") a late joiner is seated instead
         # (see TestBeginGame).
         app, socketio = server
-        code, _ = open_room(app, socketio, tv, "cipher_grid", players=4)
+        code, _ = open_room(app, socketio, tv, "connect4", players=2)
         tv.emit("start_game", {"roomCode": code}, namespace=NS)
         begin_game(tv, code)
         latecomer = socketio.test_client(app, namespace=NS)

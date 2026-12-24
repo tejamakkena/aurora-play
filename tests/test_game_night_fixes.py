@@ -191,6 +191,11 @@ class TestSpeedSculptor:
             engine.handle_action(p.id, "vote", {"targetID": target})
         engine.tick(0.1)                               # everyone voted -> scored
         assert sum(engine.scores.values()) == 150
+        # The votes stay up for a moment before the next prompt.
+        assert engine.private_state(roster[0].id)["myVotesWon"] == 1
+        assert engine.private_state(roster[0].id)["round"] == 1
+        clock.advance(engine.RESULT_SECONDS + 1)
+        engine.tick(0.1)
         assert engine.private_state(roster[0].id)["round"] == 2
 
 
@@ -469,7 +474,9 @@ class TestOddOneOut:
         for round_no in range(1, engine.TOTAL_ROUNDS + 1):
             assert engine.round == round_no and engine.phase == "question"
             spies.add(engine.spy)
-            engine.handle_action(roster[0].id, "call_vote", {})
+            for p in roster[:3]:                       # more than half want the vote
+                assert engine.phase == "question"
+                engine.handle_action(p.id, "call_vote", {})
             for p in roster:
                 target = engine.spy if p.id != engine.spy else \
                     next(r.id for r in roster if r.id != p.id)
