@@ -426,8 +426,8 @@ def test_a_google_sign_in_without_a_token(app, client, monkeypatch):
 
 
 def test_open_to_every_origin_only_when_asked(monkeypatch):
-    from config import DevelopmentConfig
-    monkeypatch.setattr(DevelopmentConfig, "SOCKETIO_CORS_ORIGINS", "*")
+    from app import config                  # the one it reads: another test reloads the module
+    monkeypatch.setattr(config["development"], "SOCKETIO_CORS_ORIGINS", "*")
     _, socketio = create_app("development")
     assert socketio.server.eio.cors_allowed_origins == "*"
 
