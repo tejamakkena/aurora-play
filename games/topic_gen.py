@@ -51,6 +51,8 @@ from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
+from utils.client_input import keep_newest
+
 # ---------------------------------------------------------------------------
 # validation
 # ---------------------------------------------------------------------------
@@ -595,6 +597,7 @@ def _cache_load() -> None:
 # own: normalized question texts per device id, capped, best-effort.
 
 _SERVED_MAX_PER_DEVICE = 500
+_SERVED_MAX_DEVICES = 2000        # device ids are free to make up
 _served_lock = threading.Lock()
 
 
@@ -637,7 +640,9 @@ def _served_add(device: str | None, texts: list[str]) -> None:
             if n and n not in known:
                 have.append(n)
                 known.add(n)
+        data.pop(device, None)             # most recently used go last
         data[device] = have[-_SERVED_MAX_PER_DEVICE:]
+        keep_newest(data, _SERVED_MAX_DEVICES)
         try:
             _served_path().parent.mkdir(parents=True, exist_ok=True)
             _served_path().write_text(json.dumps(data), encoding="utf-8")

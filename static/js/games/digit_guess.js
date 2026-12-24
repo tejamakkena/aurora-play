@@ -378,8 +378,8 @@ function updateGuessHistory() {
         
         guessDiv.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-weight: 600;">${item.playerName}</span>
-                <span class="guess-number">${item.guess}</span>
+                <span style="font-weight: 600;">${escapeHtml(item.playerName)}</span>
+                <span class="guess-number">${escapeHtml(item.guess)}</span>
             </div>
             <div class="guess-feedback">
                 <span class="feedback-stat">${item.feedback.correct_positions} in position</span>
@@ -441,9 +441,9 @@ function showGameOver(data) {
         const isMine = player.id === gameState.myPlayerId;
         secretDiv.innerHTML = `
             <div style="color: ${isMine ? '#00ff88' : '#ff6b6b'}; font-weight: 600;">
-                ${player.name}${isMine ? ' (You)' : ''}:
+                ${escapeHtml(player.name)}${isMine ? ' (You)' : ''}:
             </div>
-            <div class="secret-number-display">${data.secret_numbers[player.id]}</div>
+            <div class="secret-number-display">${escapeHtml(data.secret_numbers[player.id])}</div>
         `;
         
         secretsContainer.appendChild(secretDiv);

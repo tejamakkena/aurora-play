@@ -59,6 +59,7 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request
 
 from games import brain_puzzles as bp
+from utils.client_input import json_object, whole
 
 _lock = threading.RLock()
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -430,16 +431,7 @@ def _nback(level: int, rng: random.Random) -> dict:
     while len(set(letters)) < 4:
         letters = [rng.choice(_LETTERS) for _ in range(length)]
     answer = letters[-1 - back]
-    options = [answer]
-    for letter in reversed(letters):
-        if letter not in options:
-            options.append(letter)
-        if len(options) == 4:
-            break
-    while len(options) < 4:
-        extra = rng.choice(_LETTERS)
-        if extra not in options:
-            options.append(extra)
+    options = list(dict.fromkeys([answer, *reversed(letters)]))[:4]
     rng.shuffle(options)
     ordinal = {2: "two", 3: "three"}[back]
     return _step("memory", "nback", level,
@@ -598,12 +590,12 @@ def _dead_reckoning(level: int, rng: random.Random) -> dict:
     count = 2 + (level + 1) // 2
     diagonals = level >= 6
     names = [n for n in _COMPASS if diagonals or "-" not in n]
-    for _ in range(200):
+    start = row, col = 0, 0
+    while (row, col) == start:                   # a walk that ends elsewhere
         start = (rng.randrange(side), rng.randrange(side))
         row, col = start
         moves = []
         previous = None
-        ok = True
         for _step_no in range(count):
             options = []
             for name in names:
@@ -618,16 +610,9 @@ def _dead_reckoning(level: int, rng: random.Random) -> dict:
                     nr, nc = row + dr * steps, col + dc * steps
                     if 0 <= nr < side and 0 <= nc < side:
                         options.append((name, steps, nr, nc))
-            if not options:
-                ok = False
-                break
             name, steps, row, col = rng.choice(options)
             moves.append(f"{name} {steps}")
             previous = name
-        if ok and (row, col) != start:
-            break
-    else:                                        # cannot really happen
-        start, moves, row, col = (0, 0), ["east 1"], 0, 1
     answer = str(row * side + col)
     return _step("memory", "dead_reckoning", level,
                  "Start at the dot. Move: " + ", ".join(moves)
@@ -1208,7 +1193,7 @@ def _device_ok(device: str) -> bool:
 
 
 def _date_arg(raw) -> str:
-    raw = (raw or "").strip()
+    raw = raw.strip() if isinstance(raw, str) else ""
     return raw if _DATE_RE.match(raw) else today()
 
 
@@ -1218,13 +1203,11 @@ def neuro_daily():
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device"}), 400
     date = _date_arg(request.args.get("date"))
-    name = (request.args.get("name") or "").strip()
+    # Read only. The app also sends its player's name here, but this address
+    # needs no sign-in, so saving it let anyone rename a player on the board;
+    # the name is taken from the signed-in result instead (record_session).
     with _lock:
-        data = _load()
-        entry = _entry(data, device)
-        if name and entry.get("name") != name[:24]:
-            entry["name"] = name[:24]
-            _save(data)
+        entry = _entry(_load(), device)
         ratings = dict(entry["ratings"])
         done = date in (entry.get("days") or {})
         streak = int(entry.get("streak") or 0)
@@ -1243,7 +1226,7 @@ def neuro_daily():
 
 @neuro_bp.route("/neuro/result", methods=["POST"])
 def neuro_result():
-    body = request.get_json(silent=True) or {}
+    body = json_object()
     device = str(body.get("device") or "").strip()
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device"}), 400
@@ -1258,9 +1241,9 @@ def neuro_result():
         device, answers,
         date=_date_arg(body.get("date")),
         name=str(body.get("name") or "")[:24],
-        seconds=int(body.get("seconds") or 0),
-        mood=int(body.get("mood") or 0),
-        zen_seconds=int(body.get("zenSeconds") or 0),
+        seconds=whole(body.get("seconds")),
+        mood=whole(body.get("mood")),
+        zen_seconds=whole(body.get("zenSeconds")),
         player=_player,
     )
     out["success"] = True
@@ -1269,8 +1252,7 @@ def neuro_result():
 
 @neuro_bp.route("/neuro/arcade", methods=["POST"])
 def neuro_arcade():
-    body = request.get_json(silent=True)
-    body = body if isinstance(body, dict) else {}
+    body = json_object()
     device = str(body.get("device") or "").strip()
     if not _device_ok(device):
         return jsonify({"success": False, "error": "bad device"}), 400
@@ -1281,11 +1263,11 @@ def neuro_arcade():
     try:
         try:
             level = int(body.get("level") or 1)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ArcadeInputError("level") from None
         try:
             seconds = int(body.get("seconds") or 0)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ArcadeInputError("seconds") from None
         out = record_arcade(
             device,

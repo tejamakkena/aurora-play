@@ -29,6 +29,26 @@ reason written just before it.
 - API keys (OpenAI, ElevenLabs, Gemini) live in server environment variables and
   are never sent to the apps.
 - Browser pages get `nosniff`, frame, referrer and permissions headers, and HSTS
-  behind https. There is no CSP yet: the browser controller uses inline scripts.
+  behind https. The Content-Security-Policy runs only this server's scripts,
+  Google's sign-in button and inline blocks carrying that response's nonce
+  (`content_security_policy` in `app.py`). Inline styles are still allowed.
 - Production never signs web sessions with a known key: without `SECRET_KEY` it
   mints a random one at start.
+
+## Rules the code relies on
+
+- **Who may control a TV room.** Only the TV that opened it, proved by its private
+  `hostID` or the key inside its resume data. Anything else that says it is a TV
+  may watch. A phone acts only for its own player, and gets a dropped seat back
+  only by sending the same private `seatKey` it joined with.
+- **Browser games.** Register socket handlers through `GuardedSocketIO`
+  (`utils/legacy_socket.py`), which cleans every payload, and keep rooms in a
+  `RoomTable`, which has a size limit.
+- **Request bodies.** Read them with `utils/client_input.py`, so a list, a string
+  or `1e999` is refused rather than crashing the handler.
+- **HTML.** Wrap anything a player typed in `escapeHtml()` before `innerHTML`. Use
+  `data-click="functionName"` for buttons: the browser policy blocks `onclick`.
+- **Workflows.** Pin actions to a commit, and pass inputs through `env:`, never
+  straight into a script.
+
+`tests/test_security_hardening.py` fails when one of these is broken.

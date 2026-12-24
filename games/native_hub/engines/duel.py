@@ -244,7 +244,7 @@ class BattleshipEngine(TurnBasedEngine):
         occupied: set[int] = set()
         ships = []
         for length in self.FLEET:
-            for _ in range(200):
+            while True:                       # there is always room for the next ship
                 horizontal = random.random() < 0.5
                 if horizontal:
                     row = random.randrange(self.SIZE)
@@ -432,9 +432,7 @@ class AirHockeyEngine(NativeGameEngine):
 
     def _goal(self, scorer):
         self.scores[scorer] = self.scores.get(scorer, 0) + 1
-        player = self.room.player(scorer)
-        if player is not None:
-            player.score = self.scores[scorer]
+        self.show_score(scorer, self.scores[scorer])
         if self.scores[scorer] >= self.WIN_SCORE:
             self._finished = True
         else:
@@ -708,8 +706,7 @@ class LudoEngine(TurnBasedEngine):
                 if value - 100 + self.die < self.HOME_RUN:
                     moves.append(i)
             else:
-                if value + self.die <= self.TRACK + self.HOME_RUN:
-                    moves.append(i)
+                moves.append(i)               # on the track, any roll fits
         return moves
 
     def _dest_after_roll(self, value):
@@ -940,9 +937,7 @@ class CarromEngine(TurnBasedEngine):
             gained -= 1                       # pocketing the striker costs a point
         if gained:
             self.scores[player_id] = max(0, self.scores.get(player_id, 0) + gained)
-            player = self.room.player(player_id)
-            if player is not None:
-                player.score = self.scores[player_id]
+            self.show_score(player_id, self.scores[player_id])
 
         self.last_shot = {
             "playerID": player_id, "angle": angle, "power": power,
@@ -1290,9 +1285,7 @@ class TeenPattiEngine(TurnBasedEngine):
     def _sync_chip_scores(self):
         for pid in self.order:
             self.scores[pid] = self.chips.get(pid, 0)
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = self.chips.get(pid, 0)
+            self.show_score(pid, self.chips.get(pid, 0))
 
     def results(self):
         """Ranked by chips. A hand cut short (idle, too few players) hands the

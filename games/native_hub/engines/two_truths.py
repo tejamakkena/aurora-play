@@ -105,8 +105,7 @@ class TwoTruthsEngine(RoundBasedEngine):
 
     def resolve_phase(self, phase):
         if phase == "write":
-            present = {p.id for p in self.room.players}
-            self.order = [pid for pid in self.entries if pid in present]
+            self.order = [pid for pid in self.entries if not self.has_left(pid)]
             self.rng.shuffle(self.order)
             self.order = self.order[:MAX_SEATS]
             self.written = True
@@ -133,7 +132,7 @@ class TwoTruthsEngine(RoundBasedEngine):
         # Skip hot seats whose player has left.
         while self.round < self.total_rounds:
             nxt = self.order[self.round]
-            if self.room.player(nxt) is not None:
+            if not self.has_left(nxt):
                 break
             self.round += 1
         super().end_round()

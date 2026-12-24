@@ -135,13 +135,13 @@ class TestSeatsBelongToTheirPhones:
         tv = client(server)
         tv.emit("create_room", {"gameID": "roulette", "hostName": "TV", "hostID": "tv-1",
                                 "solo": True}, namespace=NS)
-        code = events(tv, "room_updated")[-1]["code"]
+        room = events(tv, "room_updated")[-1]
+        code = room["code"]
         tv.emit("start_game", {"roomCode": code}, namespace=NS)
         tv.emit("begin_game", {"roomCode": code}, namespace=NS)
         tv.disconnect(namespace=NS)
         tv = client(server)
-        tv.emit("join_room", {"roomCode": code, "playerName": "TV", "playerID": "tv-1",
-                              "isTV": True}, namespace=NS)
+        tv.emit("restore_room", {"roomCode": code, "resume": room["resume"]}, namespace=NS)
         act(tv, code, "tv-1", "place_bet", target="red", amount=10)
         assert rooms.get(code).engine.bets["tv-1"] == {"red": 10}
 

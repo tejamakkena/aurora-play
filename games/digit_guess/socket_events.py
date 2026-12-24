@@ -3,9 +3,10 @@ from flask import request
 import random
 import string
 from .game_logic import validate_number, calculate_feedback, check_winner
+from utils.legacy_socket import RoomTable
 
 # Store active Digit Guess rooms
-digit_guess_rooms = {}
+digit_guess_rooms = RoomTable()
 
 
 def generate_room_code():
@@ -18,6 +19,12 @@ def generate_room_code():
                 k=6))
         if code not in digit_guess_rooms:
             return code
+
+
+def public_players(room):
+    """The players as everyone may see them. The secret number is what the
+    other player is trying to work out, so it never leaves the server."""
+    return [{k: v for k, v in p.items() if k != 'secret_number'} for p in room['players']]
 
 
 def register_digit_guess_events(socketio):
@@ -63,7 +70,7 @@ def register_digit_guess_events(socketio):
         emit('room_created', {
             'room_code': room_code,
             'player_id': player_id,
-            'players': digit_guess_rooms[room_code]['players'],
+            'players': public_players(digit_guess_rooms[room_code]),
             'is_host': True
         })
 
@@ -118,12 +125,12 @@ def register_digit_guess_events(socketio):
         emit('room_joined', {
             'room_code': room_code,
             'player_id': player_id,
-            'players': room['players'],
+            'players': public_players(room),
             'is_host': False
         }, to=player_id)
 
         emit('player_joined', {
-            'players': room['players']
+            'players': public_players(room)
         }, room=room_code, include_self=False)
 
     @socketio.on('start_game', namespace='/digit_guess')
@@ -154,6 +161,9 @@ def register_digit_guess_events(socketio):
             return
 
         room['status'] = 'setting_numbers'
+        for p in room['players']:            # a second game starts from nothing
+            p['secret_number'], p['ready'] = None, False
+            room['guesses'][p['id']] = []
         room['game_started'] = True
 
         print(f"✅ Game started - players setting numbers")
@@ -228,7 +238,7 @@ def register_digit_guess_events(socketio):
 
             socketio.emit('guessing_phase_started', {
                 'current_turn': room['current_turn'],
-                'players': room['players']
+                'players': public_players(room)
             }, room=room_code)
 
     @socketio.on('make_guess', namespace='/digit_guess')
@@ -351,7 +361,7 @@ def register_digit_guess_events(socketio):
         else:
             # Notify remaining players
             socketio.emit('player_left', {
-                'players': room['players']
+                'players': public_players(room)
             }, room=room_code)
             print(f"✅ Player left, {len(room['players'])} remaining")
 

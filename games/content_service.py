@@ -744,21 +744,18 @@ def pick(room, kind: str, count: int = 1, avoid=()) -> list:
     avoid_keys = {a if isinstance(a, str) else spec.key(a) for a in avoid}
     room_seen, device_seen = seen_keys(room, kind)
     tiers = (room_seen | device_seen | avoid_keys, room_seen | avoid_keys, avoid_keys, set())
-    fresh_left = 0
-    chosen: list = []
-    for i, excluded in enumerate(tiers):
-        candidates = [it for it in items if spec.key(it) not in excluded]
-        if i == 0:
-            fresh_left = len(candidates)
-        if len(candidates) >= count or i == len(tiers) - 1:
-            if i >= 2:
-                # Everything has been seen: recycle the OLDEST first rather
-                # than a random one, so a small pool cycles through all of
-                # its items before any repeats.
-                chosen = _oldest_first(room, kind, spec, candidates, count)
-            else:
-                chosen = random.sample(candidates, min(count, len(candidates)))
-            break
+    keyed = [(spec.key(it), it) for it in items]
+    pools = [[it for key, it in keyed if key not in excluded] for excluded in tiers]
+    fresh_left = len(pools[0])
+    # The last tier rules nothing out, so one of them always has enough.
+    i, candidates = next((i, pool) for i, pool in enumerate(pools) if len(pool) >= count)
+    if i >= 2:
+        # Everything has been seen: recycle the OLDEST first rather than a
+        # random one, so a small pool cycles through all of its items before
+        # any repeats.
+        chosen = _oldest_first(room, kind, spec, candidates, count)
+    else:
+        chosen = random.sample(candidates, count)
     record(room, kind, [spec.key(c) for c in chosen])
     if fresh_left - len(chosen) < LOW_WATER:
         request_refill(kind)

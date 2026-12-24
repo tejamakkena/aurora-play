@@ -225,7 +225,7 @@
         <div class="join-controls">
             <input type="text" id="player-name" placeholder="Your Name" maxlength="20">
             <input type="text" id="room-code" placeholder="Room Code" maxlength="6">
-            <button class="btn" onclick="joinGame()">Join Game</button>
+            <button class="btn" data-click="joinGame">Join Game</button>
         </div>
         <p style="color: #888; text-align: center;">Enter a room code to join, or create a new one!</p>
     </div>
@@ -253,7 +253,7 @@
         <div id="action-panel" class="action-panel hidden">
             <h3 id="action-title">Choose your action</h3>
             <div id="action-buttons" class="target-buttons"></div>
-            <button class="btn" onclick="confirmAction()" style="margin-top: 15px;">Confirm Action</button>
+            <button class="btn" data-click="confirmAction" style="margin-top: 15px;">Confirm Action</button>
         </div>
 
         <!-- Players List -->
@@ -270,9 +270,9 @@
 
         <!-- Controls -->
         <div style="display: flex; gap: 10px; margin-top: 20px;">
-            <button id="start-game-btn" class="btn" onclick="startGame()">Start Game</button>
-            <button id="start-voting-btn" class="btn hidden" onclick="startVoting()">Start Voting</button>
-            <button class="btn btn-secondary" onclick="leaveGame()">Leave Game</button>
+            <button id="start-game-btn" class="btn" data-click="startGame">Start Game</button>
+            <button id="start-voting-btn" class="btn hidden" data-click="startVoting">Start Voting</button>
+            <button class="btn btn-secondary" data-click="leaveGame">Leave Game</button>
         </div>
 
         <!-- Winner Announcement -->
@@ -280,7 +280,7 @@
     </div>
 </div>
 
-<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
 {% endblock %}
 
 {% block extra_js %}

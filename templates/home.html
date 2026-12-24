@@ -136,7 +136,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ csp_nonce() }}">
     function handleCredentialResponse(response) {
         fetch('/login', {
             method: 'POST',
@@ -149,8 +149,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', function () {
-        const clientId = "{{ google_client_id }}";
-        if (!clientId || clientId === 'None') {
+        const clientId = {{ (google_client_id or '') | tojson }};
+        if (!clientId) {
             document.getElementById('google-signin-section').style.display = 'none';
             return;
         }

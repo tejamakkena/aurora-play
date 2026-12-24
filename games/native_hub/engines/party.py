@@ -91,15 +91,12 @@ class BluffItEngine(RoundBasedEngine):
     def _build_options(self):
         """Mix the lies with the truth. Two people with the same lie share it
         (and share in whoever it fools)."""
-        seen: dict[str, dict | None] = {_norm(self.truth): None}
+        seen: dict[str, dict | None] = {_norm(self.truth): None}   # nobody may submit it
         opts = []
         for pid, lie in self.submissions.items():
             key = _norm(lie)
-            if not key:
-                continue
             if key in seen:
-                if seen[key] is not None:
-                    seen[key]["owners"].append(pid)
+                seen[key]["owners"].append(pid)
                 continue
             seen[key] = {"text": str(lie)[:60], "ownerID": pid, "owners": [pid]}
             opts.append(seen[key])
@@ -147,8 +144,6 @@ class BluffItEngine(RoundBasedEngine):
 
     def _score(self):
         for voter, idx in self.picks.items():
-            if idx >= len(self.options):
-                continue
             opt = self.options[idx]
             if opt["ownerID"] is None:
                 self.award(voter, self.POINTS_FOR_TRUTH)
@@ -352,8 +347,6 @@ class EmojiMovieEngine(RoundBasedEngine):
     def _score(self):
         for guesser, per_entry in self.guesses.items():
             for idx, text in per_entry.items():
-                if idx >= len(self.entries):
-                    continue
                 entry = self.entries[idx]
                 if guess_matches(text, entry["title"]):
                     self.award(guesser, 300)

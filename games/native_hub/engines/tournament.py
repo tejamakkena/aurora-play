@@ -129,13 +129,14 @@ class TournamentEngine(NativeGameEngine):
     # ---- tournament flow -----------------------------------------------------
 
     def _present(self, pid) -> bool:
-        p = self.room.player(pid)
-        return p is not None
+        # The room keeps the record of a player who left mid-game, so asking
+        # only whether there is one drew people who had gone into the next match.
+        return bool(pid) and not self.has_left(pid)
 
     def _next_challenger(self):
         while self.queue and not self._present(self.queue[0]):
             self.queue.pop(0)
-        if not self._present(self.champion or ""):
+        if not self._present(self.champion):
             self.champion = self.queue.pop(0) if self.queue else None
             self.streak = 0
         while self.queue and not self._present(self.queue[0]):
@@ -194,9 +195,7 @@ class TournamentEngine(NativeGameEngine):
 
     def _add(self, pid, points):
         self.scores[pid] = self.scores.get(pid, 0) + points
-        player = self.room.player(pid)
-        if player is not None:
-            player.score = self.scores[pid]
+        self.show_score(pid, self.scores[pid])
 
     def _end(self):
         self._finished = True
@@ -322,9 +321,10 @@ class TournamentEngine(NativeGameEngine):
     def on_player_join(self, player):
         if self.mode == "direct" and self.inner is not None:
             self.inner.on_player_join(player)
-        elif self.mode == "tournament" and player.id not in self.scores:
-            self.scores[player.id] = 0
-            self.queue.append(player.id)
+        else:
+            self.scores.setdefault(player.id, 0)
+            if player.id not in (self.champion, self.challenger, *self.queue):
+                self.queue.append(player.id)         # new here, or back after leaving
 
     def on_player_leave(self, player_id):
         if self.mode == "direct":
@@ -338,7 +338,8 @@ class TournamentEngine(NativeGameEngine):
             self._finish_match(other)          # walking out forfeits the match
         elif self.phase == "predict" and player_id in (self.champion, self.challenger) \
                 and self.has_left(player_id):
-            self.queue.insert(0, self.challenger if player_id == self.champion else self.champion)
+            if player_id == self.champion:
+                self.queue.insert(0, self.challenger)      # next in line for the empty seat
             self.challenger = None
             self.match_no -= 1
             self._next_challenger()

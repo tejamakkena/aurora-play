@@ -25,12 +25,12 @@
         <h3>Choose Mode</h3>
         <div class="row justify-content-center mt-3">
             <div class="col-md-5 mb-3">
-                <button class="btn btn-primary w-100 py-3" onclick="showLocalSetup()">
+                <button class="btn btn-primary w-100 py-3" data-click="showLocalSetup">
                      Local (Pass &amp; Play)<br><small>All 4 players on one device</small>
                 </button>
             </div>
             <div class="col-md-5 mb-3">
-                <button class="btn btn-success w-100 py-3" onclick="showNetworkLobby()">
+                <button class="btn btn-success w-100 py-3" data-click="showNetworkLobby">
                      Network Multiplayer<br><small>Each player on their own device</small>
                 </button>
             </div>
@@ -46,8 +46,8 @@
             <div class="col-md-6 mb-2"><input type="text" class="form-control" id="player3" placeholder="Player 3"></div>
             <div class="col-md-6 mb-2"><input type="text" class="form-control" id="player4" placeholder="Player 4"></div>
         </div>
-        <button class="btn btn-primary mt-3" onclick="startLocalGame()">Start Game</button>
-        <button class="btn btn-secondary mt-3 ms-2" onclick="showMode()">Back</button>
+        <button class="btn btn-primary mt-3" data-click="startLocalGame">Start Game</button>
+        <button class="btn btn-secondary mt-3 ms-2" data-click="showMode">Back</button>
     </div>
 
     <!-- ── Network lobby ─────────────────────────────────────────────────── -->
@@ -58,7 +58,7 @@
                     <div class="card-body">
                         <h5>Create Room</h5>
                         <input type="text" class="form-control mb-2" id="netPlayerName" placeholder="Your name">
-                        <button class="btn btn-success w-100" onclick="netCreateRoom()">Create Room</button>
+                        <button class="btn btn-success w-100" data-click="netCreateRoom">Create Room</button>
                     </div>
                 </div>
             </div>
@@ -68,12 +68,12 @@
                         <h5>Join Room</h5>
                         <input type="text" class="form-control mb-2" id="netJoinName" placeholder="Your name">
                         <input type="text" class="form-control mb-2" id="netRoomCode" placeholder="Room code" style="text-transform:uppercase;">
-                        <button class="btn btn-primary w-100" onclick="netJoinRoom()">Join</button>
+                        <button class="btn btn-primary w-100" data-click="netJoinRoom">Join</button>
                     </div>
                 </div>
             </div>
         </div>
-        <button class="btn btn-secondary" onclick="showMode()">Back</button>
+        <button class="btn btn-secondary" data-click="showMode">Back</button>
     </div>
 
     <!-- ── Network waiting room ──────────────────────────────────────────── -->
@@ -82,7 +82,7 @@
         <p>Room Code:<strong id="netRoomDisplay" style="font-size:1.8rem;letter-spacing:6px;color:#0d6efd;"></strong></p>
         <p class="text-muted">Share this code with 3 friends. Need exactly 4 players.</p>
         <div id="netPlayerList" class="mb-3"></div>
-        <button id="netStartBtn" class="btn btn-success" style="display:none;" onclick="netStartGame()">▶ Start Game</button>
+        <button id="netStartBtn" class="btn btn-success" style="display:none;" data-click="netStartGame">▶ Start Game</button>
         <p id="netWaitMsg" class="text-muted">Waiting for players…</p>
     </div>
 
@@ -90,7 +90,7 @@
     <div id="networkRoleReveal" style="display:none;" class="mb-4 text-center">
         <h3 id="netRevealTitle">Your Role</h3>
         <div id="netRoleCard" class="alert alert-info" style="font-size:2rem;padding:30px;"></div>
-        <button class="btn btn-primary" onclick="netRoleRevealed()">I've read my role</button>
+        <button class="btn btn-primary" data-click="netRoleRevealed">I've read my role</button>
     </div>
 
     <!-- ── Network Mantri reveal ─────────────────────────────────────────── -->
@@ -105,7 +105,7 @@
     <div id="networkResults" style="display:none;" class="mb-4">
         <h3>Game Results</h3>
         <div id="netResultsContent" class="alert alert-success"></div>
-        <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+        <button class="btn btn-primary" data-click="reload">Play Again</button>
     </div>
 
     <!-- ── Local game section (unchanged) ──────────────────────────────── -->
@@ -126,12 +126,12 @@
         <div id="resultsSection" style="display: none;">
             <h3>Game Results</h3>
             <div id="results" class="alert alert-success"></div>
-            <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+            <button class="btn btn-primary" data-click="reload">Play Again</button>
         </div>
     </div>
 </div>
 
-<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
 {% endblock %}
 
 {% block extra_js %}

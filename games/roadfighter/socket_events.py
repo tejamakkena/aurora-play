@@ -2,8 +2,14 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from utils.legacy_socket import RoomTable
 
-roadfighter_rooms = {}
+roadfighter_rooms = RoomTable()
+
+
+def _in_room(room, sid):
+    """Only someone playing in a room may send its movement updates."""
+    return any(p['id'] == sid for p in room['players'])
 
 CAR_COLORS = ['#00f5ff', '#ff00cc', '#ffcc00', '#00ff88']
 
@@ -67,7 +73,10 @@ def register_roadfighter_events(socketio):
             emit('error', {'message': 'Room is full!'})
             return
 
-        idx = len(room['players'])
+        # The first free place: counting heads gave two players the same colour
+        # and start position once somebody had left the lobby.
+        taken = {p['index'] for p in room['players']}
+        idx = next(i for i in range(room['max_players']) if i not in taken)
         room['players'].append({
             'id': player_id,
             'name': player_name,
@@ -99,9 +108,6 @@ def register_roadfighter_events(socketio):
         if request.sid != room['host']:
             emit('error', {'message': 'Only host can start!'})
             return
-        if len(room['players']) < 1:
-            emit('error', {'message': 'Need at least 1 player!'})
-            return
         room['status'] = 'playing'
         socketio.emit('game_started', {'players': room['players']}, room=room_code)
 
@@ -110,6 +116,8 @@ def register_roadfighter_events(socketio):
         """Relay car position to all other players."""
         room_code = data.get('room_code', '').upper()
         if room_code not in roadfighter_rooms:
+            return
+        if not _in_room(roadfighter_rooms[room_code], request.sid):
             return
         socketio.emit('rf_player_update', {
             'player_id': request.sid,

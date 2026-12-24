@@ -1,6 +1,12 @@
 import random
 
 
+def valid_grid_size(size) -> bool:
+    """An even number of cards, with a symbol for every pair."""
+    return (isinstance(size, int) and not isinstance(size, bool)
+            and size % 2 == 0 and 2 <= size <= 2 * len(MemoryGame.CARD_SYMBOLS))
+
+
 class MemoryGame:
     """Memory Card Matching Game Logic"""
 

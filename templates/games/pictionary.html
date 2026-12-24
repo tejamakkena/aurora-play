@@ -245,8 +245,8 @@
                         <input type="text" class="form-control" id="roomCodeInput" placeholder="Enter room code to join">
                     </div>
                     
-                    <button class="btn btn-primary w-100 mb-2" onclick="joinRoom()">Join Room</button>
-                    <button class="btn btn-success w-100" onclick="createRoom()">Create New Room</button>
+                    <button class="btn btn-primary w-100 mb-2" data-click="joinRoom">Join Room</button>
+                    <button class="btn btn-success w-100" data-click="createRoom">Create New Room</button>
                 </div>
             </div>
         </div>
@@ -261,8 +261,8 @@
                 
                 <div id="playersList" class="mb-3"></div>
                 
-                <button class="btn btn-primary" id="startGameBtn" onclick="startGame()" style="display: none;">Start Game</button>
-                <button class="btn btn-secondary" onclick="leaveRoom()">Leave Room</button>
+                <button class="btn btn-primary" id="startGameBtn" data-click="startGame" style="display: none;">Start Game</button>
+                <button class="btn btn-secondary" data-click="leaveRoom">Leave Room</button>
             </div>
         </div>
     </div>
@@ -276,18 +276,18 @@
                 <div id="roleMessage" class="alert alert-info text-center mb-3"></div>
                 
                 <div id="drawingTools" class="drawing-tools" style="display: none;">
-                    <button class="tool-btn active" data-tool="pen" onclick="selectTool('pen')">Pen</button>
-                    <button class="tool-btn" data-tool="eraser" onclick="selectTool('eraser')">Eraser</button>
-                    <button class="tool-btn" onclick="clearCanvas()">Clear</button>
+                    <button class="tool-btn active" data-tool="pen" data-click="selectTool" data-arg="pen">Pen</button>
+                    <button class="tool-btn" data-tool="eraser" data-click="selectTool" data-arg="eraser">Eraser</button>
+                    <button class="tool-btn" data-click="clearCanvas">Clear</button>
                     
                     <div class="color-picker">
-                        <div class="color-btn active" style="background: black" onclick="selectColor('black')"></div>
-                        <div class="color-btn" style="background: red" onclick="selectColor('red')"></div>
-                        <div class="color-btn" style="background: blue" onclick="selectColor('blue')"></div>
-                        <div class="color-btn" style="background: green" onclick="selectColor('green')"></div>
-                        <div class="color-btn" style="background: yellow" onclick="selectColor('yellow')"></div>
-                        <div class="color-btn" style="background: orange" onclick="selectColor('orange')"></div>
-                        <div class="color-btn" style="background: purple" onclick="selectColor('purple')"></div>
+                        <div class="color-btn active" style="background: black" data-click="selectColor" data-arg="black"></div>
+                        <div class="color-btn" style="background: red" data-click="selectColor" data-arg="red"></div>
+                        <div class="color-btn" style="background: blue" data-click="selectColor" data-arg="blue"></div>
+                        <div class="color-btn" style="background: green" data-click="selectColor" data-arg="green"></div>
+                        <div class="color-btn" style="background: yellow" data-click="selectColor" data-arg="yellow"></div>
+                        <div class="color-btn" style="background: orange" data-click="selectColor" data-arg="orange"></div>
+                        <div class="color-btn" style="background: purple" data-click="selectColor" data-arg="purple"></div>
                     </div>
                     
                     <label>Size:<input type="range" id="brushSize" min="1" max="20" value="3"></label>
@@ -308,7 +308,7 @@
                     <div class="chat-messages" id="chatMessages"></div>
                     <div class="chat-input-group">
                         <input type="text" class="form-control" id="guessInput" placeholder="Type your guess...">
-                        <button class="btn btn-primary" onclick="submitGuess()">Send</button>
+                        <button class="btn btn-primary" data-click="submitGuess">Send</button>
                     </div>
                 </div>
             </div>
@@ -322,7 +322,7 @@
         <h3>Time's Up!</h3>
         <p>The word was:<strong id="revealedWord"></strong></p>
         <div id="turnScores"></div>
-        <button class="btn btn-primary" onclick="nextTurn()">Next Turn</button>
+        <button class="btn btn-primary" data-click="nextTurn">Next Turn</button>
     </div>
 </div>
 
@@ -331,11 +331,11 @@
     <div class="modal-content text-center">
         <h2>Game Over!</h2>
         <div id="finalScores"></div>
-        <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+        <button class="btn btn-primary" data-click="reload">Play Again</button>
     </div>
 </div>
 
-<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
 {% endblock %}
 
 {% block extra_js %}

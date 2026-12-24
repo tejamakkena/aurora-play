@@ -654,3 +654,47 @@ def test_twenty_ai_parses_and_never_raises(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert twenty_ai.answer("Frog", "Animal", "Is it green?") == "unsure"
+
+
+class TestBrowserSnakeAndLadder:
+    """The old web game at /snake/ (games/snake_ladder), not the TV one."""
+
+    def _game(self, players):
+        from app import create_app
+        app, socketio = create_app()
+        clients = [socketio.test_client(app) for _ in range(players)]
+        clients[0].emit("create_snake_room", {"player_name": "P0"})
+        code = self._last(clients[0], "snake_room_created")["room_code"]
+        for i, c in enumerate(clients[1:], 1):
+            c.emit("join_snake_room", {"room_code": code, "player_name": f"P{i}"})
+        clients[0].emit("start_snake_game", {"room_code": code})
+        return code, clients
+
+    @staticmethod
+    def _last(client, name):
+        return [e["args"][0] for e in client.get_received() if e["name"] == name][-1]
+
+    def test_the_turn_is_a_player_id(self):
+        _code, clients = self._game(2)
+        started = self._last(clients[1], "snake_game_started")
+        # The page looks the player up by this id, not by position in the list.
+        assert started["current_player"] in [p["id"] for p in started["players"]]
+
+    def test_the_next_player_is_told_when_the_one_on_turn_leaves(self):
+        from games.snake_ladder.socket_events import snake_rooms
+        code, clients = self._game(3)
+        for c in clients:
+            c.get_received()
+        clients[0].emit("leave_snake_room", {"room_code": code})
+        turn = self._last(clients[1], "snake_turn_changed")
+        assert turn["current_player_name"] == "P1"
+        clients[1].emit("snake_roll_dice", {"room_code": code, "roll": 1})
+        assert snake_rooms[code]["players"][0]["position"] == 1
+
+    def test_someone_else_leaving_does_not_move_the_turn(self):
+        code, clients = self._game(3)
+        for c in clients:
+            c.get_received()
+        clients[2].disconnect()
+        names = [e["name"] for e in clients[0].get_received()]
+        assert "snake_player_left" in names and "snake_turn_changed" not in names

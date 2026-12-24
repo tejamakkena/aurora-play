@@ -13,14 +13,17 @@ def register_tambola_events(socketio):
     @socketio.on('tambola_join')
     def handle_join(data):
         game_id = data.get('game_id', '').upper()
-        player_id = data.get('player_id')
+        player_id = str(data.get('player_id') or '')
 
         if game_id not in active_games:
             emit('tambola_error', {'message': 'Game not found'})
             return
 
-        join_room(f'tambola_{game_id}')
         game = active_games[game_id]
+        if player_id not in game.players:
+            emit('tambola_error', {'message': 'Join the game first'})
+            return
+        join_room(f'tambola_{game_id}')
 
         emit('tambola_joined', {
             'game_id': game_id,
@@ -36,7 +39,7 @@ def register_tambola_events(socketio):
     @socketio.on('tambola_start')
     def handle_start(data):
         game_id = data.get('game_id', '').upper()
-        player_id = data.get('player_id')
+        player_id = str(data.get('player_id') or '')
 
         if game_id not in active_games:
             emit('tambola_error', {'message': 'Game not found'})
@@ -61,7 +64,7 @@ def register_tambola_events(socketio):
     @socketio.on('tambola_call_number')
     def handle_call_number(data):
         game_id = data.get('game_id', '').upper()
-        player_id = data.get('player_id')
+        player_id = str(data.get('player_id') or '')
 
         if game_id not in active_games:
             emit('tambola_error', {'message': 'Game not found'})
@@ -83,7 +86,7 @@ def register_tambola_events(socketio):
             game.status = 'finished'
             emit('tambola_game_over', {
                 'message': 'All 90 numbers have been called!',
-                'wins': {k.value: v for k, v in game.wins_claimed.items()}
+                'wins': game.winners()
             }, room=f'tambola_{game_id}', include_self=True)
             return
 
@@ -100,8 +103,10 @@ def register_tambola_events(socketio):
     @socketio.on('tambola_mark_number')
     def handle_mark_number(data):
         game_id = data.get('game_id', '').upper()
-        player_id = data.get('player_id')
+        player_id = str(data.get('player_id') or '')
         number = data.get('number')
+        if not isinstance(number, int) or isinstance(number, bool):
+            return
 
         if game_id not in active_games:
             return
@@ -111,15 +116,17 @@ def register_tambola_events(socketio):
         if player_id not in game.players:
             return
 
-        marked = game.players[player_id].mark_number(number)
+        # Only a number that has been called, or anyone could fill in their own
+        # ticket and claim the full house
+        marked = number in game.called_numbers and game.players[player_id].mark_number(number)
         if marked:
             emit('tambola_mark_confirmed', {'number': number})
 
     @socketio.on('tambola_claim_win')
     def handle_claim_win(data):
         game_id = data.get('game_id', '').upper()
-        player_id = data.get('player_id')
-        win_type_str = data.get('win_type')
+        player_id = str(data.get('player_id') or '')
+        win_type_str = str(data.get('win_type') or '')
 
         if game_id not in active_games:
             emit('tambola_error', {'message': 'Game not found'})
@@ -142,9 +149,9 @@ def register_tambola_events(socketio):
         if verified:
             game.wins_claimed[win_type] = player_id
 
-            # Look up player name if available
+            # The name, never the id: the id is what lets a player act.
             emit('tambola_win_announced', {
-                'player_id': player_id,
+                'player_name': game.name_of(player_id),
                 'win_type': win_type_str,
                 'verified': True
             }, room=f'tambola_{game_id}', include_self=True)
@@ -155,7 +162,7 @@ def register_tambola_events(socketio):
                 game.status = 'finished'
                 emit('tambola_game_over', {
                     'message': 'All prizes claimed! Game over!',
-                    'wins': {k.value: v for k, v in game.wins_claimed.items()}
+                    'wins': game.winners()
                 }, room=f'tambola_{game_id}', include_self=True)
         else:
             emit('tambola_win_rejected', {
@@ -166,7 +173,7 @@ def register_tambola_events(socketio):
     @socketio.on('tambola_leave')
     def handle_leave(data):
         game_id = data.get('game_id', '').upper()
-        player_id = data.get('player_id')
+        player_id = str(data.get('player_id') or '')
 
         if game_id not in active_games:
             return

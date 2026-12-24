@@ -62,7 +62,7 @@ function joinGame() {
         return;
     }
 
-    fetch(`/tambola/join/${inputId}`, {
+    fetch(`/tambola/join/${encodeURIComponent(inputId)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ player_name: playerName })
@@ -178,7 +178,7 @@ function addCalledBadge(number) {
 
 function handleWinAnnounced(data) {
     const label = data.win_type.replace(/_/g, ' ').toUpperCase();
-    showStatus(data.player_id + ' won ' + label + '!', 'success');
+    showStatus(data.player_name + ' won ' + label + '!', 'success');
 
     // Disable the claim button for this prize for everyone
     const btn = document.getElementById('btn-' + data.win_type);
@@ -202,8 +202,8 @@ function handleGameOver(data) {
     document.getElementById('callNumber').disabled = true;
 
     let summary = 'Game Over!\n\nWinners:\n';
-    for (const [type, pid] of Object.entries(data.wins || {})) {
-        summary += `  ${type.replace(/_/g, ' ')}: ${pid}\n`;
+    for (const [type, winner] of Object.entries(data.wins || {})) {
+        summary += `  ${type.replace(/_/g, ' ')}: ${winner}\n`;
     }
     setTimeout(() => alert(summary), 300);
 }

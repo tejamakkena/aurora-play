@@ -80,7 +80,7 @@
 
     <footer>Rumpus game night - controller for your TV party</footer>
   </main>
-  <script>
+  <script nonce="{{ csp_nonce() }}">
     (function () {
       var appUrl = {{ app_url|tojson }};
       // Try the app straight away; if it isn't installed the page simply stays.

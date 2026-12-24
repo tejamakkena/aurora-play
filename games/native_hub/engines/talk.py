@@ -684,13 +684,11 @@ class TwentyQuestionsEngine(RoundBasedEngine):
         # "Race" mode in the lobby: no human Answerer, an AI answers every
         # phone at once (games/native_hub/engines/twenty_race.py). Without an
         # AI key on the server the classic game runs instead.
-        if cls is TwentyQuestionsEngine:
-            from games import twenty_ai
-            from games.native_hub import options
-            if options.get(room, "mode") == "race" and twenty_ai.healthy():
-                from games.native_hub.engines.twenty_race import TwentyRaceEngine
-                engine = TwentyRaceEngine(room, broadcaster)
-                return engine
+        from games import twenty_ai
+        from games.native_hub import options
+        if options.get(room, "mode") == "race" and twenty_ai.healthy():
+            from games.native_hub.engines.twenty_race import TwentyRaceEngine
+            return TwentyRaceEngine(room, broadcaster)
         return super().__new__(cls)
 
     def __init__(self, room, broadcaster) -> None:

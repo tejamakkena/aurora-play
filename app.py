@@ -1,13 +1,63 @@
 import os
-from flask import Flask, render_template, redirect, url_for, session, request, jsonify
+import re
+import secrets
+from flask import Flask, g, render_template, redirect, url_for, session, request, jsonify
+from flask.sessions import SecureCookieSessionInterface
 from flask_socketio import SocketIO
 from flask_limiter import Limiter
 from utils.client_ip import client_ip
 from config import config
-from functools import wraps
+from google.auth.exceptions import GoogleAuthError
 from google.oauth2 import id_token
 from google.auth.transport import requests
+from utils.legacy_socket import GuardedSocketIO, clean_name
 
+
+
+def is_https() -> bool:
+    """Whether the player's browser is on https (Render's proxy ends TLS)."""
+    forwarded = request.headers.get("X-Forwarded-Proto", "")
+    return request.is_secure or forwarded.split(",")[0].strip().lower() == "https"
+
+
+class _SessionInterface(SecureCookieSessionInterface):
+    """Marks the web session cookie Secure whenever the page came over https.
+    A fixed setting would break sign-in on a laptop's plain http server."""
+
+    def get_cookie_secure(self, app) -> bool:
+        return is_https()
+
+
+def csp_nonce() -> str:
+    """This response's one-time tag for its own inline scripts."""
+    if "csp_nonce" not in g:
+        g.csp_nonce = secrets.token_urlsafe(16)
+    return g.csp_nonce
+
+
+def content_security_policy() -> str:
+    """What the web pages may load and run.
+
+    Scripts come from this server, Google's sign-in button, or an inline
+    block carrying this response's nonce. Markup a player manages to inject
+    has none of those, so it cannot run. Inline styles stay allowed: the
+    games position things with style attributes.
+    """
+    host = request.host if re.fullmatch(r"[A-Za-z0-9.\[\]:-]+", request.host) else ""
+    sockets = f" ws://{host} wss://{host}" if host else ""      # older Safari: not in 'self'
+    return "; ".join((
+        "default-src 'self'",
+        f"script-src 'self' 'nonce-{csp_nonce()}' https://accounts.google.com/gsi/client",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data: https://*.googleusercontent.com",
+        f"connect-src 'self'{sockets} https://accounts.google.com/gsi/",
+        "frame-src https://accounts.google.com/gsi/",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'self'",
+        "frame-ancestors 'self'",
+    ))
 
 
 def make_origin_checker(raw_origins):
@@ -47,6 +97,8 @@ def make_origin_checker(raw_origins):
 def create_app(config_name='default'):
     app = Flask(__name__)
     app.config.from_object(config[config_name])
+    app.session_interface = _SessionInterface()
+    app.jinja_env.globals["csp_nonce"] = csp_nonce
 
     # Initialize Socket.IO. Same-host origins are always accepted; extra
     # origins come from SOCKETIO_CORS_ORIGINS (comma-separated). "*" restores
@@ -171,6 +223,10 @@ def create_app(config_name='default'):
         app.config.get('DAILY_SCORE_RATE_LIMIT', '20 per day'))(
         app.view_functions['daily.daily_score'])
 
+    # Writes its questions with the same paid model.
+    app.view_functions['trivia.generate_questions'] = limiter.limit(ai_rate_limit)(
+        app.view_functions['trivia.generate_questions'])
+
     # Apply rate limiting to all game blueprints (configurable via RATE_LIMIT env var, default: 100/hour)
     game_rate_limit = app.config.get('RATELIMIT_DEFAULT', '100 per hour')
     limiter.limit(game_rate_limit)(tictactoe_bp)
@@ -213,37 +269,29 @@ def create_app(config_name='default'):
     from games.native_hub.socket_events import register_native_events
     from games.native_hub.qr import qr_bp
 
-    # After creating socketio
-    register_poker_events(socketio)
-    register_trivia_events(socketio)
-    register_snake_events(socketio)
-    register_roulette_events(socketio)
-    register_canvas_battle_events(socketio)
-    register_connect4_events(socketio)
-    register_digit_guess_events(socketio)
-    register_pictionary_events(socketio)
-    register_mafia_handlers(socketio)
-    register_tambola_events(socketio)
-    register_raja_mantri_events(socketio)
-    register_hangman_events(socketio)
-    register_pong_events(socketio)
-    register_stickfight_events(socketio)
-    register_roadfighter_events(socketio)
+    # The browser games get a guarded SocketIO: every payload is cleaned and
+    # rate limited before a handler sees it (utils/legacy_socket.py).
+    browser_games = GuardedSocketIO(socketio)
+    register_poker_events(browser_games)
+    register_trivia_events(browser_games)
+    register_snake_events(browser_games)
+    register_roulette_events(browser_games)
+    register_canvas_battle_events(browser_games)
+    register_connect4_events(browser_games)
+    register_digit_guess_events(browser_games)
+    register_pictionary_events(browser_games)
+    register_mafia_handlers(browser_games)
+    register_tambola_events(browser_games)
+    register_raja_mantri_events(browser_games)
+    register_hangman_events(browser_games)
+    register_pong_events(browser_games)
+    register_stickfight_events(browser_games)
+    register_roadfighter_events(browser_games)
     register_native_events(socketio)
     app.register_blueprint(qr_bp)
     # Join, QR and the browser controller are hit once per phone, and a whole
     # party shares one Wi-Fi IP: the 50-per-hour default would lock guests out.
     limiter.exempt(qr_bp)
-
-
-    # Login required decorator
-    def login_required(f):
-        @wraps(f)
-        def decorated_function(*args, **kwargs):
-            if 'user' not in session:
-                return redirect(url_for('login'))
-            return f(*args, **kwargs)
-        return decorated_function
 
     # Main routes
     @app.route("/")
@@ -465,7 +513,14 @@ def create_app(config_name='default'):
     @limiter.limit("5 per minute")
     def login():
         """Google OAuth login"""
-        token = request.json.get('credential')
+        # With no client id the library skips the check that the token was
+        # made for this app, and would accept one issued to any other site.
+        if not app.config.get('GOOGLE_CLIENT_ID'):
+            return jsonify({'success': False, 'error': 'Google sign-in is not set up'}), 503
+        data = request.get_json(silent=True)
+        token = data.get('credential') if isinstance(data, dict) else None
+        if not isinstance(token, str) or not token:
+            return jsonify({'success': False, 'error': 'Invalid login credentials'}), 400
 
         try:
             idinfo = id_token.verify_oauth2_token(
@@ -475,7 +530,7 @@ def create_app(config_name='default'):
             )
 
             session['user'] = {
-                'email': idinfo['email'],
+                'email': idinfo.get('email'),
                 'first_name': idinfo.get('given_name', ''),
                 'last_name': idinfo.get('family_name', ''),
                 'picture': idinfo.get('picture', ''),
@@ -485,18 +540,18 @@ def create_app(config_name='default'):
 
             print("✅ Google login successful")
             return jsonify({'success': True, 'user': session['user']})
-        except ValueError as e:
-            print(f"❌ Google login error: {e}")
+        except (ValueError, GoogleAuthError) as e:
+            print(f"❌ Google login error: {type(e).__name__}")
             return jsonify({'success': False, 'error': 'Invalid login credentials'}), 400
 
     @app.route("/login/manual", methods=['POST'])
     @limiter.limit("5 per minute")
     def manual_login():
         """Manual name-based login"""
-        data = request.json
-        player_name = data.get('player_name', '').strip()
+        data = request.get_json(silent=True)
+        player_name = clean_name(data.get('player_name') if isinstance(data, dict) else None, '')
 
-        if not player_name or len(player_name) < 2:
+        if len(player_name) < 2:
             return jsonify(
                 {'success': False, 'error': 'Name must be at least 2 characters'}), 400
 
@@ -513,8 +568,6 @@ def create_app(config_name='default'):
 
     @app.route("/logout")
     def logout():
-        user = session.get('user', {})
-        print(f"👋 Logout: {user.get('name', 'Unknown user')}")
         session.pop('user', None)
         return redirect(url_for('home'))
 
@@ -543,16 +596,21 @@ def create_app(config_name='default'):
 
     @app.after_request
     def security_headers(response):
-        """Cheap, safe browser hardening for the web pages. The native apps
-        ignore these; a CSP is left out on purpose (the browser controller
-        uses inline scripts)."""
+        """Browser hardening for the web pages. The native apps ignore these."""
+        if response.mimetype == "text/html":
+            response.headers.setdefault("Content-Security-Policy", content_security_policy())
+        elif response.mimetype == "application/json":
+            response.headers.setdefault("Content-Security-Policy",
+                                        "default-src 'none'; frame-ancestors 'none'")
+        # Popups stay reachable: Google's sign-in opens one.
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
+        response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy",
                                     "camera=(), microphone=(), geolocation=(), payment=()")
-        forwarded = request.headers.get("X-Forwarded-Proto", "")
-        if request.is_secure or forwarded.split(",")[0].strip() == "https":
+        if is_https():
             response.headers.setdefault("Strict-Transport-Security", "max-age=15552000")
         return response
 

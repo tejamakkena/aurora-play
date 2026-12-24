@@ -110,9 +110,7 @@ class NeonSnakeEngine(NativeGameEngine):
         for pid, snake in self.snakes.items():
             if not snake["alive"]:
                 self.died_at.setdefault(pid, self.ticks)
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = snake["score"]
+            self.show_score(pid, snake["score"])
 
         if not any(s["alive"] for s in self.snakes.values()):
             self._finished = True
@@ -223,14 +221,11 @@ class Twenty48Engine(NativeGameEngine):
         return tid
 
     def _spawn(self, player_id, board):
-        empty = [i for i, v in enumerate(board) if v == 0]
-        if not empty:
-            return None
-        cell = random.choice(empty)
+        # Only called on a fresh board or after a move, so there is a gap.
+        cell = random.choice([i for i, v in enumerate(board) if v == 0])
         board[cell] = 4 if random.random() < 0.1 else 2
-        ids = self.tile_ids.setdefault(player_id, [0] * len(board))
         tid = self._mint_id(player_id)
-        ids[cell] = tid
+        self.tile_ids[player_id][cell] = tid
         return tid
 
     def _rows(self, board, direction):
@@ -253,11 +248,7 @@ class Twenty48Engine(NativeGameEngine):
         board = self.boards.get(player_id)
         if board is None:
             return
-        ids = self.tile_ids.get(player_id)
-        if ids is None or len(ids) != len(board):
-            ids = [0] * len(board)
-            self.tile_ids[player_id] = ids
-
+        ids = self.tile_ids[player_id]
         moved = False
         gained = 0
         merged_ids: list[int] = []
@@ -300,9 +291,7 @@ class Twenty48Engine(NativeGameEngine):
 
         self.scores[player_id] += gained
         self.best_tile[player_id] = max(board) if board else 0
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
         self.last_move_merged[player_id] = merged_ids
         self.last_move_spawned[player_id] = self._spawn(player_id, board)
 
@@ -361,7 +350,12 @@ class Twenty48Engine(NativeGameEngine):
         }
 
     def is_over(self):
-        return bool(self.boards) and len(self.done) >= len(self.boards)
+        """Once nobody still here can move. A leaver's half-played board used
+        to keep the others waiting. With every phone away, all boards count."""
+        here = [pid for pid in self.boards
+                if (player := self.room.player(pid)) is not None and player.present]
+        waiting_on = here or list(self.boards)
+        return bool(waiting_on) and all(pid in self.done for pid in waiting_on)
 
     def results(self):
         return self.ranked_results(self.scores)
@@ -532,11 +526,7 @@ class BrickBreakerEngine(NativeGameEngine):
 
     def _renormalise(self):
         """Keep the speed constant across an axis flip."""
-        magnitude = math.hypot(self.vx, self.vy)
-        if magnitude < 1e-6:
-            self.vx, self.vy = 0.0, -self.speed
-            return
-        factor = self.speed / magnitude
+        factor = self.speed / math.hypot(self.vx, self.vy)
         self.vx *= factor
         self.vy *= factor
 
@@ -630,9 +620,7 @@ class SimonSaysEngine(NativeGameEngine):
         if pad == self.sequence[self.progress]:
             self.progress += 1
             if self.progress >= len(self.sequence):
-                player = self.room.player(player_id)
-                if player is not None:
-                    player.score += len(self.sequence) * 10
+                self.add_score(player_id, len(self.sequence) * 10)
                 self.best[player_id] = max(self.best.get(player_id, 0), len(self.sequence))
                 # Pass the remote on in a group game.
                 self.turn_index += 1
@@ -644,7 +632,7 @@ class SimonSaysEngine(NativeGameEngine):
     def _knock_out(self, player_id):
         if len(self.order) <= 1:
             self._finished = True
-        elif player_id in self.order:
+        else:
             self.order.remove(player_id)
             self.out_order.append(player_id)
             self.turn_index %= len(self.order)

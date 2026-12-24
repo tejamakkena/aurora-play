@@ -361,7 +361,7 @@ function updatePlayersList(players) {
         div.innerHTML = `
             <div style="font-size: 1.5em;">${index + 1}</div>
             <div style="flex: 1;">
-                <div style="font-weight: bold;">${player.name}</div>
+                <div style="font-weight: bold;">${escapeHtml(player.name)}</div>
                 <div style="font-size: 0.9em; opacity: 0.7;">
                     ${player.is_host ? 'Host' : 'Player'}
                     ${player.ready ? ' • Ready' : ''}
@@ -589,8 +589,8 @@ function displayResults(results, isRound) {
 
         div.innerHTML = `
             <div class="result-rank">${medal}</div>
-            <div class="result-name">${result.name}</div>
-            <div class="result-score">${isRound ? result.votes + ' votes' : result.score + ' pts'}</div>
+            <div class="result-name">${escapeHtml(result.name)}</div>
+            <div class="result-score">${escapeHtml(isRound ? result.votes + ' votes' : result.score + ' pts')}</div>
         `;
 
         container.appendChild(div);

@@ -181,8 +181,7 @@ class StoryChainEngine(NativeGameEngine):
             "text": text,
         })
         self.scores[player_id] = self.scores.get(player_id, 0) + STORY_POINTS_PER_SENTENCE
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
         if len(self.story) >= self.target_sentences:
             self.phase = "vote"
             self.deadline = 0.0
@@ -215,8 +214,6 @@ class StoryChainEngine(NativeGameEngine):
     def _tally_and_finish(self) -> None:
         counts: dict[str, int] = {}
         for target in self.votes.values():
-            if target not in self.scores:
-                continue                       # target left mid-vote
             counts[target] = counts.get(target, 0) + 1
         top = max(counts.values()) if counts else 0
         self.round_results = [
@@ -234,9 +231,7 @@ class StoryChainEngine(NativeGameEngine):
 
     def _award(self, player_id: str, points: int) -> None:
         self.scores[player_id] = self.scores.get(player_id, 0) + points
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
 
     # ---- timer -------------------------------------------------------------
 

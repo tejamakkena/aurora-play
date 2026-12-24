@@ -112,9 +112,7 @@ class RoundBasedEngine(NativeGameEngine):
 
     def award(self, player_id: str, points: int) -> None:
         self.scores[player_id] = self.scores.get(player_id, 0) + points
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
 
     def scoreboard(self) -> list[dict]:
         return [

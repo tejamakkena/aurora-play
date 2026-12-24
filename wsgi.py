@@ -30,7 +30,7 @@ try:  # noqa: SIM105 - only needed if the Gemini (gRPC) client is ever used
     import grpc.experimental.gevent as _grpc_gevent  # noqa: E402
 
     _grpc_gevent.init_gevent()
-except Exception:  # pragma: no cover - grpc missing or too old: nothing to do
+except Exception:  # grpc missing or too old: nothing to do
     pass
 
 from app import create_app  # noqa: E402
