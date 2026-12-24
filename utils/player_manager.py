@@ -51,11 +51,6 @@ class SidIndex:
         with self._lock:
             return self._bindings.pop(sid, None)
 
-    def sids_for_room(self, room_code: str) -> list[str]:
-        with self._lock:
-            return [s for s, b in self._bindings.items()
-                    if b.room_code == room_code]
-
     def clear_room(self, room_code: str) -> None:
         with self._lock:
             for sid in [s for s, b in self._bindings.items()

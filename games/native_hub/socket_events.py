@@ -28,6 +28,7 @@ from games.native_hub.registry import engine_for
 from games.native_hub.rules import rules_for
 from utils import flood
 from utils import validators as v
+from utils.client_input import whole
 from utils.client_ip import client_ip
 from utils.player_manager import sanitize_name
 from utils.room_manager import RECONNECT_GRACE_SECONDS, RoomState, ServerFull, rooms
@@ -732,13 +733,9 @@ def register_native_events(socketio):
                 if isinstance(raw, list) else []
             party = data.get("party")
             if not playlist:
-                try:
-                    minutes = int(data.get("minutes") or 45)
-                except (TypeError, ValueError):
-                    minutes = 45
                 playlist = game_night.build_playlist(
                     max(1, len(room.connected_players())), bool(data.get("kids")),
-                    max(10, min(minutes, 180)), party=isinstance(party, dict))
+                    whole(data.get("minutes") or 45, 45, 10, 180), party=isinstance(party, dict))
             if not playlist:
                 push_error(socketio, sid, "No games fit this group", "NO_GAMES")
                 return
@@ -912,11 +909,7 @@ def register_native_events(socketio):
                 return
             if room.state is RoomState.PLAYING:
                 return
-            try:
-                count = int(data.get("count") or 2)
-            except (TypeError, ValueError):
-                count = 2
-            teams.set_teams(room, count, data.get("teams"), data.get("names"))
+            teams.set_teams(room, whole(data.get("count") or 2, 2), data.get("teams"), data.get("names"))
             room.touch()
         push_room(socketio, room)
 

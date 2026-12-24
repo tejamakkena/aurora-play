@@ -178,8 +178,8 @@ class HeistEngine(NativeGameEngine):
             elif target in EXITS and self.reached_vault[player_id]:
                 self.escaped[player_id] = True
 
-            live = self._live_thieves()
-            if live and all(pid in self.moved_this_round for pid in live):
+            # With nobody left inside there is nothing to wait for either.
+            if all(pid in self.moved_this_round for pid in self._live_thieves()):
                 self._resolve_round()
 
     def _switch_on(self, ids):
@@ -197,7 +197,7 @@ class HeistEngine(NativeGameEngine):
         return player is not None and player.present
 
     def on_player_leave(self, player_id):
-        if player_id in self.thieves and self.has_left(player_id):
+        if player_id in self.thieves and self.has_left(player_id) and not self.escaped[player_id]:
             self.caught[player_id] = True       # walked out: not coming back for the loot
             self._settled()
 

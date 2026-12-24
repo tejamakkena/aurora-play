@@ -7,7 +7,6 @@ from flask_socketio import SocketIO
 from flask_limiter import Limiter
 from utils.client_ip import client_ip
 from config import config
-from functools import wraps
 from google.auth.exceptions import GoogleAuthError
 from google.oauth2 import id_token
 from google.auth.transport import requests
@@ -293,16 +292,6 @@ def create_app(config_name='default'):
     # Join, QR and the browser controller are hit once per phone, and a whole
     # party shares one Wi-Fi IP: the 50-per-hour default would lock guests out.
     limiter.exempt(qr_bp)
-
-
-    # Login required decorator
-    def login_required(f):
-        @wraps(f)
-        def decorated_function(*args, **kwargs):
-            if 'user' not in session:
-                return redirect(url_for('home'))
-            return f(*args, **kwargs)
-        return decorated_function
 
     # Main routes
     @app.route("/")

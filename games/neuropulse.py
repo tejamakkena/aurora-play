@@ -437,10 +437,6 @@ def _nback(level: int, rng: random.Random) -> dict:
             options.append(letter)
         if len(options) == 4:
             break
-    while len(options) < 4:
-        extra = rng.choice(_LETTERS)
-        if extra not in options:
-            options.append(extra)
     rng.shuffle(options)
     ordinal = {2: "two", 3: "three"}[back]
     return _step("memory", "nback", level,
@@ -599,12 +595,12 @@ def _dead_reckoning(level: int, rng: random.Random) -> dict:
     count = 2 + (level + 1) // 2
     diagonals = level >= 6
     names = [n for n in _COMPASS if diagonals or "-" not in n]
-    for _ in range(200):
+    start = row, col = 0, 0
+    while (row, col) == start:                   # a walk that ends elsewhere
         start = (rng.randrange(side), rng.randrange(side))
         row, col = start
         moves = []
         previous = None
-        ok = True
         for _step_no in range(count):
             options = []
             for name in names:
@@ -619,16 +615,9 @@ def _dead_reckoning(level: int, rng: random.Random) -> dict:
                     nr, nc = row + dr * steps, col + dc * steps
                     if 0 <= nr < side and 0 <= nc < side:
                         options.append((name, steps, nr, nc))
-            if not options:
-                ok = False
-                break
             name, steps, row, col = rng.choice(options)
             moves.append(f"{name} {steps}")
             previous = name
-        if ok and (row, col) != start:
-            break
-    else:                                        # cannot really happen
-        start, moves, row, col = (0, 0), ["east 1"], 0, 1
     answer = str(row * side + col)
     return _step("memory", "dead_reckoning", level,
                  "Start at the dot. Move: " + ", ".join(moves)

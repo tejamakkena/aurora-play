@@ -201,7 +201,7 @@ def verify(body: dict, now_ms: int | None = None) -> str:
     salt = _b64(body.get("salt"), "salt")
     try:
         timestamp = int(body.get("timestamp"))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):      # OverflowError: int(inf)
         raise AuthError("bad timestamp")
     now_ms = int(time.time() * 1000) if now_ms is None else now_ms
     if timestamp < now_ms - MAX_CLOCK_SKEW_MS or timestamp > now_ms + FUTURE_SKEW_MS:

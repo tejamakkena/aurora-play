@@ -1036,6 +1036,8 @@ class RouletteEngine(NativeGameEngine):
             self.chips[player_id] += refund
             self.bets[player_id] = {}
             self.ready.discard(player_id)
+            if not self._has_bets():
+                self.bet_deadline = 0.0         # an empty table: the next chip starts a new clock
         elif action == "spin":
             if not self._has_bets():
                 return
@@ -1196,7 +1198,15 @@ class DigitGuessEngine(NativeGameEngine):
             player = self.room.player(player_id)
             if player is not None:
                 player.score = max(100, 1000 - 50 * len(self.guesses[player_id]))
-        elif all(len(g) >= self.MAX_GUESSES for g in self.guesses.values()):
+        else:
+            self.tick(0)
+
+    def tick(self, dt):
+        """Over once nobody still here has a guess left. Waiting for someone
+        who had gone kept the game open for good."""
+        here = [pid for pid in self.guesses
+                if (player := self.room.player(pid)) is not None and player.present]
+        if here and all(len(self.guesses[pid]) >= self.MAX_GUESSES for pid in here):
             self._finished = True
 
     def public_state(self):

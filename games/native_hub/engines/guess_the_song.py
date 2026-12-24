@@ -146,10 +146,7 @@ class GuessTheSongEngine(RoundBasedEngine):
         # guessers. Take turns at it: the host used to judge every round and
         # so never once got to sing.
         pool = [pid for pid in self.team_of if pid in connected]
-        if pool:
-            return pool[(self.round - 1) % len(pool)]
-        anyone = [pid for pid in self.team_of if pid in connected]
-        return anyone[0] if anyone else None
+        return pool[(self.round - 1) % len(pool)] if pool else None
 
     def resolve_phase(self, phase: str) -> str | None:
         if phase == "guess":

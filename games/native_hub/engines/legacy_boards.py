@@ -172,13 +172,12 @@ class Connect4Engine(TurnBasedEngine):
         current = super().current_player_id()
         if current is None or self._finished or self._is_live(current):
             return current
-        for step in range(1, len(self.order) + 1):
-            idx = (self.turn_index + step) % len(self.order)
-            if self._is_live(self.order[idx]):
-                self.turn_index = idx
-                self.reset_turn_clock()
-                return self.order[idx]
-        return current
+        # ``current`` is only set while someone is here, so there is a next one.
+        seats = len(self.order)
+        self.turn_index = next(i % seats for i in range(self.turn_index + 1, self.turn_index + 1 + seats)
+                               if self._is_live(self.order[i % seats]))
+        self.reset_turn_clock()
+        return self.order[self.turn_index]
 
     def _full_columns(self):
         return [c for c in range(self.cols) if self.grid[0][c] != ""]
@@ -295,10 +294,13 @@ class MemoryEngine(TurnBasedEngine):
         super().on_player_leave(player_id)
 
     def tick(self, dt):
-        if self.hide_at and time.time() >= self.hide_at:
-            self.hide_at = 0.0
-            self.flipped = []
-            self.next_turn()
+        if self.hide_at:
+            # The turn is already over, so its clock no longer counts: letting
+            # it run out here as well passed the turn twice.
+            if time.time() >= self.hide_at:
+                self.hide_at = 0.0
+                self.flipped = []
+                self.next_turn()
             return
         super().tick(dt)
 

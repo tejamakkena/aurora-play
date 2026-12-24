@@ -68,9 +68,6 @@ class MafiaEngine(NativeGameEngine):
         n = len(ids)
         num_mafia = max(1, n // 4)
         roles = ["mafia"] * num_mafia + ["doctor", "sheriff"] + ["villager"] * (n - num_mafia - 2)
-        roles = roles[:n]
-        while len(roles) < n:
-            roles.append("villager")
         for pid, role in zip(ids, roles):
             self.roles[pid] = role
             self.alive[pid] = True

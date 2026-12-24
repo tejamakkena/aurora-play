@@ -55,10 +55,6 @@ class SlidingWindow:
         for key in sorted(self._hits, key=lambda k: self._hits[k][-1])[:max(0, len(self._hits) - MAX_KEYS)]:
             del self._hits[key]
 
-    def forget(self, key: str) -> None:
-        with self._lock:
-            self._hits.pop(key, None)
-
     def clear(self) -> None:
         with self._lock:
             self._hits.clear()

@@ -81,10 +81,6 @@ def answer_key(text: str) -> str:
     return " ".join(out)
 
 
-def prompt_key(text: str) -> str:
-    return "".join(ch for ch in str(text or "").lower() if ch.isalnum())
-
-
 # ---------------------------------------------------------------------------
 # validation: everything here is spoken aloud by the quizmaster
 # ---------------------------------------------------------------------------
