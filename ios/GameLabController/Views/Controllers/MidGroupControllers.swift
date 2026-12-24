@@ -115,7 +115,7 @@ struct CipherGridControllerView: View {
 
     var body: some View {
         ControllerShell(title: "Cipher Grid",
-                        subtitle: isSpymaster ? "\(team.capitalized) spymaster — keep it secret"
+                        subtitle: isSpymaster ? "\(team.capitalized) spymaster. Keep it secret"
                                               : "\(team.capitalized) team",
                         secondsLeft: privateData.int("secondsLeft")) {
             VStack(spacing: 12) {
@@ -432,7 +432,7 @@ struct SealedAuctionControllerView: View {
                         .transition(.midPadPop)
                 } else if let placed = myBid {
                     WaitingState(systemIcon: "lock.fill", text: "Bid sealed",
-                                 detail: "You bid \(placed) — nobody can see it yet")
+                                 detail: "You bid \(placed). Nobody can see it yet")
                         .transition(.midPadPop)
                 } else {
                     VStack(spacing: 18) {

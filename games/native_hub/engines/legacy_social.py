@@ -437,9 +437,9 @@ class RajaMantriEngine(NativeGameEngine):
         return {
             "role": self.roles.get(player_id, ""),
             "phase": self.phase,
-            # Who can be accused: nobody accuses the Raja, who has declared.
+            # Who can be accused: not the Raja, who has declared, or yourself.
             "players": [{"id": pid, "name": self.player_name(pid)} for pid in self.order
-                        if self.roles.get(pid) != "Raja" or pid == player_id],
+                        if pid != player_id and self.roles.get(pid) != "Raja"],
             "score": player.score if player else 0,
             "hasGuessed": self.accused_id is not None,
             "round": self.round,

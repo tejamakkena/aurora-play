@@ -39,10 +39,10 @@
           content = h('div', { class: 'col gap14 pop-in', key: 'pad', style: { padding: '0 20px 24px' } },
             promptCard(statement, 'Never have I ever...', C.orange),
             h('button', { class: 'press', key: 'have', style: { appearance: 'none', minHeight: '110px', borderRadius: 'var(--r-card)',
-                color: '#000', fontSize: '28px', fontWeight: 900, background: C.orange, border: 0 },
+                color: C.ink, fontSize: '28px', fontWeight: 900, background: C.orange, border: 0 },
               onclick: function () { AP.haptic.tap(); ctx.send('answer', { choice: 'have' }); } }, 'I have'),
             h('button', { class: 'press', key: 'never', style: { appearance: 'none', minHeight: '110px', borderRadius: 'var(--r-card)',
-                color: '#000', fontSize: '28px', fontWeight: 900, background: C.cyan, border: 0 },
+                color: C.ink, fontSize: '28px', fontWeight: 900, background: C.cyan, border: 0 },
               onclick: function () { AP.haptic.tap(); ctx.send('answer', { choice: 'never' }); } }, 'Never'));
         }
       } else {

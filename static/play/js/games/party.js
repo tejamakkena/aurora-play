@@ -14,7 +14,7 @@
 
   // ---- Bluff It -------------------------------------------------------------
   AP.controllers.bluff_it = function (ctx) {
-    var lie = '', trackedRound = -1;
+    var lie = '', trackedRound = -1, clock = {};
     return function (d) {
       var phase = pd.str(d, 'phase', 'write');
       var prompt = pd.str(d, 'prompt');
@@ -25,14 +25,18 @@
       var options = pd.dicts(d, 'options').map(function (o) {
         return { index: typeof o.index === 'number' ? o.index : 0, text: typeof o.text === 'string' ? o.text : '', isMine: o.isMine === true };
       });
+      function sendLie() { if (lie.trim()) { ctx.send('submit_lie', { text: lie.trim() }); lie = ''; ctx.refresh(); } }
+      ui.sendsDraft(clock, pd.int(d, 'secondsLeft'), phase === 'write' && !hasSubmitted && !!lie.trim(), sendLie);
       var content;
       if (phase === 'write') {
         if (hasSubmitted) { content = waiting('w-done', 'pencil', 'Lie submitted', 'Waiting for everyone else...'); }
         else {
           content = centered('w-form',
+            pd.bool(d, 'toldTruth') ? h('div', { class: 'txt-center pop-in', key: 'truth', style: { padding: '0 20px', fontSize: '16px', fontWeight: 800, color: C.yellow } },
+              "That's the real answer! Make something up.") : null,
             ui.answerField({ key: 'lie', placeholder: 'Your fake answer', value: lie, onInput: function (v) { lie = v; ctx.refresh(); } }),
             ui.ctlButton({ title: 'Submit Lie', icon: 'paperplane.fill', tint: TINT.bluff, enabled: lie.trim().length > 0,
-              onClick: function () { ctx.send('submit_lie', { text: lie }); lie = ''; ctx.refresh(); } }));
+              onClick: sendLie }));
         }
       } else if (phase === 'pick') {
         content = h('div', { class: 'scroll pop-in', key: 'pick' },
@@ -146,7 +150,7 @@
 
   // ---- Herd -------------------------------------------------------------------
   AP.controllers.herd = function (ctx) {
-    var answer = '', trackedRound = -1;
+    var answer = '', trackedRound = -1, clock = {};
     return function (d) {
       var prompt = pd.str(d, 'prompt');
       var phase = pd.str(d, 'phase', 'answer');
@@ -154,6 +158,8 @@
       var mine = typeof d.myAnswer === 'string' ? d.myAnswer : null;
       var round = pd.int(d, 'round');
       if (round !== trackedRound) { trackedRound = round; answer = ''; }
+      function sendAnswer() { if (answer.trim()) { ctx.send('answer', { text: answer.trim() }); answer = ''; ctx.refresh(); } }
+      ui.sendsDraft(clock, pd.int(d, 'secondsLeft'), phase === 'answer' && !submitted && !!answer.trim(), sendAnswer);
       var content;
       if (phase !== 'answer') {
         content = waiting('res', 'chart.bar.fill', 'Results are on the TV', mine !== null ? 'You said “' + mine + '”' : null);
@@ -163,7 +169,7 @@
         content = centered('form',
           ui.answerField({ key: 'ans', placeholder: 'Your answer', value: answer, onInput: function (v) { answer = v; ctx.refresh(); } }),
           ui.ctlButton({ title: 'Submit', icon: 'paperplane.fill', tint: TINT.herd, enabled: answer.trim().length > 0,
-            onClick: function () { ctx.send('answer', { text: answer }); answer = ''; ctx.refresh(); } }));
+            onClick: sendAnswer }));
       }
       return ui.shell({ title: 'Herd', subtitle: 'Answer like the crowd would', secondsLeft: pd.int(d, 'secondsLeft') },
         body([prompt ? promptCard(prompt, 'Think like the herd', TINT.herd) : null, content]));
@@ -246,7 +252,7 @@
 
   // ---- Name Place Animal Thing ------------------------------------------------------
   AP.controllers.npat = function (ctx) {
-    var values = {}, trackedRound = -1;
+    var values = {}, trackedRound = -1, clock = {}, hurried = '';
     var FIELDS = [['name', 'Name', 'person'], ['place', 'Place', 'mappin'], ['animal', 'Animal', 'pawprint'], ['thing', 'Thing', 'cube']];
     return function (d) {
       var letter = pd.str(d, 'letter');
@@ -254,6 +260,12 @@
       var submitted = pd.bool(d, 'hasSubmitted');
       var round = pd.int(d, 'round');
       if (round !== trackedRound) { trackedRound = round; values = {}; }
+      // Someone finished: the clock drops to 15 seconds for the rest.
+      var hurry = phase === 'fill' && !submitted ? pd.str(d, 'hurryName') : '';
+      if (hurry && hurry !== hurried) { AP.haptic.warning(); }
+      hurried = hurry;
+      ui.sendsDraft(clock, pd.int(d, 'secondsLeft'), phase === 'fill' && !submitted && Object.keys(values).some(function (k) { return values[k]; }),
+        function () { ctx.send('submit', values); });
       var content;
       if (phase !== 'fill') { content = waiting('score', 'clipboard.fill', 'Scoring on the TV'); }
       else if (submitted) { content = waiting('sub', 'checkmark.circle.fill', 'Submitted', 'Waiting for the round to end...'); }
@@ -262,11 +274,11 @@
         content = h('div', { class: 'scroll pop-in', key: 'fill' },
           h('div', { class: 'col gap12', style: { padding: '20px' } },
             h('div', { class: 'idle txt-center', style: { '--dy': '3px', '--sc': '0.03', '--dur': '1.4s', paddingTop: '8px', fontSize: '80px',
-                fontWeight: 900, lineHeight: 1.1, background: AP.grad([C.cyan, C.indigo]), WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' } }, letter),
+                fontWeight: 900, lineHeight: 1.1, color: C.yellow } }, letter),
             FIELDS.map(function (f) {
               var filled = (values[f[0]] || '').trim().length > 0;
               return h('div', { class: 'row gap12', key: 'f-' + f[0],
-                  style: { padding: '16px', borderRadius: 'var(--r-button)', background: C.surface,
+                  style: { padding: '16px', borderRadius: 'var(--r-button)', background: 'var(--panel)',
                     border: '1px solid ' + (filled ? AP.alpha(C.green, 0.5) : 'rgba(255,255,255,0.06)') } },
                 h('span', { style: { width: '26px', display: 'inline-flex', justifyContent: 'center', color: filled ? C.green : TINT.npat } },
                   AP.icon(filled ? 'checkmark.circle.fill' : f[2], 20)),
@@ -278,7 +290,7 @@
               ui.bigButton({ title: 'Submit All', icon: 'checkmark.circle.fill', colors: [C.cyan, C.indigo], enabled: any,
                 onClick: function () { ctx.send('submit', values); } }))));
       }
-      return ui.shell({ title: 'Name Place Animal Thing', subtitle: 'Everything starts with ' + letter,
+      return ui.shell({ title: 'Name Place Animal Thing', subtitle: hurry ? hurry + ' is done. Hurry!' : 'Everything starts with ' + letter,
         secondsLeft: pd.int(d, 'secondsLeft') }, content);
     };
   };

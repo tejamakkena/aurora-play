@@ -13,6 +13,7 @@
     bg: 'var(--bg)', surface: 'var(--surface)', surface2: 'var(--surface2)',
     text2: 'var(--text2)', text3: 'var(--text3)',
     green: 'var(--green)', cyan: 'var(--cyan)', yellow: 'var(--yellow)',
+    ice: 'var(--ice)', ink: 'var(--ink)',
     purple: 'var(--purple)', orange: 'var(--orange)', red: 'var(--red)',
     pink: 'var(--pink)', blue: 'var(--blue)', indigo: 'var(--indigo)',
     white: '#fff'
@@ -49,12 +50,54 @@
     return h('div', { class: 'label' }, text);
   };
 
+  /** What a button is for: go (yellow), no (red) or quiet. Call sites that
+   *  still describe a button by its colour are read the same way. */
+  function kind(o, tint) {
+    if (o.enabled === false) { return ' off'; }
+    if (o.paint) { return ' paint'; }
+    if (o.quiet || tint === C.surface2 || tint === C.text2) { return ' quiet'; }
+    return tint === C.red ? ' no' : ' go';
+  }
+
+  var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /** Rumpo in a pose from static/play/rumpo, moving. `cheer`: he jumps
+   *  whenever this value changes. */
+  ui.rumpo = function (pose, width, height, cheer) {
+    return h('span', { class: 'rumpo' + (cheer === undefined ? '' : ' cheer'), 'aria-hidden': 'true',
+        key: 'rumpo-' + pose + '-' + (cheer === undefined ? '' : cheer),
+        style: { width: width + 'px', height: (height || width) + 'px' } },
+      h('img', { src: '/static/play/rumpo/' + pose + (still ? '-still' : '') + '.webp', alt: '', draggable: 'false' }));
+  };
+  /** The Rumpo playing the game this phone is in. */
+  ui.sceneRumpo = function () { return AP.gameRumpo(AP.S && AP.S.room ? AP.S.room.gameID : ''); };
+
+  /** The strip at the top of every controller: Rumpo, the name, what is
+   *  happening now, and room for a score or a clock. */
+  ui.gameHead = function (title, subtitle, trailing) {
+    return h('div', { class: 'shell-head', key: 'shell-head' },
+      h('div', { class: 'head-rumpo' }, ui.rumpo(ui.sceneRumpo(), 80, 74, subtitle || '')),
+      h('div', { class: 'col grow', style: { gap: '2px', minWidth: 0 } },
+        h('div', { class: 'name' }, title),
+        subtitle ? h('div', { class: 'now' }, subtitle) : null),
+      trailing || null);
+  };
+
+  /** Send what is typed when the clock is about to run out. Losing a finished
+   *  answer because you had not reached the button was the least fun way to
+   *  score nothing. `memo` is any object the controller keeps. */
+  ui.sendsDraft = function (memo, secondsLeft, ready, send) {
+    var before = memo.left;
+    memo.left = secondsLeft;
+    if (ready && before !== undefined && secondsLeft < before && secondsLeft <= 1) { setTimeout(send, 0); }
+  };
+
   ui.bigButton = function (o) {
     var on = o.enabled !== false;
-    var colors = o.colors || [C.cyan, C.indigo];
+    var colors = o.colors || [];
     return h('button', {
-      class: 'btn-big press' + (on ? '' : ' off'),
-      style: { '--c1': colors[0], '--c2': colors[1] || colors[0] },
+      class: 'btn-big press' + kind(o, colors[0]),
+      style: o.paint ? { '--c1': colors[0], '--c2': colors[1] || colors[0] } : null,
       disabled: !on,
       onclick: on ? click(o.onClick) : null
     }, o.icon ? AP.icon(o.icon, 22) : null, o.title);
@@ -70,8 +113,8 @@
     var on = o.enabled !== false;
     return h('div', { class: 'px20' },
       h('button', {
-        class: 'btn-ctl press' + (on ? '' : ' off'),
-        style: { '--tint': o.tint || C.cyan },
+        class: 'btn-ctl press' + kind(o, o.tint),
+        style: o.paint ? { '--c1': o.tint, '--c2': o.tint } : null,
         disabled: !on,
         onclick: on ? click(o.onClick) : null
       }, o.icon ? AP.icon(o.icon, 20) : null, o.title));
@@ -121,7 +164,7 @@
   };
 
   ui.timerChip = function (secondsLeft) {
-    var tint = secondsLeft <= 5 ? C.red : (secondsLeft <= 10 ? C.orange : C.cyan);
+    var tint = secondsLeft <= 5 ? C.red : C.yellow;
     var frac = Math.min(1, secondsLeft / 30);
     var r = 21, circ = 2 * Math.PI * r;
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -138,11 +181,7 @@
   /** ControllerShell: header card with title / subtitle / countdown, then content. */
   ui.shell = function (o) {
     var kids = Array.prototype.slice.call(arguments, 1);
-    var head = h('div', { class: 'shell-head' },
-      h('div', { class: 'col gap4 grow' },
-        h('div', { style: { fontSize: '20px', fontWeight: 800 } }, o.title),
-        o.subtitle ? h('div', { class: 'c-text2', style: { fontSize: '13px' } }, o.subtitle) : null),
-      (o.secondsLeft && o.secondsLeft > 0) ? ui.timerChip(o.secondsLeft) : null);
+    var head = ui.gameHead(o.title, o.subtitle, (o.secondsLeft && o.secondsLeft > 0) ? ui.timerChip(o.secondsLeft) : null);
     var body = h('div', { class: 'shell-body' });
     kids.forEach(function (k) { if (k) { body.appendChild(k); } });
     return h('div', { class: 'shell' }, head, body);
@@ -150,9 +189,9 @@
 
   ui.waitingState = function (icon, text, detail) {
     return h('div', { class: 'waiting-state' },
-      h('div', { class: 'waiting-orb idle', style: { '--dy': '4px', '--sc': '0.03', '--dur': '1.6s' } },
-        AP.icon(icon, 48)),
-      h('div', { style: { fontSize: '22px', fontWeight: 800 } }, text),
+      h('div', { class: 'waiting-rumpo' }, ui.rumpo(ui.sceneRumpo(), 170, 170, text),
+        h('span', { class: 'badge' }, AP.icon(icon, 22))),
+      h('div', { style: { fontSize: '24px', fontWeight: 900 } }, text),
       detail ? h('div', { class: 'c-text2', style: { fontSize: '15px', fontWeight: 500 } }, detail) : null);
   };
 
@@ -181,7 +220,7 @@
       onclick: o.disabled ? null : click(o.onClick)
     },
       h('span', { class: 'grow' }, o.text, o.detail ? h('span', { class: 'detail' }, o.detail) : null),
-      o.selected ? AP.icon('checkmark.circle.fill', 22, C.green) : null);
+      o.selected ? AP.icon('checkmark.circle.fill', 22, C.yellow) : null);
   };
 
   ui.avatar = function (name, ready) {
@@ -210,7 +249,7 @@
       h('div', { class: 'sheet col gap12' },
         h('div', { class: 'txt-center', style: { fontSize: '15px', color: C.text2, fontWeight: 600 } }, o.title),
         h('button', {
-          class: 'btn-big press', style: { '--c1': C.red, '--c2': C.red },
+          class: 'btn-big press no',
           onclick: function () { close(); o.onConfirm(); }
         }, o.confirmTitle || 'Confirm'),
         h('button', { class: 'btn-ghost press', onclick: close }, 'Cancel')));

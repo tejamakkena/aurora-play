@@ -2,15 +2,15 @@
 (function () {
   'use strict';
   var AP = window.AP;
-  var h = AP.h, C = AP.C;
+  var h = AP.h, C = AP.C, ui = AP.ui, pd = AP.pd;
   var kit = AP.kit = {};
 
-  /** The backdrop most controllers sit on: Phone Play bg, optional top glow. */
+  /** A controller's page over the party lights, with an optional top glow. */
   kit.page = function (glow, glowOpacity) {
     var kids = Array.prototype.slice.call(arguments, 2);
     var style = {};
     if (glow) {
-      style.background = 'radial-gradient(circle 420px at 50% 0%, ' + AP.alpha(glow, glowOpacity || 0.28) + ', transparent), var(--bg)';
+      style.background = 'radial-gradient(circle 420px at 50% 0%, ' + AP.alpha(glow, glowOpacity || 0.28) + ', transparent)';
     }
     return h('div', { class: 'shell', style: style }, kids);
   };
@@ -32,11 +32,11 @@
 
   /** Big centred icon + title + detail (QuizPadMessage and its cousins). */
   kit.message = function (o) {
-    var tint = o.tint || '#FACC15';
+    var tint = o.tint || C.yellow;
     return h('div', { class: 'col center gap16 txt-center pop-in', key: o.key,
         style: { padding: '28px', flex: '1 1 auto', justifyContent: 'center' } },
-      h('div', { class: 'idle', style: { '--dy': '4px', '--sc': '0.03', '--dur': '1.6s' } },
-        kit.disc(o.icon, 110, tint, { iconSize: 54 })),
+      h('div', { class: 'waiting-rumpo' }, ui.rumpo(ui.sceneRumpo(), 180, 180, o.title),
+        h('span', { class: 'badge', style: { background: tint } }, AP.icon(o.icon, 22))),
       h('div', { style: { fontSize: '30px', fontWeight: 900 } }, o.title),
       o.detail ? h('div', { class: 'c-text2', style: { fontSize: '17px', fontWeight: 600 } }, o.detail) : null);
   };
@@ -82,13 +82,13 @@
     var kids = Array.prototype.slice.call(arguments, 2);
     return h('div', {
       class: o.cls || '', key: o.key,
-      style: Object.assign({ background: C.surface, borderRadius: o.radius || 'var(--r-card)',
-        border: '1px solid ' + (accent ? AP.alpha(accent, 0.4) : 'rgba(255,255,255,0.06)') }, o.style || {})
+      style: Object.assign({ background: 'var(--panel)', borderRadius: o.radius || 'var(--r-card)',
+        border: '1px solid ' + (accent ? AP.alpha(accent, 0.4) : 'rgba(255,255,255,0.12)') }, o.style || {})
     }, kids);
   };
 
   kit.label = function (text, color) {
-    return h('div', { style: { fontSize: '12px', fontWeight: 800, letterSpacing: '2px', color: color || C.text3 } }, String(text).toUpperCase());
+    return h('div', { style: { fontSize: '15px', fontWeight: 800, color: color || C.text2 } }, String(text));
   };
 
   /** MidPadPill: a short status line in a tinted capsule. */
@@ -126,12 +126,11 @@
   };
 
   // ---- layout idioms shared by the game files --------------------------
-  var ui = AP.ui, pd = AP.pd;
   function promptCard(text, label, accent, textColor) {
     return h('div', { class: 'px20', style: { paddingTop: '14px' } },
       h('div', { class: 'col center gap8 txt-center', style: { padding: '20px', borderRadius: 'var(--r-card)',
-          background: C.surface, border: '1px solid ' + AP.alpha(accent || C.cyan, 0.35) } },
-        label ? h('div', { style: { fontSize: '12px', fontWeight: 800, letterSpacing: '2px', color: accent || C.cyan } }, label.toUpperCase()) : null,
+          background: 'var(--panel)', border: '1px solid ' + AP.alpha(accent || C.cyan, 0.35) } },
+        label ? h('div', { style: { fontSize: '15px', fontWeight: 800, color: C.text2 } }, label) : null,
         h('div', { style: { fontSize: '22px', fontWeight: 800, color: textColor || '#fff', lineHeight: 1.2 } }, text)));
   }
 
@@ -201,12 +200,8 @@
   kit.classicShell = function (o) {
     var kids = Array.prototype.slice.call(arguments, 1);
     var glow = o.glow || 'transparent';
-    var head = h('div', { class: 'shell-head' },
-      h('div', { class: 'col gap4 grow', style: { minWidth: 0 } },
-        h('div', { style: { fontSize: '20px', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, o.title),
-        o.subtitle ? h('div', { class: 'c-text2', style: { fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, o.subtitle) : null),
-      o.trailing || null);
-    return h('div', { class: 'shell', style: { background: 'linear-gradient(to bottom, ' + AP.alpha(glow, 0.16) + ', transparent 50%), var(--bg)' } },
+    var head = ui.gameHead(o.title, o.subtitle, o.trailing);
+    return h('div', { class: 'shell', style: { background: 'linear-gradient(to bottom, ' + AP.alpha(glow, 0.2) + ', transparent 50%)' } },
       head, h('div', { class: 'shell-body' }, kids));
   };
 
@@ -239,12 +234,12 @@
   kit.pickRow = function (o) {
     return h('button', { class: 'press', key: o.key,
       style: { appearance: 'none', width: '100%', display: 'flex', alignItems: 'center', gap: '12px', padding: '16px 18px', textAlign: 'left',
-        borderRadius: 'var(--r-button)', color: '#fff', background: o.selected ? AP.alpha(o.tint, 0.2) : C.surface,
-        border: (o.selected ? 2 : 1) + 'px solid ' + (o.selected ? o.tint : 'rgba(255,255,255,0.06)') },
+        borderRadius: 'var(--r-button)', color: '#fff', background: o.selected ? 'var(--panel-lit)' : 'var(--panel)',
+        border: (o.selected ? '2.5px solid var(--yellow)' : '1px solid rgba(255,255,255,0.12)') },
       onclick: function () { AP.haptic.tap(); o.onClick(); } },
       h('span', { class: 'grow', style: { fontSize: '17px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, o.text),
       o.selected
-        ? h('span', { class: 'row gap6', style: { fontSize: '14px', fontWeight: 800, color: o.tint } }, AP.icon('checkmark.circle.fill', 18), o.badge || null)
+        ? h('span', { class: 'row gap6', style: { fontSize: '14px', fontWeight: 800, color: C.yellow } }, AP.icon('checkmark.circle.fill', 18), o.badge || null)
         : (o.icon ? h('span', { style: { color: AP.alpha(o.tint, 0.85), display: 'inline-flex' } }, AP.icon(o.icon, 16)) : null));
   };
 

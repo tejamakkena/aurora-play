@@ -133,7 +133,7 @@ struct DefuseControllerView: View {
     @ViewBuilder
     private var defuserControls: some View {
         VStack(spacing: 14) {
-            DuelHint(text: "Describe what you see — they have the instructions",
+            DuelHint(text: "Describe what you see. They have the instructions",
                      systemImage: "bubble.left.and.bubble.right.fill",
                      tint: PhonePlayDesign.orange)
 
@@ -368,7 +368,7 @@ struct BattleshipControllerView: View {
                 .duelCard()
                 .padding(.horizontal, 16)
 
-                DuelHint(text: showingFleet ? "Your fleet — keep this hidden"
+                DuelHint(text: showingFleet ? "Your fleet. Keep this hidden"
                                             : isMyTurn ? "Tap a square to fire" : "Waiting…",
                          systemImage: showingFleet ? "eye.slash.fill" : (isMyTurn ? "scope" : "hourglass"),
                          tint: showingFleet ? PhonePlayDesign.orange
@@ -415,7 +415,7 @@ struct HeistEscapeControllerView: View {
                                  text: won ? "Escaped!" : "Out of time")
                         .transition(.scale(scale: 0.85).combined(with: .opacity))
                 } else {
-                    DuelHint(text: "Only you can see these walls — describe them",
+                    DuelHint(text: "Only you can see these walls. Describe them",
                              systemImage: "eye.fill", tint: PhonePlayDesign.orange)
                         .padding(.top, 12)
 
@@ -594,7 +594,7 @@ struct LudoControllerView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
 
                         if legalMoves.isEmpty {
-                            DuelHint(text: "No legal moves — passing", systemImage: "forward.fill",
+                            DuelHint(text: "No legal moves, passing", systemImage: "forward.fill",
                                      tint: PhonePlayDesign.orange)
                         }
                     }
@@ -712,7 +712,7 @@ struct TeenPattiControllerView: View {
                         .padding(.bottom, 6)
 
                         if blind {
-                            DuelHint(text: "Playing blind — half price to stay in",
+                            DuelHint(text: "Playing blind: half price to stay in",
                                      systemImage: "eye.slash.fill", tint: PhonePlayDesign.orange)
                             BigButton(title: "See My Cards", systemImage: "eye.fill", tint: PhonePlayDesign.yellow) {
                                 onAction("see", [:])

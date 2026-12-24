@@ -813,11 +813,16 @@ struct ResultsControllerView: View {
     /// No winner by design (Truth or Dare, Would You Rather): the server
     /// sends an empty score for everyone, so nobody "came 4th".
     private var isSocial: Bool { sorted.allSatisfy { ($0.scoreLabel ?? "-").isEmpty } }
-    private var won: Bool { isCoop ? (myResult?.score ?? 0) > 0 : myRank == 1 }
+    /// Nobody scored a thing: that is a draw, not a table full of winners.
+    private var isDraw: Bool {
+        !isCoop && !isSocial && sorted.count > 1 && sorted.allSatisfy { $0.score == 0 }
+    }
+    private var won: Bool { isCoop ? (myResult?.score ?? 0) > 0 : (myRank == 1 && !isDraw) }
 
     private var headline: String {
         if isCoop { return won ? "You all did it!" : "Not this time" }
         if isSocial { return "Good game!" }
+        if isDraw { return "It's a draw!" }
         if won { return isTied ? "You tied for the win!" : "You won!" }
         return isTied ? "You tied for \(ordinal(myRank))" : "You came \(ordinal(myRank))"
     }
@@ -826,6 +831,7 @@ struct ResultsControllerView: View {
     private var gapLine: String? {
         guard let me = myResult else { return nil }
         if isCoop { return won ? nil : "One more go? You know how it works now." }
+        if isDraw { return "Nobody scored. Settle it with a rematch?" }
         // Only games whose score is points: "3 more" of anything else
         // (chips, squares, "Winner") says nothing.
         guard pointsLabel(me).hasSuffix("pts") else { return nil }

@@ -174,7 +174,7 @@ struct TVResultsView: View {
     /// How this game ends. A podium only makes sense when players beat each
     /// other: a bomb the whole room failed to defuse used to put three crowns
     /// on it, say "It's a tie!" and throw confetti.
-    private enum Ending { case ranked, togetherWon, togetherLost, noWinner }
+    private enum Ending { case ranked, togetherWon, togetherLost, noWinner, draw }
 
     private var ending: Ending {
         guard !isChampion, let first = entries.first else { return .ranked }
@@ -183,7 +183,9 @@ struct TVResultsView: View {
         }
         // The server sends an empty score for everyone in games without a
         // winner, such as Truth or Dare.
-        return entries.allSatisfy { $0.scoreText.isEmpty } ? .noWinner : .ranked
+        if entries.allSatisfy({ $0.scoreText.isEmpty }) { return .noWinner }
+        // Nobody scored: crowning the whole table for 0 points feels like a bug.
+        return entries.count > 1 && entries.allSatisfy { $0.score == 0 } ? .draw : .ranked
     }
 
     private var winnerLine: String {
@@ -194,6 +196,7 @@ struct TVResultsView: View {
         case .togetherWon:  return "You all did it!"
         case .togetherLost: return "Not this time"
         case .noWinner:     return "Good game, everyone!"
+        case .draw:         return "It's a draw!"
         case .ranked:       break
         }
         if winner.scoreText == "Won" {
