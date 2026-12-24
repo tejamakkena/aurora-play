@@ -46,7 +46,9 @@
 
       var top = null;
       if (canClue) {
+        var problem = pd.str(d, 'clueProblem');
         top = h('div', { class: 'col gap10 pop-in', key: 'clue', style: { paddingTop: '12px' } },
+          problem ? h('div', { class: 'txt-center', key: 'problem', style: { padding: '0 20px', fontSize: '15px', fontWeight: 800, color: C.yellow } }, problem) : null,
           ui.answerField({ key: 'clue', placeholder: 'One-word clue', value: clue, autocapitalize: false,
             onInput: function (v) { clue = v; ctx.refresh(); } }),
           h('div', { class: 'px20' },
@@ -69,7 +71,7 @@
             style: { appearance: 'none', height: '56px', padding: '0 3px', borderRadius: '12px', background: tint(i),
               border: (isAssassin(i) ? '1.5px solid rgba(255,255,255,0.45)' : '1px solid rgba(255,255,255,0.05)'),
               color: isRev(i) ? 'rgba(255,255,255,0.3)' : '#fff', textDecoration: isRev(i) ? 'line-through' : 'none',
-              fontSize: '11px', fontWeight: 800, lineHeight: 1.1, overflow: 'hidden', overflowWrap: 'anywhere' },
+              fontSize: w.length > 9 ? '11px' : (w.length > 7 ? '12px' : '14px'), fontWeight: 800, lineHeight: 1.1, overflow: 'hidden', overflowWrap: 'anywhere' },
             onclick: dis ? null : function () { AP.haptic.tap(); ctx.send('guess', { index: i }); } }, w);
         }));
 
@@ -77,7 +79,7 @@
         : (!canGuess ? h('div', { class: 'txt-center c-text3', style: { fontSize: '14px', fontWeight: 600 } }, 'Waiting for the other team...') : null);
 
       return ui.shell({ title: 'Cipher Grid',
-        subtitle: isSpy ? cap(team) + ' spymaster — keep it secret' : cap(team) + ' team' },
+        subtitle: isSpy ? cap(team) + ' spymaster. Keep it secret' : cap(team) + ' team', secondsLeft: pd.int(d, 'secondsLeft') },
         h('div', { class: 'scroll' }, h('div', { class: 'col gap12', style: { paddingBottom: '16px' } }, top, grid, foot)));
     };
   };
@@ -108,8 +110,12 @@
       if (phase === 'reveal') {
         action = h('div', { class: 'center', style: { display: 'flex' }, key: 'rev' }, kit.pill('Round over - look at the TV', 'tv', C.text2));
       } else if (phase === 'question') {
-        action = h('div', { key: 'q' }, ui.ctlButton({ title: 'Call a Vote', icon: 'hand.raised.fill', tint: C.orange,
-          onClick: function () { ctx.send('call_vote', {}); } }));
+        var asked = pd.bool(d, 'calledVote');
+        action = h('div', { key: 'q', class: 'col gap8' },
+          ui.ctlButton({ title: asked ? 'You want to vote' : 'Call a vote', icon: asked ? 'checkmark' : 'hand.raised.fill', enabled: !asked,
+            onClick: function () { ctx.send('call_vote', {}); } }),
+          h('div', { class: 'txt-center c-text2', style: { fontSize: '14px' } },
+            pd.int(d, 'voteCalls') + ' of ' + pd.int(d, 'voteCallsNeeded') + ' needed to start the vote'));
       } else {
         action = h('div', { class: 'col gap10 px20', key: 'v' }, ui.sectionLabel('Who is the spy?'),
           others.map(function (p) {
@@ -165,7 +171,7 @@
       if (phase !== 'bid') {
         content = waiting('rev', 'hammer.fill', 'Bids revealed on the TV', myBid !== null ? 'You bid ' + myBid : null);
       } else if (myBid !== null) {
-        content = waiting('sealed', 'lock.fill', 'Bid sealed', 'You bid ' + myBid + ' — nobody can see it yet');
+        content = waiting('sealed', 'lock.fill', 'Bid sealed', 'You bid ' + myBid + '. Nobody can see it yet');
       } else {
         var maxBid = Math.max(budget, 1);
         content = h('div', { class: 'col gap16 pop-in', key: 'bid' },
@@ -201,7 +207,7 @@
       function callBtn(key, title, icon, tint) {
         var picked = myCall === key;
         return h('button', { class: 'row grow press', style: { justifyContent: 'center', gap: '6px', padding: '16px 0', border: 'none',
-            borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff',
+            borderRadius: 'var(--r-button)', background: picked ? tint : C.surface2, color: picked ? C.ink : '#fff',
             fontSize: '18px', fontWeight: 800 }, onclick: function () { AP.haptic.tap(); ctx.send('call', { side: key }); } },
           AP.icon(icon, 18), title);
       }
@@ -263,7 +269,7 @@
       var isActor = pd.bool(d, 'isActor');
       var title = typeof d.title === 'string' ? d.title : null;
       var gotIt = pd.bool(d, 'gotIt');
-      var canGuess = pd.bool(d, 'canGuess');
+      var canGuess = pd.bool(d, 'canGuess'), swaps = pd.int(d, 'passesLeft');
       var content;
       if (isActor) {
         content = h('div', { class: 'px20 pop-in', key: 'actor', style: { paddingTop: '20px' } },
@@ -272,7 +278,9 @@
               AP.icon('theatermasks.fill', 58)),
             kit.label('Act this out'),
             h('div', { style: { fontSize: '32px', fontWeight: 900, color: C.yellow, lineHeight: 1.1 } }, title || '...'),
-            kit.pill('No words, no sounds!', 'speaker.slash.fill', C.orange)));
+            kit.pill('No words, no sounds!', 'speaker.slash.fill', C.orange)),
+          swaps > 0 ? h('div', { style: { paddingTop: '16px' } }, ui.ghostButton({ title: "Don't know it? Swap (" + swaps + ' left)',
+            icon: 'arrow.clockwise', onClick: function () { ctx.send('pass', {}); } })) : null);
       } else if (gotIt) {
         content = waiting('got', 'checkmark.circle.fill', 'You got it!', 'Waiting for the round to end');
       } else if (canGuess) {
@@ -283,7 +291,7 @@
       } else {
         content = waiting('rev', 'film.fill', 'Reveal is on the TV');
       }
-      return ui.shell({ title: 'Bollywood Charades', subtitle: isActor ? "You're acting" : 'Guess the film',
+      return ui.shell({ title: 'Dumb Charades', subtitle: isActor ? "You're acting" : 'Guess the film',
         secondsLeft: pd.int(d, 'secondsLeft') }, content);
     };
   };

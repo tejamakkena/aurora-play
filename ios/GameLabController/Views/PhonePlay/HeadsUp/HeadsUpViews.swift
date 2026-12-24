@@ -12,7 +12,7 @@ struct HeadsUpRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .pick:
                 HeadsUpPickView(game: game, onExit: onExit)
@@ -31,6 +31,7 @@ struct HeadsUpRootView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .environment(\.sceneRumpo, .headsUp)
         .animation(PhonePlayDesign.smooth, value: game.stage)
     }
 }
@@ -47,19 +48,11 @@ private struct HeadsUpPickView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PhonePlayTopBar(title: "Forehead Charades", backTitle: "Games", onBack: onExit)
+            PhonePlayTopBar(title: "", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 18) {
-                    VStack(spacing: 6) {
-                        Text("Pick a deck")
-                            .font(.scaled(size: 34, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                        Text("Hold the phone to your forehead. Your friends act it out.")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 8)
+                    RumpusGameIntro(title: "Forehead Charades",
+                                    line: "Phone on your forehead. Your friends act it out. Pick a deck.")
 
                     LazyVGrid(columns: columns, spacing: 14) {
                         ForEach(Array(HeadsUpDecks.all.enumerated()), id: \.element.id) { pair in
@@ -82,8 +75,7 @@ private struct HeadsUpPickView: View {
                         }
                         .tint(PhonePlayDesign.orange)
                         .padding(16)
-                        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                            .fill(PhonePlayDesign.surface))
+                        .background(RumpusPanel(radius: PhonePlayDesign.buttonRadius))
                     }
                 }
                 .padding(.horizontal, 20)
@@ -182,36 +174,24 @@ private struct HeadsUpReadyView: View {
                         .foregroundStyle(PhonePlayDesign.text3)
                     HStack(spacing: 10) {
                         ForEach(HeadsUpViewModel.lengthOptions, id: \.self) { seconds in
-                            let chosen: Bool = game.roundLength == seconds
-                            Button {
+                            PhonePlayChip(title: "\(seconds / 60) min", selected: game.roundLength == seconds,
+                                          colors: game.deck.colors) {
                                 game.roundLength = seconds
-                                PhonePlayHaptics.tap()
-                            } label: {
-                                Text("\(seconds / 60) min")
-                                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(chosen ? Color.black : Color.white)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(chosen ? AnyShapeStyle(PhonePlayDesign.gradient(game.deck.colors))
-                                                     : AnyShapeStyle(Color.white.opacity(0.08))))
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                     Text("Guess as many as you can before time runs out.")
                         .font(.scaled(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(PhonePlayDesign.text2)
                         .multilineTextAlignment(.center)
-
-                    PhonePlayBigButton(title: "Start", symbol: "play.fill",
-                                       colors: game.deck.colors) {
-                        game.startRound()
-                    }
-                    .padding(.top, 6)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 30)
+            }
+            .rumpusPinned {
+                PhonePlayBigButton(title: "Start", symbol: "play.fill", colors: game.deck.colors) {
+                    game.startRound()
+                }
             }
         }
     }
@@ -267,7 +247,6 @@ private struct HeadsUpCountdownView: View {
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.6), value: game.countdown)
         .statusBarHidden(true)
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
     }
 }
 
@@ -310,8 +289,6 @@ private struct HeadsUpPlayView: View {
         }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     private var timerColor: Color {
@@ -479,7 +456,6 @@ private struct HeadsUpSummaryView: View {
             }
         }
         .onAppear {
-            UIApplication.shared.isIdleTimerDisabled = false
             withAnimation(.spring(response: 0.5, dampingFraction: 0.6).delay(0.1)) {
                 appeared = true
             }
@@ -503,7 +479,6 @@ private struct HeadsUpResultRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-            .fill(PhonePlayDesign.surface))
+        .background(RumpusPanel(radius: PhonePlayDesign.chipRadius))
     }
 }

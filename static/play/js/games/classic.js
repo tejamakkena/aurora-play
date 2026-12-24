@@ -152,7 +152,7 @@
           var aff = v <= chips && !spinning, sel = selected === v;
           return h('button', { class: 'press grow', key: 'chip' + v, disabled: !aff,
             style: { appearance: 'none', minHeight: '48px', borderRadius: 'var(--r-chip)', fontSize: '17px', fontWeight: 800, opacity: aff ? 1 : 0.35,
-              color: sel ? '#000' : '#fff', background: sel ? AP.grad([C.yellow, C.orange]) : C.surface,
+              color: sel ? C.ink : '#fff', background: sel ? AP.grad([C.yellow, C.orange]) : C.surface,
               border: sel ? '0' : '1px solid rgba(255,255,255,0.08)', boxShadow: sel ? '0 3px 8px ' + AP.alpha(C.yellow, 0.3) : 'none' },
             onclick: aff ? function () { AP.haptic.tap(); selected = v; ctx.refresh(); } : null }, '$' + v);
         })));
@@ -308,7 +308,7 @@
 
   // ---- Raja Mantri -------------------------------------------------------------------------
   AP.controllers.raja_mantri = function (ctx) {
-    function roleColor(r) { return r === 'Raja' ? C.yellow : r === 'Mantri' ? C.purple : r === 'Chor' ? C.red : C.cyan; }
+    function roleColor(r) { return r === 'Raja' ? C.yellow : r === 'Mantri' ? C.purple : r === 'Chor' ? C.red : C.ice; }
     function roleDesc(r) {
       return r === 'Raja' ? 'You are the King. Stay safe.' : r === 'Mantri' ? 'You are the Minister. Protect the Raja.'
         : r === 'Chor' ? 'You are the Thief. Hide your identity!' : 'You are the Guard. Find the Chor!';
@@ -325,7 +325,7 @@
           h('div', { class: 'col center gap10 txt-center', style: { padding: '24px', borderRadius: 'var(--r-card)', background: C.surface, border: '1.5px solid ' + AP.alpha(tint, 0.35) } },
             h('div', { class: 'idle', style: { '--dy': '4px', '--sc': '0.03', '--dur': '1.6s', width: '104px', height: '104px', borderRadius: '50%', display: 'flex',
                 alignItems: 'center', justifyContent: 'center', fontSize: '54px', fontWeight: 900, background: AP.grad([tint, AP.alpha(tint, 0.55)]),
-                boxShadow: '0 8px 16px ' + AP.alpha(tint, 0.4) } }, role === 'Raja' ? 'R' : role === 'Mantri' ? 'M' : role === 'Chor' ? 'C' : '?'),
+                boxShadow: '0 8px 16px ' + AP.alpha(tint, 0.4) } }, role === 'Raja' ? 'R' : role === 'Mantri' ? 'M' : role === 'Chor' ? 'C' : 'S'),
             h('div', { style: { fontSize: '34px', fontWeight: 900, color: tint } }, role),
             h('div', { class: 'c-text2', style: { fontSize: '15px', padding: '0 12px' } }, roleDesc(role)))));
       }
@@ -337,9 +337,12 @@
             return kit.pickRow({ key: 'ac-' + p.id, text: p.name, tint: C.yellow, icon: 'hand.point.right.fill', onClick: function () { ctx.send('accuse', { targetID: p.id }); } });
           })));
       } else if (phase === 'wait' || guessed) {
-        kids.push(h('div', { class: 'center', style: { display: 'flex' }, key: 'wait' }, kit.classicPill('Wait for the round to end', 'hourglass')));
+        kids.push(h('div', { class: 'center', style: { display: 'flex' }, key: 'wait' }, kit.classicPill(
+          !pd.str(d, 'sipahiName') || role === 'Sipahi' ? 'Look at the TV' : pd.str(d, 'sipahiName') + ' is hunting the Chor. Keep a straight face.', 'eye.fill')));
       }
-      return kit.classicShell({ title: 'Raja Mantri', trailing: kit.statBadge(score, 'SCORE') },
+      return kit.classicShell({ title: 'Raja Mantri',
+          subtitle: pd.int(d, 'totalRounds') > 0 ? 'Round ' + pd.int(d, 'round') + ' of ' + pd.int(d, 'totalRounds') : null,
+          trailing: h('div', { class: 'row gap8' }, kit.statBadge(score, 'SCORE'), pd.int(d, 'secondsLeft') > 0 ? ui.timerChip(pd.int(d, 'secondsLeft')) : null) },
         kit.centeredScroll(h('div', { class: 'col gap20', style: { padding: '20px 0' } }, kids)));
     };
   };

@@ -10,7 +10,7 @@ import SwiftUI
 
 private enum TalkPad {
     static let forColors: [Color] = [PhonePlayDesign.orange, PhonePlayDesign.red]
-    static let againstColors: [Color] = [PhonePlayDesign.cyan, PhonePlayDesign.blue]
+    static let againstColors: [Color] = [PhonePlayDesign.ice, PhonePlayDesign.blue]
     static let yesColors: [Color] = [PhonePlayDesign.green, Color(hex: "0FA968")]
     static let noColors: [Color] = [PhonePlayDesign.red, Color(hex: "C81E4A")]
     static let sometimesColors: [Color] = [PhonePlayDesign.yellow, PhonePlayDesign.orange]
@@ -322,8 +322,7 @@ private struct HotTakesPadHints: View {
                 }
                 .padding(14)
                 .background(
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface)
+                    RumpusPanel(radius: PhonePlayDesign.chipRadius)
                 )
             }
         }

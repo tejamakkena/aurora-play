@@ -51,6 +51,9 @@ CATALOG: dict[str, tuple[str, str, bool]] = {
     "INVALID_GAME": (
         "That game isn't available",
         "Pick another game from the list.", False),
+    "SLOW_DOWN": (
+        "That's a lot of rooms at once",
+        "Wait a minute, then pick a game again.", False),
     "NO_GAMES": (
         "No games fit this group",
         "Try a different group size or turn off kids mode.", False),

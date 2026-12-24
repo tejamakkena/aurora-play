@@ -79,8 +79,7 @@ struct NeuroMindScoreView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 
@@ -115,8 +114,7 @@ struct NeuroMindScoreView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 
@@ -137,8 +135,7 @@ struct NeuroMindScoreView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 

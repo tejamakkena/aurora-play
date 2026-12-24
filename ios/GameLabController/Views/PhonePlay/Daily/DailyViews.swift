@@ -13,7 +13,7 @@ struct DailyRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             VStack(spacing: 0) {
                 PhonePlayTopBar(title: "Quick 5", backTitle: "Games", onBack: onExit)
                 Group {
@@ -93,11 +93,9 @@ private struct DailyIntroView: View {
                         .font(.scaled(size: 13, weight: .heavy, design: .rounded))
                         .tracking(2)
                         .foregroundStyle(PhonePlayDesign.text3)
-                    Image(systemName: "brain.head.profile")
-                        .font(.scaled(size: 70, weight: .bold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.gradient(DailyStyle.colors))
+                    RumpoView(art: .quiz)
+                        .frame(height: 170)
                         .scaleEffect(appeared ? 1 : 0.6)
-                        .rotationEffect(.degrees(appeared ? 0 : -15))
                     Text("Today's challenge")
                         .font(.scaled(size: 32, weight: .black, design: .rounded))
                         .foregroundStyle(Color.white)
@@ -240,8 +238,7 @@ private struct DailyPuzzleCard: View {
             }
             .padding(20)
             .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: PhonePlayDesign.cardRadius)
                     .overlay(
                         RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                             .strokeBorder(PhonePlayDesign.cyan.opacity(0.25), lineWidth: 1)
@@ -428,8 +425,7 @@ private struct DailyFinishedView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(20)
-            .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface))
+            .background(RumpusPanel(radius: PhonePlayDesign.cardRadius))
         }
     }
 
@@ -455,8 +451,7 @@ private struct DailyFinishedView: View {
             }
         }
         .padding(18)
-        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-            .fill(PhonePlayDesign.surface))
+        .background(RumpusPanel(radius: PhonePlayDesign.cardRadius))
         .transition(.opacity)
     }
 

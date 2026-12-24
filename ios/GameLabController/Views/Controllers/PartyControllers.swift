@@ -46,8 +46,7 @@ private struct PartyPadPromptCard: View {
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
         .overlay(
             RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
@@ -106,15 +105,23 @@ struct BluffItControllerView: View {
                     } else {
                         VStack(spacing: 14) {
                             Spacer()
+                            if privateData.bool("toldTruth") {
+                                Text("That's the real answer! Make something up.")
+                                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(RumpusLook.accent)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 20)
+                                    .transition(.scale.combined(with: .opacity))
+                            }
                             AnswerField(placeholder: "Your fake answer", text: $lie)
                             BigButton(title: "Submit Lie", systemImage: "paperplane.fill",
                                       tint: PartyPadTint.bluff,
-                                      enabled: !lie.trimmingCharacters(in: .whitespaces).isEmpty) {
-                                onAction("submit_lie", ["text": lie])
-                                lie = ""
+                                      enabled: !trimmedLie.isEmpty) {
+                                sendLie()
                             }
                             Spacer()
                         }
+                        .sendsDraft(whenLeft: seconds, if: !trimmedLie.isEmpty, sendLie)
                         .transition(.partyPadPop)
                     }
                 case "pick":
@@ -146,6 +153,13 @@ struct BluffItControllerView: View {
                 if newRound != trackedRound { trackedRound = newRound; lie = "" }
             }
         }
+    }
+
+    private var trimmedLie: String { lie.trimmingCharacters(in: .whitespaces) }
+
+    private func sendLie() {
+        onAction("submit_lie", ["text": trimmedLie])
+        lie = ""
     }
 }
 
@@ -432,12 +446,12 @@ struct HerdControllerView: View {
                         AnswerField(placeholder: "Your answer", text: $answer)
                         BigButton(title: "Submit", systemImage: "paperplane.fill",
                                   tint: PartyPadTint.herd,
-                                  enabled: !answer.trimmingCharacters(in: .whitespaces).isEmpty) {
-                            onAction("answer", ["text": answer])
-                            answer = ""
+                                  enabled: !trimmedAnswer.isEmpty) {
+                            sendAnswer()
                         }
                         Spacer()
                     }
+                    .sendsDraft(whenLeft: seconds, if: !trimmedAnswer.isEmpty, sendAnswer)
                     .transition(.partyPadPop)
                 }
                 Spacer(minLength: 0)
@@ -448,6 +462,13 @@ struct HerdControllerView: View {
                 if newRound != trackedRound { trackedRound = newRound; answer = "" }
             }
         }
+    }
+
+    private var trimmedAnswer: String { answer.trimmingCharacters(in: .whitespaces) }
+
+    private func sendAnswer() {
+        onAction("answer", ["text": trimmedAnswer])
+        answer = ""
     }
 }
 
@@ -543,8 +564,7 @@ struct EmojiMovieControllerView: View {
                                 Text(e).font(.scaled(size: 30, weight: .regular, design: .rounded))
                                     .frame(maxWidth: .infinity).padding(.vertical, 8)
                                     .background(
-                                        RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                                            .fill(PhonePlayDesign.surface)
+                                        RumpusPanel(radius: PhonePlayDesign.chipRadius)
                                     )
                             }
                             .buttonStyle(PhonePlayPressStyle())
@@ -583,6 +603,9 @@ struct EmojiMovieControllerView: View {
                 .transition(.partyPadPop)
             }
             Spacer(minLength: 0)
+        }
+        .sendsDraft(whenLeft: seconds, if: myEmoji == nil && !composed.isEmpty) {
+            onAction("submit_emoji", ["emoji": composed])
         }
         .animation(PhonePlayDesign.pop, value: myEmoji)
     }
@@ -631,8 +654,7 @@ struct EmojiMovieControllerView: View {
                     .padding(16)
                     .frame(maxWidth: .infinity)
                     .background(
-                        RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                            .fill(PhonePlayDesign.surface)
+                        RumpusPanel(radius: PhonePlayDesign.cardRadius)
                     )
                 }
             }
@@ -653,6 +675,9 @@ struct NPATControllerView: View {
     private var seconds: Int { privateData.int("secondsLeft") }
     private var hasSubmitted: Bool { privateData.bool("hasSubmitted") }
 
+    /// Whoever handed in a full sheet first.
+    private var hurryName: String { privateData.str("hurryName") }
+
     @State private var values: [String: String] = [:]
     @State private var trackedRound = -1
 
@@ -663,7 +688,8 @@ struct NPATControllerView: View {
 
     var body: some View {
         ControllerShell(title: "Name Place Animal Thing",
-                        subtitle: "Everything starts with \(letter)",
+                        subtitle: hurryName.isEmpty || hasSubmitted || phase != "fill"
+                            ? "Everything starts with \(letter)" : "\(hurryName) is done. Hurry!",
                         secondsLeft: seconds) {
             ZStack {
                 if phase != "fill" {
@@ -697,8 +723,15 @@ struct NPATControllerView: View {
                         .padding(20)
                     }
                     .scrollDismissesKeyboard(.interactively)
+                    .sendsDraft(whenLeft: seconds, if: values.values.contains { !$0.isEmpty }) {
+                        onAction("submit", values)
+                    }
                     .transition(.partyPadPop)
                 }
+            }
+            // Someone finished: the clock drops to 15 seconds for the rest.
+            .onChange(of: hurryName) { _, name in
+                if !name.isEmpty && !hasSubmitted { PhonePlayHaptics.warning() }
             }
             .animation(PhonePlayDesign.pop, value: phase)
             .animation(PhonePlayDesign.pop, value: hasSubmitted)
@@ -725,8 +758,7 @@ struct NPATControllerView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.buttonRadius)
         )
         .overlay(
             RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)

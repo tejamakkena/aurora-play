@@ -53,6 +53,12 @@ final class HeadsUpViewModel: ObservableObject {
     private var loop: Task<Void, Never>? = nil
     private var countdownEnds: Date = Date()
     private var roundEnds: Date = Date()
+
+    /// A call in the middle of a round gives the time back afterwards.
+    func absorbPause(_ seconds: TimeInterval) {
+        countdownEnds = countdownEnds.addingTimeInterval(seconds)
+        roundEnds = roundEnds.addingTimeInterval(seconds)
+    }
     private var queue: [String] = []
     private var dealers: [String: PhonePlayDealer] = [:]
 

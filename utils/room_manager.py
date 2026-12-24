@@ -35,6 +35,11 @@ ROOM_TTL_SECONDS = 6 * 3600     # hard ceiling regardless of activity (a long Ga
 #: apps or tabs). Mid-game seats are never evicted: the seat holds the
 #: player's name, score and cards, and the player may come back at any time.
 RECONNECT_GRACE_SECONDS = 60
+#: Mid-game, a phone that drops (screen lock, app switch, Wi-Fi blip) is still
+#: treated as sitting at the table for this long: it keeps its turn, its cards
+#: and its answer, and the round waits for it. Only after this does the game
+#: move on without it. Someone who taps Leave is gone at once.
+DROP_GRACE_SECONDS = 10.0
 
 
 class RoomState(str, Enum):
@@ -82,6 +87,26 @@ class Player:
     #: The phone's Game Center player, hashed by the phone (utils.validators.
     #: gc_id). The TV's house leaderboard keys on it. None for a guest.
     gc_id: str | None = None
+    #: A secret only this phone knows (sent in join_room, kept on the device,
+    #: never sent to anyone else). Player ids are public -- every board names
+    #: them -- so without it anyone in the room could take over the seat, and
+    #: see the hand, of a player whose phone had dropped. None: an older app.
+    seat_key: str | None = None
+    #: They tapped Leave (as opposed to a phone that dropped and may be back).
+    left: bool = False
+    #: The engine has been told this player is gone (on_player_leave); it is
+    #: told again (on_player_join) if they come back.
+    engine_gone: bool = False
+
+    @property
+    def present(self) -> bool:
+        """At the table as far as the game is concerned: connected, or dropped
+        so recently that they are probably on their way back."""
+        if self.connected or self.is_bot:
+            return True
+        if self.left or self.disconnected_at is None:
+            return False
+        return time.time() - self.disconnected_at < DROP_GRACE_SECONDS
 
     def to_json(self) -> dict:
         """The Swift ``Player`` struct. ``isBot`` is additive -- Swift's
@@ -232,6 +257,10 @@ class Room:
     def connected_players(self) -> list[Player]:
         return [p for p in self.players if p.connected]
 
+    def present_players(self) -> list[Player]:
+        """Who a running game should wait for (see ``Player.present``)."""
+        return [p for p in self.players if p.present]
+
     def host(self) -> Player | None:
         return next((p for p in self.players if p.is_host), None)
 
@@ -346,6 +375,7 @@ class Room:
         player.connected = False
         player.sid = None
         player.disconnected_at = time.time()
+        player.left = True
         self.reassign_host()
         self.mark_empty_if_needed()
         return player

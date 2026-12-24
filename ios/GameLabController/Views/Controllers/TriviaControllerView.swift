@@ -102,40 +102,23 @@ struct TriviaControllerView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("TRIVIA SHOWDOWN")
-                    .font(.scaled(size: 18, weight: .black, design: .rounded))
-                    .foregroundStyle(QuizPadStyle.gold)
-                Text(subtitle)
-                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(PhonePlayDesign.text2)
-            }
-            Spacer()
+        RumpusGameHeader(title: "Trivia Showdown", subtitle: subtitle) {
             VStack(alignment: .trailing, spacing: 0) {
                 Text("\(score)")
                     .font(.scaled(size: 22, weight: .black, design: .rounded))
+                    .monospacedDigit()
                     .foregroundStyle(Color.white)
                     .contentTransition(.numericText(value: Double(score)))
                     .animation(.easeOut(duration: 0.6), value: score)
-                Text("POINTS")
-                    .font(.scaled(size: 10, weight: .heavy, design: .rounded))
-                    .tracking(2)
-                    .foregroundStyle(PhonePlayDesign.text3)
+                Text("points")
+                    .font(.scaled(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
             }
             if showsTimer {
                 ControllerTimerChip(secondsLeft: seconds)
                     .transition(.scale.combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-        .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
-                .padding(.horizontal, 10)
-        )
-        .padding(.top, 6)
         .animation(PhonePlayDesign.pop, value: showsTimer)
     }
 
@@ -401,7 +384,7 @@ enum QuizPadStyle {
     /// doors and the show's gold are the TV's values verbatim -- see
     /// `TShowPalette` in TVTriviaBoardView.swift. Everything else on this
     /// screen comes from PhonePlayDesign.
-    static let gold: Color = Color(hex: "FACC15")
+    static let gold: Color = RumpusLook.accent
     /// Dark ink for text and icons sitting on the gold.
     static let ink: Color = PhonePlayDesign.bg
     static let tileColors: [Color] = [
@@ -459,7 +442,7 @@ enum QuizPadStyle {
 
     static func powerColor(_ power: String) -> Color {
         switch power {
-        case "freeze": return PhonePlayDesign.cyan
+        case "freeze": return PhonePlayDesign.ice
         case "scramble": return PhonePlayDesign.pink
         case "fog": return PhonePlayDesign.purple
         case "shield": return PhonePlayDesign.yellow
@@ -520,16 +503,8 @@ enum QuizPadHaptics {
 
 // MARK: - Pieces
 
-/// The Phone Play backdrop with a soft game-show glow at the top.
 private struct QuizPadBackground: View {
-    var body: some View {
-        PhonePlayDesign.bg
-            .overlay(
-                RadialGradient(colors: [PhonePlayDesign.purple.opacity(0.28), Color.clear],
-                               center: .top, startRadius: 0, endRadius: 420)
-            )
-            .ignoresSafeArea()
-    }
+    var body: some View { RumpusStage() }
 }
 
 private struct QuizPadMessage: View {
@@ -542,14 +517,17 @@ private struct QuizPadMessage: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: symbol)
-                .font(.scaled(size: 54, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.white)
-                .frame(width: 110, height: 110)
-                .background(Circle().fill(tint.opacity(0.85)))
-                .shadow(color: tint.opacity(0.6), radius: 18)
-                .scaleEffect(popped ? 1 : 0.4)
-                .phonePlayIdle(dy: 4, scale: 0.03, duration: 1.6)
+            RumpoView(art: .quiz, cheers: popped ? 1 : 0)
+                .frame(maxWidth: 210, maxHeight: 200)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: symbol)
+                        .font(.scaled(size: 24, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 54, height: 54)
+                        .background(Circle().fill(tint == QuizPadStyle.gold ? RumpusLook.sceneTop : tint))
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
+                }
+                .scaleEffect(popped ? 1 : 0.6)
             Text(title)
                 .font(.scaled(size: 30, weight: .black, design: .rounded))
                 .foregroundStyle(Color.white)
@@ -664,8 +642,7 @@ private struct QuizPadPowerGrid: View {
                             .padding(14)
                             .frame(maxWidth: .infinity, minHeight: 190)
                             .background(
-                                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                                    .fill(PhonePlayDesign.surface)
+                                RumpusPanel(radius: PhonePlayDesign.cardRadius)
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
@@ -754,8 +731,7 @@ private struct QuizPadTargetPicker: View {
                         .padding(14)
                         .frame(maxWidth: .infinity, minHeight: 76)
                         .background(
-                            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                                .fill(PhonePlayDesign.surface)
+                            RumpusPanel(radius: PhonePlayDesign.buttonRadius)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)

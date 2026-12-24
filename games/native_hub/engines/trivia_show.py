@@ -90,6 +90,7 @@ def brain_questions(count: int = BRAIN_QUESTIONS, rng: random.Random | None = No
 
 class TriviaEngine(NativeGameEngine):
     game_id = "trivia"
+    late_join = True
     min_players = 2
     max_players = ROOM_CAP
 
@@ -383,7 +384,7 @@ class TriviaEngine(NativeGameEngine):
         return max(0, int(round(self.deadline - time.time())))
 
     def active_ids(self) -> list[str]:
-        return [p.id for p in self.room.connected_players()]
+        return [p.id for p in self.room.present_players()]
 
     def tick(self, dt=0.0):
         if self._finished:
@@ -893,7 +894,7 @@ class TriviaEngine(NativeGameEngine):
             "powers": [dict(p) for p in POWERS],
             "rivals": [{"id": p.id, "name": p.name}
                        for p in self.room.players
-                       if p.id != player_id and p.connected],
+                       if p.id != player_id and p.present],
             "myPower": dict(self.power_picks[player_id])
             if player_id in self.power_picks else None,
             "hitBy": [dict(h) for h in self.hits.get(player_id, [])],

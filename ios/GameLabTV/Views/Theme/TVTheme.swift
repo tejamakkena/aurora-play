@@ -24,7 +24,8 @@ enum TVTheme {
     static let surface2 = RumpusLook.sceneTop
 
     static let green = ShellTheme.green
-    static let cyan = ShellTheme.cyan
+    /// Bright blue for game pieces (PhonePlayDesign.ice), not the shell lilac.
+    static let cyan = Color(hex: "38D6F5")
     static let yellow = ShellTheme.yellow
     static let purple = ShellTheme.purple
     static let orange = ShellTheme.orange

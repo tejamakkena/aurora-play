@@ -202,7 +202,7 @@ struct TVLobbyView: View {
             // on why) -- "0 / 4 players" read as broken rather than
             // optional, so solo gets its own, clearer line instead.
             if isSolo && room.players.isEmpty {
-                Text("Playing solo — invite friends with the code, or just press Start")
+                Text("Playing solo? Invite friends with the code, or just press Start")
                     .font(.system(size: 26, weight: .medium, design: .rounded))
                     .foregroundStyle(ShellTheme.textSecondary)
             } else {

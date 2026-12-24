@@ -111,6 +111,13 @@ final class HotPotatoViewModel: ObservableObject {
         PhonePlayHaptics.tap()
     }
 
+    /// The fuse does not burn while the app is away: coming back from a call
+    /// used to blow up in the holder's hands at once.
+    func absorbPause(_ seconds: TimeInterval) {
+        guard stage == .burning else { return }
+        litAt = litAt.addingTimeInterval(seconds)
+    }
+
     /// Put the fuse out without anyone scoring.
     func stopRound() {
         guard stage == .burning else { return }

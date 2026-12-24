@@ -1618,8 +1618,20 @@ struct TeenPattiState {
     var showdown: [(name: String, cards: [(rank: Int, suit: String)], rank: Int)] = []
     var winner: String? = nil
     var players: [BoardPlayer] = []
+    var handNumber = 0
+    var maxHands = 0
+    var betweenHands = false
+    /// Who took the last pot (two names when equal hands split it), and how much.
+    var lastWinners: [String] = []
+    var lastAmount = 0
 
     mutating func update(from d: [String: AnyCodable]) {
+        handNumber = d["handNumber"]?.value as? Int ?? 0
+        maxHands = d["maxHands"]?.value as? Int ?? 0
+        betweenHands = d["betweenHands"]?.value as? Bool ?? false
+        let last: [String: Any] = d["lastHand"]?.value as? [String: Any] ?? [:]
+        lastWinners = (last["winnerNames"] as? [Any] ?? []).compactMap { $0 as? String }
+        lastAmount = last["amount"] as? Int ?? 0
         if let v = d["pot"]?.value as? Int { pot = v }
         if let v = d["currentStake"]?.value as? Int { currentStake = v }
         currentPlayerID = d["currentPlayerID"]?.value as? String
@@ -1651,10 +1663,8 @@ struct TVTeenPattiBoardView: View {
         ["", "High Card", "Pair", "Colour", "Sequence", "Pure Sequence", "Trail"][min(max(r, 0), 6)]
     }
 
-    private var winnerName: String? {
-        guard let id = vm.state.winner else { return nil }
-        return vm.state.players.first { $0.id == id }?.name
-    }
+    /// The names on the pot just won. The next deal clears them.
+    private var potWinners: [String] { vm.state.betweenHands ? vm.state.lastWinners : [] }
 
     var body: some View {
         ZStack {
@@ -1671,16 +1681,18 @@ struct TVTeenPattiBoardView: View {
                 TVScoreStrip(players: vm.state.players)
             }
 
-            if winnerName != nil {
+            if !potWinners.isEmpty {
                 TVConfettiBurst(trigger: 1, fireOnAppear: true)
                     .ignoresSafeArea()
+                    .id(vm.state.handNumber)
             }
         }
         .onAppear { vm.bind(roomCode: room.code) }
     }
 
     private var turnText: String {
-        if let winnerName { return "\(winnerName) takes the pot" }
+        if potWinners.count == 1 { return "\(potWinners[0]) takes the pot of \(vm.state.lastAmount)" }
+        if potWinners.count > 1 { return "\(potWinners.joined(separator: " and ")) split the pot" }
         if !vm.state.showdown.isEmpty { return "Cards on the table" }
         guard let id = vm.state.currentPlayerID,
               let name = vm.state.players.first(where: { $0.id == id })?.name else { return "Cards on your phones" }
@@ -1691,6 +1703,10 @@ struct TVTeenPattiBoardView: View {
         HStack(alignment: .center, spacing: 26) {
             TVBoardTitle(title: "Teen Patti", detail: turnText, pulse: vm.state.pot)
             Spacer()
+            if vm.state.maxHands > 0 {
+                TVAccentPill(text: "Hand \(vm.state.handNumber) of \(vm.state.maxHands)",
+                             symbol: "rectangle.stack.fill", size: 28)
+            }
             TPChipBadge(label: "Stake", value: vm.state.currentStake, color: Color.white, glows: false)
             TPChipBadge(label: "Pot", value: vm.state.pot, color: RumpusLook.accent, glows: true)
         }
@@ -1726,7 +1742,7 @@ struct TVTeenPattiBoardView: View {
         VStack(spacing: 14) {
             ForEach(Array(vm.state.showdown.enumerated()), id: \.offset) { index, hand in
                 TPShowdownRow(name: hand.name, cards: hand.cards, rankName: rankName(hand.rank),
-                              isWinner: hand.name == winnerName, rowIndex: index,
+                              isWinner: potWinners.contains(hand.name), rowIndex: index,
                               cardHeight: showdownCardHeight)
                     .tvStaggeredAppear(index: index, step: 0.12)
             }

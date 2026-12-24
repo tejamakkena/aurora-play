@@ -7,15 +7,15 @@ import SwiftUI
 // every button is optional -- the quizmaster runs the game by voice.
 
 enum TravelDesign {
-    static let bg        = Color(hex: "0B0B12")
-    static let surface   = Color(hex: "15151F")
-    static let surface2  = Color(hex: "1E1E2B")
+    static let bg        = RumpusLook.night
+    static let surface   = Color(hex: "24144F")
+    static let surface2  = Color(hex: "36216F")
     static let primary   = Color(hex: "2FE07A")
-    static let info      = Color(hex: "38D6F5")
-    static let warning   = Color(hex: "FFC531")
+    static let info      = Color(hex: "B9A5FF")
+    static let warning   = RumpusLook.accent
     static let riddle    = Color(hex: "B07CFF")
-    static let text2     = Color(hex: "A7A7B8")
-    static let text3     = Color(hex: "6B6B7E")
+    static let text2     = Color(hex: "CFC5EC")
+    static let text3     = Color(hex: "A093C9")
 
     static let cardRadius: CGFloat = 20
 }
@@ -328,8 +328,7 @@ struct TravelPlayView: View {
         .padding(22)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(TravelDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
         .overlay(
             RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)

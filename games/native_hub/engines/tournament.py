@@ -54,6 +54,9 @@ class _MatchRoom:
     def connected_players(self):
         return [p for p in self._room.connected_players() if p.id in self._ids]
 
+    def present_players(self):
+        return [p for p in self._room.present_players() if p.id in self._ids]
+
 
 class TournamentEngine(NativeGameEngine):
     inner_cls: type = Connect4Engine
@@ -151,13 +154,16 @@ class TournamentEngine(NativeGameEngine):
         self.deadline = time.time() + seconds if seconds else 0.0
 
     def _spectators(self):
-        return [p.id for p in self.room.connected_players()
+        return [p.id for p in self.room.present_players()
                 if p.id not in (self.champion, self.challenger)]
 
     def _start_match(self):
         duel = [self.challenger, self.champion]          # the challenger moves first
         self.inner = self.inner_cls(_MatchRoom(self.room, duel), self.bc)
         self.inner.time_limit = 0                        # the limit is the whole tournament's
+        quick = getattr(self.inner, "quick_match", None)
+        if quick is not None:
+            quick()                                      # a room is waiting for its turn
         self.inner.start([self.room.player(pid) for pid in duel])
         self._enter("match")
 
@@ -327,11 +333,11 @@ class TournamentEngine(NativeGameEngine):
             return
         self.picks.pop(player_id, None)
         if self.phase == "match" and player_id in (self.champion, self.challenger) \
-                and self.room.player(player_id) is None:
+                and self.has_left(player_id):
             other = self.challenger if player_id == self.champion else self.champion
             self._finish_match(other)          # walking out forfeits the match
         elif self.phase == "predict" and player_id in (self.champion, self.challenger) \
-                and self.room.player(player_id) is None:
+                and self.has_left(player_id):
             self.queue.insert(0, self.challenger if player_id == self.champion else self.champion)
             self.challenger = None
             self.match_no -= 1

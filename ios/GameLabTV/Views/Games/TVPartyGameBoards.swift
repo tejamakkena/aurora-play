@@ -659,10 +659,13 @@ struct NPATState {
     var letter = ""
     var answers: [(id: String, name: String, values: [String])] = []
     var totals: [String: Int] = [:]   // playerID -> points this round
+    /// First to hand in a full sheet; the clock drops to 15 seconds for the rest.
+    var firstDone: String? = nil
 
     mutating func update(from d: [String: AnyCodable]) {
         base.updateBase(from: d)
         if let v = d["letter"]?.value as? String { letter = v }
+        firstDone = d["firstDone"]?.value as? String
         answers = (d["answers"]?.value as? [Any] ?? []).compactMap {
             guard let a = $0 as? [String: Any] else { return nil }
             return (a["playerID"] as? String ?? "",
@@ -686,7 +689,9 @@ struct TVNPATBoardView: View {
         VStack(spacing: 0) {
             TVRoundHeader(title: "Name Place Animal Thing",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
-                          secondsLeft: vm.state.base.secondsLeft)
+                          secondsLeft: vm.state.base.secondsLeft,
+                          phaseLabel: vm.state.base.phase != "fill" ? nil
+                            : vm.state.firstDone.map { "\($0) is done. Hurry!" })
             Spacer()
             if vm.state.base.phase == "fill" {
                 VStack(spacing: 26) {

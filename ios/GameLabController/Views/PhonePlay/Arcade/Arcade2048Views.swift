@@ -9,8 +9,8 @@ private enum Arcade2048Palette {
         switch value {
         case 2:    return [PhonePlayDesign.blue.opacity(0.55), PhonePlayDesign.indigo.opacity(0.55)]
         case 4:    return [PhonePlayDesign.blue, PhonePlayDesign.indigo]
-        case 8:    return [PhonePlayDesign.cyan, PhonePlayDesign.blue]
-        case 16:   return [PhonePlayDesign.green, PhonePlayDesign.cyan]
+        case 8:    return [PhonePlayDesign.ice, PhonePlayDesign.blue]
+        case 16:   return [PhonePlayDesign.green, PhonePlayDesign.ice]
         case 32:   return [PhonePlayDesign.yellow, PhonePlayDesign.green]
         case 64:   return [PhonePlayDesign.orange, PhonePlayDesign.yellow]
         case 128:  return [PhonePlayDesign.red, PhonePlayDesign.orange]
@@ -189,8 +189,7 @@ private struct Arcade2048BoardView: View {
             let side: CGFloat = max(80, min(geo.size.width, geo.size.height))
             let cell: CGFloat = max(10, (side - gap * CGFloat(n + 1)) / CGFloat(n))
             ZStack {
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: PhonePlayDesign.cardRadius)
                     .overlay(
                         RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                             .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)

@@ -145,6 +145,7 @@ class HotTakesEngine(RoundBasedEngine):
 
     game_id = "hot_takes"
     rounds_adjustable = False      # rounds follow the player count
+    late_join = True
     min_players = 3
     max_players = ROOM_CAP
     first_phase = "intro"
@@ -188,6 +189,12 @@ class HotTakesEngine(RoundBasedEngine):
         self.total_rounds = max(HOT_TAKES_MIN_ROUNDS,
                                 min(HOT_TAKES_MAX_ROUNDS, len(self.order)))
         super().start(players)
+
+    def on_player_join(self, player) -> None:
+        super().on_player_join(player)
+        if player.id not in self.order:
+            self.order.append(player.id)
+            self.debates[player.id] = 0
 
     def begin_phase(self, phase: str) -> None:
         if phase == "intro":
@@ -247,7 +254,7 @@ class HotTakesEngine(RoundBasedEngine):
         if not player_id:
             return False
         player = self.room.player(player_id)
-        return player is not None and player.connected
+        return player is not None and player.present
 
     def _pick_debaters(self) -> tuple[str | None, str | None]:
         """The two live players who have debated least, preferring a pairing
@@ -319,7 +326,7 @@ class HotTakesEngine(RoundBasedEngine):
 
     def voters(self) -> list[str]:
         return [p.id for p in self.room.players
-                if p.connected and self.is_voter(p.id)]
+                if p.present and self.is_voter(p.id)]
 
     def _vote(self, player_id: str, data: dict) -> None:
         if self.phase != "vote" or not self.is_voter(player_id):
@@ -534,7 +541,8 @@ class HotTakesEngine(RoundBasedEngine):
 
     def on_player_leave(self, player_id: str) -> None:
         super().on_player_leave(player_id)
-        self.votes.pop(player_id, None)
+        if self.has_left(player_id):
+            self.votes.pop(player_id, None)
 
 
 # ---------------------------------------------------------------------------
@@ -679,7 +687,7 @@ class TwentyQuestionsEngine(RoundBasedEngine):
         if cls is TwentyQuestionsEngine:
             from games import twenty_ai
             from games.native_hub import options
-            if options.get(room, "mode") == "race" and twenty_ai.configured():
+            if options.get(room, "mode") == "race" and twenty_ai.healthy():
                 from games.native_hub.engines.twenty_race import TwentyRaceEngine
                 engine = TwentyRaceEngine(room, broadcaster)
                 return engine
@@ -729,7 +737,7 @@ class TwentyQuestionsEngine(RoundBasedEngine):
         if not player_id:
             return False
         player = self.room.player(player_id)
-        return player is not None and player.connected
+        return player is not None and player.present
 
     def _pick_answerer(self) -> str | None:
         """Rotate through the shuffled seat order, skipping anyone who left
