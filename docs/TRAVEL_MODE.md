@@ -1,4 +1,4 @@
-# AuroraPlay Travel Mode
+# Rumpus Travel Mode
 
 A talking road-trip quizmaster on one phone. It asks riddles and fun quiz
 questions out loud, and everyone in the car shouts the answers. No TV, no

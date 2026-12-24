@@ -1,4 +1,4 @@
-# Running the server with Docker
+# Running the Rumpus server with Docker
 
 The server is one container. There is no database: rooms live in memory, and
 scores, profiles and caches are files under `data/`.
