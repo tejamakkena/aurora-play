@@ -59,7 +59,7 @@ class TwentyRaceEngine(RoundBasedEngine):
         self.locked_until: dict[str, float] = {}
         self.solver: str | None = None
         self.round_token = 0
-        self.answerer = twenty_ai.answer
+        self.answerer = twenty_ai.answer_or_none
 
     # ---- rounds --------------------------------------------------------------
 
@@ -112,7 +112,14 @@ class TwentyRaceEngine(RoundBasedEngine):
         def work():
             answer = self.answerer(secret, category, text)
             with self.room.lock:
-                if self.round_token == token:
+                if self.round_token != token:
+                    return
+                if answer is None:
+                    # The answerer could not be reached: that is not the
+                    # player's fault, so the question is not used up.
+                    entry["answer"], entry["failed"] = "unsure", True
+                    self.asked[player_id] = max(0, self.asked.get(player_id, 0) - 1)
+                else:
                     entry["answer"] = answer
 
         if self.background:

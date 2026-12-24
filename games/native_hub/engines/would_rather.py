@@ -24,6 +24,7 @@ CONVINCED_POINTS = 50
 
 class WouldRatherEngine(RoundBasedEngine):
     game_id = "would_rather"
+    late_join = True
     min_players = 2
     max_players = ROOM_CAP
     total_rounds = 8
@@ -135,8 +136,9 @@ class WouldRatherEngine(RoundBasedEngine):
 
     def on_player_leave(self, player_id):
         super().on_player_leave(player_id)
-        self.votes.pop(player_id, None)
-        self.convinced.discard(player_id)
+        if self.has_left(player_id):
+            self.votes.pop(player_id, None)
+            self.convinced.discard(player_id)
 
 
 ENGINES = {

@@ -57,6 +57,7 @@ def _payload(data) -> dict:
 
 class TruthOrDareEngine(NativeGameEngine):
     game_id = "truth_or_dare"
+    late_join = True
     min_players = 1           # one phone can run the whole table
     max_players = ROOM_CAP
 
@@ -118,7 +119,7 @@ class TruthOrDareEngine(NativeGameEngine):
         if entry.get("guest"):
             return True
         player = self.room.player(pid)
-        return player is not None and (player.connected or player.is_bot)
+        return player is not None and player.present
 
     def is_over(self):
         return self._ended

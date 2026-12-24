@@ -278,7 +278,8 @@ class TestRajaMantri:
         start_and_settle(socketio, tv, code)
         board = latest(tv, "game_state")["boardState"]
         assert {"round", "phase", "players", "roundResult"} <= set(board)
-        assert all(p["role"] is None for p in board["players"])  # hidden pre-reveal
+        # Only the Raja declares before the reveal.
+        assert sorted(str(p["role"]) for p in board["players"]) == ["None", "None", "None", "Raja"]
 
         sipahi_idx = None
         for i, phone in enumerate(phones):
@@ -288,7 +289,8 @@ class TestRajaMantri:
                 sipahi_idx = i
         assert sipahi_idx is not None
 
-        target = "dev-0" if sipahi_idx != 0 else "dev-1"
+        target = next(p["id"] for p in board["players"]
+                      if p["role"] != "Raja" and p["id"] != f"dev-{sipahi_idx}")
         act(socketio, phones[sipahi_idx], code, f"dev-{sipahi_idx}", "accuse", {"targetID": target})
         after = latest(tv, "game_state")["boardState"]
         assert after["phase"] == "reveal"

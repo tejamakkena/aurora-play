@@ -165,7 +165,8 @@ class PokerEngine(TurnBasedEngine):
         self.hands: dict[str, list[str]] = {}
         self.community: list[str] = []
         self.chips: dict[str, int] = {}
-        self.contrib: dict[str, int] = {}
+        self.contrib: dict[str, int] = {}      # this street
+        self.invested: dict[str, int] = {}     # the whole hand (side pots)
         self.current_bet = 0
         self.pot = 0
         self.folded: set[str] = set()
@@ -232,6 +233,7 @@ class PokerEngine(TurnBasedEngine):
         self.hands = {pid: [self.deck.pop(), self.deck.pop()] for pid in seated}
         self.community = []
         self.contrib = {pid: 0 for pid in self.order}
+        self.invested = {pid: 0 for pid in self.order}
         self.folded = {pid for pid in self.order if pid not in seated}
         self.all_in = set()
         self.acted = set()
@@ -319,7 +321,7 @@ class PokerEngine(TurnBasedEngine):
         out = []
         for pid in self.order:
             player = self.room.player(pid)
-            if player is not None and player.connected and not player.is_bot:
+            if player is not None and player.present and not player.is_bot:
                 out.append(pid)
         return out
 
@@ -382,11 +384,15 @@ class PokerEngine(TurnBasedEngine):
 
     def _post(self, pid, amount):
         amount = min(amount, self.chips[pid])
-        self.chips[pid] -= amount
-        self.contrib[pid] += amount
-        self.pot += amount
+        self._pay(pid, amount)
         if self.chips[pid] == 0:
             self.all_in.add(pid)
+
+    def _pay(self, pid, amount):
+        self.chips[pid] -= amount
+        self.contrib[pid] += amount
+        self.invested[pid] = self.invested.get(pid, 0) + amount
+        self.pot += amount
 
     def _live(self):
         return [pid for pid in self.order if pid not in self.folded]
@@ -440,9 +446,7 @@ class PokerEngine(TurnBasedEngine):
         elif action in ("check", "call"):
             call_amount = min(self.current_bet - self.contrib[player_id], self.chips[player_id])
             if call_amount > 0:
-                self.chips[player_id] -= call_amount
-                self.contrib[player_id] += call_amount
-                self.pot += call_amount
+                self._pay(player_id, call_amount)
                 if self.chips[player_id] == 0:
                     self.all_in.add(player_id)
             self.acted.add(player_id)
@@ -460,9 +464,7 @@ class PokerEngine(TurnBasedEngine):
             if amount <= self.contrib[player_id]:
                 return
             cost = min(amount - self.contrib[player_id], self.chips[player_id])
-            self.chips[player_id] -= cost
-            self.contrib[player_id] += cost
-            self.pot += cost
+            self._pay(player_id, cost)
             if self.contrib[player_id] > self.current_bet:
                 size = self.contrib[player_id] - self.current_bet
                 if size >= self.last_raise:
@@ -529,7 +531,8 @@ class PokerEngine(TurnBasedEngine):
             self._run_out()                 # nobody left to bet against
             return
         # First to act after the flop: the first live seat after the button.
-        self.turn_index = self.order.index(live[0]) - 1
+        self.turn_index = (self.order.index(self.dealer_id)
+                           if self.dealer_id in self.order else self.order.index(live[0]) - 1)
         self.next_turn()
 
     def _run_out(self):
@@ -555,12 +558,42 @@ class PokerEngine(TurnBasedEngine):
                 "bestCards": _best_five(cards),
                 "isWinner": pid in winners,
             })
-        share, remainder = divmod(self.pot, len(winners))
-        for pid in winners:
-            self.chips[pid] += share
-        self.chips[winners[0]] += remainder
+        won = self._pay_pots({pid: _best_hand(self.hands[pid] + self.community) for pid in live})
+        for row in self.showdown:
+            row["won"] = won.get(row["playerID"], 0)
         best = self.hands[winners[0]] + self.community
-        self._end_hand(winners, share, _hand_name(best_score), _best_five(best))
+        self._end_hand(winners, won.get(winners[0], 0), _hand_name(best_score), _best_five(best))
+
+    def _pay_pots(self, scores):
+        """Main pot and side pots. A player who went all in for less can only
+        win what they matched from each opponent; the rest is played for by
+        the others (and a bet nobody covered simply comes back).
+
+        ``scores`` ranks the players still in. Returns what each one won."""
+        won: dict[str, int] = {}
+        winners = [max(scores, key=lambda pid: scores[pid])]
+        left = dict(self.invested)
+        while any(left.get(pid, 0) > 0 for pid in scores):
+            level = min(left[pid] for pid in scores if left.get(pid, 0) > 0)
+            rivals = [pid for pid in scores if left.get(pid, 0) > 0]
+            layer = 0
+            for pid in list(left):
+                part = min(left[pid], level)
+                left[pid] -= part
+                layer += part
+            top = max(scores[pid] for pid in rivals)
+            winners = [pid for pid in self.order if pid in rivals and scores[pid] == top]
+            share, odd = divmod(layer, len(winners))
+            for index, pid in enumerate(winners):
+                won[pid] = won.get(pid, 0) + share + (odd if index == 0 else 0)
+        # Chips a folded player put in beyond everyone still standing go with
+        # the last (deepest) pot.
+        extra = self.pot - sum(won.values())
+        if extra > 0:
+            won[winners[0]] = won.get(winners[0], 0) + extra
+        for pid, amount in won.items():
+            self.chips[pid] += amount
+        return won
 
     def _award(self, winner):
         amount = self.pot
@@ -700,6 +733,7 @@ class TambolaEngine(NativeGameEngine):
     max_players = ROOM_CAP
 
     CALL_INTERVAL_SECONDS = 4.0
+    LAST_CLAIM_SECONDS = 20.0
     PRIZES = [
         ("early_five", "Early Five", 100),
         ("top_line", "Top Line", 150),
@@ -746,7 +780,10 @@ class TambolaEngine(NativeGameEngine):
             number = random.choice(list(self.available))
             self.available.discard(number)
             self.called.append(number)
-            self.next_call_at = time.time() + self.CALL_INTERVAL_SECONDS
+            # The last number leaves time to find it and claim: the game used
+            # to close four seconds after it, unclaimed prizes and all.
+            self.next_call_at = time.time() + (
+                self.CALL_INTERVAL_SECONDS if self.available else self.LAST_CLAIM_SECONDS)
 
     def _qualifies(self, pid, prize):
         marked = self.marked.get(pid, set())
@@ -924,11 +961,17 @@ class RouletteEngine(NativeGameEngine):
     # bet. "spin" from a phone now means "I'm done betting": the wheel goes
     # when every player still in is done, or when this runs out.
     BET_SECONDS = 25.0
+    #: A player who goes broke gets this from the house, up to HOUSE_LOANS
+    #: times. Going out on the second spin used to mean watching thirteen more.
+    LOAN_CHIPS = 200
+    HOUSE_LOANS = 2
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
         self.chips: dict[str, int] = {}
         self.bets: dict[str, dict[str, int]] = {}
+        self.loans: dict[str, int] = {}
         self.is_spinning = False
         self.spin_deadline = 0.0
         self.last_result: int | None = None
@@ -946,6 +989,11 @@ class RouletteEngine(NativeGameEngine):
         self.chips = {p.id: self.STARTING_CHIPS for p in players}
         self.bets = {p.id: {} for p in players}
 
+    def on_player_join(self, player):
+        if player.id not in self.chips:
+            self.chips[player.id] = self.STARTING_CHIPS
+            self.bets[player.id] = {}
+
     def _has_bets(self):
         return any(self.bets.get(pid) for pid in self.bets)
 
@@ -954,7 +1002,7 @@ class RouletteEngine(NativeGameEngine):
         out = []
         for pid in self.chips:
             player = self.room.player(pid)
-            if player is None or not player.connected:
+            if player is None or not player.present:
                 continue
             if self.chips.get(pid, 0) > 0 or self.bets.get(pid):
                 out.append(pid)
@@ -1022,7 +1070,14 @@ class RouletteEngine(NativeGameEngine):
             player = self.room.player(pid)
             if player is not None:
                 player.score = self.chips[pid]
-        if self.round >= self.MAX_ROUNDS or not any(self.chips.values()):
+        if self.round >= self.MAX_ROUNDS:
+            self._finished = True
+            return
+        for pid, chips in self.chips.items():
+            if chips <= 0 and self.loans.get(pid, 0) < self.HOUSE_LOANS:
+                self.loans[pid] = self.loans.get(pid, 0) + 1
+                self.chips[pid] = self.LOAN_CHIPS
+        if not any(self.chips.values()):
             self._finished = True
 
     def public_state(self):
@@ -1062,6 +1117,7 @@ class RouletteEngine(NativeGameEngine):
     def private_state(self, player_id):
         still_in = self._still_in()
         return {
+            "loansUsed": self.loans.get(player_id, 0),
             "chips": self.chips.get(player_id, 0),
             "bets": dict(self.bets.get(player_id, {})),
             "isSpinning": self.is_spinning,

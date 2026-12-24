@@ -431,6 +431,9 @@ class TestHotTakesRounds:
         engine.handle_action(v, "vote", {"side": "for"})
         engine.room.player(v).connected = False
         engine.on_player_leave(v)
+        assert engine.votes[v] == "for"     # the phone only dropped: they did vote
+        engine.room.player(v).left = True
+        engine.on_player_leave(v)
         assert v not in engine.votes
         assert v not in engine.voters()
 

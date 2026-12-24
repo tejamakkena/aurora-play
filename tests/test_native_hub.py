@@ -133,8 +133,8 @@ class TestJoinRoom:
 
     def test_first_phone_becomes_host(self, server, tv):
         app, socketio = server
-        code, _ = open_room(app, socketio, tv, "trivia", players=3)
-        tv.emit("player_ready", {"roomCode": code, "playerID": "dev-0"}, namespace=NS)
+        code, phones = open_room(app, socketio, tv, "trivia", players=3)
+        phones[0].emit("player_ready", {"roomCode": code, "playerID": "dev-0"}, namespace=NS)
         roster = latest(tv, "room_updated")["players"]
         assert [p["isHost"] for p in roster] == [True, False, False]
 
@@ -515,7 +515,7 @@ class TestLeaveAndReconnect:
         # gate is still up (phase "rules") a late joiner is seated instead
         # (see TestBeginGame).
         app, socketio = server
-        code, _ = open_room(app, socketio, tv, "cipher_grid", players=4)
+        code, _ = open_room(app, socketio, tv, "connect4", players=2)
         tv.emit("start_game", {"roomCode": code}, namespace=NS)
         begin_game(tv, code)
         latecomer = socketio.test_client(app, namespace=NS)

@@ -3,7 +3,7 @@
 import time
 
 from games.native_hub.engines.legacy_cards import PokerEngine
-from utils.room_manager import Room, RoomState
+from utils.room_manager import DROP_GRACE_SECONDS, Room, RoomState
 
 
 def table(n=3):
@@ -73,7 +73,7 @@ def test_an_away_player_on_turn_is_folded_after_a_short_wait():
     player.disconnected_at = time.time()
     e.tick(0.1)
     assert pid not in e.folded            # not yet: it may be a tab switch
-    player.disconnected_at = time.time() - e.AWAY_SKIP_SECONDS - 1
+    player.disconnected_at = time.time() - DROP_GRACE_SECONDS - 1
     e.tick(0.1)
     assert pid in e.folded
 

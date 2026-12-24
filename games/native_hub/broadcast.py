@@ -310,6 +310,19 @@ def start_pump(socketio, room) -> None:
     )
 
 
+def settle_absences(room) -> None:
+    """Tell the engine about phones that have now been gone too long to wait
+    for (``Player.present``). Called every tick with the room lock held."""
+    for player in list(room.players):
+        if player.present or player.engine_gone:
+            continue
+        player.engine_gone = True
+        try:
+            room.engine.on_player_leave(player.id)
+        except Exception:
+            logger.exception("on_player_leave failed room=%s", room.code)
+
+
 def _pump(socketio, code: str, generation: int, tick_hz: float) -> None:
     """One background task per active room; drives countdowns and simulation.
 
@@ -338,12 +351,10 @@ def _pump(socketio, code: str, generation: int, tick_hz: float) -> None:
         try:
             with room.lock:
                 if room.engine is not None:
-                    if tick_hz:
-                        room.engine.tick(dt)
-                    else:
-                        # Even without simulation, time-driven engines need a
-                        # nudge to roll phases over when a deadline passes.
-                        room.engine.tick(dt)
+                    settle_absences(room)
+                    # Even without simulation (tick_hz 0), time-driven engines
+                    # need a nudge to roll phases over when a deadline passes.
+                    room.engine.tick(dt)
                     # Bot seats act here, on the same lock and through the
                     # same handle_action path as real players.
                     for bot in room.players:
