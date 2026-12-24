@@ -9,8 +9,6 @@ snake_ladder_bp = Blueprint('snake_ladder', __name__)
 def index():
     """Snake and Ladder game page"""
     user = session.get('user')
-    print("🐍 Snake & Ladder route accessed!")
-    print(f"🎮 Snake & Ladder - User: {user}")
     return render_template('games/snake.html', user=user)
 
 
@@ -41,6 +39,5 @@ def join_game(room_code):
 
 @snake_ladder_bp.route('/roll/<room_code>', methods=['POST'])
 def roll_dice(room_code):
-    """Handle dice roll"""
-    # Implement dice roll logic
-    pass
+    """Dice are rolled over the socket (``snake_roll_dice``), not here."""
+    return jsonify({'success': False, 'error': 'Roll the dice in the game'}), 400

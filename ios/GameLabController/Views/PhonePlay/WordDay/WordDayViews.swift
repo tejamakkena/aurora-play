@@ -16,7 +16,7 @@ struct WordDayRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             VStack(spacing: 0) {
                 PhonePlayTopBar(title: "Word of the Day", backTitle: "Games", onBack: onExit)
                 ScrollView {
@@ -219,8 +219,7 @@ private struct WordDayInfoCard<Content: View>: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 }
@@ -279,8 +278,7 @@ private struct WordDayChallengeCard: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
                 .overlay(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                         .strokeBorder(PhonePlayDesign.green.opacity(game.usedToday ? 0.6 : 0.2), lineWidth: 1.5)
@@ -358,8 +356,7 @@ private struct WordDayYesterdayCard: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
         .clipped()
         .animation(PhonePlayDesign.smooth, value: expanded)

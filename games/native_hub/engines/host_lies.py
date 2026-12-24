@@ -239,9 +239,7 @@ class HostLiesEngine(RoundBasedEngine):
             self.award(pid, delta)
         else:
             self.scores[pid] = max(0, self.scores.get(pid, 0) + delta)
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = self.scores[pid]
+            self.show_score(pid, self.scores[pid])
         self.round_deltas[pid] = self.round_deltas.get(pid, 0) + delta
 
     def _reveal_speech(self):

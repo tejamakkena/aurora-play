@@ -47,11 +47,9 @@
         h('span', { class: 'dot' + (S.serverUp ? '' : ' bad') }),
         S.serverUp ? 'Server connected' : 'Reconnecting...'));
 
-    var header = h('div', { class: 'col center gap10 pop-in' },
-      h('div', { class: 'badge-tile', style: { width: '92px', height: '92px' } },
-        h('span', { class: 'idle', style: { '--dy': '3px', '--deg': '3deg', '--dur': '1.3s', display: 'inline-flex' } },
-          AP.icon('tv.fill', 44))),
-      h('div', { class: 't-hero gradient-text' }, 'Play on TV'),
+    var header = h('div', { class: 'col center gap4 pop-in' },
+      ui.rumpo('tv', 170, 170),
+      h('div', { class: 't-hero' }, 'Play on TV'),
       h('div', { class: 'c-text2', style: { fontSize: '16px' } }, 'Your phone becomes the controller'));
 
     var codeCard = ui.card({},
@@ -91,14 +89,13 @@
         })));
 
     var joinBtn = h('div', { onclick: function () { if (!canJoin()) { attemptJoin(); } } },
-      ui.bigButton({ title: 'Join Game', icon: 'arrow.right.circle.fill', colors: TV_COLORS,
+      ui.bigButton({ title: 'Join game', icon: 'arrow.right.circle.fill', colors: TV_COLORS,
                      enabled: canJoin(), onClick: attemptJoin }));
 
     var qr = ui.card({},
       h('div', { class: 'row gap14' },
-        h('div', { class: 'row center idle', style: { width: '52px', height: '52px', borderRadius: 'var(--r-button)',
-                   background: AP.grad([C.purple, C.pink]), '--sc': '0.05', '--dur': '1.2s', flex: '0 0 auto',
-                   justifyContent: 'center' } },
+        h('div', { class: 'row center', style: { width: '52px', height: '52px', borderRadius: 'var(--r-button)',
+                   background: 'var(--panel-lit)', flex: '0 0 auto', justifyContent: 'center' } },
           AP.icon('qrcode.viewfinder', 28)),
         h('div', { class: 'col gap4 grow' },
           h('div', { style: { fontSize: '17px', fontWeight: 800 } }, 'Scan the QR instead'),
@@ -132,11 +129,7 @@
     }
     return h('div', { class: 'screen center', style: { gap: '28px' } },
       h('div', { class: 'col center', style: { gap: '28px' } },
-        h('div', { class: 'pop-in', style: { width: '120px', height: '120px', borderRadius: '50%',
-          background: AP.grad([C.cyan, C.indigo]), display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 8px 24px ' + AP.alpha(C.cyan, 0.45) } },
-          h('span', { class: 'idle', style: { '--dy': '4px', '--sc': '0.05', '--dur': '0.9s', display: 'inline-flex' } },
-            AP.icon('tv.fill', 50))),
+        ui.rumpo('tv', 200, 200),
         h('div', { class: 'col center gap8' },
           h('div', { style: { fontSize: '26px', fontWeight: 900 } }, 'Joining room' + new Array(dots.n + 1).join('.')),
           h('div', { class: 'c-text2', style: { fontSize: '15px' } }, 'Finding your seat at the TV')),
@@ -150,11 +143,7 @@
   AP.screens.error = function () {
     return h('div', { class: 'screen center' },
       h('div', { class: 'col center', style: { gap: '24px', flex: 1, justifyContent: 'center' } },
-        h('div', { class: 'pop-in', style: { width: '112px', height: '112px', borderRadius: '50%',
-          background: AP.grad([C.red, C.orange]), display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 8px 22px ' + AP.alpha(C.red, 0.45) } },
-          h('span', { class: 'idle', style: { '--deg': '5deg', '--dur': '0.8s', display: 'inline-flex' } },
-            AP.icon('exclamationmark.triangle.fill', 48))),
+        ui.rumpo('hotPotato', 200, 200),
         h('div', { class: 'col center gap8' },
           h('div', { class: 'txt-center', style: { fontSize: '26px', fontWeight: 900, padding: '0 24px' } },
             S.errorHint ? S.errorMessage : 'Could not join'),
@@ -188,36 +177,30 @@
     });
     var action = host
       ? h('div', { style: { paddingTop: '4px' } },
-          h('button', { class: 'btn-big press', style: { '--c1': C.green, '--c2': C.cyan },
-            onclick: function () { AP.haptic.tap(); A.beginGame(); } }, AP.icon('play.fill', 20), 'Begin Game'))
+          ui.bigButton({ title: 'Begin game', icon: 'play.fill', onClick: A.beginGame }))
       : h('div', { class: 'row pulse', style: { justifyContent: 'center', gap: '10px', padding: '16px',
           borderRadius: 'var(--r-button)', background: C.surface2 } },
           ui.spinner(), h('span', { class: 'c-text2', style: { fontSize: '15px', fontWeight: 800 } }, 'Waiting for host to begin...'));
 
-    return h('div', { class: 'screen', style: { background: 'rgba(11,11,18,0.92)' } },
+    return h('div', { class: 'screen' },
       leaveFab(),
       h('div', { class: 'scroll col' },
         h('div', { class: 'rules-card col gap16' },
-          h('div', { class: 'row gap14' },
-            h('div', { class: 'row', style: { width: '56px', height: '56px', borderRadius: 'var(--r-button)',
-                 background: AP.grad([C.cyan, C.indigo]), justifyContent: 'center',
-                 boxShadow: '0 4px 10px ' + AP.alpha(C.cyan, 0.4), flex: '0 0 auto' } }, AP.icon('gamecontroller.fill', 28)),
-            h('div', { class: 'col gap4' },
-              h('div', { class: 'label', style: { fontSize: '12px' } }, 'How to play'),
+          h('div', { class: 'row gap10' },
+            ui.rumpo(ui.sceneRumpo(), 104, 104),
+            h('div', { class: 'col gap4 grow' },
+              h('div', { class: 'label' }, 'How to play'),
               h('div', { style: { fontSize: '28px', fontWeight: 900, lineHeight: 1.1 } }, rules.title))),
-          h('div', { style: { fontSize: '16px', fontWeight: 700, color: C.cyan } }, rules.objective),
+          h('div', { style: { fontSize: '17px', fontWeight: 700, color: C.yellow } }, rules.objective),
           h('div', { class: 'col gap10' }, rows),
           h('div', { class: 'row gap10', style: { padding: '12px 14px', borderRadius: 'var(--r-chip)', background: C.surface2 } },
-            h('span', { style: { color: C.pink, display: 'inline-flex' } }, AP.icon('hand.tap.fill', 15)),
+            h('span', { style: { color: C.yellow, display: 'inline-flex' } }, AP.icon('hand.tap.fill', 15)),
             h('div', { class: 'c-text2', style: { fontSize: '14px' } }, rules.controls)),
           action)));
   };
 
   // ---- Results ------------------------------------------------------------
 
-  var RANK_COLORS = {
-    1: [C.yellow, C.orange], 2: [C.cyan, C.indigo], 3: [C.orange, C.pink]
-  };
   function rankColor(rank) {
     return rank === 1 ? C.yellow : rank === 2 ? '#cccccc' : rank === 3 ? C.orange : 'rgba(255,255,255,0.1)';
   }
@@ -250,38 +233,52 @@
     sorted.forEach(function (p) { if (p.id === S.playerID) { me = p; } });
     var myRank = me ? me.rank : sorted.length;
     var tiedMe = sorted.filter(function (p) { return p.rank === myRank; }).length > 1;
-    var colors = RANK_COLORS[myRank] || [C.purple, C.blue];
+    // Everyone wins or loses these together, so there is no "2nd".
+    var coop = room.gameID === 'defuse' || room.gameID === 'heist_escape';
+    // No winner by design (Truth or Dare): the server sends no score text.
+    var social = sorted.every(function (p) { return p.scoreText === ''; });
+    // Nobody scored a thing: that is a draw, not a table full of winners.
+    var draw = !coop && !social && sorted.length > 1 && sorted.every(function (p) { return p.score === 0; });
+    var won = coop ? !!me && me.score > 0 : myRank === 1 && !draw;
+    var headline = coop ? (won ? 'You all did it!' : 'Not this time')
+      : social ? 'Good game!'
+      : draw ? "It's a draw!"
+      : won ? (tiedMe ? 'You tied for the win!' : 'You won!')
+      : (tiedMe ? 'You tied for ' : 'You came ') + AP.ordinal(myRank);
+    // How close it was: the nudge towards one more game. Points games only.
+    var gap = '';
+    if (coop) { gap = won ? '' : 'One more go? You know how it works now.'; }
+    else if (draw) { gap = 'Nobody scored. Settle it with a rematch?'; }
+    else if (me && /pts$/.test(me.scoreText)) {
+      var near = won ? sorted.filter(function (p) { return p.rank > 1; })[0]
+        : sorted.filter(function (p) { return p.rank < me.rank; }).pop();
+      var by = near ? (won ? me.score - near.score : near.score - me.score) : 0;
+      if (by > 0) { gap = won ? by + ' ahead of ' + near.name : by + " more and you'd have caught " + near.name; }
+    }
+    var summary = me ? [me.detail, me.scoreText].filter(Boolean).join(', ') : '';
 
-    var header = h('div', { class: 'col center gap6 pop-in', style: { padding: '36px 0 20px' } },
-      h('div', { style: { fontSize: '40px', fontWeight: 900, background: AP.grad([C.orange, C.pink, C.purple], '90deg'),
-        WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' } }, 'Game Over'),
-      h('div', { class: 'c-text2', style: { fontSize: '16px' } }, AP.game(room.gameID).name));
-
-    var callout = h('div', { class: 'row gap14 pop-in', style: { margin: '0 20px', padding: '18px',
-        borderRadius: 'var(--r-card)', background: AP.grad(colors), border: '1px solid rgba(255,255,255,0.18)',
-        boxShadow: '0 8px 14px ' + AP.alpha(colors[0], 0.35), animationDelay: '0.08s' } },
-      h('span', { class: 'idle', style: { '--dy': '3px', '--deg': '5deg', '--dur': '1.2s', display: 'inline-flex' } },
-        AP.icon(myRank === 1 ? 'trophy.fill' : (myRank <= 3 ? 'medal.fill' : 'star.fill'), 34)),
-      h('div', { class: 'col gap4' },
-        h('div', { style: { fontSize: '24px', fontWeight: 900 } }, (tiedMe ? 'You tied for ' : 'You finished ') + AP.ordinal(myRank)),
-        me ? h('div', { style: { fontSize: '15px', fontWeight: 700, color: 'rgba(255,255,255,0.85)' } },
-          [me.detail, me.scoreText].filter(Boolean).join('  \u00b7  ')) : null));
+    var header = h('div', { class: 'col center gap4 pop-in txt-center', style: { padding: 'calc(16px + var(--safe-top)) 20px 0' } },
+      ui.rumpo(won && !social ? 'crown' : AP.gameRumpo(room.gameID), 170, 170, won ? 'won' : undefined),
+      h('div', { style: { fontSize: '36px', fontWeight: 900, lineHeight: 1.1, color: won ? C.yellow : '#fff' } }, headline),
+      summary ? h('div', { style: { fontSize: '18px', fontWeight: 700 } }, summary) : null,
+      h('div', { class: 'c-text2', style: { fontSize: '15px' } }, gap || AP.game(room.gameID).name));
 
     var board = h('div', { class: 'col gap8', style: { padding: '18px 20px 0' } },
       ui.sectionLabel('Leaderboard'),
       sorted.map(function (p, index) {
         var mine = p.id === S.playerID, top = p.rank <= 3;
         return h('div', { class: 'row gap12 rise-in', style: { padding: '10px 14px', borderRadius: 'var(--r-button)',
-            background: mine ? AP.alpha(C.cyan, 0.12) : C.surface, animationDelay: (0.15 + Math.min(index, 8) * 0.05) + 's' } },
+            background: mine ? 'var(--panel-lit)' : 'var(--panel)',
+            border: mine ? '2.5px solid var(--yellow)' : '1px solid rgba(255,255,255,0.12)', animationDelay: (0.15 + Math.min(index, 8) * 0.05) + 's' } },
           h('div', { class: 'row', style: { width: '30px', height: '30px', borderRadius: '50%', justifyContent: 'center',
-              fontSize: '14px', fontWeight: 800, color: top ? '#000' : 'rgba(255,255,255,0.75)',
+              fontSize: '14px', fontWeight: 800, color: top ? C.ink : 'rgba(255,255,255,0.75)',
               background: top ? rankColor(p.rank) : C.surface2, flex: '0 0 auto' } }, String(p.rank)),
           h('div', { class: 'col grow', style: { minWidth: 0 } },
-            h('div', { style: { fontSize: '17px', fontWeight: mine ? 800 : 600, color: mine ? C.cyan : '#fff',
+            h('div', { style: { fontSize: '17px', fontWeight: mine ? 800 : 600, color: '#fff',
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.name),
             p.detail ? h('div', { class: 'c-text2', style: { fontSize: '12px', fontWeight: 600, whiteSpace: 'nowrap',
                 overflow: 'hidden', textOverflow: 'ellipsis' } }, p.detail) : null),
-          mine ? ui.tag('YOU') : null,
+          mine ? ui.tag('YOU', C.yellow) : null,
           p.scoreText ? h('div', { class: 'num', style: { fontSize: '18px', fontWeight: 900 } }, p.scoreText) : null);
       }));
 
@@ -292,7 +289,7 @@
       var picked = fb === key;
       return h('button', { class: 'row grow press', style: { justifyContent: 'center', gap: '6px', padding: '12px 0',
           borderRadius: 'var(--r-button)', border: 'none', fontSize: '15px', fontWeight: 800,
-          background: picked ? tint : C.surface2, color: picked ? '#000' : '#fff' },
+          background: picked ? tint : C.surface2, color: picked ? C.ink : '#fff' },
           onclick: function () { A.sendFeedback(key); } },
         AP.icon(icon, 16), title, count > 0 ? h('span', { class: 'num', style: { opacity: 0.8 } }, String(count)) : null);
     }
@@ -300,7 +297,7 @@
       h('div', { class: 'c-text2 txt-center', style: { fontSize: '13px', fontWeight: 800 } },
         fb ? 'Thanks! Tap again to change it' : 'Play this again?'),
       h('div', { class: 'row', style: { gap: '10px' } },
-        fbPill('love', 'Loved it', 'heart.fill', C.pink, tally.love || 0),
+        fbPill('love', 'Loved it', 'heart.fill', C.yellow, tally.love || 0),
         fbPill('skip', 'Skip next time', 'forward.fill', C.text3, tally.skip || 0)));
 
     var host = AP.isHost();
@@ -309,14 +306,14 @@
       footer = h('div', { style: { padding: '0 20px 12px' } }, AP.nightResultsPanel(room));
     } else if (host) {
       footer = h('div', { style: { padding: '0 20px 12px' } },
-        ui.bigButton({ title: 'Play Again', icon: 'arrow.clockwise', colors: [C.purple, C.pink], onClick: A.playAgain }));
+        ui.bigButton({ title: 'Play again', icon: 'arrow.clockwise', colors: [C.purple, C.pink], onClick: A.playAgain }));
     } else {
       footer = h('div', { class: 'row', style: { padding: '0 20px 12px', justifyContent: 'center', gap: '8px' } },
         ui.spinner(), h('span', { class: 'c-text2', style: { fontSize: '15px' } }, 'Waiting for the host to start a rematch'));
     }
 
     return h('div', { class: 'screen' },
-      h('div', { class: 'scroll' }, header, callout, board),
+      h('div', { class: 'scroll' }, header, board),
       feedbackRow,
       footer,
       h('div', { style: { padding: '0 20px calc(28px + var(--safe-bottom))' } },
@@ -326,6 +323,6 @@
   // ---- Playing: the controller + chrome ---------------------------------
 
   AP.screens.retired = function (game) {
-    return ui.waitingState(game.icon, game.name, 'This game has been retired. Pick another game on the TV.');
+    return ui.waitingState('gamecontroller.fill', game.name, 'This game has been retired. Pick another game on the TV.');
   };
 })();

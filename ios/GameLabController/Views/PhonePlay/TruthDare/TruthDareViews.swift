@@ -4,7 +4,7 @@ import SwiftUI
 
 private enum TruthDareStyle {
     static let colors: [Color] = [PhonePlayDesign.pink, PhonePlayDesign.purple]
-    static let truth: [Color] = [PhonePlayDesign.cyan, PhonePlayDesign.blue]
+    static let truth: [Color] = [PhonePlayDesign.ice, PhonePlayDesign.blue]
     static let dare: [Color] = [PhonePlayDesign.orange, PhonePlayDesign.red]
 
     static func colors(for kind: TruthDareKind) -> [Color] {
@@ -28,7 +28,7 @@ struct TruthDareRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .setup:
                 TruthDareSetupView(game: game, onExit: onExit)
@@ -38,6 +38,7 @@ struct TruthDareRootView: View {
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
+        .environment(\.sceneRumpo, .truthOrDare)
         .animation(PhonePlayDesign.smooth, value: game.stage)
     }
 }
@@ -50,24 +51,11 @@ private struct TruthDareSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PhonePlayTopBar(title: "Truth or Dare", backTitle: "Games", onBack: onExit)
+            PhonePlayTopBar(title: "", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 22) {
-                    VStack(spacing: 10) {
-                        Image(systemName: "flame.fill")
-                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.yellow,
-                                                                      PhonePlayDesign.pink]))
-                            .phonePlayIdle(dy: 3, scale: 0.05, duration: 0.9)
-                        Text("Truth or Dare")
-                            .font(.scaled(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                        Text("Spin the arrow to pick a player. They choose a truth to answer or a dare to do. Skips are allowed, but everyone will see.")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 6)
+                    RumpusGameIntro(title: "Truth or Dare",
+                                    line: "Spin to pick a player. Truth, dare, or skip and everyone sees.")
 
                     PhonePlayNamesEditor(names: $game.names, range: game.playerRange,
                                          accent: PhonePlayDesign.pink)
@@ -107,16 +95,17 @@ private struct TruthDareSetupView: View {
                     PhonePlayAIButton(state: game.aiState, accent: PhonePlayDesign.pink) {
                         game.fetchFreshCards()
                     }
-
-                    PhonePlayBigButton(title: "Let's play", symbol: "play.fill",
-                                       colors: TruthDareStyle.colors, enabled: game.canStart) {
-                        game.start()
-                    }
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 30)
             }
             .scrollDismissesKeyboard(.interactively)
+            .rumpusPinned {
+                PhonePlayBigButton(title: "Let's play", symbol: "play.fill",
+                                   colors: TruthDareStyle.colors, enabled: game.canStart) {
+                    game.start()
+                }
+            }
         }
     }
 }

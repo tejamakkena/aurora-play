@@ -733,13 +733,13 @@
     </div>
 </div>
 
-<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce() }}">
     // Pass user data from Flask to JavaScript
-    window.user = {{ user | tojson | safe }};
+    window.user = {{ user | tojson }};
     console.log('User data loaded:', window.user);
 </script>
 <script src="{{ url_for('static', filename='js/games/canvas_battle.js') }}"></script>

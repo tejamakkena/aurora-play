@@ -41,6 +41,6 @@ def _load_engines() -> None:
 
 try:
     _load_engines()
-except Exception as exc:  # pragma: no cover - defensive
+except Exception as exc:            # the lobby still works without the games
     import logging
     logging.getLogger(__name__).exception("engine load failed: %s", exc)

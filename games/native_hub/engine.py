@@ -44,6 +44,11 @@ class NativeGameEngine(ABC):
     #: pick). Real-time score games set it and implement ``time_up``.
     timed_adjustable: ClassVar[bool] = False
 
+    #: True when a friend who turns up mid-game can simply start playing (they
+    #: join on zero points). ``on_player_join`` must cope with a new id.
+    #: Board, card and hidden-role games leave it off.
+    late_join: ClassVar[bool] = False
+
     #: True routes ``game_state`` to the TV sockets only rather than the whole
     #: room. Use for high-frequency or large payloads the phones do not need.
     heavy_state: ClassVar[bool] = False
@@ -120,9 +125,27 @@ class NativeGameEngine(ABC):
 
     # ---- helpers for subclasses -------------------------------------------
 
+    def has_left(self, player_id: str) -> bool:
+        """They tapped Leave (or the seat is gone), rather than just dropping."""
+        player = self.room.player(player_id)
+        return player is None or player.left
+
     def player_name(self, player_id: str) -> str:
         player = self.room.player(player_id)
         return player.name if player else "Player"
+
+    def show_score(self, player_id: str, score: int) -> None:
+        """What the room shows next to their name; nothing to do once the
+        player's record is gone."""
+        player = self.room.player(player_id)
+        if player is not None:
+            player.score = score
+
+    def add_score(self, player_id: str, points: int) -> None:
+        """For games that keep the running total on the player."""
+        player = self.room.player(player_id)
+        if player is not None:
+            player.score += points
 
     def winner_first(self, ranked: list[dict], winner: str | None = None) -> list[dict]:
         """Put the winner (default ``self.winner``) alone at 1st; everyone

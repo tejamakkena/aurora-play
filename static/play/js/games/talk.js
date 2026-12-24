@@ -7,7 +7,7 @@
   var AP = window.AP;
   var h = AP.h, C = AP.C, ui = AP.ui, kit = AP.kit, pd = AP.pd;
 
-  var FOR = [C.orange, C.red], AGAINST = [C.cyan, C.blue];
+  var FOR = [C.orange, C.red], AGAINST = [C.ice, C.blue];
   var YES = [C.green, '#0FA968'], NO = [C.red, '#C81E4A'], SOMETIMES = [C.yellow, C.orange];
   function verdictColor(a) { return a === 'yes' ? C.green : a === 'no' ? C.red : a === 'sometimes' ? C.yellow : C.purple; }
 
@@ -254,7 +254,7 @@
             chip('SOMETIMES', typeof tally.sometimes === 'number' ? tally.sometimes : 0, C.yellow)),
           lastAnswer ? h('div', { class: 'row center', style: { display: 'flex', justifyContent: 'center', gap: '8px' } },
             h('span', { class: 'c-text2', style: { fontSize: '14px' } }, 'Last answer'),
-            h('span', { style: { padding: '3px 10px', borderRadius: '999px', background: verdictColor(lastAnswer), color: '#000', fontSize: '14px', fontWeight: 900 } }, lastAnswer.toUpperCase())) : null);
+            h('span', { style: { padding: '3px 10px', borderRadius: '999px', background: verdictColor(lastAnswer), color: C.ink, fontSize: '14px', fontWeight: 900 } }, lastAnswer.toUpperCase())) : null);
       }
       function submitGuess() {
         var t = guessText.trim();

@@ -101,8 +101,7 @@ def memory_options(rng: random.Random, digits: list[int], backwards: bool) -> tu
             break
     while len(opts) < 4:                           # paranoia: always four
         filler = " ".join(str(rng.randint(1, 9)) for _ in target)
-        if filler not in opts:
-            opts.append(filler)
+        opts = list(dict.fromkeys([*opts, filler]))
     rng.shuffle(opts)
     return answer, opts
 

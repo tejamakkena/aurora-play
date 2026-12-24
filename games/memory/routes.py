@@ -1,13 +1,14 @@
 from flask import Blueprint, render_template, jsonify, request, session
-from .game_logic import MemoryGame
+from .game_logic import MemoryGame, valid_grid_size
 import random
 import string
 import uuid
+from utils.legacy_socket import RoomTable
 
 memory_bp = Blueprint('memory', __name__)
 
 # Store active games (in production, use Redis or database)
-active_games = {}
+active_games = RoomTable()
 
 
 @memory_bp.route('/')
@@ -44,9 +45,11 @@ def create_game():
             k=6))
     
     # Get grid size from request (default 16 for 4x4)
-    data = request.json or {}
-    grid_size = data.get('grid_size', 16)
-    
+    data = request.get_json(silent=True)
+    grid_size = data.get('grid_size', 16) if isinstance(data, dict) else 16
+    if not valid_grid_size(grid_size):
+        return jsonify({'success': False, 'error': 'Invalid grid size'}), 400
+
     game = MemoryGame(room_code, grid_size=grid_size)
     active_games[room_code] = game
 
@@ -112,13 +115,13 @@ def flip_card(room_code):
         return jsonify({'success': False, 'error': 'Game not found'}), 404
 
     game = active_games[room_code]
-    data = request.json or {}
+    data = request.get_json(silent=True)
     player_id = session.get('player_id')
 
     if not player_id:
         return jsonify({'success': False, 'error': 'Player not found'}), 400
 
-    card_index = data.get('card_index')
+    card_index = data.get('card_index') if isinstance(data, dict) else None
     if (not isinstance(card_index, int) or isinstance(card_index, bool)
             or not 0 <= card_index < len(game.cards)):
         return jsonify({'success': False, 'error': 'Invalid card index'}), 400
@@ -134,8 +137,10 @@ def reset_flipped(room_code):
         return jsonify({'success': False, 'error': 'Game not found'}), 404
 
     game = active_games[room_code]
-    result = game.reset_flipped_cards()
-    
+    if session.get('player_id') not in game.players:
+        return jsonify({'success': False, 'error': 'Player not found'}), 400
+    game.reset_flipped_cards()
+
     return jsonify({
         'success': True,
         'game_state': game.get_game_state()

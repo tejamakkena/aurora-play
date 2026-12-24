@@ -3,9 +3,11 @@ from flask import request
 import random
 import string
 import time
+from utils.client_input import whole
+from utils.legacy_socket import RoomTable
 
 # Store active pictionary rooms
-pictionary_rooms = {}
+pictionary_rooms = RoomTable()
 
 
 def generate_room_code():
@@ -56,8 +58,8 @@ def register_pictionary_events(socketio):
         room_code = generate_room_code()
         player_name = data.get('player_name', 'Player')
         player_id = request.sid
-        time_limit = data.get('time_limit', 60)  # seconds per turn
-        max_rounds = data.get('max_rounds', 3)
+        time_limit = whole(data.get('time_limit'), 60, 10, 600)  # seconds per turn
+        max_rounds = whole(data.get('max_rounds'), 3, 1, 20)
         difficulty = data.get('difficulty', 'medium')
 
         print(f"\n{'=' * 60}")
@@ -87,8 +89,7 @@ def register_pictionary_events(socketio):
             'current_drawer': None,
             'drawer_index': 0,
             'round_start_time': None,
-            'guessed_players': [],
-            'drawing_data': []
+            'guessed_players': []
         }
 
         join_room(room_code)
@@ -222,10 +223,9 @@ def register_pictionary_events(socketio):
         room['status'] = 'playing'
         room['round_start_time'] = time.time()
         room['guessed_players'] = []
-        room['drawing_data'] = []
 
-        # Rotate drawer
-        drawer_index = room['drawer_index']
+        # Rotate drawer (players may have left since the last turn)
+        drawer_index = room['drawer_index'] % len(room['players'])
         current_drawer = room['players'][drawer_index]
         room['current_drawer'] = current_drawer['id']
 
@@ -277,9 +277,6 @@ def register_pictionary_events(socketio):
         if room['current_drawer'] != player_id:
             return
 
-        # Store drawing action
-        room['drawing_data'].append(action)
-
         # Broadcast to all other players in room
         socketio.emit('drawing_update', {
             'action': action
@@ -312,38 +309,31 @@ def register_pictionary_events(socketio):
 
         correct_word = room['current_word'].lower()
 
-        # Find player
-        player_name = None
-        for player in room['players']:
-            if player['id'] == player_id:
-                player_name = player['name']
-                break
+        # Only someone at the table can guess
+        player_name = next((p['name'] for p in room['players'] if p['id'] == player_id), None)
+        if player_name is None:
+            return
 
-        # Broadcast guess to room
-        socketio.emit('player_guessed', {
-            'player_name': player_name,
-            'guess': guess
-        }, room=room_code)
-
-        # Check if correct
-        if guess == correct_word:
+        # Show a wrong guess to everyone. The right one is the answer, so the
+        # others are only told that somebody got it.
+        if guess != correct_word:
+            socketio.emit('player_guessed', {
+                'player_name': player_name,
+                'guess': guess
+            }, room=room_code)
+        else:
             # Calculate points based on time and order
             elapsed = time.time() - room['round_start_time']
             time_bonus = max(0, int((room['time_limit'] - elapsed) / 10))
             position_bonus = max(0, 10 - len(room['guessed_players']) * 2)
             points = 10 + time_bonus + position_bonus
 
-            # Award points to guesser
+            # Points for the guesser, and 5 for whoever drew it
             for player in room['players']:
                 if player['id'] == player_id:
                     player['score'] += points
-                    break
-
-            # Award points to drawer
-            for player in room['players']:
-                if player['id'] == room['current_drawer']:
+                elif player['id'] == room['current_drawer']:
                     player['score'] += 5
-                    break
 
             # Mark as guessed
             room['guessed_players'].append(player_id)
@@ -460,7 +450,7 @@ def register_pictionary_events(socketio):
             print(f"🗑️ Room {room_code} deleted (empty)")
         else:
             # If host left, assign new host
-            if room['host'] == player_id and len(room['players']) > 0:
+            if room['host'] == player_id:
                 room['host'] = room['players'][0]['id']
                 room['players'][0]['is_host'] = True
 

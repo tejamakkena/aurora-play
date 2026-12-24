@@ -37,7 +37,7 @@ enum MafiaRole: String {
         switch self {
         case .mafia:     return PhonePlayDesign.red
         case .doctor:    return PhonePlayDesign.green
-        case .detective: return PhonePlayDesign.cyan
+        case .detective: return PhonePlayDesign.ice
         case .villager:  return PhonePlayDesign.yellow
         }
     }

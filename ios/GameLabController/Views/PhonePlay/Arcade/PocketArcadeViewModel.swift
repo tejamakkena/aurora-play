@@ -150,6 +150,15 @@ final class PocketArcadeViewModel: ObservableObject {
     private var roundEnds: Date = Date()
     private var litAt: Date = Date()
     private var lightDeadline: Date = Date()
+
+    /// A call in the middle of a round gives the time back afterwards.
+    func absorbPause(_ seconds: TimeInterval) {
+        countdownEnds = countdownEnds.addingTimeInterval(seconds)
+        roundEnds = roundEnds.addingTimeInterval(seconds)
+        litAt = litAt.addingTimeInterval(seconds)
+        lightDeadline = lightDeadline.addingTimeInterval(seconds)
+        startedAt = startedAt.addingTimeInterval(seconds)
+    }
     private var reactions: [Double] = []
     private var flashToken: Int = 0
     private var isActive: Bool = true

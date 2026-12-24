@@ -48,13 +48,13 @@ async function loadRooms() {
                 return `
                     <div class="room-item">
                         <div class="room-info">
-                            <div class="room-code">${room.room_code}</div>
+                            <div class="room-code">${escapeHtml(room.room_code)}</div>
                             <div class="room-status ${statusClass}">
                                 ${room.player_count}/${room.max_players} • ${statusText}
                             </div>
                         </div>
                         <button class="join-room-btn btn" 
-                                onclick="joinGameByCode('${room.room_code}')" 
+                                data-click="joinGameByCode" data-arg="${escapeHtml(room.room_code)}" 
                                 ${room.is_full ? 'disabled' : ''}>
                             ${room.is_full ? 'Full' : 'Join'}
                         </button>
@@ -255,7 +255,7 @@ function updateScoreboard() {
         
         return `
             <div class="player-score ${activeClass} ${meClass}">
-                <div class="player-name">${pinfo.name}${isMe ? ' (You)' : ''}</div>
+                <div class="player-name">${escapeHtml(pinfo.name)}${isMe ? ' (You)' : ''}</div>
                 <div class="player-points">${pinfo.score} ${pinfo.score === 1 ? 'pair' : 'pairs'}</div>
             </div>
         `;
@@ -404,7 +404,7 @@ function showGameEndModal() {
     finalScores.innerHTML = sortedPlayers.map(([pid, pinfo], index) => `
         <div class="final-score-item ${pid === playerId ? 'highlight' : ''}">
             <span class="rank">#${index + 1}</span>
-            <span class="name">${pinfo.name}${pid === playerId ? ' (You)' : ''}</span>
+            <span class="name">${escapeHtml(pinfo.name)}${pid === playerId ? ' (You)' : ''}</span>
             <span class="score">${pinfo.score}</span>
         </div>
     `).join('');

@@ -531,8 +531,8 @@ function endGame(winnerId, winnerName, scores) {
         $('final-scores').innerHTML = scores.sort((a, b) => b.kills - a.kills)
             .map((s, i) => `<div class="ranking-item${i === 0 ? ' winner' : ''}">
               <span class="rank">${i === 0 ? '1st' : i === 1 ? '2nd' : '3rd'}</span>
-              <span>${s.name}</span>
-              <span style="margin-left:auto;color:var(--primary-color)">${s.kills} kills</span>
+              <span>${escapeHtml(s.name)}</span>
+              <span style="margin-left:auto;color:var(--primary-color)">${escapeHtml(s.kills)} kills</span>
             </div>`).join('');
     }
     showSection('over');
@@ -550,8 +550,8 @@ function updateWaiting() {
     $('display-room-code').textContent = gs.roomCode;
     $('waiting-players').innerHTML = gs.players.map(p =>
         `<div class="player-item${p.is_host ? ' host' : ''}">
-          <div class="player-number" style="background:${p.color}">${p.index + 1}</div>
-          <span>${p.name}</span>${p.is_host ? '<span class="host-badge">HOST</span>' : ''}
+          <div class="player-number" style="background:${escapeHtml(p.color)}">${p.index + 1}</div>
+          <span>${escapeHtml(p.name)}</span>${p.is_host ? '<span class="host-badge">HOST</span>' : ''}
          </div>`
     ).join('');
     const startBtn = $('start-btn');

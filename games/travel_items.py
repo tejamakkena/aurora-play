@@ -40,11 +40,13 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request
 
 from games import openai_models, topic_gen
+from utils.client_input import json_object, keep_newest, whole
 
 KINDS = ("riddle", "quiz")
 BATCH = 12
 POOL_MAX_PER_KIND = 600
 SERVED_MAX_PER_DEVICE = 600
+SERVED_MAX_DEVICES = 2000        # device ids are free to make up
 SEEN_MAX_FROM_CLIENT = 300
 EXCLUDE_IN_PROMPT = 200
 
@@ -77,10 +79,6 @@ def answer_key(text: str) -> str:
             w = w[:-1]
         out.append(w)
     return " ".join(out)
-
-
-def prompt_key(text: str) -> str:
-    return "".join(ch for ch in str(text or "").lower() if ch.isalnum())
 
 
 # ---------------------------------------------------------------------------
@@ -333,7 +331,9 @@ def _record_served(device: str | None, kind: str, items: list[dict]) -> None:
             have.append(k)
             known.add(k)
     entry[kind] = have[-SERVED_MAX_PER_DEVICE:]
+    data.pop(device, None)                 # most recently used go last
     data[device] = entry
+    keep_newest(data, SERVED_MAX_DEVICES)
     _save(_served_path(), data)
 
 
@@ -396,14 +396,11 @@ travel_items_bp = Blueprint("travel_items", __name__)
 
 @travel_items_bp.route("/items", methods=["POST"])
 def travel_items():
-    data = request.get_json(force=True, silent=True) or {}
+    data = json_object()
     kind = str(data.get("kind") or "")
     if kind not in KINDS:
         return jsonify({"success": False, "error": "kind must be riddle or quiz"}), 400
-    try:
-        count = int(data.get("count") or 8)
-    except (TypeError, ValueError):
-        count = 8
+    count = whole(data.get("count") or 8, 8)
     device = str(data.get("device") or "").strip()[:64] or None
     raw_seen = data.get("seen")
     seen = [str(s)[:60] for s in raw_seen if isinstance(s, str)] \

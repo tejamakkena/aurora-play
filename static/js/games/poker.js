@@ -403,9 +403,9 @@ function updatePlayersList(players) {
     list.innerHTML = players.map((player, index) => `
         <div class="player-item ${player.is_host ? 'host' : ''}">
             <div class="player-number">${index + 1}</div>
-            <span class="player-name">${player.name}</span>
+            <span class="player-name">${escapeHtml(player.name)}</span>
             ${player.is_host ? '<span class="host-badge">Host</span>' : ''}
-            <span class="player-chips">${player.chips}</span>
+            <span class="player-chips">${escapeHtml(player.chips)}</span>
         </div>
     `).join('');
 }
@@ -457,8 +457,8 @@ function createCardElement(card) {
                       (card.suit === '♠' || card.suit === '♣') ? 'spades' : '';
     cardEl.className = `card ${suitClass}`;
     cardEl.innerHTML = `
-        <div class="card-value">${card.value}</div>
-        <div class="card-suit">${card.suit}</div>
+        <div class="card-value">${escapeHtml(card.value)}</div>
+        <div class="card-suit">${escapeHtml(card.suit)}</div>
     `;
     return cardEl;
 }
@@ -539,7 +539,7 @@ function renderPlayerSeats() {
         
         // Update content only if changed (reduces DOM manipulation)
         const nameTag = seatDiv.querySelector('.player-name-tag');
-        const newNameContent = `${isDealer ? '<span class="dealer-button">D</span>' : ''}${player.name}`;
+        const newNameContent = `${isDealer ? '<span class="dealer-button">D</span>' : ''}${escapeHtml(player.name)}`;
         if (nameTag.innerHTML !== newNameContent) {
             nameTag.innerHTML = newNameContent;
         }
@@ -789,14 +789,14 @@ function showWinner(winner, pot, hands) {
     `;
     
     announcement.innerHTML = `
-        <h2 style="color: #FFD700; font-size: 2.5em; margin-bottom: 20px;">${winner} Wins!</h2>
-        <p style="font-size: 2em; color: #00ff00;">Won $${pot}</p>
+        <h2 style="color: #FFD700; font-size: 2.5em; margin-bottom: 20px;">${escapeHtml(winner)} Wins!</h2>
+        <p style="font-size: 2em; color: #00ff00;">Won $${escapeHtml(pot)}</p>
         <div style="margin-top: 30px; text-align: left;">
             <h3 style="color: #00f5ff; margin-bottom: 15px;">Final Hands:</h3>
             ${Object.entries(hands).map(([name, hand]) => `
                 <div style="margin: 10px 0; padding: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 5px;">
-                    <strong style="color: #FFD700;">${name}:</strong> 
-                    <span style="color: white;">${hand.map(c => c.value + c.suit).join(' ')}</span>
+                    <strong style="color: #FFD700;">${escapeHtml(name)}:</strong> 
+                    <span style="color: white;">${escapeHtml(hand.map(c => c.value + c.suit).join(' '))}</span>
                 </div>
             `).join('')}
         </div>

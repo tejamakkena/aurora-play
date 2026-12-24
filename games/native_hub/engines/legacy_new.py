@@ -29,7 +29,14 @@ from games.native_hub.engines._bases import TurnBasedEngine
 # ---------------------------------------------------------------------------
 
 COLS, ROWS = 7, 7
-MAX_ROUNDS = 8
+#: Out to the vault and back is ten moves at best, so eight rounds (as it was)
+#: could never be won by the thieves, however well they played. Twelve, one
+#: tile of camera view, a round's rest per camera and half the crew to get out
+#: come from simulating good play on both sides: thieves win about 6 in 10
+#: with two to five of them.
+MAX_ROUNDS = 12
+REVEAL_SECONDS = 4
+CAMERAS_PER_ROUND = 2
 SECONDS_PER_PHASE = 20
 
 WALLS = {
@@ -62,6 +69,13 @@ def _in_bounds(pos):
     return 0 <= col < COLS and 0 <= row < ROWS
 
 
+def _camera_view(pos):
+    """A camera sees its own tile and the open ones next to it."""
+    col, row = pos
+    around = ((col + dc, row + dr) for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    return {pos} | {t for t in around if _in_bounds(t) and _tile_type(t) != "wall"}
+
+
 class HeistEngine(NativeGameEngine):
     game_id = "heist"
     min_players = 3
@@ -82,6 +96,11 @@ class HeistEngine(NativeGameEngine):
         self.escaped: dict[str, bool] = {}
         self.moved_this_round: set[str] = set()
         self.guard_submitted = False
+        #: Cameras that ran last round are recharging and sit this one out.
+        #: Every way in passes a camera, so without this the guard could
+        #: leave the same two on all game and nobody would ever get by.
+        self.recharging: set[str] = set()
+        self.active_ids: list[str] = []
         self.winner: str | None = None
         self._finished = False
 
@@ -102,13 +121,31 @@ class HeistEngine(NativeGameEngine):
         self.deadline = time.time() + SECONDS_PER_PHASE
         if phase == "guard_sets":
             self.guard_submitted = False
+            self.recharging = set(self.active_ids)
+            self.active_ids = []
             self.camera_positions = []
             self.camera_arc_tiles = set()
-        elif phase == "thieves_move":
+        else:
             self.moved_this_round = set()
 
     def seconds_left(self):
         return max(0, int(round(self.deadline - time.time()))) if self.deadline else 0
+
+    def needed(self):
+        """How many of the crew must get out: half, rounded up."""
+        return max(1, (len(self.thieves) + 1) // 2)
+
+    def _settled(self):
+        """Finish as soon as one side can no longer lose."""
+        out = sum(self.escaped.values())
+        if out >= self.needed():
+            self.winner = "thieves"
+        elif sum(1 for pid in self.thieves if not self.caught[pid]) < self.needed():
+            self.winner = "guard"
+        else:
+            return False
+        self._finish()
+        return True
 
     def _live_thieves(self):
         return [pid for pid in self.thieves if not self.caught[pid] and not self.escaped[pid]]
@@ -120,18 +157,7 @@ class HeistEngine(NativeGameEngine):
             ids = data.get("cameras")
             if not isinstance(ids, list):
                 return
-            chosen = [CAMERA_SLOTS[i] for i in ids[:2] if i in CAMERA_SLOTS]
-            self.camera_positions = chosen
-            self.camera_arc_tiles = set()
-            for pos in chosen:
-                col, row = pos
-                self.camera_arc_tiles.add(pos)
-                for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nxt = (col + dc, row + dr)
-                    if _in_bounds(nxt) and _tile_type(nxt) != "wall":
-                        self.camera_arc_tiles.add(nxt)
-            self.guard_submitted = True
-            self._enter_phase("thieves_move")
+            self._switch_on([i for i in ids if isinstance(i, str)])
 
         elif action == "move" and player_id in self.thieves and self.phase == "thieves_move":
             if self.caught[player_id] or self.escaped[player_id] or player_id in self.moved_this_round:
@@ -141,7 +167,8 @@ class HeistEngine(NativeGameEngine):
                 return
             col, row = self.positions[player_id]
             target = {"up": (col, row - 1), "down": (col, row + 1),
-                      "left": (col - 1, row), "right": (col + 1, row)}.get(direction)
+                      "left": (col - 1, row), "right": (col + 1, row),
+                      "stay": (col, row)}.get(direction)
             if target is None or not _in_bounds(target) or _tile_type(target) == "wall":
                 return
             self.positions[player_id] = target
@@ -151,20 +178,44 @@ class HeistEngine(NativeGameEngine):
             elif target in EXITS and self.reached_vault[player_id]:
                 self.escaped[player_id] = True
 
-            live = self._live_thieves()
-            if live and all(pid in self.moved_this_round for pid in live):
+            # With nobody left inside there is nothing to wait for either.
+            if all(pid in self.moved_this_round for pid in self._live_thieves()):
                 self._resolve_round()
+
+    def _switch_on(self, ids):
+        self.active_ids = [i for i in dict.fromkeys(ids)
+                           if i in CAMERA_SLOTS and i not in self.recharging][:CAMERAS_PER_ROUND]
+        self.camera_positions = [CAMERA_SLOTS[i] for i in self.active_ids]
+        self.camera_arc_tiles = set()
+        for pos in self.camera_positions:
+            self.camera_arc_tiles |= _camera_view(pos)
+        self.guard_submitted = True
+        self._enter_phase("thieves_move")
+
+    def _guard_is_here(self):
+        player = self.room.player(self.guard_id) if self.guard_id else None
+        return player is not None and player.present
+
+    def on_player_leave(self, player_id):
+        if player_id in self.thieves and self.has_left(player_id) and not self.escaped[player_id]:
+            self.caught[player_id] = True       # walked out: not coming back for the loot
+            self._settled()
 
     def tick(self, dt):
         if self._finished:
             return
         now = time.time()
         deadline_hit = now >= self.deadline
-        if self.phase == "guard_sets" and (deadline_hit or self.guard_submitted):
-            self._enter_phase("thieves_move")
+        if self.phase == "guard_sets":
+            if deadline_hit or not self._guard_is_here():
+                # Nobody at the desk: the cameras run themselves, so an idle
+                # or missing guard is not a free walk to the vault.
+                ready = [i for i in CAMERA_SLOTS if i not in self.recharging]
+                self._switch_on(random.sample(ready, min(CAMERAS_PER_ROUND, len(ready))))
             return
         if self.phase == "thieves_move":
-            live = self._live_thieves()
+            live = [pid for pid in self._live_thieves()
+                    if (p := self.room.player(pid)) is not None and p.present]
             all_moved = bool(live) and all(pid in self.moved_this_round for pid in live)
             if deadline_hit or all_moved:
                 self._resolve_round()
@@ -176,16 +227,10 @@ class HeistEngine(NativeGameEngine):
         for pid in self._live_thieves():
             if self.positions[pid] in self.camera_arc_tiles:
                 self.caught[pid] = True
-        if any(self.escaped.values()):
-            self.winner = "thieves"
-            self._finish()
-            return
-        if all(self.caught[pid] for pid in self.thieves):
-            self.winner = "guard"
-            self._finish()
+        if self._settled():
             return
         self.phase = "reveal"
-        self.deadline = time.time() + 5
+        self.deadline = time.time() + REVEAL_SECONDS
 
     def _start_next_round_or_finish(self):
         if self.round >= MAX_ROUNDS:
@@ -198,20 +243,25 @@ class HeistEngine(NativeGameEngine):
     def _finish(self):
         self._finished = True
         for pid in self.thieves:
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = 1000 if self.winner == "thieves" else 0
-        guard_player = self.room.player(self.guard_id) if self.guard_id else None
-        if guard_player is not None:
-            guard_player.score = 1000 if self.winner == "guard" else 0
+            self.show_score(pid, 1000 if self.winner == "thieves" else 0)
+        self.show_score(self.guard_id, 1000 if self.winner == "guard" else 0)
 
     def public_state(self):
+        show = self.phase == "reveal" or self._finished
         return {
             "round": self.round,
             "phase": self.phase,
             "secondsLeft": self.seconds_left(),
-            "cameraPositions": [{"col": c, "row": r} for c, r in self.camera_positions],
-            "cameraArcTiles": [{"col": c, "row": r} for c, r in self.camera_arc_tiles],
+            "totalRounds": MAX_ROUNDS,
+            "escapesNeeded": self.needed(),
+            "escapes": sum(self.escaped.values()),
+            # Which cameras are live is the guard's secret until everyone has
+            # moved. (The TV used to light them up first, so nobody ever had
+            # to guess.)
+            "cameraPositions": [{"col": c, "row": r} for c, r in self.camera_positions]
+            if show else [],
+            "cameraArcTiles": [{"col": c, "row": r} for c, r in self.camera_arc_tiles]
+            if show else [],
             "thiefPositions": {pid: {"col": pos[0], "row": pos[1]}
                                 for pid, pos in self.positions.items() if not self.caught[pid]},
             "playerStatuses": [
@@ -236,6 +286,12 @@ class HeistEngine(NativeGameEngine):
             "row": pos[1],
             "hasReachedVault": self.reached_vault.get(player_id, False),
             "isCaught": self.caught.get(player_id, False),
+            "totalRounds": MAX_ROUNDS,
+            "escapesNeeded": self.needed(),
+            "hasEscaped": self.escaped.get(player_id, False),
+            "hasMoved": player_id in self.moved_this_round,
+            # Everyone saw them light up last round, so everyone may know.
+            "rechargingCameras": sorted(self.recharging),
         }
 
     def is_over(self):
@@ -246,9 +302,7 @@ class HeistEngine(NativeGameEngine):
         goes to the guard, as when the rounds run out with nobody out. On a
         thieves' win, the ones who actually escaped rank above the rest."""
         winner = self.winner or "guard"
-        scores: dict[str, int] = {}
-        if self.guard_id:
-            scores[self.guard_id] = 1000 if winner == "guard" else 0
+        scores = {self.guard_id: 1000 if winner == "guard" else 0}
         for pid in self.thieves:
             scores[pid] = (1000 + (200 if self.escaped.get(pid) else 0)) if winner == "thieves" else 0
         rows = self.ranked_results(scores)
@@ -327,9 +381,7 @@ class StockPanicEngine(NativeGameEngine):
     def _update_net_worth(self, pid):
         worth = self.cash.get(pid, 0) + sum(
             qty * self.prices[s] for s, qty in self.portfolio.get(pid, {}).items())
-        player = self.room.player(pid)
-        if player is not None:
-            player.score = worth
+        self.show_score(pid, worth)
 
     def tick(self, dt):
         if self._finished:
@@ -396,6 +448,8 @@ class MindMeldEngine(NativeGameEngine):
     TOTAL_ROUNDS = 5
     SUBMIT_SECONDS = 20
     REVEAL_SECONDS = 6
+    MAX_WORD = 24
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -403,6 +457,7 @@ class MindMeldEngine(NativeGameEngine):
         self.category = ""
         self.used_categories: set[str] = set()
         self.submissions: dict[str, str] = {}
+        self.melds: dict[str, int] = {}
         self.show_reveal = False
         self.deadline = 0.0
         self.scores: dict[str, int] = {}
@@ -425,7 +480,7 @@ class MindMeldEngine(NativeGameEngine):
     def handle_action(self, player_id, action, data):
         if self._finished or action != "word" or self.show_reveal:
             return
-        word = str(data.get("word", "")).strip().lower()
+        word = " ".join(str(data.get("word", ""))[:200].lower().split())[:self.MAX_WORD]
         if word:
             self.submissions[player_id] = word
 
@@ -433,7 +488,7 @@ class MindMeldEngine(NativeGameEngine):
         if self._finished:
             return
         now = time.time()
-        active = self.room.connected_players()
+        active = self.room.present_players()
         everyone_submitted = bool(active) and all(p.id in self.submissions for p in active)
         if not self.show_reveal and (now >= self.deadline or everyone_submitted):
             self._reveal()
@@ -446,27 +501,40 @@ class MindMeldEngine(NativeGameEngine):
     def _reveal(self):
         self.show_reveal = True
         self.deadline = time.time() + self.REVEAL_SECONDS
-        counts: dict[str, int] = {}
-        for word in self.submissions.values():
-            counts[word] = counts.get(word, 0) + 1
-        for pid, word in self.submissions.items():
-            if counts[word] >= 2:
+        self.melds = self._group()
+        for pid in self.submissions:
+            if self.melds[pid] >= 2:
                 self.scores[pid] = self.scores.get(pid, 0) + 100
-                player = self.room.player(pid)
-                if player is not None:
-                    player.score = self.scores[pid]
+                self.show_score(pid, self.scores[pid])
+
+    def _group(self):
+        """How many people share each player's word. "Idli", "idly" and "idlis"
+        are one thought, and losing the point to a spelling is no fun."""
+        from games.native_hub.engines.party import HerdEngine
+        groups: list[list[str]] = []
+        for pid, word in self.submissions.items():
+            home = next((g for g in groups
+                         if HerdEngine._same_answer(word, self.submissions[g[0]])), None)
+            if home is None:
+                groups.append([pid])
+            else:
+                home.append(pid)
+        return {pid: len(g) for g in groups for pid in g}
+
+    def on_player_join(self, player):
+        self.scores.setdefault(player.id, 0)
 
     def public_state(self):
-        counts: dict[str, int] = {}
-        for word in self.submissions.values():
-            counts[word] = counts.get(word, 0) + 1
         return {
             "category": self.category,
+            "round": self.round,
+            "totalRounds": self.TOTAL_ROUNDS,
+            "secondsLeft": max(0, int(round(self.deadline - time.time()))),
             "submittedIDs": list(self.submissions.keys()),
             "showReveal": self.show_reveal,
             "submissions": [
                 {"id": pid, "playerName": self.player_name(pid), "word": word,
-                 "isMeld": counts[word] >= 2, "meldCount": counts[word]}
+                 "isMeld": self.melds.get(pid, 1) >= 2, "meldCount": self.melds.get(pid, 1)}
                 for pid, word in self.submissions.items()
             ] if self.show_reveal else [],
             "finished": self._finished,
@@ -536,9 +604,7 @@ class HotGridEngine(TurnBasedEngine):
         cell = self.cells[idx]
         delta = cell["value"] if cell["type"] in ("coin", "teleport") else -self.TRAP_PENALTY
         self.scores[player_id] = max(0, self.scores.get(player_id, 0) + delta)
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
         self.last_pick = {"playerID": player_id, "name": self.player_name(player_id),
                           "index": idx, "tile": self._tile_display(idx), "delta": delta}
         if len(self.revealed) >= len(self.cells):
@@ -586,8 +652,13 @@ class SpeedSculptorEngine(NativeGameEngine):
     max_players = ROOM_CAP
 
     TOTAL_ROUNDS = 3
-    DRAW_SECONDS = 20
+    DRAW_SECONDS = 25
     VOTE_SECONDS = 15
+    #: The drawings stay up with their votes before the next prompt. The
+    #: round used to jump on the instant the last vote landed, so nobody ever
+    #: saw who had won it.
+    RESULT_SECONDS = 6
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -595,6 +666,7 @@ class SpeedSculptorEngine(NativeGameEngine):
         self.prompt = ""
         self.used_prompts: set[str] = set()
         self.voting_phase = False
+        self.showing_result = False
         self.drawings: dict[str, dict] = {}
         self.votes: dict[str, str] = {}
         self.deadline = 0.0
@@ -612,6 +684,7 @@ class SpeedSculptorEngine(NativeGameEngine):
         self.prompt = cs.pick_one(self.room, "draw_prompt", avoid=self.used_prompts)
         self.used_prompts.add(cs.norm_key(self.prompt))
         self.voting_phase = False
+        self.showing_result = False
         self.drawings = {}
         self.votes = {}
         self.deadline = time.time() + self.DRAW_SECONDS
@@ -625,7 +698,7 @@ class SpeedSculptorEngine(NativeGameEngine):
                 "lines": self._normalise_lines(data.get("lines"),
                                                data.get("width"), data.get("height")),
             }
-        elif action == "vote" and self.voting_phase:
+        elif action == "vote" and self.voting_phase and not self.showing_result:
             target = data.get("targetID")
             if target and target != player_id and target in self.drawings:
                 self.votes[player_id] = target
@@ -670,12 +743,20 @@ class SpeedSculptorEngine(NativeGameEngine):
         if self._finished:
             return
         now = time.time()
-        active = self.room.connected_players()
+        active = self.room.present_players()
         if not self.voting_phase:
             everyone_drew = bool(active) and all(p.id in self.drawings for p in active)
             if now >= self.deadline or everyone_drew:
                 self.voting_phase = True
                 self.deadline = now + self.VOTE_SECONDS
+            return
+
+        if self.showing_result:
+            if now >= self.deadline:
+                if self.round >= self.TOTAL_ROUNDS:
+                    self._finished = True
+                else:
+                    self._next_round()
             return
 
         voters = [p for p in active if any(pid != p.id for pid in self.drawings)]
@@ -686,13 +767,12 @@ class SpeedSculptorEngine(NativeGameEngine):
                 counts[target] = counts.get(target, 0) + 1
             for pid, count in counts.items():
                 self.scores[pid] = self.scores.get(pid, 0) + count * 50
-                player = self.room.player(pid)
-                if player is not None:
-                    player.score = self.scores[pid]
-            if self.round >= self.TOTAL_ROUNDS:
-                self._finished = True
-            else:
-                self._next_round()
+                self.show_score(pid, self.scores[pid])
+            self.showing_result = True
+            self.deadline = now + self.RESULT_SECONDS
+
+    def on_player_join(self, player):
+        self.scores.setdefault(player.id, 0)
 
     def public_state(self):
         counts: dict[str, int] = {}
@@ -701,11 +781,15 @@ class SpeedSculptorEngine(NativeGameEngine):
         return {
             "prompt": self.prompt,
             "secondsLeft": max(0, int(round(self.deadline - time.time()))),
+            "round": self.round,
+            "totalRounds": self.TOTAL_ROUNDS,
             "votingPhase": self.voting_phase,
+            "showingResult": self.showing_result,
             "submittedCount": len(self.drawings),
             "drawings": [
                 {"id": pid, "playerName": d["playerName"], "lines": d["lines"],
-                 "voteCount": counts.get(pid, 0)}
+                 # The tally waits for the reveal, or late voters just follow.
+                 "voteCount": counts.get(pid, 0) if self.showing_result else 0}
                 for pid, d in self.drawings.items()
             ] if self.voting_phase else [],
             "finished": self._finished,
@@ -717,6 +801,9 @@ class SpeedSculptorEngine(NativeGameEngine):
             "round": self.round,
             "secondsLeft": max(0, int(round(self.deadline - time.time()))),
             "votingPhase": self.voting_phase,
+            "showingResult": self.showing_result,
+            "myVotesWon": (sum(1 for t in self.votes.values() if t == player_id)
+                           if self.showing_result else 0),
             "hasSubmitted": player_id in self.drawings,
             "score": self.scores.get(player_id, 0),
             # Who you can vote for: everyone else who actually drew.

@@ -1,12 +1,39 @@
 from flask import Blueprint, request, jsonify, render_template, session
-import google.generativeai as genai
-import json
-import os
 
 trivia_bp = Blueprint('trivia', __name__)
 
-# Configure Gemini AI
-genai.configure(api_key=os.environ.get('GEMINI_API_KEY'))
+
+def quiz_settings(topic, difficulty, count):
+    """What the page asked for, cut to sane sizes: it goes into a paid prompt.
+
+    The same caps as the newer quiz addresses. Used by the web address and by
+    the multiplayer room, which used to pass its own through unchecked.
+    """
+    topic = " ".join(str(topic or '').split())[:80] or 'general knowledge'
+    difficulty = str(difficulty or '').lower()
+    if difficulty not in ('easy', 'medium', 'hard'):
+        difficulty = 'medium'
+    try:
+        count = max(1, min(int(count), 20))
+    except (TypeError, ValueError, OverflowError):
+        count = 5
+    return topic, difficulty, count
+
+
+def _clean_question(item):
+    """One model answer as the page expects it, or None when it is malformed."""
+    if not isinstance(item, dict):
+        return None
+    options, answer = item.get('options'), item.get('correct_answer')
+    if (not item.get('question') or not isinstance(options, list) or len(options) != 4
+            or not isinstance(answer, int) or not 0 <= answer <= 3):
+        return None
+    return {
+        'question': str(item['question'])[:300],
+        'options': [str(o)[:160] for o in options],
+        'correct_answer': answer,
+        'explanation': str(item.get('explanation') or '')[:300],
+    }
 
 
 def generate_questions_sync(topic, difficulty, count):
@@ -21,11 +48,11 @@ For each question, provide:
 
 Return the response as a JSON array with this exact structure:
 [
-  {"question": "Question text here?",
+  {{"question": "Question text here?",
     "options": ["Option A", "Option B", "Option C", "Option D"],
     "correct_answer": 0,
     "explanation": "Brief explanation"
-  }
+  }}
 ]
 
 Make sure the questions are:
@@ -37,18 +64,12 @@ Make sure the questions are:
 
 Return ONLY the JSON array, no additional text."""
 
-    model = genai.GenerativeModel('gemini-2.0-flash-exp')
-    response = model.generate_content(prompt)
-
-    response_text = response.text.strip()
-
-    if response_text.startswith('```'):
-        response_text = response_text.split('```')[1]
-        if response_text.startswith('json'):
-            response_text = response_text[4:]
-        response_text = response_text.strip()
-
-    questions = json.loads(response_text)
+    from games import llm_json
+    items, _provider = llm_json.json_items(
+        prompt + '\nIf you must return an object, use {"items": [...]}.')
+    questions = [q for q in (_clean_question(i) for i in items) if q][:count]
+    if not questions:
+        raise llm_json.LLMError("no usable questions")
     return questions
 
 
@@ -59,14 +80,11 @@ def index():
 
 @trivia_bp.route('/generate', methods=['POST'])
 def generate_questions():
-    data = request.get_json(silent=True) or {}
-    # Same caps as the newer quiz addresses: a topic's length, a game's count.
-    topic = " ".join(str(data.get('topic') or '').split())[:80] or 'general knowledge'
-    difficulty = str(data.get('difficulty') or 'medium')[:12]
-    try:
-        count = max(1, min(int(data.get('count', 5)), 20))
-    except (TypeError, ValueError):
-        count = 5
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    topic, difficulty, count = quiz_settings(
+        data.get('topic'), data.get('difficulty'), data.get('count'))
 
     try:
         questions = generate_questions_sync(topic, difficulty, count)
@@ -81,4 +99,4 @@ def generate_questions():
         return jsonify({
             'success': False,
             'error': 'Failed to generate trivia questions. Please try again.'
-        }), 500
+        }), 502

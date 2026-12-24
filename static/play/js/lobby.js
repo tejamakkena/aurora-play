@@ -41,7 +41,7 @@
   function inviteButton(room) {
     return h('button', {
       class: 'btn-pill press',
-      style: { background: AP.alpha(C.cyan, 0.12), color: C.cyan, fontWeight: 700 },
+      style: { background: C.surface2, color: '#fff', fontWeight: 800 },
       onclick: function () { AP.haptic.tap(); share(room); }
     }, AP.icon('square.and.arrow.up', 15), 'Invite');
   }
@@ -95,7 +95,7 @@
       return h('button', {
         class: 'press', key: 'tm-' + count,
         style: { appearance: 'none', border: 0, padding: '8px 12px', borderRadius: '999px', fontSize: '15px', fontWeight: 700,
-          color: sel ? '#000' : 'rgba(255,255,255,0.7)', background: sel ? C.yellow : 'rgba(255,255,255,0.08)' },
+          color: sel ? C.ink : 'rgba(255,255,255,0.7)', background: sel ? C.yellow : 'rgba(255,255,255,0.08)' },
         onclick: function () { if (!sel) { A.setTeams(count); } }
       }, label);
     }
@@ -165,7 +165,7 @@
     var host = AP.isHost();
     return h('div', { class: 'player-row' + (me ? ' me' : ''), key: 'p-' + p.id },
       ui.avatar(p.name, p.isReady),
-      h('span', { style: { fontSize: '17px', fontWeight: me ? 800 : 700, color: me ? C.cyan : '#fff',
+      h('span', { style: { fontSize: '17px', fontWeight: me ? 800 : 700, color: '#fff',
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, p.name),
       p.isHost ? ui.tag('HOST') : null,
       p.isBot ? ui.tag('BOT', C.orange) : null,
@@ -183,18 +183,16 @@
     var g = AP.game(room.gameID);
     var ready = room.players.filter(function (p) { return p.isReady; }).length;
 
-    var badge = h('div', { class: 'col center gap12 pop-in', style: { paddingTop: '6px' } },
-      h('div', { class: 'badge-tile', style: { width: '96px', height: '96px' } },
-        h('span', { class: 'idle', style: { '--dy': '3px', '--deg': '3deg', '--dur': '1.5s', display: 'inline-flex' } },
-          AP.icon(g.icon, 44))),
+    var badge = h('div', { class: 'col center gap4 pop-in' },
+      ui.rumpo(AP.gameRumpo(room.gameID), 170, 170, room.players.length),
       h('div', { class: 'txt-center', style: { fontSize: '30px', fontWeight: 900 } }, g.name),
       h('div', { class: 'c-text2', style: { fontSize: '15px' } }, 'Waiting for everyone to get ready'));
 
-    var codeCard = ui.card({ tint: C.cyan },
+    var codeCard = ui.card({},
       h('div', { class: 'row gap12' },
         h('div', { class: 'col gap4 grow' },
           ui.sectionLabel('Room'),
-          h('div', { class: 'mono', style: { fontSize: '30px', fontWeight: 900, color: C.cyan, letterSpacing: '2px' } }, room.code)),
+          h('div', { class: 'mono', style: { fontSize: '30px', fontWeight: 900, color: C.yellow, letterSpacing: '2px' } }, room.code)),
         inviteButton(room)));
 
     var kids = [badge, codeCard];
@@ -220,7 +218,7 @@
 
     var readyBtn = S.readyLocal
       ? h('div', { class: 'ready-banner' }, AP.icon('checkmark.circle.fill', 22), 'Ready! Waiting for the TV')
-      : ui.bigButton({ title: "I'm Ready", icon: 'hand.thumbsup.fill', colors: [C.green, C.cyan],
+      : ui.bigButton({ title: "I'm ready", icon: 'hand.thumbsup.fill', colors: [C.green, C.cyan],
                        onClick: function () { AP.haptic.success(); A.markReady(); } });
 
     return h('div', { class: 'screen' },

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// "Play on TV": the join form, shown as a sheet over the Phone Play home
 /// (RootControllerView). Room code, name, the QR hint and the LAN server
-/// setting, in the Phone Play look.
+/// setting, in the look of the home screen.
 struct JoinRoomView: View {
     let onJoin: (String, String) -> Void
     /// Dismisses the sheet.
@@ -74,7 +74,7 @@ struct JoinRoomView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
-        .background(PhonePlayDesign.bg.ignoresSafeArea())
+        .background { RumpusStage() }
         .preferredColorScheme(.dark)
         .onTapGesture { focusedField = nil }
         .onAppear {
@@ -129,23 +129,12 @@ struct JoinRoomView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.gradient(Self.tvColors))
-                    .frame(width: 92, height: 92)
-                    .shadow(color: PhonePlayDesign.cyan.opacity(0.4), radius: 18, y: 8)
-                Image(systemName: "tv.fill")
-                    .font(.scaled(size: 42, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .phonePlayIdle(dy: 3, degrees: 3, duration: 1.3)
-            }
+        VStack(spacing: 6) {
+            RumpoView(art: .tv, cheers: code.count == 6 ? 1 : 0)
+                .frame(height: 150)
             Text("Play on TV")
                 .font(.scaled(size: 34, weight: .black, design: .rounded))
-                .foregroundStyle(
-                    LinearGradient(colors: [PhonePlayDesign.cyan, PhonePlayDesign.indigo, PhonePlayDesign.purple],
-                                   startPoint: .leading, endPoint: .trailing)
-                )
+                .foregroundStyle(Color.white)
             Text("Your phone becomes the controller")
                 .font(.scaled(size: 16, weight: .semibold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.text2)
@@ -159,7 +148,7 @@ struct JoinRoomView: View {
             PhonePlaySectionLabel(text: "Room code")
             TextField("", text: $code)
                 .placeholder(when: code.isEmpty) {
-                    Text("ABC123").foregroundStyle(Color.white.opacity(0.18))
+                    Text("ABC123").foregroundStyle(Color.white.opacity(0.32))
                 }
                 .font(.scaled(size: 38, weight: .black, design: .monospaced))
                 .multilineTextAlignment(.center)
@@ -177,7 +166,7 @@ struct JoinRoomView: View {
                 .frame(height: 70)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface2)
+                        .fill(RumpusLook.night.opacity(0.72))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
@@ -195,7 +184,7 @@ struct JoinRoomView: View {
 
     private var codeBorder: Color {
         if shakeCode { return PhonePlayDesign.red }
-        if focusedField == .code { return PhonePlayDesign.cyan.opacity(0.8) }
+        if focusedField == .code { return RumpusLook.accent }
         return Color.white.opacity(0.1)
     }
 
@@ -205,7 +194,7 @@ struct JoinRoomView: View {
             TextField("", text: $name)
                 .placeholder(when: name.isEmpty) {
                     Text("Enter name")
-                        .foregroundStyle(Color.white.opacity(0.25))
+                        .foregroundStyle(Color.white.opacity(0.5))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.scaled(size: 20, weight: .bold, design: .rounded))
@@ -221,11 +210,11 @@ struct JoinRoomView: View {
                 .padding(.horizontal, 16)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface2)
+                        .fill(RumpusLook.night.opacity(0.72))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .strokeBorder(focusedField == .name ? PhonePlayDesign.cyan.opacity(0.8)
+                        .strokeBorder(focusedField == .name ? RumpusLook.accent
                                                             : Color.white.opacity(0.1),
                                       lineWidth: 1.5)
                 )
@@ -244,7 +233,7 @@ struct JoinRoomView: View {
                 .frame(width: 52, height: 52)
                 .background(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(PhonePlayDesign.gradient([PhonePlayDesign.purple, PhonePlayDesign.pink]))
+                        .fill(RumpusLook.sceneTop)
                 )
                 .phonePlayIdle(scale: 0.05, duration: 1.2)
             VStack(alignment: .leading, spacing: 3) {

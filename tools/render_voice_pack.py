@@ -59,9 +59,7 @@ def pieces(text: str) -> list[str]:
         if ch in ".?!":
             at_end = i + 1 >= len(chars)
             if at_end or chars[i + 1].isspace():
-                piece = current.strip()
-                if piece:
-                    out.append(piece)
+                out.append(current.strip())
                 current = ""
     rest = current.strip()
     if rest:
@@ -193,12 +191,6 @@ def scan_swift(files: list[str] | None = None) -> list[str]:
                     and text[-1] in ".?!" and text.count(" ") >= 2):
                 out.append(text)
     return out
-
-
-def show_host_lines() -> list[str]:
-    """The Game Night show host's script (games/show_host.py): heard every night."""
-    from games import show_host
-    return show_host.all_lines()
 
 
 def extra_lines() -> list[str]:

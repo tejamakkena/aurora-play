@@ -2,9 +2,12 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from utils.client_ip import client_ip
+from utils.flood import quiz_requests
+from utils.legacy_socket import RoomTable
 
 # Store active trivia rooms
-trivia_rooms = {}
+trivia_rooms = RoomTable()
 
 
 def generate_room_code():
@@ -13,6 +16,27 @@ def generate_room_code():
         code = ''.join(random.choices(string.ascii_uppercase, k=4))
         if code not in trivia_rooms:
             return code
+
+
+def _free_name(room, wanted):
+    """``wanted``, or "wanted 2" when someone in the room already has it.
+
+    Players are stored by name, so a second "Sam" used to replace the first,
+    and take the host's place if that is who Sam was.
+    """
+    name, n = wanted, 2
+    while name in room['players']:
+        name, n = f"{wanted} {n}", n + 1
+    return name
+
+
+def _in_room(room, sid):
+    return any(p.get('sid') == sid for p in room['players'].values())
+
+
+def _public(room):
+    """The players as the page may see them: no connection ids."""
+    return [{k: v for k, v in p.items() if k != 'sid'} for p in room['players'].values()]
 
 
 def register_trivia_events(socketio):
@@ -51,7 +75,8 @@ def register_trivia_events(socketio):
 
         emit('room_created', {
             'room_code': room_code,
-            'players': list(trivia_rooms[room_code]['players'].values())
+            'player_name': player_name,
+            'players': _public(trivia_rooms[room_code])
         })
 
         print(f"✅ Room {room_code} created by {player_name}")
@@ -76,7 +101,12 @@ def register_trivia_events(socketio):
             emit('error', {'message': 'Game already started!'})
             return
 
+        if _in_room(room, request.sid):
+            emit('error', {'message': 'You are already in this room!'})
+            return
+
         # Add player to room
+        player_name = _free_name(room, player_name)
         room['players'][player_name] = {
             'name': player_name,
             'score': 0,
@@ -90,12 +120,13 @@ def register_trivia_events(socketio):
         # Notify the player who joined
         emit('room_joined', {
             'room_code': room_code,
-            'players': list(room['players'].values())
+            'player_name': player_name,
+            'players': _public(room)
         })
 
         # Notify all other players in the room
         emit('player_joined', {
-            'players': list(room['players'].values())
+            'players': _public(room)
         }, room=room_code, skip_sid=request.sid)
 
         print(f"✅ {player_name} joined room {room_code}")
@@ -137,7 +168,7 @@ def register_trivia_events(socketio):
             else:
                 # Notify remaining players
                 emit('player_left', {
-                    'players': list(room['players'].values())
+                    'players': _public(room)
                 }, room=room_code)
 
                 print(f"👋 {player_to_remove} left room {room_code}")
@@ -158,19 +189,19 @@ def register_trivia_events(socketio):
             emit('error', {'message': 'Only the host can start the game!'})
             return
 
+        if room['status'] == 'playing':
+            return
+        if not quiz_requests.hit(client_ip()):
+            emit('error', {'message': 'Too many quizzes from here. Try again in a while.'})
+            return
+
         # Update game settings
-        room['settings'] = {
-            'topic': data.get('topic', 'Science'),
-            'difficulty': data.get('difficulty', 'medium'),
-            'question_count': data.get('question_count', 5)
-        }
+        from games.trivia.routes import generate_questions_sync, quiz_settings
+        topic, difficulty, count = quiz_settings(
+            data.get('topic', 'Science'), data.get('difficulty'), data.get('question_count'))
+        room['settings'] = {'topic': topic, 'difficulty': difficulty, 'question_count': count}
 
         room['status'] = 'playing'
-
-        # Generate questions (you'll need to call your Gemini API here)
-        # For now, using a placeholder - you should integrate with your
-        # generate route
-        from games.trivia.routes import generate_questions_sync
 
         try:
             questions = generate_questions_sync(
@@ -184,7 +215,7 @@ def register_trivia_events(socketio):
             emit('game_starting', {
                 'topic': room['settings']['topic'],
                 'difficulty': room['settings']['difficulty'],
-                'question_count': room['settings']['question_count'],
+                'question_count': len(questions),
                 'questions': questions
             }, room=room_code)
 
@@ -202,17 +233,18 @@ def register_trivia_events(socketio):
         """Handle player answer submission"""
         room_code = data.get('room_code', '').upper()
         score = data.get('score', 0)
+        if not isinstance(score, int) or isinstance(score, bool):
+            return
 
         if room_code not in trivia_rooms:
             return
 
         room = trivia_rooms[room_code]
+        if not _in_room(room, request.sid):
+            return
 
         # Update player score
-        for player_name, player_data in room['players'].items():
-            if player_data.get('sid') == request.sid:
-                room['players'][player_name]['score'] = score
-                break
+        next(p for p in room['players'].values() if p.get('sid') == request.sid)['score'] = score
 
         # Send updated scores to all players
         scores = {name: player['score']
@@ -228,6 +260,8 @@ def register_trivia_events(socketio):
             return
 
         room = trivia_rooms[room_code]
+        if not _in_room(room, request.sid):
+            return
         room['status'] = 'finished'
 
         # Send final scores
@@ -273,7 +307,7 @@ def register_trivia_events(socketio):
                         del trivia_rooms[room_code]
                     else:
                         emit('player_left', {
-                            'players': list(room['players'].values())
+                            'players': _public(room)
                         }, room=room_code)
 
                     break

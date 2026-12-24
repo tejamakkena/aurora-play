@@ -396,7 +396,7 @@ def client(monkeypatch):
 
 
 class TestHTTP:
-    def test_daily_serves_a_session_and_remembers_the_name(self, client):
+    def test_daily_serves_a_session_and_changes_nothing(self, client):
         res = client.get(f"/api/neuro/daily?device={DEV}&date=2026-05-05&name=Teja")
         assert res.status_code == 200
         body = res.get_json()
@@ -406,7 +406,8 @@ class TestHTTP:
         assert set(body["ratings"]) == set(np.DISCIPLINES)
         assert body["levels"]["math"] == np.level_for_rating(body["ratings"]["math"])
         assert body["names"]["zen"] == np.DISCIPLINE_NAMES["zen"]
-        assert np.profile(DEV)["name"] == "Teja"
+        # No sign-in on this address, so it must not rename anyone.
+        assert np.profile(DEV)["name"] != "Teja"
 
     def test_daily_rejects_a_bad_device(self, client):
         assert client.get("/api/neuro/daily?device=no").status_code == 400

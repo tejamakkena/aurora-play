@@ -86,7 +86,7 @@ struct RumpusPrimaryButton: View {
 }
 
 /// A band of light that crosses the main button every few seconds.
-private struct RumpusSheen: View {
+struct RumpusSheen: View {
     @State private var crossed = false
 
     var body: some View {

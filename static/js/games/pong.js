@@ -179,11 +179,12 @@ function updateWaitingRoom() {
     $('waiting-players').innerHTML = gs.players.map(p =>
         `<div class="player-item${p.is_host ? ' host' : ''}">
           <div class="player-number" style="background:${p.side === 'left' ? '#00f5ff' : '#bf5fff'}">${p.side === 'left' ? 'L' : 'R'}</div>
-          <span>${p.name}</span>${p.is_host ? '<span class="host-badge">HOST</span>' : ''}
+          <span>${escapeHtml(p.name)}</span>${p.is_host ? '<span class="host-badge">HOST</span>' : ''}
          </div>`
     ).join('');
     const startBtn = $('start-btn');
     if (startBtn) startBtn.classList.toggle('hidden', !gs.isHost || gs.players.length < 2);
+    $('waiting-for-host').classList.toggle('hidden', gs.isHost);
 }
 
 // ── Physics (host) ─────────────────────────────────────────────

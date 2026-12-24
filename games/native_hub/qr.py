@@ -104,7 +104,7 @@ def join_qr(code: str):
     try:
         import qrcode
         from qrcode.image.pure import PyPNGImage
-    except ImportError:  # pragma: no cover - dependency missing
+    except ImportError:
         abort(501)
     img = qrcode.make(url, image_factory=PyPNGImage, box_size=10, border=2)
     buf = io.BytesIO()

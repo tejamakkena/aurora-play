@@ -12,8 +12,9 @@ import UIKit
 
 // MARK: - Design tokens
 
-/// Phone Play shares Travel Mode's dark surfaces and accents, and adds a
-/// few louder party colours of its own.
+/// Rumpo's party purples, shared with Travel Mode. Yellow (RumpusLook.accent)
+/// is the thing to tap next; the other colours belong to game pieces, teams,
+/// right and wrong, never to a plain button.
 enum PhonePlayDesign {
     static let bg        = TravelDesign.bg
     static let surface   = TravelDesign.surface
@@ -22,7 +23,12 @@ enum PhonePlayDesign {
     static let text3     = TravelDesign.text3
 
     static let green     = TravelDesign.primary
+    /// The quiet lilac for "you", hints and small labels. (It was a bright
+    /// cyan before Rumpo; the name stayed so every screen moved together.)
     static let cyan      = TravelDesign.info
+    /// Bright blue for game pieces that also appear on the TV (Truth, a
+    /// Freeze, the "against" side): the same hex as TVTheme.cyan.
+    static let ice       = Color(hex: "38D6F5")
     static let yellow    = TravelDesign.warning
     static let purple    = TravelDesign.riddle
     static let orange    = Color(hex: "FF8A3D")
@@ -477,6 +483,17 @@ final class PhonePlayViewModel: ObservableObject {
         mindGym = NeuroPulseViewModel(startOnProgress: true)
         PhonePlayHaptics.tap()
         active = .mindGym
+    }
+
+    /// The app was away for this long (a call, a message): every running
+    /// clock gets the time back.
+    func absorbPause(_ seconds: TimeInterval) {
+        guard seconds > 0.5 else { return }
+        headsUp?.absorbPause(seconds)
+        guessSong?.absorbPause(seconds)
+        hotPotato?.absorbPause(seconds)
+        daily?.absorbPause(seconds)
+        arcade?.absorbPause(seconds)
     }
 
     /// Back to the Phone Play grid.

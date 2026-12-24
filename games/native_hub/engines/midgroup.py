@@ -40,6 +40,7 @@ class CipherGridEngine(NativeGameEngine):
     #: game: an unanswered clue or an idle guessing team passes the turn.
     CLUE_SECONDS = 120
     GUESS_SECONDS = 120
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -55,6 +56,7 @@ class CipherGridEngine(NativeGameEngine):
         self._finished = False
         self.log: list[dict] = []
         self.deadline = 0.0
+        self.clue_problem = ""          # why the last clue was turned down
 
     def _clock(self, seconds):
         self.deadline = time.time() + seconds
@@ -110,6 +112,10 @@ class CipherGridEngine(NativeGameEngine):
             count = data.get("count")
             if not word or not isinstance(count, int) or not 1 <= count <= 9:
                 return
+            if self._on_the_board(word):
+                self.clue_problem = f'"{word}" is on the board. Try another word.'
+                return
+            self.clue_problem = ""
             self.clue = {"word": word, "count": count}
             self.guesses_left = count + 1      # the classic bonus guess
             self._clock(self.GUESS_SECONDS)
@@ -125,7 +131,17 @@ class CipherGridEngine(NativeGameEngine):
             self._reveal(idx, team)
 
         elif action == "end_turn":
-            self._swap_turn()
+            # Only the guessers, and only once there is a clue to stop on.
+            # Any teammate could end the turn while the spymaster was thinking.
+            if self.spymasters.get(team) != player_id and self.guesses_left:
+                self._swap_turn()
+
+    def _on_the_board(self, word):
+        """A clue may not be, or contain, a word still face up."""
+        clue = _norm(word)
+        return any(not self.revealed[i] and _norm(w) and
+                   (_norm(w) == clue or _norm(w) in clue.split())
+                   for i, w in enumerate(self.words))
 
     def _reveal(self, idx, team):
         self.revealed[idx] = True
@@ -158,14 +174,21 @@ class CipherGridEngine(NativeGameEngine):
         self.turn = self.BLUE if self.turn == self.RED else self.RED
         self.clue = {"word": "", "count": 0}
         self.guesses_left = 0
+        self.clue_problem = ""
         self._clock(self.CLUE_SECONDS)
+
+    def on_player_join(self, player):
+        if player.id in self.teams:
+            return
+        sizes = {t: sum(1 for v in self.teams.values() if v == t) for t in (self.RED, self.BLUE)}
+        self.teams[player.id] = min((self.RED, self.BLUE), key=sizes.get)
 
     def on_player_leave(self, player_id):
         # A spymaster whose phone drops would leave their team unable to
         # clue ever again; hand the key to a teammate who is still here.
         team = self.teams.get(player_id)
         if team and self.spymasters.get(team) == player_id:
-            for p in self.room.connected_players():
+            for p in self.room.present_players():
                 if p.id != player_id and self.teams.get(p.id) == team:
                     self.spymasters[team] = p.id
                     break
@@ -212,6 +235,7 @@ class CipherGridEngine(NativeGameEngine):
             "guessesLeft": self.guesses_left,
             "canGuess": team == self.turn and not is_spymaster and self.guesses_left > 0,
             "canClue": team == self.turn and is_spymaster and self.guesses_left == 0,
+            "clueProblem": self.clue_problem if is_spymaster and team == self.turn else "",
             "secondsLeft": 0 if self._finished else self.seconds_left(),
         }
 
@@ -292,12 +316,13 @@ class OddOneOutEngine(NativeGameEngine):
                   if cs.norm_key(loc) != cs.norm_key(self.location)]
         self.location_choices = sorted(
             random.sample(decoys, min(self.SPY_CHOICES - 1, len(decoys))) + [self.location])
-        people = [p.id for p in self.room.connected_players()] or list(self.scores)
+        people = [p.id for p in self.room.present_players()] or list(self.scores)
         fresh = [pid for pid in people if pid not in self.past_spies] or people
         self.spy = random.choice(fresh)
         self.past_spies.append(self.spy)
         self.phase = "question"
         self.votes = {}
+        self.vote_calls: set[str] = set()
         self.winner = None
         self.spy_guess = None
         self.deadline = time.time() + self.ROUND_SECONDS
@@ -309,13 +334,18 @@ class OddOneOutEngine(NativeGameEngine):
         if self._finished or self.phase == "reveal":
             return
         if action == "call_vote" and self.phase == "question":
-            self.phase = "vote"
-            self.deadline = time.time() + self.VOTE_SECONDS
+            # One impatient tap used to end the talking for everybody.
+            if player_id in self.vote_calls:
+                self.vote_calls.discard(player_id)
+            else:
+                self.vote_calls.add(player_id)
+            if len(self._calls()) >= self.calls_needed():
+                self._open_vote()
         elif action == "vote" and self.phase == "vote":
             target = data.get("targetID")
             if isinstance(target, str) and target != player_id and self.room.player(target):
                 self.votes[player_id] = target
-                if len(self.votes) >= len(self.room.connected_players()):
+                if self._everyone_voted():
                     self._resolve_vote()
         elif action == "spy_guess" and player_id == self.spy:
             guess = str(data.get("location", ""))[:40]
@@ -323,16 +353,34 @@ class OddOneOutEngine(NativeGameEngine):
             # The spy naming the location wins the round outright.
             self._end_round("spy" if _norm(guess) == _norm(self.location) else "players")
 
+    def _calls(self):
+        here = {p.id for p in self.room.present_players()}
+        return [pid for pid in self.vote_calls if pid in here]
+
+    def calls_needed(self):
+        """More than half the table has to want the vote."""
+        return len(self.room.present_players()) // 2 + 1
+
+    def _open_vote(self):
+        self.phase = "vote"
+        self.deadline = time.time() + self.VOTE_SECONDS
+
+    def _everyone_voted(self):
+        here = self.room.present_players()
+        return bool(here) and all(p.id in self.votes for p in here)
+
     def tick(self, dt):
         if self._finished or not self.deadline:
             return
+        if self.phase == "vote" and self._everyone_voted():
+            self._resolve_vote()        # the last person we waited for has gone
+            return
         if time.time() >= self.deadline:
             if self.phase == "question":
-                self.phase = "vote"
-                self.deadline = time.time() + self.VOTE_SECONDS
+                self._open_vote()
             elif self.phase == "vote":
                 self._resolve_vote()
-            elif self.phase == "reveal":
+            else:                         # "reveal"
                 if self.round >= self.TOTAL_ROUNDS:
                     self._finished = True
                     self.deadline = 0.0
@@ -363,9 +411,7 @@ class OddOneOutEngine(NativeGameEngine):
 
     def _award(self, pid, points):
         self.scores[pid] = self.scores.get(pid, 0) + points
-        player = self.room.player(pid)
-        if player is not None:
-            player.score = self.scores[pid]
+        self.show_score(pid, self.scores[pid])
 
     def public_state(self):
         tally: dict[str, int] = {}
@@ -378,6 +424,8 @@ class OddOneOutEngine(NativeGameEngine):
             "totalRounds": self.TOTAL_ROUNDS,
             "secondsLeft": self.seconds_left(),
             "votedPlayerIDs": list(self.votes.keys()),
+            "voteCalls": len(self._calls()),
+            "voteCallsNeeded": self.calls_needed(),
             "tally": [
                 {"playerID": pid, "name": self.player_name(pid), "votes": n}
                 for pid, n in sorted(tally.items(), key=lambda kv: -kv[1])
@@ -405,6 +453,9 @@ class OddOneOutEngine(NativeGameEngine):
             "location": None if is_spy else self.location,
             "secondsLeft": self.seconds_left(),
             "canVote": self.phase == "vote" and player_id not in self.votes,
+            "calledVote": player_id in self.vote_calls,
+            "voteCalls": len(self._calls()),
+            "voteCallsNeeded": self.calls_needed(),
             "myVote": self.votes.get(player_id),
             "allLocations": self.location_choices if is_spy else [],
             "score": self.scores.get(player_id, 0),
@@ -588,6 +639,7 @@ class WavelengthEngine(RoundBasedEngine):
     phase_seconds = {"clue": 45, "dial": 45, "call": 12, "reveal": 10}
     early_phases = ("call",)
     CALL_POINTS = 100
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -619,7 +671,31 @@ class WavelengthEngine(RoundBasedEngine):
             self.calls = {}
             self.call_result = None
             if self.order:
-                self.psychic = self.order[(self.round - 1) % len(self.order)]
+                self.psychic = self._next_psychic()
+
+    def _next_psychic(self):
+        """Next in the rotation who is here to give a clue."""
+        for step in range(len(self.order)):
+            pid = self.order[(self.round - 1 + step) % len(self.order)]
+            player = self.room.player(pid)
+            if player is not None and player.present and pid != self.psychic:
+                return pid
+        return self.order[(self.round - 1) % len(self.order)]
+
+    def on_player_join(self, player):
+        super().on_player_join(player)
+        if player.id not in self.order:
+            self.order.append(player.id)
+
+    def on_player_leave(self, player_id):
+        super().on_player_leave(player_id)
+        if player_id == self.psychic and self.phase == "clue":
+            # No clue is coming: someone else reads this one.
+            heir = self._next_psychic()
+            if heir != player_id:
+                self.psychic = heir
+                self.target = random.randint(8, 92)      # the leaver saw the old one
+                self.deadline = time.time() + self.phase_seconds["clue"]
 
     def handle_action(self, player_id, action, data):
         if action == "give_clue" and self.phase == "clue" and player_id == self.psychic:
@@ -693,7 +769,8 @@ class WavelengthEngine(RoundBasedEngine):
             "leftLabel": self.spectrum[0],
             "rightLabel": self.spectrum[1],
             "clue": self.clue,
-            "dial": self.dial if self.phase in ("dial", "reveal") else None,
+            # Shown through the left-or-right call too: that is what it is about.
+            "dial": self.dial if self.phase in ("dial", "call", "reveal") else None,
             # The target is the secret; it appears only at reveal.
             "target": self.target if self.phase == "reveal" else None,
             "pointsAwarded": self.last_points if self.phase == "reveal" else None,
@@ -862,9 +939,7 @@ class KBCEngine(NativeGameEngine):
         self.banked = amount
         if self.hot_seat:
             self.banked_by[self.hot_seat] = amount
-            player = self.room.player(self.hot_seat)
-            if player is not None:
-                player.score = amount
+            self.show_score(self.hot_seat, amount)
 
     def _resolve(self):
         if self.answer == self.correct:
@@ -897,16 +972,19 @@ class KBCEngine(NativeGameEngine):
         elif self.phase == "answer":
             self.answer = -1              # timed out counts as wrong
             self._resolve()
-        elif self.phase == "reveal":
+        else:                             # "reveal"
             if self.seat_over:
                 self.seat_index += 1
+                # An empty chair used to get its full clock, twice over.
+                while self.seat_index < len(self.order) and not self._here(self.order[self.seat_index]):
+                    self.seat_index += 1
                 if self.seat_index >= len(self.order):
                     self._finished = True
                     self.phase = "final"
                     self.deadline = 0.0
                 else:
                     self._start_seat()
-            elif not self._hot_seat_here():
+            elif not self._here(self.hot_seat):
                 # Left during the reveal: walk away with what is banked
                 # rather than time out on the next question and lose it.
                 self.outcome = "walked"
@@ -915,9 +993,9 @@ class KBCEngine(NativeGameEngine):
                 self.rung += 1
                 self._load_question()
 
-    def _hot_seat_here(self) -> bool:
-        player = self.room.player(self.hot_seat) if self.hot_seat else None
-        return player is not None and (player.connected or player.is_bot)
+    def _here(self, player_id) -> bool:
+        player = self.room.player(player_id)
+        return player is not None and player.present
 
     def on_player_leave(self, player_id):
         if player_id == self.hot_seat and self.phase in ("answer", "poll"):
@@ -927,8 +1005,7 @@ class KBCEngine(NativeGameEngine):
     def _poll_tally(self):
         counts = [0] * len(self.choices)
         for idx in self.poll_votes.values():
-            if 0 <= idx < len(counts):
-                counts[idx] += 1
+            counts[idx] += 1
         total = sum(counts) or 1
         return [round(100 * c / total) for c in counts]
 
@@ -1014,6 +1091,11 @@ class BollywoodCharadesEngine(RoundBasedEngine):
     first_phase = "act"
     phase_seconds = {"act": 90, "reveal": 8}
 
+    #: Titles an actor may swap in one turn.
+    PASSES = 2
+    late_join = True
+    passes_left = 0
+
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
         self.title = ""
@@ -1039,7 +1121,7 @@ class BollywoodCharadesEngine(RoundBasedEngine):
             pid = self.order[self._turn % len(self.order)]
             self._turn += 1
             player = self.room.player(pid)
-            if player is not None and (player.connected or player.is_bot):
+            if player is not None and player.present:
                 return pid
         return self.order[(self.round - 1) % len(self.order)] if self.order else None
 
@@ -1050,9 +1132,13 @@ class BollywoodCharadesEngine(RoundBasedEngine):
             if self.order:
                 self.actor = self._next_actor()
             self.correct_ids = []
+            self.passes_left = self.PASSES
             self.started_at = time.time()
 
     def handle_action(self, player_id, action, data):
+        if action == "pass" and self.phase == "act" and player_id == self.actor:
+            self._swap_title()
+            return
         if action != "guess" or self.phase != "act" or player_id == self.actor:
             return
         if player_id in self.correct_ids:
@@ -1067,6 +1153,25 @@ class BollywoodCharadesEngine(RoundBasedEngine):
                 self.award(self.actor, 100)
             self.correct_ids.append(player_id)
             self.submissions[player_id] = guess
+
+    def _swap_title(self):
+        """A title the actor does not know is ninety seconds of nothing. They
+        may swap it, a couple of times, until somebody has guessed it."""
+        if self.passes_left <= 0 or self.correct_ids:
+            return
+        self.passes_left -= 1
+        self.title = cs.pick_one(self.room, "charades", avoid=self.used)
+        self.used.add(cs.norm_key(self.title))
+
+    def on_player_join(self, player):
+        super().on_player_join(player)
+        if player.id not in self.order:
+            self.order.append(player.id)
+
+    def on_player_leave(self, player_id):
+        super().on_player_leave(player_id)
+        if player_id == self.actor and self.phase == "act":
+            self.advance()              # nobody is acting: show the title, move on
 
     def everyone_submitted(self):
         guessers = [p for p in self.active_players() if p.id != self.actor]
@@ -1093,6 +1198,7 @@ class BollywoodCharadesEngine(RoundBasedEngine):
         state.update({
             "isActor": is_actor,
             "title": self.title if (is_actor or self.phase == "reveal") else None,
+            "passesLeft": self.passes_left if is_actor and self.phase == "act" and not self.correct_ids else 0,
             "gotIt": player_id in self.correct_ids,
             "canGuess": not is_actor and self.phase == "act"
                         and player_id not in self.correct_ids,

@@ -6,7 +6,7 @@ private enum GuessSongStyle {
     static let colors: [Color] = [PhonePlayDesign.pink, PhonePlayDesign.orange]
     static let teamColors: [[Color]] = [
         [PhonePlayDesign.orange, PhonePlayDesign.yellow],
-        [PhonePlayDesign.cyan, PhonePlayDesign.blue],
+        [PhonePlayDesign.ice, PhonePlayDesign.blue],
     ]
 
     static func colors(team: Int) -> [Color] {
@@ -20,7 +20,7 @@ struct GuessSongRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .setup:
                 GuessSongSetupView(game: game, onExit: onExit)
@@ -39,6 +39,7 @@ struct GuessSongRootView: View {
                     .transition(.opacity)
             }
         }
+        .environment(\.sceneRumpo, .guessSong)
         .animation(PhonePlayDesign.smooth, value: game.stage)
     }
 }
@@ -51,23 +52,11 @@ private struct GuessSongSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PhonePlayTopBar(title: "Guess the Song", backTitle: "Games", onBack: onExit)
+            PhonePlayTopBar(title: "", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 22) {
-                    VStack(spacing: 10) {
-                        Image(systemName: "music.mic")
-                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.gradient(GuessSongStyle.colors))
-                            .phonePlayIdle(degrees: 8, duration: 1.0)
-                        Text("Guess the Song")
-                            .font(.scaled(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                        Text("A word comes up. Sing any song that fits it: the word in the title, its meaning in the song's language, or the word in the scene. Rain? Tip Tip Barsa Paani!")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 6)
+                    RumpusGameIntro(title: "Guess the Song",
+                                    line: "A word comes up. Sing any song that fits it. Rain? Tip Tip Barsa Paani!")
 
                     GuessSongThemePicker(game: game)
 
@@ -132,18 +121,17 @@ private struct GuessSongSetupView: View {
                     }
                     .tint(PhonePlayDesign.pink)
                     .padding(16)
-                    .background(RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface))
-
-
-                    PhonePlayBigButton(title: "Start", symbol: "music.note", colors: GuessSongStyle.colors) {
-                        game.start()
-                    }
+                    .background(RumpusPanel(radius: PhonePlayDesign.buttonRadius))
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 30)
             }
             .scrollDismissesKeyboard(.interactively)
+            .rumpusPinned {
+                PhonePlayBigButton(title: "Start", symbol: "music.note", colors: GuessSongStyle.colors) {
+                    game.start()
+                }
+            }
         }
     }
 }

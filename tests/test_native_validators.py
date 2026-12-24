@@ -63,6 +63,10 @@ class TestActionData:
     def test_rejects_unserialisable_payloads(self):
         assert v.action_data({"fn": object()}) == {}
 
+    @pytest.mark.parametrize("number", [float("inf"), float("-inf"), float("nan")])
+    def test_a_number_phones_cannot_read_back_is_dropped(self, number):
+        assert v.action_data({"x": number}) == {}
+
 
 class TestPlayerID:
     def test_accepts_a_device_uuid(self):

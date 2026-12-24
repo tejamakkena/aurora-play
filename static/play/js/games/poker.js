@@ -196,7 +196,7 @@
             fontSize: '18px', fontWeight: 700, color: tint } }, text));
       }
 
-      return h('div', { class: 'shell', style: { background: 'radial-gradient(circle 420px at 50% 35%, ' + AP.alpha(C.green, 0.16) + ', transparent), var(--bg)' } },
+      return h('div', { class: 'shell', style: { background: 'radial-gradient(circle 420px at 50% 35%, ' + AP.alpha(C.green, 0.16) + ', transparent)' } },
         head, h('div', { class: 'spacer', style: { minHeight: '8px' } }), holeCards,
         h('div', { class: 'txt-center c-text2', style: { fontSize: '15px', paddingTop: '14px' } }, peekHint),
         h('div', { class: 'spacer', style: { minHeight: '8px' } }), bottom);

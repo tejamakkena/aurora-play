@@ -546,6 +546,23 @@ function emitWithLoading(socket, event, data, button = null) {
 // =====================================================
 
 /**
+ * Make text safe to put inside an HTML string.
+ *
+ * Every value another player can choose (names, guesses, scores their browser
+ * reports) has to go through this before it reaches innerHTML: a "name" such
+ * as <img onerror=...> would otherwise run as code in everyone's browser.
+ * Safe in text and inside quoted attributes. Prefer textContent when the
+ * element holds nothing but the value.
+ * @param {*} value - Anything; null and undefined become an empty string
+ * @returns {string} Escaped text
+ */
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value).replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
+}
+
+/**
  * Efficiently update DOM using DocumentFragment
  * @param {HTMLElement} container - Container element
  * @param {Array} items - Array of items to render

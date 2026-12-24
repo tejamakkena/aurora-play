@@ -125,15 +125,8 @@ def explicit_rounds(room) -> int | None:
     return None
 
 
-def has_options(game_id: str) -> bool:
-    return bool(menu(game_id))
-
-
 def default(game_id: str, key: str) -> str | None:
-    for opt in menu(game_id):
-        if opt["key"] == key:
-            return opt["default"]
-    return None
+    return next((opt["default"] for opt in menu(game_id) if opt["key"] == key), None)
 
 
 def valid(game_id: str, key, value) -> bool:

@@ -183,7 +183,7 @@ function renderMpPlayers(players, container) {
     players.forEach(p => {
         const row = document.createElement('div');
         row.className = 'mp-player-row';
-        row.innerHTML = `<span>${p.name}${p.is_host ? ' (Host)' : ''}</span><span>$${p.chips}</span>`;
+        row.innerHTML = `<span>${escapeHtml(p.name)}${p.is_host ? ' (Host)' : ''}</span><span>$${escapeHtml(p.chips)}</span>`;
         list.appendChild(row);
     });
 }
@@ -196,7 +196,7 @@ function renderMpChipsBar(players) {
         const row = document.createElement('div');
         row.className = 'mp-chip-row';
         row.style.background = p.id === mpPlayerId ? '#0f3460' : '#1a1a2e';
-        row.innerHTML = `<span>${p.name}</span><span>$${p.chips}</span>`;
+        row.innerHTML = `<span>${escapeHtml(p.name)}</span><span>$${escapeHtml(p.chips)}</span>`;
         bar.appendChild(row);
     });
 }

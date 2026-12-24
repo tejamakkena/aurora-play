@@ -23,6 +23,7 @@ NEVER = "never"
 
 class NeverHaveIEverEngine(RoundBasedEngine):
     game_id = "never_have_i_ever"
+    late_join = True
     min_players = 2
     max_players = ROOM_CAP
     total_rounds = 10

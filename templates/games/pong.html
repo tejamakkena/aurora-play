@@ -51,7 +51,7 @@
         </div>
         <div class="waiting-actions">
             <button id="start-btn" class="btn btn-primary hidden">▶ Start Game</button>
-            <p style="color:var(--text-muted);font-size:0.9em;margin-top:12px" id="start-btn" class="hidden">Waiting for host to start…</p>
+            <p style="color:var(--text-muted);font-size:0.9em;margin-top:12px" id="waiting-for-host" class="hidden">Waiting for host to start…</p>
             <button id="leave-waiting-btn" class="btn btn-secondary">Leave</button>
         </div>
     </div>
@@ -73,7 +73,7 @@
     </div>
 </div>
 
-<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='play/vendor/socket.io.min.js') }}"></script>
 {% endblock %}
 
 {% block extra_js %}

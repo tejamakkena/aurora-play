@@ -3,11 +3,12 @@ from .game_logic import TicTacToeGame
 import random
 import string
 import uuid
+from utils.legacy_socket import RoomTable
 
 tictactoe_bp = Blueprint('tictactoe', __name__)
 
 # Store active games (in production, use Redis or database)
-active_games = {}
+active_games = RoomTable()
 
 
 @tictactoe_bp.route('/')
@@ -102,13 +103,14 @@ def make_move(room_code):
         return jsonify({'success': False, 'error': 'Game not found'}), 404
 
     game = active_games[room_code]
-    data = request.json or {}
+    data = request.get_json(silent=True)
     player_id = session.get('player_id')
 
     if not player_id:
         return jsonify({'success': False, 'error': 'Player not found'}), 400
 
-    result = game.make_move(player_id, data.get('position'))
+    result = game.make_move(
+        player_id, data.get('position') if isinstance(data, dict) else None)
     return jsonify(result)
 
 

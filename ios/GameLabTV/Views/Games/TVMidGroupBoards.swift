@@ -156,6 +156,8 @@ struct OddOneOutState {
     var location: String? = nil
     var spyName: String? = nil
     var winner: String? = nil
+    var voteCalls = 0
+    var voteCallsNeeded = 0
     var players: [BoardPlayer] = []
 
     mutating func update(from d: [String: AnyCodable]) {
@@ -168,6 +170,8 @@ struct OddOneOutState {
         }
         location = d["location"]?.value as? String
         spyName = d["spyName"]?.value as? String
+        voteCalls = d["voteCalls"]?.value as? Int ?? 0
+        voteCallsNeeded = d["voteCallsNeeded"]?.value as? Int ?? 0
         winner = d["winner"]?.value as? String
         tally = (d["tally"]?.value as? [Any] ?? []).compactMap {
             guard let t = $0 as? [String: Any] else { return nil }
@@ -223,8 +227,16 @@ struct TVOddOneOutBoardView: View {
                 }
                 .padding(.horizontal, 250)
             } else {
-                TVRumpoMoment(art: .spy, headline: "Question each other",
-                              detail: "Everyone knows the location, except one of you", color: .white)
+                VStack(spacing: 26) {
+                    TVRumpoMoment(art: .spy, headline: "Question each other",
+                                  detail: "Everyone knows the location, except one of you", color: .white)
+                    if vm.state.voteCalls > 0 {
+                        TVAccentPill(text: "\(vm.state.voteCalls) of \(vm.state.voteCallsNeeded) want to vote",
+                                     symbol: "hand.raised.fill", size: 34)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(response: 0.4, dampingFraction: 0.65), value: vm.state.voteCalls)
             }
             Spacer()
             TVScoreStrip(players: vm.state.players, highlight: vm.state.voted)
@@ -454,7 +466,7 @@ struct TVWavelengthBoardView: View {
                 if vm.state.base.phase == "call" {
                     Text("Left or right of the dial? Call it on your phone  ·  \(vm.state.callsIn) in")
                         .font(.system(.title2, design: .rounded, weight: .bold))
-                        .foregroundStyle(TVTheme.orange)
+                        .foregroundStyle(RumpusLook.accent)
                 }
 
                 if let points = vm.state.points {
@@ -465,7 +477,7 @@ struct TVWavelengthBoardView: View {
                         Text(vm.state.callRight.isEmpty ? "Nobody called \(side)"
                              : "\(vm.state.callRight.joined(separator: ", ")) called \(side): +100")
                             .font(.system(.title3, design: .rounded, weight: .semibold))
-                            .foregroundStyle(vm.state.callRight.isEmpty ? Color.white.opacity(0.5) : TVTheme.orange)
+                            .foregroundStyle(vm.state.callRight.isEmpty ? Color.white.opacity(0.5) : RumpusLook.accent)
                     }
                 }
             }

@@ -153,9 +153,7 @@ class Connect4Engine(TurnBasedEngine):
         if cells:
             self.win_cells = cells
             self.scores[player_id] = 1
-            player = self.room.player(player_id)
-            if player is not None:
-                player.score = 1
+            self.show_score(player_id, 1)
             self.finish(winner=player_id)
             return
         if all(self.grid[0][c] != "" for c in range(self.cols)):
@@ -172,13 +170,12 @@ class Connect4Engine(TurnBasedEngine):
         current = super().current_player_id()
         if current is None or self._finished or self._is_live(current):
             return current
-        for step in range(1, len(self.order) + 1):
-            idx = (self.turn_index + step) % len(self.order)
-            if self._is_live(self.order[idx]):
-                self.turn_index = idx
-                self.reset_turn_clock()
-                return self.order[idx]
-        return current
+        # ``current`` is only set while someone is here, so there is a next one.
+        seats = len(self.order)
+        self.turn_index = next(i % seats for i in range(self.turn_index + 1, self.turn_index + 1 + seats)
+                               if self._is_live(self.order[i % seats]))
+        self.reset_turn_clock()
+        return self.order[self.turn_index]
 
     def _full_columns(self):
         return [c for c in range(self.cols) if self.grid[0][c] != ""]
@@ -278,9 +275,7 @@ class MemoryEngine(TurnBasedEngine):
         if self.cards[a] == self.cards[b]:
             self.matched.update({a, b})
             self.scores[player_id] = self.scores.get(player_id, 0) + 1
-            player = self.room.player(player_id)
-            if player is not None:
-                player.score = self.scores[player_id]
+            self.show_score(player_id, self.scores[player_id])
             self.flipped = []
             if len(self.matched) == len(self.cards):
                 self.finish()
@@ -295,10 +290,13 @@ class MemoryEngine(TurnBasedEngine):
         super().on_player_leave(player_id)
 
     def tick(self, dt):
-        if self.hide_at and time.time() >= self.hide_at:
-            self.hide_at = 0.0
-            self.flipped = []
-            self.next_turn()
+        if self.hide_at:
+            # The turn is already over, so its clock no longer counts: letting
+            # it run out here as well passed the turn twice.
+            if time.time() >= self.hide_at:
+                self.hide_at = 0.0
+                self.flipped = []
+                self.next_turn()
             return
         super().tick(dt)
 
@@ -451,7 +449,7 @@ class ChessEngine(TurnBasedEngine):
             slide([(1, 0), (-1, 0), (0, 1), (0, -1)])
         elif kind == "B":
             slide([(1, 1), (1, -1), (-1, 1), (-1, -1)])
-        elif kind == "Q":
+        else:                             # the queen
             slide([(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)])
         return moves
 
@@ -496,9 +494,7 @@ class ChessEngine(TurnBasedEngine):
             self.selected.pop(player_id, None)
             if self.captured_king:
                 self.scores[player_id] = 1
-                player = self.room.player(player_id)
-                if player is not None:
-                    player.score = 1
+                self.show_score(player_id, 1)
                 self.finish(winner=player_id)
                 return
             self.next_turn()
@@ -688,6 +684,9 @@ class SnakeLadderEngine(TurnBasedEngine):
         if self.current_player_id() == player_id:
             self._pass_turn()
 
+    def _throw(self) -> int:
+        return random.randint(1, 6)
+
     def roll_again_pending(self) -> bool:
         """True while the current turn holder is owed a bonus roll for a 6."""
         return (not self._finished and self.last_roll_bonus
@@ -719,9 +718,9 @@ class SnakeLadderEngine(TurnBasedEngine):
             return
         if action != "roll" or not self.is_my_turn(player_id):
             return
-        value = data.get("value")
-        if not isinstance(value, int) or not 1 <= value <= 6:
-            value = random.randint(1, 6)
+        # Always the server's die. The phone used to send its own roll, so a
+        # modified app could simply send a six every time.
+        value = self._throw()
         self.last_roll[player_id] = value
 
         new_pos = self.positions.get(player_id, 0) + value
@@ -746,9 +745,7 @@ class SnakeLadderEngine(TurnBasedEngine):
         # The score is the square reached, so the race order is the ranking
         # (the winner on 100 first, then whoever was closest).
         self.scores[player_id] = new_pos
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = new_pos
+        self.show_score(player_id, new_pos)
 
         self.last_roller = player_id
         self.roll_seq += 1
@@ -807,6 +804,9 @@ class SnakeLadderEngine(TurnBasedEngine):
         state.update({
             "position": self.positions.get(player_id, 0),
             "lastRoll": self.last_roll.get(player_id, 0),
+            # Counts every roll at the table: the phone waits for it to move
+            # on before showing the number, so its die always matches the TV.
+            "rollSeq": self.roll_seq,
             # This player's own latest slide (drives the controller
             # haptic); absent/None when their last move was a plain hop.
             "lastSlide": dict(self.last_slide[player_id]) if player_id in self.last_slide else None,
@@ -900,9 +900,7 @@ class PongEngine(NativeGameEngine):
 
     def _goal(self, scorer):
         self.scores[scorer] = self.scores.get(scorer, 0) + 1
-        player = self.room.player(scorer)
-        if player is not None:
-            player.score = self.scores[scorer]
+        self.show_score(scorer, self.scores[scorer])
         if self.scores[scorer] >= self.WIN_SCORE:
             self._finished = True
         else:

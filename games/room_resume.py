@@ -36,6 +36,9 @@ def blob(room) -> str:
         "topic": getattr(room, "topic", "") or "",
         "options": dict(getattr(room, "options", None) or {}),
         "night": _night_part(getattr(room, "night", None)),
+        # Proves to this server that the socket bringing the blob is the TV
+        # the room belongs to (Room.is_own_tv). Phones are never sent it.
+        "k": getattr(room, "tv_key", None),
     }
     return json.dumps(data, separators=(",", ":"), ensure_ascii=False)
 
@@ -70,6 +73,12 @@ def parse(raw) -> dict | None:
     except ValueError:
         return None
     return data if isinstance(data, dict) and data.get("v") == 1 else None
+
+
+def tv_key(data: dict | None) -> str | None:
+    """The TV key inside a parsed blob, if it has a plausible one."""
+    key = (data or {}).get("k")
+    return key if isinstance(key, str) and 0 < len(key) <= 64 else None
 
 
 def restore(room, data: dict) -> None:

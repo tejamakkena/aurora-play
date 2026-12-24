@@ -13,6 +13,16 @@ _DEV_SECRET = 'dev-secret-key-change-in-production-12345'
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or _DEV_SECRET
 
+    # Nothing the apps or pages send over HTTP comes close to this; without a
+    # limit one request could fill the server's memory. (Socket.IO messages
+    # have their own 1 MB limit.)
+    MAX_CONTENT_LENGTH = 256 * 1024
+
+    # The web session cookie: never sent along by another site, never readable
+    # by scripts. It is also marked Secure over https (app.py).
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    SESSION_COOKIE_HTTPONLY = True
+
     # Google OAuth Configuration
     GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID')
     GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET')

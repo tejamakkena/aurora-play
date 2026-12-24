@@ -118,7 +118,7 @@
             AP.icon(was ? 'checkmark.circle.fill' : 'xmark.circle.fill', 96)),
           h('div', { style: { fontSize: '36px', fontWeight: 900 } }, was ? 'Correct!' : (answered ? 'Not quite' : 'Too slow!')),
           was ? h('div', { style: { fontSize: '44px', fontWeight: 800, color: tint } }, '+' + points) : null,
-          fastest ? h('div', { class: 'row gap6', style: { padding: '8px 14px', borderRadius: '999px', background: C.yellow, color: '#000',
+          fastest ? h('div', { class: 'row gap6', style: { padding: '8px 14px', borderRadius: '999px', background: C.yellow, color: C.ink,
               fontSize: '14px', fontWeight: 800, letterSpacing: '1px' } }, AP.icon('bolt.fill', 14), 'FASTEST IN THE ROOM') : null,
           (!was && ca) ? h('div', { class: 'txt-center', style: { padding: '12px 18px', borderRadius: 'var(--r-button)', background: C.surface,
               fontSize: '20px', fontWeight: 800, color: 'rgba(255,255,255,0.85)' } }, 'Answer: ' + ca) : null);
@@ -136,7 +136,7 @@
           h('div', { class: 'idle', style: { '--dy': '4px', '--sc': '0.04', '--dur': '1.6s', color: C.pink } }, AP.icon('brain', 64)),
           h('div', { class: 'txt-center', style: { fontSize: '32px', fontWeight: 800 } }, pd.str(d, 'brainTitle', 'Brain in Training')),
           h('div', { class: 'row gap12 w100' }, stat('BRAIN SCORE', String(pd.int(d, 'brainScore'))), stat('POINTS', String(myScore))),
-          pd.bool(d, 'personalBest') ? h('div', { class: 'row gap8', style: { padding: '10px 16px', borderRadius: '999px', background: C.green, color: '#000',
+          pd.bool(d, 'personalBest') ? h('div', { class: 'row gap8', style: { padding: '10px 16px', borderRadius: '999px', background: C.green, color: C.ink,
               fontSize: '17px', fontWeight: 800, boxShadow: '0 4px 10px ' + AP.alpha(C.green, 0.4) } }, AP.icon('star.fill', 16), 'New personal best!') : null);
       }
 

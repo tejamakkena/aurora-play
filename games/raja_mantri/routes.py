@@ -1,5 +1,4 @@
-from flask import Blueprint, render_template, session, redirect, url_for, request
-import secrets
+from flask import Blueprint, render_template, session, redirect, url_for
 
 raja_mantri_bp = Blueprint('raja_mantri', __name__)
 
@@ -9,12 +8,5 @@ def index():
     user = session.get('user')
     if not user:
         return redirect(url_for('home'))
-    
-    # Generate or get room ID
-    room_id = request.args.get('room')
-    if not room_id:
-        room_id = secrets.token_urlsafe(6)
-    
-    return render_template('games/raja_mantri.html', 
-                         user=user, 
-                         room_id=room_id)
+
+    return render_template('games/raja_mantri.html', user=user)

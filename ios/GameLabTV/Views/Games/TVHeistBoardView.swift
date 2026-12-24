@@ -64,7 +64,7 @@ struct TVHeistBoardView: View {
         HStack(spacing: 24) {
             TVBoardTitle(title: "Heist", detail: vm.state.phase.label, pulse: vm.state.round)
             Spacer()
-            TVRoundPill(round: vm.state.round, total: HeistConstants.maxRounds)
+            TVRoundPill(round: vm.state.round, total: vm.state.totalRounds)
             if vm.state.secondsLeft > 0 {
                 TVBoardClock(secondsLeft: vm.state.secondsLeft)
             }
@@ -75,6 +75,22 @@ struct TVHeistBoardView: View {
 
     private var playerSidebar: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if vm.state.escapesNeeded > 0 {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Out with the loot")
+                        .font(ShellTheme.display(24, weight: .bold))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                    HStack(spacing: 10) {
+                        ForEach(0..<vm.state.escapesNeeded, id: \.self) { index in
+                            Image(systemName: index < vm.state.escapes ? "star.fill" : "star")
+                                .font(.system(size: 36, weight: .black, design: .rounded))
+                                .foregroundStyle(RumpusLook.accent)
+                                .symbolEffect(.bounce, value: vm.state.escapes)
+                        }
+                    }
+                }
+                .padding(.bottom, 8)
+            }
             ScrollView {
                 VStack(spacing: 14) {
                     ForEach(vm.state.playerStatuses) { status in
@@ -151,7 +167,7 @@ private struct WinnerBanner: View {
                 .font(ShellTheme.display(42, weight: .black))
                 .foregroundStyle(RumpusLook.accent)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            Text(winner == .guard ? "Every thief was caught." : "A thief escaped!")
+            Text(winner == .guard ? "The loot stays in the vault." : "They got away with it!")
                 .font(ShellTheme.display(24, weight: .bold))
                 .foregroundStyle(Color.white.opacity(0.8))
         }
@@ -181,6 +197,10 @@ final class HeistBoardViewModel: ObservableObject {
 
 struct HeistBoardState {
     var round = 1
+    var totalRounds = HeistConstants.maxRounds
+    /// Half the crew has to get out before the thieves win.
+    var escapes = 0
+    var escapesNeeded = 0
     var phase: HeistPhase = .guardSets
     var secondsLeft = HeistConstants.secondsPerPhase
     var grid: [[HeistTileType]] = HeistBoardState.defaultGrid()
@@ -243,6 +263,9 @@ struct HeistBoardState {
 
     mutating func update(from data: [String: AnyCodable]) {
         if let r = data["round"]?.value as? Int       { round = r }
+        if let t = data["totalRounds"]?.value as? Int, t > 0 { totalRounds = t }
+        if let e = data["escapes"]?.value as? Int     { escapes = e }
+        if let n = data["escapesNeeded"]?.value as? Int { escapesNeeded = n }
         if let s = data["secondsLeft"]?.value as? Int { secondsLeft = s }
         if let p = data["phase"]?.value as? String    { phase = HeistPhase(rawValue: p) ?? .guardSets }
 
@@ -324,7 +347,7 @@ struct HeistThiefStatus: Identifiable {
 enum HeistConstants {
     static let cols = 7
     static let rows = 7
-    static let maxRounds = 8
+    static let maxRounds = 12
     static let secondsPerPhase = 20
 }
 
