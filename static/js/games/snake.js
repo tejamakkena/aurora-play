@@ -389,7 +389,7 @@ function updatePlayersPanel() {
                     ${player.id === gameState.currentPlayer ? '(turn)' : ''}
                 </div>
                 <div class="player-position">
-                    Position: <span id="pos-${escapeHtml(player.id)}" style="color: ${escapeHtml(player.color)}; font-weight: bold; font-size: 1.2em;">0</span>
+                    Position: <span id="pos-${escapeHtml(player.id)}" style="color: ${escapeHtml(player.color)}; font-weight: bold; font-size: 1.2em;">${escapeHtml(gameState.playerPositions[player.id] || 0)}</span>
                 </div>
             </div>
         </div>
@@ -414,22 +414,19 @@ function updateBoard() {
             piece.textContent = player.name[0];
             container.appendChild(piece);
         }
-        
-        const posDisplay = document.getElementById(`pos-${player.id}`);
-        if (posDisplay) {
-            posDisplay.textContent = position;
-        }
     });
     
     updatePlayersPanel();
 }
 
 function updateTurnDisplay() {
-    const currentPlayer = gameState.players[gameState.currentPlayer];
+    // currentPlayer is a player's id: a socket id online, and 0, 1, 2 in solo.
+    const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayer);
     const turnDisplay = document.getElementById('current-turn-display');
-    if (turnDisplay) {
+    if (turnDisplay && currentPlayer) {
         turnDisplay.textContent = currentPlayer.name;
     }
+    updatePlayersPanel();
 }
 
 function enableDice() {
@@ -880,6 +877,17 @@ function handleTurnChange(data) {
     }
 }
 
+function handlePlayerLeft(data) {
+    if (!gameState.gameActive) {
+        updateWaitingRoom(data.players);
+        return;
+    }
+    const stillHere = data.players.map(p => p.id);
+    gameState.players = gameState.players.filter(p => stillHere.includes(p.id));
+    updateBoard();
+    showMessage(`${data.player_name} left the game`);
+}
+
 function handleGameEnd(data) {
     gameState.gameActive = false;
     showResults({
@@ -989,7 +997,7 @@ function initializeSocketEvents() {
     
     cleanup.addSocketListener(socket, 'snake_player_left', (data) => {
         console.log('👋 Player left:', data);
-        updateWaitingRoom(data.players);
+        handlePlayerLeft(data);
     });
     
     cleanup.addSocketListener(socket, 'snake_game_started', (data) => {

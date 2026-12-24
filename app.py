@@ -300,7 +300,7 @@ def create_app(config_name='default'):
         @wraps(f)
         def decorated_function(*args, **kwargs):
             if 'user' not in session:
-                return redirect(url_for('login'))
+                return redirect(url_for('home'))
             return f(*args, **kwargs)
         return decorated_function
 

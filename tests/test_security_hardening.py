@@ -336,7 +336,9 @@ class Tags(HTMLParser):
 
 @pytest.mark.parametrize("path", PAGES)
 def test_pages_only_run_their_own_scripts(client, path):
+    client.post("/login/manual", json={"player_name": "Ann"})     # some games need it
     res = client.get(path)
+    assert res.status_code == (404 if path == "/nowhere" else 200)
     policy = res.headers["Content-Security-Policy"]
     scripts = next(p for p in policy.split("; ") if p.startswith("script-src"))
     assert "unsafe" not in scripts and "object-src 'none'" in policy and "base-uri 'none'" in policy

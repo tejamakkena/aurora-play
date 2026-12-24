@@ -165,6 +165,7 @@ def register_snake_events(socketio):
         removed_index = next(
             (i for i, p in enumerate(room['players']) if p['id'] == player_id),
             None)
+        had_turn = removed_index is not None and removed_index == room['current_player']
         room['players'] = [p for p in room['players'] if p['id'] != player_id]
 
         # Keep the turn pointer valid after a mid-game leave
@@ -201,6 +202,14 @@ def register_snake_events(socketio):
             'player_name': player_name,
             'players': room['players']
         }, room=room_code)
+
+        # Nobody else can roll until they are told it is their turn
+        if had_turn and room['status'] == 'playing':
+            next_player = room['players'][room['current_player']]
+            emit('snake_turn_changed', {
+                'current_player': next_player['id'],
+                'current_player_name': next_player['name']
+            }, room=room_code)
 
     @socketio.on('get_snake_rooms')
     def handle_get_rooms():
