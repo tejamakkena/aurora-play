@@ -28,23 +28,24 @@ import SwiftUI
 /// (the shell's own accents, which Phone Play has no equivalent for).
 enum ShellTheme {
     static let ink = Color(hex: "0B0B12")
-    static let night = Color(hex: "140A33")
+    static let night = RumpusLook.night
     static let deepBlue = Color(hex: "0A1238")
     static let violet = Color(hex: "7C3AED")
-    static let cyan = Color(hex: "38D6F5")
+    /// The quiet lilac for hints and unselected things (PhonePlayDesign.cyan).
+    static let cyan = Color(hex: "B9A5FF")
     static let pink = Color(hex: "FF5FC8")
     static let blue = Color(hex: "4D7CFF")
-    static let gold = Color(hex: "FACC15")
+    static let gold = RumpusLook.accent
     static let mint = Color(hex: "2FE07A")
     static let orange = Color(hex: "FF8A3D")
-    static let panel = Color(hex: "15151F")
+    static let panel = Color(hex: "24144F")
 
     /// The rest of the Phone Play roles, so a board never has to reach for a
     /// raw SwiftUI colour.
-    static let panel2 = Color(hex: "1E1E2B")
+    static let panel2 = Color(hex: "36216F")
     static let green = Color(hex: "2FE07A")
     static let red = Color(hex: "FF4D6D")
-    static let yellow = Color(hex: "FFC531")
+    static let yellow = RumpusLook.accent
     static let purple = Color(hex: "B07CFF")
     static let indigo = Color(hex: "6C5CFF")
 
@@ -72,8 +73,8 @@ enum ShellTheme {
     /// Opaque greys, for the places a translucent white will not do (a
     /// SceneKit material, a shape over artwork). Same hexes as Phone Play's
     /// `text2` / `text3`.
-    static let text2 = Color(hex: "A7A7B8")
-    static let text3 = Color(hex: "6B6B7E")
+    static let text2 = Color(hex: "CFC5EC")
+    static let text3 = Color(hex: "A093C9")
 
     static let brandGradient = LinearGradient(
         colors: [Color(hex: "38D6F5"), Color(hex: "7C3AED"), Color(hex: "FF5FC8")],

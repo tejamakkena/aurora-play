@@ -12,7 +12,7 @@ struct PointAtRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .setup:
                 PointAtSetupView(game: game, onExit: onExit)
@@ -22,6 +22,7 @@ struct PointAtRootView: View {
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
+        .environment(\.sceneRumpo, .pointAt)
         .animation(PhonePlayDesign.smooth, value: game.stage == .setup)
     }
 }
@@ -34,23 +35,11 @@ private struct PointAtSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PhonePlayTopBar(title: "Point at Them", backTitle: "Games", onBack: onExit)
+            PhonePlayTopBar(title: "", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 22) {
-                    VStack(spacing: 10) {
-                        Image(systemName: "hand.point.up.left.fill")
-                            .font(.scaled(size: 50, weight: .bold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.gradient(PointAtStyle.colors))
-                            .phonePlayIdle(dy: 4, degrees: 6, duration: 0.9)
-                        Text("Point at Them")
-                            .font(.scaled(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                        Text("Put the phone in the middle. It asks who is most likely to do something. On three, everyone points at someone at the same time.")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 6)
+                    RumpusGameIntro(title: "Point at Them",
+                                    line: "Who is most likely to? On three, everyone points at once.")
 
                     VStack(spacing: 10) {
                         PhonePlaySectionLabel(text: "Who is playing?")
@@ -69,13 +58,14 @@ private struct PointAtSetupView: View {
                         .font(.scaled(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(PhonePlayDesign.text3)
                         .frame(maxWidth: .infinity, alignment: .leading)
-
-                    PhonePlayBigButton(title: "Start", symbol: "play.fill", colors: PointAtStyle.colors) {
-                        game.start()
-                    }
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 30)
+            }
+            .rumpusPinned {
+                PhonePlayBigButton(title: "Start", symbol: "play.fill", colors: PointAtStyle.colors) {
+                    game.start()
+                }
             }
         }
     }

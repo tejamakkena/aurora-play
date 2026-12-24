@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Routes the phone to the correct controller UI based on the game.
 ///
-/// Every controller sits on the Phone Play backdrop, so a screen that does
-/// not paint its own background (or is still appearing during a
-/// transition) never flashes a different shade.
+/// Every controller sits in the party room with this game's Rumpo, so a
+/// screen that does not paint its own background (or is still appearing
+/// during a transition) never flashes a different shade.
 struct ControllerGameView: View {
     let room: Room
     let privateData: [String: Any]
@@ -15,6 +15,7 @@ struct ControllerGameView: View {
             PhonePlayDesign.bg.ignoresSafeArea()
             controller
         }
+        .environment(\.sceneRumpo, room.gameID.rumpo)
     }
 
     @ViewBuilder

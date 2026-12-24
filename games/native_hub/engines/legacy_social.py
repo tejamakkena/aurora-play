@@ -442,6 +442,11 @@ class RajaMantriEngine(NativeGameEngine):
                         if self.roles.get(pid) != "Raja" or pid == player_id],
             "score": player.score if player else 0,
             "hasGuessed": self.accused_id is not None,
+            "round": self.round,
+            "totalRounds": self.TOTAL_ROUNDS,
+            "secondsLeft": (max(0, int(round(self.guess_deadline - time.time())))
+                            if self.phase == "guess" else 0),
+            "sipahiName": self.player_name(self.sipahi_id) if self.sipahi_id else "",
         }
 
     def is_over(self):

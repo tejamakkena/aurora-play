@@ -2,9 +2,7 @@ import SwiftUI
 import CoreMotion
 import UIKit
 
-// Styled with the Phone Play look (PhonePlayDesign): surface cards, rounded
-// heavy type, gradient buttons that squash under the finger, and haptics.
-// The results screen further down keeps its own styling.
+// Styled with the home screen's look (RumpusStage.swift).
 
 // MARK: - Shared pieces
 
@@ -14,8 +12,7 @@ private extension View {
                       radius: CGFloat = PhonePlayDesign.cardRadius) -> some View {
         self
             .background(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: radius)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -100,7 +97,14 @@ struct ShakeToRollControllerView: View {
     let privateData: [String: Any]
     let onAction: (String, [String: Any]) -> Void
 
-    @State private var lastRoll: Int? = nil
+    /// The server throws the die; this phone only shows what came up. (It
+    /// used to pick its own number and send it, so anyone with the page's
+    /// tools open could roll a six every time.)
+    private var lastRoll: Int? {
+        let value: Int = privateData.int("lastRoll")
+        return value > 0 ? value : nil
+    }
+    private var rollSeq: Int { privateData.int("rollSeq") }
     @State private var diceScale: CGFloat = 1.0
     @State private var diceRotation: Double = 0
     /// Seq of the last slide event this phone already buzzed for -- the
@@ -191,6 +195,10 @@ struct ShakeToRollControllerView: View {
             .animation(PhonePlayDesign.pop, value: isMyTurn)
             .animation(PhonePlayDesign.pop, value: rollAgain)
         }
+        .onChange(of: rollSeq) { _, _ in
+            guard lastRoll != nil else { return }
+            PhonePlayHaptics.rigid()
+        }
         .onChange(of: slideEvent?.seq ?? -1) { _, seq in
             // A fresh slide event for this player: buzz once. A snake bite
             // is an error-style jolt, a ladder climb a success-style tap.
@@ -218,9 +226,7 @@ struct ShakeToRollControllerView: View {
         withAnimation(.easeOut(duration: 0.55)) { diceRotation += 360 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
             withAnimation(PhonePlayDesign.pop) { diceScale = 1.0 }
-            let value = Int.random(in: 1...6)
-            lastRoll = value
-            onAction("roll", ["value": value])
+            onAction("roll", [:])
             // Leave a beat for the server's reply before the die can be
             // rolled again (only possible after a 6).
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { isRolling = false }
@@ -289,7 +295,8 @@ struct MindMeldControllerView: View {
 
     var body: some View {
         ControllerShell(title: "Mind Meld",
-                        subtitle: totalRounds > 0 ? "Round \(round) of \(totalRounds)" : nil) {
+                        subtitle: totalRounds > 0 ? "Round \(round) of \(totalRounds)" : nil,
+                        secondsLeft: showReveal ? nil : privateData.int("secondsLeft")) {
             VStack(spacing: 18) {
                 VStack(spacing: 8) {
                     Text("CATEGORY")
@@ -328,6 +335,8 @@ struct MindMeldControllerView: View {
                         }
                         Spacer()
                     }
+                    .sendsDraft(whenLeft: privateData.int("secondsLeft"),
+                                if: !wordInput.trimmingCharacters(in: .whitespaces).isEmpty, submit)
                     .transition(.scale(scale: 0.92).combined(with: .opacity))
                 } else {
                     WaitingState(systemIcon: "brain.filled.head.profile",
@@ -369,6 +378,8 @@ struct SpeedSculptorControllerView: View {
     private var votingPhase: Bool { privateData["votingPhase"] as? Bool ?? false }
     private var secondsLeft: Int { privateData["secondsLeft"] as? Int ?? 0 }
     private var myVote: String? { privateData["myVote"] as? String }
+    private var showingResult: Bool { privateData.bool("showingResult") }
+    private var votesWon: Int { privateData.int("myVotesWon") }
     private var submitted: Bool {
         (privateData["hasSubmitted"] as? Bool ?? false) || submittedRound == round
     }
@@ -381,10 +392,16 @@ struct SpeedSculptorControllerView: View {
 
     var body: some View {
         ControllerShell(title: "Speed Sculptor",
-                        subtitle: votingPhase ? "Vote: best \(prompt)" : "Draw: \(prompt)",
+                        subtitle: showingResult ? "Round \(round)" : (votingPhase ? "Vote: best \(prompt)" : "Draw: \(prompt)"),
                         secondsLeft: secondsLeft) {
             VStack(spacing: 0) {
-                if votingPhase {
+                if showingResult {
+                    WaitingState(systemIcon: "paintbrush.pointed.fill",
+                                 text: votesWon == 0 ? "No votes this time"
+                                     : (votesWon == 1 ? "1 vote for yours" : "\(votesWon) votes for yours"),
+                                 detail: "See who won on the TV")
+                        .transition(.scale(scale: 0.95).combined(with: .opacity))
+                } else if votingPhase {
                     votingList
                         .transition(.scale(scale: 0.95).combined(with: .opacity))
                 } else {
@@ -439,7 +456,12 @@ struct SpeedSculptorControllerView: View {
                 }
             }
             .animation(PhonePlayDesign.pop, value: votingPhase)
+            .animation(PhonePlayDesign.pop, value: showingResult)
             .animation(PhonePlayDesign.pop, value: submitted)
+        }
+        .sendsDraft(whenLeft: secondsLeft, if: !votingPhase && !submitted && !(lines.isEmpty && currentLine == nil)) {
+            if let line = currentLine { lines.append(line); currentLine = nil }
+            submitDrawing()
         }
         .onChange(of: round) { _, _ in
             lines = []
@@ -784,69 +806,75 @@ struct ResultsControllerView: View {
         sorted.first(where: { $0.id == myID })?.rank ?? sorted.count
     }
 
-    // Phone Play look (PhonePlayDesign / PhonePlayBigButton): this screen
-    // is the phone's, not a game controller's.
-    private var rankColors: [Color] {
-        switch myRank {
-        case 1:  return [PhonePlayDesign.yellow, PhonePlayDesign.orange]
-        case 2:  return [PhonePlayDesign.cyan, PhonePlayDesign.indigo]
-        case 3:  return [PhonePlayDesign.orange, PhonePlayDesign.pink]
-        default: return [PhonePlayDesign.purple, PhonePlayDesign.blue]
+    private var myResult: RoomResult? { sorted.first(where: { $0.id == myID }) }
+    private var isTied: Bool { sorted.filter { $0.rank == myRank }.count > 1 }
+    /// Everyone wins or loses these together, so there is no "2nd".
+    private var isCoop: Bool { room.gameID == .defuse || room.gameID == .heistEscape }
+    /// No winner by design (Truth or Dare, Would You Rather): the server
+    /// sends an empty score for everyone, so nobody "came 4th".
+    private var isSocial: Bool { sorted.allSatisfy { ($0.scoreLabel ?? "-").isEmpty } }
+    private var won: Bool { isCoop ? (myResult?.score ?? 0) > 0 : myRank == 1 }
+
+    private var headline: String {
+        if isCoop { return won ? "You all did it!" : "Not this time" }
+        if isSocial { return "Good game!" }
+        if won { return isTied ? "You tied for the win!" : "You won!" }
+        return isTied ? "You tied for \(ordinal(myRank))" : "You came \(ordinal(myRank))"
+    }
+
+    /// How close it was: the nudge towards one more game.
+    private var gapLine: String? {
+        guard let me = myResult else { return nil }
+        if isCoop { return won ? nil : "One more go? You know how it works now." }
+        // Only games whose score is points: "3 more" of anything else
+        // (chips, squares, "Winner") says nothing.
+        guard pointsLabel(me).hasSuffix("pts") else { return nil }
+        if won {
+            guard let next = sorted.first(where: { $0.rank > 1 }) else { return nil }
+            let gap: Int = me.score - next.score
+            return gap > 0 ? "\(gap) ahead of \(next.name)" : nil
         }
+        guard let above = sorted.last(where: { $0.rank < me.rank }) else { return nil }
+        let gap: Int = above.score - me.score
+        return gap > 0 ? "\(gap) more and you'd have caught \(above.name)" : nil
+    }
+
+    /// The server says what a score means in this game ("12 pts", "Winner");
+    /// empty when there is nothing to show.
+    private func pointsLabel(_ row: RoomResult) -> String {
+        row.scoreLabel ?? "\(row.score) pts"
+    }
+
+    /// "4/5 ships sunk, 12 hits", whichever parts there are.
+    private func summary(_ row: RoomResult) -> String {
+        [row.detail ?? "", pointsLabel(row)].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            VStack(spacing: 6) {
-                Text("Game Over")
-                    .font(.scaled(size: 40, weight: .black, design: .rounded))
-                    .foregroundStyle(
-                        LinearGradient(colors: [PhonePlayDesign.orange, PhonePlayDesign.pink, PhonePlayDesign.purple],
-                                       startPoint: .leading, endPoint: .trailing)
-                    )
-                Text(room.gameID.displayName)
-                    .font(.scaled(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundStyle(PhonePlayDesign.text2)
-            }
-            .padding(.top, 36).padding(.bottom, 20)
-            .scaleEffect(appeared ? 1 : 0.9)
-            .opacity(appeared ? 1 : 0)
-
-            // My rank callout
-            HStack(spacing: 14) {
-                Image(systemName: myRank == 1 ? "trophy.fill" : (myRank <= 3 ? "medal.fill" : "star.fill"))
-                    .font(.scaled(size: 34, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
-                    .phonePlayIdle(dy: 3, degrees: 5, duration: 1.2)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(sorted.filter { $0.rank == myRank }.count > 1
-                         ? "You tied for \(ordinal(myRank))" : "You finished \(ordinal(myRank))")
-                        .font(.scaled(size: 24, weight: .black, design: .rounded))
+            VStack(spacing: 4) {
+                RumpoView(art: won && !isSocial ? .crown : room.gameID.rumpo, cheers: appeared && won ? 1 : 0)
+                    .frame(height: 170)
+                Text(headline)
+                    .font(.scaled(size: 36, weight: .black, design: .rounded))
+                    .foregroundStyle(won ? RumpusLook.accent : Color.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                if let me = myResult, !summary(me).isEmpty {
+                    Text(summary(me))
+                        .font(.scaled(size: 18, weight: .bold, design: .rounded))
                         .foregroundStyle(Color.white)
-                    if let me = sorted.first(where: { $0.id == myID }) {
-                        Text(me.detail.map { "\($0)  ·  \(me.score) points" } ?? "\(me.score) points")
-                            .font(.scaled(size: 15, weight: .bold, design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.85))
-                    }
                 }
-                Spacer()
+                Text(gapLine ?? room.gameID.displayName)
+                    .font(.scaled(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text2)
+                    .multilineTextAlignment(.center)
             }
-            .padding(18)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.gradient(rankColors))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-            )
-            .shadow(color: (rankColors.first ?? .clear).opacity(0.35), radius: 14, y: 8)
             .padding(.horizontal, 20)
+            .padding(.top, 16)
             .scaleEffect(appeared ? 1 : 0.8)
             .opacity(appeared ? 1 : 0)
-            .animation(PhonePlayDesign.pop.delay(0.08), value: appeared)
+            .accessibilityElement(children: .combine)
 
             // Full leaderboard
             ScrollView {
@@ -864,7 +892,7 @@ struct ResultsControllerView: View {
                                 Text(player.name)
                                     .font(.scaled(size: 17, weight: player.id == myID ? .heavy : .semibold,
                                                   design: .rounded))
-                                    .foregroundStyle(player.id == myID ? PhonePlayDesign.cyan : Color.white)
+                                    .foregroundStyle(Color.white)
                                     .lineLimit(1)
                                 if let detail = player.detail {
                                     Text(detail)
@@ -878,18 +906,15 @@ struct ResultsControllerView: View {
                                     .font(.scaled(size: 10, weight: .heavy, design: .rounded))
                                     .foregroundStyle(Color.black)
                                     .padding(.horizontal, 7).padding(.vertical, 3)
-                                    .background(Capsule().fill(PhonePlayDesign.cyan))
+                                    .background(Capsule().fill(RumpusLook.accent))
                             }
                             Spacer()
-                            Text("\(player.score)")
+                            Text(pointsLabel(player))
                                 .font(.scaled(size: 18, weight: .black, design: .rounded).monospacedDigit())
                                 .foregroundStyle(Color.white)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(
-                            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                                .fill(player.id == myID ? PhonePlayDesign.cyan.opacity(0.12) : PhonePlayDesign.surface)
-                        )
+                        .background { RumpusPanel(radius: PhonePlayDesign.buttonRadius, lit: player.id == myID) }
                         .offset(y: appeared ? 0 : 24)
                         .opacity(appeared ? 1 : 0)
                         .animation(PhonePlayDesign.pop.delay(0.15 + Double(min(index, 8)) * 0.05), value: appeared)
@@ -939,15 +964,11 @@ struct ResultsControllerView: View {
             PhonePlayGhostButton(title: "Leave Room", symbol: "arrow.left.circle", action: onLeave)
                 .padding(.horizontal, 20).padding(.bottom, 28)
         }
-        .background(PhonePlayDesign.bg.ignoresSafeArea())
+        .background { RumpusStage(glow: won ? RumpusLook.accent : .clear) }
         .onAppear {
             if myRank == 1 { PhonePlayHaptics.success() } else { PhonePlayHaptics.tap() }
             withAnimation(PhonePlayDesign.pop) { appeared = true }
         }
-    }
-
-    private func rankEmoji(_ rank: Int) -> String {
-        ordinal(rank)
     }
 
     private func ordinal(_ n: Int) -> String {

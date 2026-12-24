@@ -167,7 +167,8 @@ class HeistEngine(NativeGameEngine):
                 return
             col, row = self.positions[player_id]
             target = {"up": (col, row - 1), "down": (col, row + 1),
-                      "left": (col - 1, row), "right": (col + 1, row)}.get(direction)
+                      "left": (col - 1, row), "right": (col + 1, row),
+                      "stay": (col, row)}.get(direction)
             if target is None or not _in_bounds(target) or _tile_type(target) == "wall":
                 return
             self.positions[player_id] = target

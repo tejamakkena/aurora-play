@@ -9,7 +9,7 @@ struct PocketArcadeRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .menu:
                 PocketArcadeMenuView(game: game, onExit: onExit)
@@ -25,6 +25,7 @@ struct PocketArcadeRootView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .environment(\.sceneRumpo, .lights)
         .animation(PhonePlayDesign.smooth, value: game.stage)
         .onChange(of: game.stage) { _, stage in
             if stage == .menu && game.isDirect { onExit() }
@@ -43,20 +44,8 @@ private struct PocketArcadeMenuView: View {
             PhonePlayTopBar(title: "Pocket Arcade", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 18) {
-                    VStack(spacing: 8) {
-                        Image(systemName: "gamecontroller.fill")
-                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.gradient([PhonePlayDesign.cyan, PhonePlayDesign.indigo]))
-                            .phonePlayIdle(degrees: 5, scale: 0.04, duration: 1.1)
-                        Text("Pocket Arcade")
-                            .font(.scaled(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                        Text("Quick games for one. Beat your best.")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 6)
+                    RumpusGameIntro(title: "Pocket Arcade",
+                                    line: "Quick games for one. Beat your best.")
 
                     ForEach(Array(PocketArcadeGame.allCases.enumerated()), id: \.element.id) { pair in
                         PocketArcadeGameCard(choice: pair.element, best: bestText(pair.element),
@@ -163,7 +152,6 @@ private struct PocketArcadeCountdownView: View {
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.6), value: game.countdown)
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
     }
 }
 
@@ -183,8 +171,6 @@ private struct PocketArcadePlayView: View {
                                    onFinish: game.finishTiles)
             }
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     private var timedGame: some View {
@@ -464,7 +450,6 @@ private struct PocketArcadeResultView: View {
             }
         }
         .onAppear {
-            UIApplication.shared.isIdleTimerDisabled = false
             withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(0.1)) {
                 appeared = true
             }

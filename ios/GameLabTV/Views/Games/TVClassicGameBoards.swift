@@ -1273,7 +1273,10 @@ struct TVRajaMantriBoard: View {
             HStack(spacing: 24) {
                 TVBoardTitle(title: "Raja Mantri", detail: vm.state.phaseLabel, pulse: vm.state.round)
                 Spacer()
-                TVRoundPill(round: vm.state.round, total: 0)
+                TVRoundPill(round: vm.state.round, total: vm.state.totalRounds)
+                if vm.state.secondsLeft > 0 {
+                    TVBoardClock(secondsLeft: vm.state.secondsLeft)
+                }
             }
             .padding(.horizontal, 60).padding(.top, 40)
 
@@ -1366,11 +1369,14 @@ struct RajaMantriState {
     var phase = "deal"
     var playerRoles: [RajaPlayer] = []
     var roundResult: String? = nil
+    var totalRounds = 0
+    var secondsLeft = 0
+    var sipahiName = ""
 
     var phaseLabel: String {
         switch phase {
         case "deal":    return "Roles are being dealt…"
-        case "guess":   return "Sipahi is guessing the Chor!"
+        case "guess":   return sipahiName.isEmpty ? "Who is the Chor?" : "\(sipahiName) is the Sipahi. Who is the Chor?"
         case "reveal":  return "Roles revealed!"
         default:        return phase
         }
@@ -1379,7 +1385,11 @@ struct RajaMantriState {
     mutating func update(from data: [String: AnyCodable]) {
         if let v = data["round"]?.value as? Int           { round = v }
         if let v = data["phase"]?.value as? String        { phase = v }
-        if let v = data["roundResult"]?.value as? String  { roundResult = v }
+        // Cleared for each new round, or last round's result sits there.
+        roundResult = data["roundResult"]?.value as? String
+        totalRounds = data["totalRounds"]?.value as? Int ?? 0
+        secondsLeft = data["secondsLeft"]?.value as? Int ?? 0
+        sipahiName = data["sipahiName"]?.value as? String ?? ""
         if let ps = data["players"]?.value as? [[String: Any]] {
             playerRoles = ps.compactMap { d -> RajaPlayer? in
                 guard let id = d["id"] as? String, let name = d["name"] as? String else { return nil }
@@ -1644,11 +1654,18 @@ struct TVSpeedSculptorBoardView: View {
         VStack(spacing: 24) {
             HStack(spacing: 24) {
                 TVBoardTitle(title: "Speed Sculptor",
-                             detail: vm.state.votingPhase ? "Vote for your favorite" : "Everyone is drawing",
+                             detail: vm.state.showingResult ? "The votes are in"
+                                : (vm.state.votingPhase ? "Vote for your favorite" : "Everyone is drawing"),
                              pulse: vm.state.submittedCount)
                 Spacer()
                 if vm.state.votingPhase, let prompt = vm.state.prompt {
                     TVAccentPill(text: prompt, symbol: "pencil.tip", size: 34)
+                }
+                if vm.state.totalRounds > 0 {
+                    TVRoundPill(round: vm.state.round, total: vm.state.totalRounds)
+                }
+                if vm.state.votingPhase, !vm.state.showingResult, vm.state.secondsLeft > 0 {
+                    TVBoardClock(secondsLeft: vm.state.secondsLeft)
                 }
             }
             .padding(.horizontal, 60).padding(.top, 40)
@@ -1661,6 +1678,7 @@ struct TVSpeedSculptorBoardView: View {
                           spacing: 26) {
                     ForEach(Array(vm.state.drawings.enumerated()), id: \.element.id) { index, drawing in
                         DrawingCard(drawing: drawing, leads: bestVotes > 0 && drawing.voteCount == bestVotes,
+                                    showsVotes: vm.state.showingResult,
                                     height: vm.state.drawings.count > 6 ? 130 : 260)
                             .tvStaggeredAppear(index: index)
                     }
@@ -1704,6 +1722,7 @@ struct PlayerDrawing: Identifiable {
 private struct DrawingCard: View {
     let drawing: PlayerDrawing
     let leads: Bool
+    let showsVotes: Bool
     let height: CGFloat
 
     var body: some View {
@@ -1730,10 +1749,14 @@ private struct DrawingCard: View {
                     .font(ShellTheme.display(28, weight: .bold)).foregroundStyle(Color.white)
                     .lineLimit(1)
                 Spacer()
-                HStack(spacing: 8) {
-                    Image(systemName: "hand.thumbsup.fill").foregroundStyle(Color.white)
-                    TVPopNumber(value: drawing.voteCount, size: 32,
-                                color: leads ? RumpusLook.accent : Color.white)
+                // The count waits for the reveal.
+                if showsVotes {
+                    HStack(spacing: 8) {
+                        Image(systemName: "hand.thumbsup.fill").foregroundStyle(Color.white)
+                        TVPopNumber(value: drawing.voteCount, size: 32,
+                                    color: leads ? RumpusLook.accent : Color.white)
+                    }
+                    .transition(.scale)
                 }
             }
             .padding(.horizontal, 6)
@@ -1749,6 +1772,9 @@ struct SpeedSculptorBoardState {
     var secondsLeft = 20
     var votingPhase = false
     var submittedCount = 0
+    var round = 0
+    var totalRounds = 0
+    var showingResult = false
     var drawings: [PlayerDrawing] = []
 
     mutating func update(from data: [String: AnyCodable]) {
@@ -1756,6 +1782,9 @@ struct SpeedSculptorBoardState {
         if let v = data["secondsLeft"]?.value as? Int     { secondsLeft = v }
         if let v = data["votingPhase"]?.value as? Bool    { votingPhase = v }
         if let v = data["submittedCount"]?.value as? Int  { submittedCount = v }
+        if let v = data["round"]?.value as? Int           { round = v }
+        if let v = data["totalRounds"]?.value as? Int     { totalRounds = v }
+        showingResult = data["showingResult"]?.value as? Bool ?? false
         if let ds = data["drawings"]?.value as? [[String: Any]] {
             drawings = ds.compactMap { d -> PlayerDrawing? in
                 guard let id = d["id"] as? String, let name = d["playerName"] as? String else { return nil }

@@ -9,8 +9,6 @@ struct WaitingView: View {
     @State private var appeared = false
     @EnvironmentObject private var vm: ControllerRootViewModel
 
-    private static let tvColors: [Color] = [PhonePlayDesign.cyan, PhonePlayDesign.indigo]
-
     var body: some View {
         VStack(spacing: 0) {
             // Once you've joined a room there was no way back to the join
@@ -72,7 +70,8 @@ struct WaitingView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 28)
         }
-        .background(PhonePlayDesign.bg.ignoresSafeArea())
+        .background { RumpusStage() }
+        .environment(\.sceneRumpo, room.gameID.rumpo)
         .onAppear {
             withAnimation(PhonePlayDesign.pop) { appeared = true }
         }
@@ -81,20 +80,13 @@ struct WaitingView: View {
     // MARK: Pieces
 
     private var gameBadge: some View {
-        VStack(spacing: 12) {
-            Image(systemName: room.gameID.sfSymbol)
-                .font(.scaled(size: 44, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.white)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 96, height: 96)
-                .background(
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                        .fill(PhonePlayDesign.gradient(Self.tvColors))
-                )
-                .shadow(color: PhonePlayDesign.cyan.opacity(0.4), radius: 18, y: 8)
-                .phonePlayIdle(dy: 3, degrees: 3, duration: 1.5)
+        VStack(spacing: 6) {
+            // He jumps for everyone who walks in, like on the TV.
+            RumpoView(art: room.gameID.rumpo, cheers: room.players.count)
+                .frame(height: 180)
+                .id(room.gameID)
             Text(room.gameID.displayName)
-                .font(.scaled(size: 30, weight: .black, design: .rounded))
+                .font(.scaled(size: 34, weight: .black, design: .rounded))
                 .foregroundStyle(Color.white)
                 .multilineTextAlignment(.center)
             Text("Waiting for everyone to get ready")
@@ -112,13 +104,13 @@ struct WaitingView: View {
                 PhonePlaySectionLabel(text: "Room")
                 Text(room.code)
                     .font(.scaled(size: 30, weight: .black, design: .monospaced))
-                    .foregroundStyle(PhonePlayDesign.cyan)
+                    .foregroundStyle(Color.white)
                     .tracking(2)
             }
             Spacer()
             InviteShareButton(room: room)
         }
-        .phonePlaySurfaceCard(tint: PhonePlayDesign.cyan)
+        .phonePlaySurfaceCard()
     }
 
     private var playersList: some View {
@@ -153,7 +145,7 @@ struct WaitingView: View {
 
             Text(player.name)
                 .font(.scaled(size: 17, weight: me ? .heavy : .bold, design: .rounded))
-                .foregroundStyle(me ? PhonePlayDesign.cyan : Color.white)
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
 
             if player.isHost { roleTag("HOST", PhonePlayDesign.cyan) }
@@ -181,10 +173,7 @@ struct WaitingView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                .fill(me ? PhonePlayDesign.cyan.opacity(0.1) : PhonePlayDesign.surface)
-        )
+        .background { RumpusPanel(radius: PhonePlayDesign.buttonRadius, lit: me) }
     }
 
     private func roleTag(_ text: String, _ color: Color) -> some View {
@@ -210,14 +199,8 @@ struct WaitingView: View {
             .foregroundStyle(PhonePlayDesign.green)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(PhonePlayDesign.green.opacity(0.14))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .strokeBorder(PhonePlayDesign.green.opacity(0.45), lineWidth: 1.5)
-            )
+            .background(Capsule().fill(PhonePlayDesign.green.opacity(0.14)))
+            .overlay(Capsule().strokeBorder(PhonePlayDesign.green.opacity(0.45), lineWidth: 1.5))
             .transition(.scale(scale: 0.9).combined(with: .opacity))
         } else {
             PhonePlayBigButton(title: "I'm Ready", symbol: "hand.thumbsup.fill",
