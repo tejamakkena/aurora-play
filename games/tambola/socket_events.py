@@ -116,7 +116,9 @@ def register_tambola_events(socketio):
         if player_id not in game.players:
             return
 
-        marked = game.players[player_id].mark_number(number)
+        # Only a number that has been called, or anyone could fill in their own
+        # ticket and claim the full house
+        marked = number in game.called_numbers and game.players[player_id].mark_number(number)
         if marked:
             emit('tambola_mark_confirmed', {'number': number})
 

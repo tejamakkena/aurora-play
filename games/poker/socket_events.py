@@ -2,6 +2,8 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from games.native_hub.engines.legacy_cards import _best_hand
+from utils.client_input import whole
 from utils.legacy_socket import RoomTable
 
 # Store active poker rooms
@@ -29,6 +31,20 @@ def create_deck():
     return deck
 
 
+def hand_strength(player, community):
+    """How good a player's best five cards are, as something to compare."""
+    return _best_hand([f"{c['value']}{c['suit']}" for c in player['hand'] + community])
+
+
+def post_blind(room, seat, amount):
+    """Take a blind, or whatever the player has left when that is less."""
+    player = room['players'][seat]
+    paid = min(amount, player['chips'])
+    player['chips'] -= paid
+    player['bet'] = paid
+    room['pot'] += paid
+
+
 def get_public_player_data(players, requesting_player_id=None):
     """Get public player data (hide hole cards except for requesting player)"""
     return [{
@@ -49,12 +65,6 @@ def register_poker_events(socketio):
         """Deal a new hand"""
         room = poker_rooms[room_code]
 
-        # Drop players who left mid-hand; keep index-based pointers valid
-        left_ids = [p['id'] for p in room['players'] if p.get('left')]
-        if left_ids:
-            room['players'] = [p for p in room['players'] if not p.get('left')]
-            room['dealer'] %= max(1, len(room['players']))
-
         print(f"\n{'=' * 60}")
         print(f"🎴 DEALING NEW HAND - Room: {room_code}")
 
@@ -64,7 +74,6 @@ def register_poker_events(socketio):
         room['pot'] = 0
         room['current_bet'] = 0
         room['phase'] = 'preflop'
-        room['last_raiser'] = -1
         room['players_acted'] = set()  # NEW: Track who has acted
 
         # Reset players
@@ -72,28 +81,19 @@ def register_poker_events(socketio):
             player['hand'] = []
             player['bet'] = 0
             player['folded'] = False
-            player['acted_after_raise'] = False
 
         # Deal hole cards (2 cards per player)
         for _ in range(2):
             for player in room['players']:
-                if room['deck']:
-                    player['hand'].append(room['deck'].pop())
+                player['hand'].append(room['deck'].pop())
 
         # Post blinds
         num_players = len(room['players'])
         small_blind_pos = (room['dealer'] + 1) % num_players
         big_blind_pos = (room['dealer'] + 2) % num_players
 
-        # Small blind
-        room['players'][small_blind_pos]['chips'] -= room['small_blind']
-        room['players'][small_blind_pos]['bet'] = room['small_blind']
-        room['pot'] += room['small_blind']
-
-        # Big blind
-        room['players'][big_blind_pos]['chips'] -= room['big_blind']
-        room['players'][big_blind_pos]['bet'] = room['big_blind']
-        room['pot'] += room['big_blind']
+        post_blind(room, small_blind_pos, room['small_blind'])
+        post_blind(room, big_blind_pos, room['big_blind'])
 
         room['current_bet'] = room['big_blind']
         room['current_turn'] = (big_blind_pos + 1) % num_players
@@ -142,33 +142,28 @@ def register_poker_events(socketio):
         # Reset bets and tracking for new round
         for player in room['players']:
             player['bet'] = 0
-            player['acted_after_raise'] = False
 
         room['current_bet'] = 0
-        room['last_raiser'] = -1
         room['players_acted'] = set()
 
         if room['phase'] == 'preflop':
             # Deal flop (3 cards)
             for _ in range(3):
-                if room['deck']:
-                    room['community_cards'].append(room['deck'].pop())
+                room['community_cards'].append(room['deck'].pop())
             room['phase'] = 'flop'
 
         elif room['phase'] == 'flop':
             # Deal turn (1 card)
-            if room['deck']:
-                room['community_cards'].append(room['deck'].pop())
+            room['community_cards'].append(room['deck'].pop())
             room['phase'] = 'turn'
 
         elif room['phase'] == 'turn':
             # Deal river (1 card)
-            if room['deck']:
-                room['community_cards'].append(room['deck'].pop())
+            room['community_cards'].append(room['deck'].pop())
             room['phase'] = 'river'
 
-        elif room['phase'] == 'river':
-            # Showdown
+        else:
+            # After the river: showdown
             room['phase'] = 'showdown'
             determine_winner(room_code)
             return
@@ -207,19 +202,25 @@ def register_poker_events(socketio):
         print(f"🏆 SHOWDOWN - Room: {room_code}")
         print(f"Active players: {[p['name'] for p in active_players]}")
 
-        # Simple winner determination (first active player wins for now)
-        # TODO: Implement proper hand evaluation
-        winner = active_players[0]
-        winner['chips'] += room['pot']
+        # Best five of seven wins; equal hands share the pot, and the odd chip
+        # goes to the first of them.
+        strengths = {p['id']: hand_strength(p, room['community_cards'])
+                     for p in active_players}
+        best = max(strengths.values())
+        winners = [p for p in active_players if strengths[p['id']] == best]
+        share, odd = divmod(room['pot'], len(winners))
+        for i, p in enumerate(winners):
+            p['chips'] += share + (odd if i == 0 else 0)
+        winner_names = ' & '.join(p['name'] for p in winners)
 
-        print(f"Winner: {winner['name']} wins ${room['pot']}")
+        print(f"Winner: {winner_names} wins ${room['pot']}")
         print(f"{'=' * 50}\n")
 
         # Reveal all hands
         all_hands = {p['name']: p['hand'] for p in active_players}
 
         socketio.emit('showdown', {
-            'winner': winner['name'],
+            'winner': winner_names,
             'pot': room['pot'],
             'hands': all_hands,
             'players': get_public_player_data(room['players'])
@@ -257,10 +258,6 @@ def register_poker_events(socketio):
             room['hand_in_progress'] = False
             return
 
-        # NEW LOGIC: Track who has acted this round
-        if 'players_acted' not in room:
-            room['players_acted'] = set()
-
         # Mark current player as acted
         room['players_acted'].add(room['current_turn'])
 
@@ -277,27 +274,9 @@ def register_poker_events(socketio):
                 attempts += 1
                 continue
 
-            # Check if this player needs to act
-            needs_to_act = False
-
-            # 1. Player hasn't acted yet this round
-            if next_player not in room['players_acted']:
-                needs_to_act = True
-                print(f"  ➡️ Player {next_player} hasn't acted yet")
-
-            # 2. Player's bet is less than current bet
-            elif player['bet'] < room['current_bet']:
-                needs_to_act = True
-                print(
-                    f"  ➡️ Player {next_player} needs to match bet "
-                    f"(${player['bet']} < ${room['current_bet']})")
-
-            # 3. Someone raised after this player acted
-            elif room.get('last_raiser', -1) >= 0 and not player.get('acted_after_raise', False):
-                needs_to_act = True
-                print(f"  ➡️ Player {next_player} needs to act after raise")
-
-            if needs_to_act:
+            # Someone still has to act if they have not had a turn this round, or
+            # somebody has raised past their bet since.
+            if next_player not in room['players_acted'] or player['bet'] < room['current_bet']:
                 break
 
             next_player = (next_player + 1) % len(room['players'])
@@ -306,12 +285,6 @@ def register_poker_events(socketio):
         # If we've gone through all players and no one needs to act
         if attempts >= len(room['players']):
             print("✅ Betting round complete - all players acted")
-
-            # Reset tracking for next round
-            room['players_acted'] = set()
-            for p in room['players']:
-                p['acted_after_raise'] = False
-            room['last_raiser'] = -1
 
             next_phase(room_code)
             return
@@ -337,7 +310,7 @@ def register_poker_events(socketio):
         """Create a new poker room"""
         room_code = generate_room_code()
         player_name = data.get('player_name', 'Player')
-        starting_chips = data.get('starting_chips', 1000)
+        starting_chips = whole(data.get('starting_chips'), 1000, 20, 1_000_000)
         player_id = request.sid
 
         print(f"\n{'=' * 60}")
@@ -357,8 +330,7 @@ def register_poker_events(socketio):
                 'bet': 0,
                 'folded': False,
                 'is_host': True,
-                'position': 0,
-                'acted_after_raise': False
+                'position': 0
             }],
             'status': 'waiting',
             'deck': [],
@@ -370,8 +342,7 @@ def register_poker_events(socketio):
             'phase': 'waiting',
             'small_blind': 10,
             'big_blind': 20,
-            'starting_chips': starting_chips,
-            'last_raiser': -1
+            'starting_chips': starting_chips
         }
 
         join_room(room_code)
@@ -427,8 +398,7 @@ def register_poker_events(socketio):
             'bet': 0,
             'folded': False,
             'is_host': False,
-            'position': position,
-            'acted_after_raise': False
+            'position': position
         })
 
         join_room(room_code)
@@ -523,6 +493,12 @@ def register_poker_events(socketio):
             emit('poker_error', {'message': 'Not your turn!'})
             return
 
+        # The turn pointer stays put once a hand is won, so without this a late
+        # click would win the same pot a second time.
+        if not room.get('hand_in_progress'):
+            emit('poker_error', {'message': 'Wait for the next hand'})
+            return
+
         print(f"Player: {player['name']} (Position: {player_index})")
         print(
             f"Current bet: ${room['current_bet']}, "
@@ -540,7 +516,6 @@ def register_poker_events(socketio):
                         'message': 'Cannot check, you must call or raise'})
                 return
             print(f"✓ {player['name']} checked")
-            player['acted_after_raise'] = True
 
         elif action == 'call':
             call_amount = room['current_bet'] - player['bet']
@@ -554,11 +529,14 @@ def register_poker_events(socketio):
             room['pot'] += call_amount
 
             print(f"📞 {player['name']} called ${call_amount}")
-            player['acted_after_raise'] = True
 
         elif action == 'raise':
-            raise_amount = data.get('raise_amount', room['current_bet'] * 2)
+            raise_amount = whole(data.get('raise_amount'), room['current_bet'] * 2)
             total_needed = raise_amount - player['bet']
+
+            if raise_amount <= room['current_bet']:
+                emit('poker_error', {'message': 'A raise must be more than the current bet'})
+                return
 
             if total_needed > player['chips']:
                 emit('poker_error', {'message': 'Not enough chips'})
@@ -568,13 +546,6 @@ def register_poker_events(socketio):
             player['bet'] = raise_amount
             room['pot'] += total_needed
             room['current_bet'] = raise_amount
-            room['last_raiser'] = player_index
-
-            # Reset acted_after_raise for all other players
-            for p in room['players']:
-                if not p['folded']:
-                    p['acted_after_raise'] = False
-            player['acted_after_raise'] = True
 
             print(f"📈 {player['name']} raised to ${raise_amount}")
 
@@ -584,16 +555,13 @@ def register_poker_events(socketio):
             room['pot'] += all_in_amount
             player['chips'] = 0
 
-            if player['bet'] > room['current_bet']:
-                room['current_bet'] = player['bet']
-                room['last_raiser'] = player_index
-                # Reset acted_after_raise for all other players
-                for p in room['players']:
-                    if not p['folded']:
-                        p['acted_after_raise'] = False
-                player['acted_after_raise'] = True
+            room['current_bet'] = max(room['current_bet'], player['bet'])
 
             print(f"🔥 {player['name']} went all-in with ${all_in_amount}")
+
+        else:
+            emit('poker_error', {'message': 'Unknown action'})
+            return
 
         # Broadcast action
         socketio.emit('player_action', {
@@ -628,9 +596,16 @@ def register_poker_events(socketio):
             emit('poker_error', {'message': 'Hand already in progress!'})
             return
 
+        # Players who left mid-hand kept their seat until now
+        room['players'] = [p for p in room['players'] if not p.get('left')]
+        for i, p in enumerate(room['players']):
+            p['position'] = i
+
         if len(room['players']) < 2:
             emit('poker_error', {'message': 'Need at least 2 players to deal!'})
             return
+
+        room['dealer'] %= len(room['players'])
 
         deal_new_hand(room_code)
 
@@ -660,7 +635,8 @@ def register_poker_events(socketio):
             player = room['players'][removed_index]
             player['folded'] = True
             player['left'] = True
-            if room['current_turn'] == removed_index:
+            still_in = [p for p in room['players'] if not p['folded']]
+            if room['current_turn'] == removed_index or len(still_in) == 1:
                 advance_game(room_code)
         else:
             room['players'].pop(removed_index)
@@ -668,12 +644,13 @@ def register_poker_events(socketio):
             for i, p in enumerate(room['players']):
                 p['position'] = i
 
-        # Reassign host if the host left
-        if room['players'] and player_id == room['host']:
-            room['host'] = room['players'][0]['id']
-            room['players'][0]['is_host'] = True
+        # Reassign host if the host left, to someone who is still here
+        present = [p for p in room['players'] if not p.get('left')]
+        if present and player_id == room['host']:
+            room['host'] = present[0]['id']
+            present[0]['is_host'] = True
 
-        if not room['players']:
+        if not present:
             del poker_rooms[room_code]
         else:
             socketio.emit('poker_player_left', {

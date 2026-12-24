@@ -253,6 +253,10 @@ def register_canvas_battle_events(socketio):
 
         room = canvas_rooms[room_code]
 
+        # Too late once the pictures are up: a new one would restart the vote
+        if room['status'] != 'drawing':
+            return
+
         player_found = False
         for player in room['players']:
             if player['id'] == player_id:
@@ -277,26 +281,28 @@ def register_canvas_battle_events(socketio):
             'total': len(room['players'])
         }, room=room_code)
 
-        if submitted_count == len(room['players']):
-            print(f"✅ All players submitted, starting voting...")
+        move_on_if_everyone_is_done(room_code)
+
+    def move_on_if_everyone_is_done(room_code):
+        """Start the vote, or count it, once nobody is left to wait for.
+        Runs after a drawing or a vote, and when a player leaves."""
+        room = canvas_rooms[room_code]
+        if room['status'] == 'drawing' and all(p['canvas_data'] for p in room['players']):
             start_voting_round(room_code, socketio)
+        elif room['status'] == 'voting' and all(p['id'] in room['voters'] for p in room['players']):
+            finish_voting_round(room_code, socketio)
 
     def start_voting_round(room_code, socketio):
         """Start voting round"""
         room = canvas_rooms[room_code]
         room['status'] = 'voting'
 
-        # Prepare submissions for voting
-        submissions = []
-        for player in room['players']:
-            if player['canvas_data']:
-                submissions.append({
-                    'player_id': player['id'],
-                    'player_name': player['name'],
-                    'canvas_data': player['canvas_data']
-                })
-            else:
-                print(f"⚠️ {player['name']} has no canvas data!")
+        # Everyone has drawn something by now
+        submissions = [{
+            'player_id': player['id'],
+            'player_name': player['name'],
+            'canvas_data': player['canvas_data']
+        } for player in room['players']]
 
         print(f"\n{'=' * 60}")
         print(f"🗳️ VOTING ROUND STARTED")
@@ -306,13 +312,6 @@ def register_canvas_battle_events(socketio):
             print(
                 f"  {i + 1}. {sub['player_name']} - {len(sub['canvas_data'])} bytes")
         print(f"{'=' * 60}\n")
-
-        if len(submissions) == 0:
-            print(f"❌ No submissions to vote on!")
-            socketio.emit('canvas_error', {
-                'message': 'No drawings were submitted!'
-            }, room=room_code)
-            return
 
         socketio.emit('voting_round_start', {
             'submissions': submissions,
@@ -373,8 +372,7 @@ def register_canvas_battle_events(socketio):
         }, room=room_code)
 
         # Auto-end voting once everyone has voted
-        if len(room['voters']) >= len(room['players']):
-            finish_voting_round(room_code, socketio)
+        move_on_if_everyone_is_done(room_code)
 
     def finish_voting_round(room_code, socketio):
         """Tally votes, show results, and advance or finish the game."""
@@ -499,12 +497,13 @@ def register_canvas_battle_events(socketio):
             print(f"🗑️ Room {room_code} deleted (empty)")
         else:
             # If host left, assign new host
-            if room['host'] == player_id and len(room['players']) > 0:
+            if room['host'] == player_id:
                 room['host'] = room['players'][0]['id']
                 room['players'][0]['is_host'] = True
 
             socketio.emit('canvas_player_left', {
                 'players': room['players']
             }, room=room_code)
+            move_on_if_everyone_is_done(room_code)
 
     print("✅ Canvas Battle socket events registered")

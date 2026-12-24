@@ -230,6 +230,10 @@ def register_connect4_events(socketio):
 
         room = connect4_rooms[room_code]
 
+        if room['status'] != 'playing':
+            emit('error', {'message': 'The game is not running'})
+            return
+
         # Find player
         player = None
         for p in room['players']:

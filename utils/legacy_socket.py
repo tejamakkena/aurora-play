@@ -165,6 +165,16 @@ class GuardedSocketIO:
     def __getattr__(self, name):
         return getattr(self._socketio, name)
 
+    def emit(self, event: str, *args, **kwargs) -> None:
+        """Answer on the connection the event came in on.
+
+        ``SocketIO.emit`` uses the shared one unless told otherwise. Connect 4,
+        Digit Guess, Pong, Road Fighter and Stick Fight have their own, so
+        their "game started" went where nobody was listening.
+        """
+        kwargs.setdefault("namespace", request.namespace)
+        self._socketio.emit(event, *args, **kwargs)
+
     def on(self, event: str, namespace: str | None = None):
         def register(handler):
             if event == "disconnect":

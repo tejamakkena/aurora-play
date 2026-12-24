@@ -184,6 +184,7 @@ function updateWaitingRoom() {
     ).join('');
     const startBtn = $('start-btn');
     if (startBtn) startBtn.classList.toggle('hidden', !gs.isHost || gs.players.length < 2);
+    $('waiting-for-host').classList.toggle('hidden', gs.isHost);
 }
 
 // ── Physics (host) ─────────────────────────────────────────────

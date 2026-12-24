@@ -93,6 +93,10 @@ def register_raja_mantri_events(socketio):
             emit('raja_error', {'message': 'Only the host can start the game'})
             return
 
+        if room['status'] == 'playing':
+            emit('raja_error', {'message': 'Game already started'})
+            return
+
         if len(room['players']) != 4:
             emit('raja_error', {'message': 'Need exactly 4 players to start'})
             return
@@ -127,6 +131,8 @@ def register_raja_mantri_events(socketio):
             return
 
         room = raja_rooms[room_code]
+        if player_id not in room['roles']:
+            return
         room['revealed'].add(player_id)
 
         if len(room['revealed']) >= 4:
@@ -166,7 +172,7 @@ def register_raja_mantri_events(socketio):
                 scores[pid] = 800
             elif role == 'Sipahi':
                 scores[pid] = 500 if is_correct else 0
-            elif role == 'Chor':
+            else:                                      # the Chor
                 scores[pid] = -500 if is_correct else 0
 
         chor_player = next(p for p in room['players'] if p['id'] == room['chor_id'])
@@ -194,6 +200,8 @@ def register_raja_mantri_events(socketio):
 
         leave_room(room_code)
         room = raja_rooms[room_code]
+        if not any(p['id'] == player_id for p in room['players']):
+            return                      # knowing the code is not being in the game
 
         # A mid-game leave breaks role bookkeeping (the Sipahi guess resolves
         # player lookups that would no longer exist); abort the game instead

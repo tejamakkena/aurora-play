@@ -73,7 +73,10 @@ def register_roadfighter_events(socketio):
             emit('error', {'message': 'Room is full!'})
             return
 
-        idx = len(room['players'])
+        # The first free place: counting heads gave two players the same colour
+        # and start position once somebody had left the lobby.
+        taken = {p['index'] for p in room['players']}
+        idx = next(i for i in range(room['max_players']) if i not in taken)
         room['players'].append({
             'id': player_id,
             'name': player_name,
@@ -104,9 +107,6 @@ def register_roadfighter_events(socketio):
         room = roadfighter_rooms[room_code]
         if request.sid != room['host']:
             emit('error', {'message': 'Only host can start!'})
-            return
-        if len(room['players']) < 1:
-            emit('error', {'message': 'Need at least 1 player!'})
             return
         room['status'] = 'playing'
         socketio.emit('game_started', {'players': room['players']}, room=room_code)

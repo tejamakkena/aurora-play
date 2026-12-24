@@ -73,7 +73,10 @@ def register_stickfight_events(socketio):
             emit('error', {'message': 'Room is full!'})
             return
 
-        idx = len(room['players'])
+        # The first free place: counting heads gave two players the same colour
+        # and start position once somebody had left the lobby.
+        taken = {p['index'] for p in room['players']}
+        idx = next(i for i in range(room['max_players']) if i not in taken)
         room['players'].append({
             'id': player_id,
             'name': player_name,

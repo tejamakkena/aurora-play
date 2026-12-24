@@ -38,9 +38,9 @@ class HangmanGame:
             return []
         result = []
         for ch in self.secret_word:
-            if ch == ' ':
-                result.append(' ')
-            elif ch in self.guessed_letters:
+            if not ch.isalpha() or ch in self.guessed_letters:
+                # Only letters can be guessed, so a hyphen or a digit is shown
+                # from the start; hidden, it made the word impossible to finish.
                 result.append(ch)
             else:
                 result.append('_')

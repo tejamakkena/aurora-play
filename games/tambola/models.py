@@ -29,11 +29,6 @@ class TambolaTicket:
                 self.marked.add(number)
                 return True
         return False
-    
-    def check_win(self, win_type: WinType) -> bool:
-        """Check if ticket has achieved the specified win condition."""
-        # TODO: Implement win checking logic
-        pass
 
 
 @dataclass

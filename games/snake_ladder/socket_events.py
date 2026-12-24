@@ -289,7 +289,7 @@ def register_snake_events(socketio):
             emit('snake_error', {'message': 'Invalid dice roll'})
             return
 
-        if not room['players'] or room['current_player'] >= len(room['players']):
+        if room['status'] != 'playing':
             emit('snake_error', {'message': 'Game is not in a playable state'})
             return
 
