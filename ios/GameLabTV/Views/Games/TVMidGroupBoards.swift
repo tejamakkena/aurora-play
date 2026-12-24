@@ -52,33 +52,35 @@ struct TVCipherGridBoardView: View {
         // The bystander card's tan card stock, matching the phone's key.
         case "neutral":  return Color(hex: "8d7f6d")
         case "assassin": return .black
-        default:         return .white.opacity(0.08)
+        default:         return RumpusLook.sceneTop
         }
     }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 30) {
-                teamPill("RED", left: vm.state.redLeft, color: TVTheme.red,
-                         active: vm.state.turn == "red")
+                TVBoardTitle(title: "Cipher Grid",
+                             detail: vm.state.turn == "red" ? "Red team's turn" : "Blue team's turn",
+                             pulse: vm.state.revealed.count)
                 Spacer()
-                VStack(spacing: 4) {
-                    Text("CLUE").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                        .foregroundStyle(Color.white.opacity(0.4))
-                    Text(vm.state.clue.word.isEmpty ? "—"
+                teamPill("Red", left: vm.state.redLeft, color: TVTheme.red,
+                         active: vm.state.turn == "red")
+                VStack(spacing: 2) {
+                    Text(vm.state.clue.word.isEmpty ? "Waiting for a clue"
                          : "\(vm.state.clue.word.uppercased())  \(vm.state.clue.count)")
-                        .font(.system(size: 40, weight: .heavy, design: .rounded))
-                        .foregroundStyle(TVTheme.yellow)
+                        .font(ShellTheme.display(vm.state.clue.word.isEmpty ? 30 : 48, weight: .black))
+                        .foregroundStyle(vm.state.clue.word.isEmpty ? Color.white.opacity(0.6) : RumpusLook.accent)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                     if vm.state.guessesLeft > 0 {
                         Text("\(vm.state.guessesLeft) guesses left")
-                            .font(.system(.caption, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
+                            .font(ShellTheme.display(24, weight: .bold)).foregroundStyle(Color.white.opacity(0.75))
                     }
                 }
-                Spacer()
-                teamPill("BLUE", left: vm.state.blueLeft, color: TVTheme.blue,
+                .frame(minWidth: 360)
+                teamPill("Blue", left: vm.state.blueLeft, color: TVTheme.blue,
                          active: vm.state.turn == "blue")
             }
-            .padding(.horizontal, 70).padding(.top, 44)
+            .padding(.horizontal, 60).padding(.top, 40)
 
             Spacer()
 
@@ -86,20 +88,30 @@ struct TVCipherGridBoardView: View {
                       spacing: 12) {
                 ForEach(Array(vm.state.words.enumerated()), id: \.offset) { idx, word in
                     Text(word)
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundStyle(vm.state.revealed[idx] == nil ? Color.white : Color.white.opacity(0.9))
-                        .frame(maxWidth: .infinity).frame(height: 110)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(tileColor(idx)))
-                        .opacity(vm.state.revealed[idx] == nil ? 1 : 0.75)
-                        .animation(.easeOut(duration: 0.25), value: vm.state.revealed[idx])
+                        .font(ShellTheme.display(30, weight: .black))
+                        .foregroundStyle(Color.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: .infinity).frame(height: 112)
+                        .background {
+                            // A chunky tile that sinks flat once it is turned.
+                            let shape = RoundedRectangle(cornerRadius: ShellTheme.chipRadius, style: .continuous)
+                            ZStack {
+                                shape.fill(tileColor(idx)).overlay { shape.fill(Color.black.opacity(0.4)) }
+                                    .offset(y: vm.state.revealed[idx] == nil ? 7 : 0)
+                                shape.fill(tileColor(idx))
+                                shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1.5)
+                            }
+                        }
+                        .rotation3DEffect(.degrees(vm.state.revealed[idx] == nil ? 0 : 360), axis: (x: 1, y: 0, z: 0),
+                                          perspective: 0.4)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.75), value: vm.state.revealed[idx])
                 }
             }
             .padding(.horizontal, 90)
 
             if let winner = vm.state.winner {
-                Text("\(winner.uppercased()) TEAM WINS")
-                    .font(.system(size: 46, weight: .heavy, design: .rounded)).tracking(4)
-                    .foregroundStyle(winner == "red" ? TVTheme.red : TVTheme.blue)
+                TVAccentPill(text: winner == "red" ? "Red team wins" : "Blue team wins", symbol: "crown.fill", size: 40)
                     .padding(.top, 24)
             }
 
@@ -119,14 +131,16 @@ struct TVCipherGridBoardView: View {
 
     private func teamPill(_ title: String, left: Int, color: Color, active: Bool) -> some View {
         VStack(spacing: 4) {
-            Text(title).font(.system(.caption, design: .rounded, weight: .bold)).tracking(3).foregroundStyle(color)
-            Text("\(left)").font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundStyle(Color.white)
+            Text(title).font(ShellTheme.display(24, weight: .bold)).foregroundStyle(Color.white.opacity(0.85))
+            TVPopNumber(value: left, size: 48)
         }
-        .frame(width: 160).padding(.vertical, 16)
-        .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius)
-            .fill(color.opacity(active ? 0.35 : 0.12)))
-        .overlay(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius)
-            .stroke(color, lineWidth: active ? 3 : 0))
+        .frame(width: 150).padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius, style: .continuous)
+            .fill(color.opacity(active ? 1 : 0.45)))
+        .overlay(RoundedRectangle(cornerRadius: ShellTheme.buttonRadius, style: .continuous)
+            .strokeBorder(RumpusLook.accent, lineWidth: active ? 4 : 0))
+        .scaleEffect(active ? 1.06 : 1)
+        .animation(.spring(response: 0.4, dampingFraction: 0.65), value: active)
     }
 }
 
@@ -169,7 +183,7 @@ struct TVOddOneOutBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "eyeglasses", title: "Odd One Out",
+            TVRoundHeader(title: "Odd One Out",
                           round: vm.state.round, totalRounds: vm.state.totalRounds,
                           secondsLeft: vm.state.secondsLeft,
                           phaseLabel: vm.state.phase == "question" ? "ask questions"
@@ -177,22 +191,20 @@ struct TVOddOneOutBoardView: View {
             Spacer()
             if let location = vm.state.location {
                 // Revealed only once the round is over.
-                VStack(spacing: 20) {
-                    Text("THE LOCATION WAS").font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                        .foregroundStyle(Color.white.opacity(0.4))
-                    Text(location).font(.system(size: 62, weight: .heavy, design: .rounded))
-                        .foregroundStyle(TVTheme.cyan)
-                    if let spy = vm.state.spyName {
-                        Text("The spy was \(spy)").font(.system(.title2, design: .rounded))
-                            .foregroundStyle(TVTheme.yellow)
-                    }
-                    Text(vm.state.winner == "spy" ? "Spy wins" : "Players win")
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
-                        .foregroundStyle(vm.state.winner == "spy" ? TVTheme.red : TVTheme.green)
+                VStack(spacing: 26) {
+                    TVRumpoMoment(art: vm.state.winner == "spy" ? .spy : .crown,
+                                  headline: vm.state.winner == "spy" ? "The spy wins" : "Players win",
+                                  detail: vm.state.spyName.map { "The spy was \($0)" },
+                                  celebrate: true)
+                    Text("The location was \(location)")
+                        .font(ShellTheme.display(38, weight: .black))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 40).padding(.vertical, 18)
+                        .tvPanel()
                 }
             } else if vm.state.phase == "vote" {
                 VStack(spacing: 14) {
-                    Text("Who is the spy?").font(.system(size: 44, weight: .bold, design: .rounded))
+                    Text("Who is the spy?").font(ShellTheme.display(72, weight: .black))
                         .foregroundStyle(Color.white).padding(.bottom, 10)
                     ForEach(Array(vm.state.tally.enumerated()), id: \.offset) { _, t in
                         HStack {
@@ -200,23 +212,19 @@ struct TVOddOneOutBoardView: View {
                             Spacer()
                             HStack(spacing: 6) {
                                 ForEach(0..<max(0, t.votes), id: \.self) { _ in
-                                    Circle().fill(TVTheme.red).frame(width: 18, height: 18)
+                                    Circle().fill(RumpusLook.accent).frame(width: 22, height: 22)
+                                        .transition(.scale)
                                 }
                             }
                         }
                         .padding(.horizontal, 28).padding(.vertical, 14)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.06)))
+                        .tvPanel()
                     }
                 }
                 .padding(.horizontal, 250)
             } else {
-                VStack(spacing: 18) {
-                    Image(systemName: "questionmark.circle.fill").font(.system(size: 100, weight: .regular, design: .rounded)).foregroundStyle(Color.white.opacity(0.6))
-                    Text("Question each other")
-                        .font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
-                    Text("Everyone knows the location — except one of you")
-                        .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-                }
+                TVRumpoMoment(art: .spy, headline: "Question each other",
+                              detail: "Everyone knows the location, except one of you", color: .white)
             }
             Spacer()
             TVScoreStrip(players: vm.state.players, highlight: vm.state.voted)
@@ -277,25 +285,31 @@ struct TVSealedAuctionBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "hammer.fill", title: "Sealed Auction",
+            TVRoundHeader(title: "Sealed Auction",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft,
                           phaseLabel: vm.state.base.phase == "bid" ? "bids are sealed" : "reveal")
             Spacer()
             VStack(spacing: 26) {
                 VStack(spacing: 8) {
-                    Text(vm.state.power == nil ? "LOT" : "POWER LOT")
-                        .font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                        .foregroundStyle(vm.state.power == nil ? Color.white.opacity(0.4) : TVTheme.orange)
-                    Text(vm.state.lotName).font(.system(size: 54, weight: .bold, design: .rounded))
+                    if vm.state.power != nil {
+                        Text("Power lot")
+                            .font(ShellTheme.display(28, weight: .bold))
+                            .foregroundStyle(Color.white.opacity(0.75))
+                    }
+                    Text(vm.state.lotName).font(ShellTheme.display(68, weight: .black))
                         .foregroundStyle(Color.white).multilineTextAlignment(.center)
-                    Text("worth \(vm.state.lotValue * 10) points")
-                        .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.yellow.opacity(0.8))
+                        .lineLimit(2).minimumScaleFactor(0.6)
+                    TVAccentPill(text: "Worth \(vm.state.lotValue * 10) points")
                 }
+                .padding(.horizontal, 70).padding(.vertical, 30)
+                .tvPanel(radius: ShellTheme.cardRadius)
+                .id(vm.state.lotName)
+                .tvStaggeredAppear(index: 0)
 
                 if vm.state.base.phase == "bid" {
-                    Text("\(vm.state.base.submitted.count) of \(vm.state.base.players.count) have bid")
-                        .font(.system(.title2, design: .rounded)).foregroundStyle(Color.white.opacity(0.45))
+                    TVWaitingRow(players: vm.state.base.players.map { ($0.id, $0.name) },
+                                 done: vm.state.base.submitted, verb: "have bid")
                 } else {
                     VStack(spacing: 10) {
                         ForEach(Array(vm.state.bids.prefix(shown).enumerated()), id: \.offset) { i, b in
@@ -304,11 +318,10 @@ struct TVSealedAuctionBoardView: View {
                                 Text(b.name).font(.system(.title3, design: .rounded)).foregroundStyle(Color.white)
                                 Spacer()
                                 Text("\(b.amount)").font(.system(.title2, design: .rounded, weight: .bold))
-                                    .foregroundStyle(isTop ? TVTheme.green : Color.white.opacity(0.6))
+                                    .foregroundStyle(isTop ? RumpusLook.accent : Color.white.opacity(0.75))
                             }
                             .padding(.horizontal, 28).padding(.vertical, 12)
-                            .background(RoundedRectangle(cornerRadius: 10)
-                                .fill(isTop ? TVTheme.green.opacity(0.15) : .white.opacity(0.05)))
+                            .tvPanel(lit: isTop)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
                         if allShown {
@@ -317,15 +330,15 @@ struct TVSealedAuctionBoardView: View {
                                     .font(.system(.title3, design: .rounded)).foregroundStyle(TVTheme.orange)
                             } else if let w = vm.state.winnerName {
                                 Text(vm.state.doubled ? "\(w) wins, and it scores double!" : "\(w) wins the lot!")
-                                    .font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(TVTheme.green)
+                                    .font(ShellTheme.display(44, weight: .black)).foregroundStyle(RumpusLook.accent)
                             }
                             if let effect = vm.state.effect {
                                 Text(effect)
                                     .font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(TVTheme.orange)
                             }
                         } else {
-                            Text("next bid…")
-                                .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.35))
+                            Text("Next bid…")
+                                .font(ShellTheme.display(28, weight: .bold)).foregroundStyle(Color.white.opacity(0.6))
                         }
                     }
                     .padding(.horizontal, 260)
@@ -397,41 +410,44 @@ struct TVWavelengthBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "antenna.radiowaves.left.and.right", title: "Spectrum",
+            TVRoundHeader(title: "Spectrum",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft,
                           phaseLabel: "\(vm.state.psychicName) is the psychic")
             Spacer()
             VStack(spacing: 34) {
-                Text(vm.state.clue.isEmpty ? "waiting for a clue…" : "“\(vm.state.clue)”")
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
-                    .foregroundStyle(vm.state.clue.isEmpty ? Color.white.opacity(0.3) : TVTheme.yellow)
+                Text(vm.state.clue.isEmpty ? "Waiting for a clue…" : "“\(vm.state.clue)”")
+                    .font(ShellTheme.display(vm.state.clue.isEmpty ? 52 : 84, weight: .black))
+                    .foregroundStyle(vm.state.clue.isEmpty ? Color.white.opacity(0.5) : Color.white)
+                    .lineLimit(1).minimumScaleFactor(0.5)
 
                 ZStack(alignment: .leading) {
-                    LinearGradient(colors: [TVTheme.blue, TVTheme.purple, TVTheme.red],
+                    LinearGradient(colors: [TVTheme.blue, RumpusLook.sceneGlow, TVTheme.pink],
                                    startPoint: .leading, endPoint: .trailing)
-                        .frame(width: width, height: 44)
+                        .frame(width: width, height: 72)
                         .clipShape(Capsule())
 
                     // The target band appears only at reveal.
                     if let target = vm.state.target {
-                        Capsule().fill(.white.opacity(0.9))
-                            .frame(width: 60, height: 60)
-                            .offset(x: width * CGFloat(target) / 100 - 30, y: 0)
+                        Capsule().fill(RumpusLook.accent)
+                            .frame(width: 64, height: 92)
+                            .offset(x: width * CGFloat(target) / 100 - 32, y: 0)
+                            .transition(.scale)
                     }
                     if let dial = vm.state.dial {
-                        RoundedRectangle(cornerRadius: 3).fill(.black)
-                            .frame(width: 6, height: 74)
-                            .offset(x: width * CGFloat(dial) / 100 - 3, y: 0)
-                            .animation(.easeOut(duration: 0.2), value: dial)
+                        Capsule().fill(Color.white)
+                            .frame(width: 14, height: 112)
+                            .overlay { Capsule().strokeBorder(RumpusLook.ink, lineWidth: 3) }
+                            .offset(x: width * CGFloat(dial) / 100 - 7, y: 0)
+                            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: dial)
                     }
                 }
-                .frame(width: width, height: 80)
+                .frame(width: width, height: 116)
 
                 HStack {
-                    Text(vm.state.leftLabel).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.blue)
+                    Text(vm.state.leftLabel).font(ShellTheme.display(40, weight: .black)).foregroundStyle(Color.white)
                     Spacer()
-                    Text(vm.state.rightLabel).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(TVTheme.red)
+                    Text(vm.state.rightLabel).font(ShellTheme.display(40, weight: .black)).foregroundStyle(Color.white)
                 }
                 .frame(width: width)
 
@@ -443,8 +459,8 @@ struct TVWavelengthBoardView: View {
 
                 if let points = vm.state.points {
                     Text(points > 0 ? "+\(points)" : "Missed")
-                        .font(.system(size: 46, weight: .heavy, design: .rounded))
-                        .foregroundStyle(points > 0 ? TVTheme.green : Color.white.opacity(0.4))
+                        .font(ShellTheme.display(84, weight: .black))
+                        .foregroundStyle(points > 0 ? RumpusLook.accent : Color.white.opacity(0.6))
                     if let side = vm.state.callSide {
                         Text(vm.state.callRight.isEmpty ? "Nobody called \(side)"
                              : "\(vm.state.callRight.joined(separator: ", ")) called \(side): +100")
@@ -482,38 +498,27 @@ struct TVBollywoodCharadesBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "figure.dance", title: "Bollywood Charades",
+            TVRoundHeader(title: "Bollywood Charades",
                           round: vm.state.base.round, totalRounds: vm.state.base.totalRounds,
                           secondsLeft: vm.state.base.secondsLeft,
                           phaseLabel: "\(vm.state.actorName) is acting")
             Spacer()
             VStack(spacing: 26) {
                 if let title = vm.state.title {
-                    VStack(spacing: 10) {
-                        Text("THE FILM WAS").font(.system(.caption, design: .rounded, weight: .bold)).tracking(4)
-                            .foregroundStyle(Color.white.opacity(0.4))
-                        Text(title).font(.system(size: 58, weight: .heavy, design: .rounded))
-                            .foregroundStyle(TVTheme.green)
-                    }
+                    TVRumpoMoment(art: .headsUp, headline: title, detail: "That was the film")
                 } else {
-                    VStack(spacing: 16) {
-                        Image(systemName: "theatermasks.fill").font(.system(size: 110, weight: .regular, design: .rounded)).foregroundStyle(Color.white.opacity(0.7))
-                        Text("Act it out — no words!")
-                            .font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Color.white)
-                        Text("Only \(vm.state.actorName) knows the film")
-                            .font(.system(.title3, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
-                    }
+                    TVRumpoMoment(art: .headsUp, headline: "Act it out, no words!",
+                                  detail: "Only \(vm.state.actorName) knows the film", color: .white)
                 }
 
                 if !vm.state.correctNames.isEmpty {
                     VStack(spacing: 8) {
-                        Text("GOT IT").font(.system(.caption, design: .rounded, weight: .bold)).tracking(3)
-                            .foregroundStyle(Color.white.opacity(0.4))
+                        Text("Got it").font(ShellTheme.display(26, weight: .bold))
+                            .foregroundStyle(Color.white.opacity(0.75))
                         HStack(spacing: 12) {
                             ForEach(vm.state.correctNames, id: \.self) { name in
-                                Text("\(name)").font(.system(.headline, design: .rounded)).foregroundStyle(TVTheme.green)
-                                    .padding(.horizontal, 18).padding(.vertical, 10)
-                                    .background(Capsule().fill(TVTheme.green.opacity(0.15)))
+                                TVAccentPill(text: name, symbol: "checkmark", size: 26)
+                                    .transition(.scale.combined(with: .opacity))
                             }
                         }
                     }

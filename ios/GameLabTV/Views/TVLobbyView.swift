@@ -182,28 +182,15 @@ struct TVLobbyView: View {
     private var roomPanel: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 24) {
-                ShellIconOrb(symbol: room.gameID.sfSymbol,
-                             top: style.top,
-                             bottom: style.bottom,
-                             accent: style.accent,
-                             size: 96,
-                             isLit: true)
-                    .phaseAnimator(RumpusMotion.loopPhases) { content, phase in
-                        content
-                            .rotation3DEffect(.degrees(phase ? 12 : -12),
-                                              axis: (x: 0, y: 1, z: 0),
-                                              perspective: 0.5)
-                    } animation: { _ in
-                        Animation.easeInOut(duration: 2.4)
-                    }
+                RumpoView(art: room.gameID.rumpo, cheers: room.players.count)
+                    .frame(width: 170, height: 150)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(room.gameID.category.rawValue.uppercased())
-                        .font(ShellTheme.eyebrow(20))
-                        .tracking(4)
-                        .foregroundStyle(style.accent)
+                    Text(room.gameID.category.rawValue)
+                        .font(ShellTheme.display(24, weight: .bold))
+                        .foregroundStyle(Color.white.opacity(0.75))
                     Text(room.gameID.displayName)
-                        .font(ShellTheme.display(52))
+                        .font(ShellTheme.display(60, weight: .black))
                         .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

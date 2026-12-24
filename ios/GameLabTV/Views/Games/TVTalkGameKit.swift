@@ -47,7 +47,7 @@ enum TalkPalette {
     static let sometimes = TVTheme.yellow
     static let wrongGuess = TVTheme.purple
 
-    static let gold = TVTheme.gold
+    static let gold = RumpusLook.accent
 
     /// A JSON number that may have arrived as an Int or a Double.
     static func number(_ value: Any?) -> Double? {
@@ -68,7 +68,7 @@ enum TalkPalette {
 
 // MARK: - Stage backdrop
 
-/// The Shell ambient field with two coloured stage lights on top, one from
+/// Two coloured stage lights over the shared party room, one from
 /// each side. Their strength animates, so a board can swing the light
 /// from the FOR side to the AGAINST side.
 struct TalkStageBackground: View {
@@ -79,7 +79,6 @@ struct TalkStageBackground: View {
 
     var body: some View {
         ZStack {
-            ShellAmbientBackground(isAnimated: true, showsFloor: true)
             GeometryReader { proxy in
                 let w: CGFloat = proxy.size.width
                 let h: CGFloat = proxy.size.height
@@ -117,39 +116,14 @@ struct TalkTopBar: View {
 
     var body: some View {
         HStack(spacing: 24) {
-            ShellIconOrb(symbol: symbol, top: accent, bottom: accent.opacity(0.55),
-                         accent: accent, size: 62, isLit: true)
-            Text(title.uppercased())
-                .font(ShellTheme.display(36, weight: .black))
-                .tracking(5)
-                .foregroundStyle(Color.white)
-            if !phaseLabel.isEmpty {
-                ShellChip(systemImage: "sparkles", text: phaseLabel, tint: accent)
-                    .id(phaseLabel)
-                    .transition(.scale(scale: 0.7).combined(with: .opacity))
-            }
+            TVBoardTitle(title: title, detail: phaseLabel, pulse: round, rumpoHeight: 112)
             Spacer()
             if totalRounds > 0 {
-                HStack(spacing: 10) {
-                    Text("ROUND")
-                        .font(ShellTheme.eyebrow(20))
-                        .tracking(4)
-                        .foregroundStyle(ShellTheme.textTertiary)
-                    Text("\(round) / \(totalRounds)")
-                        .font(ShellTheme.display(30))
-                        .foregroundStyle(Color.white)
-                        .contentTransition(.numericText())
-                        .animation(.default, value: round)
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 12)
-                .background(Capsule().fill(Color.white.opacity(0.08)))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.15), lineWidth: 1))
+                TVRoundPill(round: round, total: totalRounds)
             }
         }
-        .padding(.horizontal, 70)
-        .padding(.top, 12)
-        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: phaseLabel)
+        .padding(.horizontal, 60)
+        .padding(.top, 24)
     }
 }
 
@@ -172,7 +146,7 @@ struct TalkTimerRing: View {
     private var urgent: Bool { secondsLeft > 0 && secondsLeft <= 5 }
 
     var body: some View {
-        let color: Color = urgent ? TalkPalette.no : tint
+        let color: Color = urgent ? TalkPalette.no : RumpusLook.accent
         ZStack {
             Circle()
                 .stroke(Color.white.opacity(0.1), lineWidth: size * 0.07)
@@ -180,7 +154,6 @@ struct TalkTimerRing: View {
                 .trim(from: 0, to: fraction)
                 .stroke(color, style: StrokeStyle(lineWidth: size * 0.07, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .shadow(color: color.opacity(0.7), radius: size * 0.06)
                 .animation(.linear(duration: 1), value: fraction)
             VStack(spacing: 0) {
                 Text("\(secondsLeft)")
@@ -191,8 +164,7 @@ struct TalkTimerRing: View {
                     .animation(.default, value: secondsLeft)
                 if !label.isEmpty {
                     Text(label)
-                        .font(ShellTheme.eyebrow(size * 0.09))
-                        .tracking(3)
+                        .font(ShellTheme.display(size * 0.09 + 4, weight: .bold))
                         .foregroundStyle(color)
                 }
             }
@@ -248,8 +220,7 @@ struct TalkPod: View {
             ZStack {
                 if let badge {
                     Text(badge.text)
-                        .font(ShellTheme.eyebrow(16))
-                        .tracking(2)
+                        .font(ShellTheme.display(20, weight: .bold))
                         .foregroundStyle(Color.black)
                         .lineLimit(1)
                         .padding(.horizontal, 12)
@@ -279,7 +250,7 @@ struct TalkPod: View {
         .padding(.horizontal, 12)
         .background(
             RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
-                .fill(isSpotlit ? Color.white.opacity(0.16) : Color.black.opacity(0.25))
+                .fill(isSpotlit ? RumpusLook.sceneTop : RumpusLook.sceneBottom.opacity(0.7))
         )
         .overlay(
             RoundedRectangle(cornerRadius: ShellTheme.cardRadius, style: .continuous)
@@ -311,6 +282,5 @@ struct TalkPointsChip: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 6)
             .background(Capsule().fill(color))
-            .shadow(color: color.opacity(0.6), radius: 12)
     }
 }

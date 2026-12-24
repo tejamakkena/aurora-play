@@ -37,8 +37,12 @@ struct RootTVView: View {
     }
 
     private var isAmbientAnimated: Bool {
-        if case .playing = vm.screen { return false }
-        return true
+        switch vm.screen {
+        case .playing: return false
+        // The game list covers it with a backdrop of its own.
+        case .gameSelection: return false
+        default: return true
+        }
     }
 
     private func handleMenuPress() {

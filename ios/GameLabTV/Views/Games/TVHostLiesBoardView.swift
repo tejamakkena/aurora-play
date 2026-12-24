@@ -64,7 +64,7 @@ struct TVHostLiesBoardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TVRoundHeader(symbol: "theatermasks.fill", title: "Two Truths and a Lie",
+            TVRoundHeader(title: "Two Truths and a Lie",
                           round: state.base.round, totalRounds: state.base.totalRounds,
                           secondsLeft: state.base.secondsLeft, phaseLabel: phaseLabel)
             Spacer(minLength: 12)
@@ -92,7 +92,7 @@ struct TVHostLiesBoardView: View {
                     .foregroundStyle(Color.white.opacity(0.6))
                 Text("\(state.written) of \(state.base.players.count) ready")
                     .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundStyle(TVTheme.orange)
+                    .foregroundStyle(RumpusLook.accent)
                     .padding(.top, 10)
             }
         } else if phase == "final" {
@@ -119,9 +119,9 @@ struct TVHostLiesBoardView: View {
         return HStack(spacing: 24) {
             Text("\(index + 1)")
                 .font(.system(size: 44, weight: .heavy, design: .rounded))
-                .foregroundStyle(Color.white)
-                .frame(width: 70, height: 70)
-                .background(Circle().fill(Color.white.opacity(0.15)))
+                .foregroundStyle(RumpusLook.ink)
+                .frame(width: 74, height: 74)
+                .background(Circle().fill(Color.white))
             Text(text)
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.white)
@@ -130,9 +130,9 @@ struct TVHostLiesBoardView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if isReveal {
                 VStack(spacing: 2) {
-                    Text(isLie ? "LIE" : "TRUE")
-                        .font(.system(size: 30, weight: .heavy, design: .rounded))
-                        .foregroundStyle(isLie ? TVTheme.red : TVTheme.green)
+                    Text(isLie ? "Lie" : "True")
+                        .font(ShellTheme.display(42, weight: .black))
+                        .foregroundStyle(isLie ? RumpusLook.accent : TVTheme.green)
                     Text("\(votes) picked")
                         .font(.system(size: 22, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.white.opacity(0.7))
@@ -141,10 +141,10 @@ struct TVHostLiesBoardView: View {
         }
         .padding(.horizontal, 30)
         .padding(.vertical, 18)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .fill(isLie ? TVTheme.red.opacity(0.35) : Color.white.opacity(0.08)))
+        .tvPanel(lit: isLie)
+        .scaleEffect(isLie ? 1.03 : 1)
         .opacity(dimmed ? 0.6 : 1)
-        .animation(.easeInOut(duration: 0.4), value: isReveal)
+        .animation(.spring(response: 0.5, dampingFraction: 0.65), value: isReveal)
     }
 
     @ViewBuilder
@@ -158,7 +158,7 @@ struct TVHostLiesBoardView: View {
                 Text(state.fooled.isEmpty ? "Nobody was fooled!"
                      : "Fooled: \(state.fooled.joined(separator: ", "))")
                     .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundStyle(TVTheme.orange)
+                    .foregroundStyle(RumpusLook.accent)
                 if !state.spotted.isEmpty {
                     Text("Spotted it: \(state.spotted.joined(separator: ", "))")
                         .font(.system(size: 28, weight: .semibold, design: .rounded))
