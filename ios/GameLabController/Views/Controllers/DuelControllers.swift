@@ -79,6 +79,7 @@ struct DefuseControllerView: View {
     private var isDefuser: Bool { privateData.bool("isDefuser") }
     private var seconds: Int { privateData.int("secondsLeft") }
     private var strikes: Int { privateData.int("strikes") }
+    private var maxStrikes: Int { privateData.int("maxStrikes", 3) }
     private var moduleType: String { privateData.str("moduleType") }
     /// Empty for the defuser: they hold the bomb, everyone else holds the manual.
     private var manual: [String] { privateData.strings("manual") }
@@ -117,7 +118,7 @@ struct DefuseControllerView: View {
     /// always won, so a strike never actually turned red.
     private var strikeRow: some View {
         HStack(spacing: 10) {
-            ForEach(0..<3, id: \.self) { i in
+            ForEach(0..<maxStrikes, id: \.self) { i in
                 let hit: Bool = i < strikes
                 Image(systemName: "xmark")
                     .font(.scaled(size: 16, weight: .heavy, design: .rounded))

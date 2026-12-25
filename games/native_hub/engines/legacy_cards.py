@@ -13,6 +13,7 @@ import itertools
 import random
 import time
 
+from games.native_hub import options
 from games.native_hub.engine import NativeGameEngine, ROOM_CAP
 from games.native_hub.engines._bases import TurnBasedEngine
 
@@ -202,7 +203,6 @@ class PokerEngine(TurnBasedEngine):
     MAX_RAISES = 4
 
     def setup(self):
-        from games.native_hub import options
         try:
             self.max_hands = int(options.get(self.room, "hands"))
             self.stack = int(options.get(self.room, "stack"))
@@ -945,7 +945,6 @@ class RouletteEngine(NativeGameEngine):
     tick_hz = 4.0
 
     STARTING_CHIPS = 1000
-    MAX_ROUNDS = 15
     # A real wheel takes several seconds to settle, and the TV board
     # animates the ball decelerating into its pocket over exactly this
     # window (see TVRouletteBoardView). Two seconds read as an instant
@@ -975,6 +974,7 @@ class RouletteEngine(NativeGameEngine):
         # on private_state (the phones), so nobody sees it early.
         self.pending_result: int | None = None
         self.round = 0
+        self.max_rounds = int(options.get(room, "spins") or 15)
         self.ready: set[str] = set()
         self.bet_deadline = 0.0
         self._finished = False
@@ -1064,7 +1064,7 @@ class RouletteEngine(NativeGameEngine):
         self.round += 1
         for pid in self.chips:
             self.show_score(pid, self.chips[pid])
-        if self.round >= self.MAX_ROUNDS:
+        if self.round >= self.max_rounds:
             self._finished = True
             return
         for pid, chips in self.chips.items():
@@ -1097,7 +1097,7 @@ class RouletteEngine(NativeGameEngine):
             "betsByTarget": by_target,
             "chips": dict(self.chips),
             "round": self.round,
-            "maxRounds": self.MAX_ROUNDS,
+            "maxRounds": self.max_rounds,
             "readyPlayerIDs": sorted(self.ready),
             "betSecondsLeft": self._bet_seconds_left(),
             "finished": self._finished,
@@ -1121,7 +1121,7 @@ class RouletteEngine(NativeGameEngine):
             "readyNeeded": len(still_in),
             "betSecondsLeft": self._bet_seconds_left(),
             "round": self.round,
-            "maxRounds": self.MAX_ROUNDS,
+            "maxRounds": self.max_rounds,
             "finished": self._finished,
         }
 

@@ -444,7 +444,7 @@ private struct DailyFinishedView: View {
                         .foregroundStyle(Color.white)
                         .lineLimit(1)
                     Spacer()
-                    Text("\(row.score)")
+                    Text(rowScore(row))
                         .font(.scaled(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
                         .foregroundStyle(PhonePlayDesign.cyan)
                 }
@@ -453,6 +453,13 @@ private struct DailyFinishedView: View {
         .padding(18)
         .background(RumpusPanel(radius: PhonePlayDesign.cardRadius))
         .transition(.opacity)
+    }
+
+    /// "4 of 5, 0:52", the two things the board is ranked by.
+    private func rowScore(_ row: DailyLeaderRow) -> String {
+        let right = "\(row.score) of \(DailyBrain.puzzlesPerDay)"
+        guard let seconds = row.seconds else { return right }
+        return "\(right), \(PhonePlayTime.clock(seconds))"
     }
 
     nonisolated private static func untilTomorrow(from now: Date) -> String {

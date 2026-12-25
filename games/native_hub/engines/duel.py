@@ -8,6 +8,7 @@ import math
 import random
 import time
 
+from games.native_hub import options
 from games.native_hub.engines._bases import TurnBasedEngine
 from games.native_hub.engine import NativeGameEngine
 
@@ -30,11 +31,17 @@ class DefuseEngine(NativeGameEngine):
     min_players = 2
     max_players = 6
 
-    FUSE_SECONDS = 240
-    MAX_STRIKES = 3
+    #: What the host's pick changes. Normal is the game as it always was.
+    LEVELS = {
+        "easy": {"modules": 4, "seconds": 240, "strikes": 3},
+        "normal": {"modules": 6, "seconds": 240, "strikes": 3},
+        "hard": {"modules": 8, "seconds": 210, "strikes": 2},
+    }
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
+        self.level = self.LEVELS[options.get(room, "level") or "normal"]
+        self.max_strikes = self.level["strikes"]
         self.modules: list[dict] = []
         self.module_index = 0
         self.strikes = 0
@@ -47,9 +54,11 @@ class DefuseEngine(NativeGameEngine):
     def start(self, players):
         # Random, so "Play Again" hands the bomb to someone new.
         self.defuser = random.choice(players).id if players else None
-        self.deadline = time.time() + self.FUSE_SECONDS
-        self.modules = [self._wires(), self._button(), self._symbols(),
-                        self._button(), self._symbols(), self._wires()]
+        self.deadline = time.time() + self.level["seconds"]
+        kinds = [self._wires, self._button, self._symbols,
+                 self._button, self._symbols, self._wires,
+                 self._symbols, self._button]
+        self.modules = [make() for make in kinds[:self.level["modules"]]]
         self.module_index = 0
 
     # ---- module generation -------------------------------------------------
@@ -148,7 +157,7 @@ class DefuseEngine(NativeGameEngine):
         else:
             self.strikes += 1
             self.log.append(f"Strike {self.strikes}")
-            if self.strikes >= self.MAX_STRIKES:
+            if self.strikes >= self.max_strikes:
                 self._finished = True
 
     def _pass_the_bomb(self):
@@ -173,7 +182,7 @@ class DefuseEngine(NativeGameEngine):
         return {
             "secondsLeft": self.seconds_left(),
             "strikes": self.strikes,
-            "maxStrikes": self.MAX_STRIKES,
+            "maxStrikes": self.max_strikes,
             "moduleIndex": self.module_index,
             "moduleCount": len(self.modules),
             # The bomb face: visible to everyone, but useless without the manual.
@@ -194,6 +203,7 @@ class DefuseEngine(NativeGameEngine):
             "isDefuser": is_defuser,
             "secondsLeft": self.seconds_left(),
             "strikes": self.strikes,
+            "maxStrikes": self.max_strikes,
             # The defuser gets the controls; everyone else gets the instructions.
             "module": {k: v for k, v in (module or {}).items()
                        if k not in ("answer", "manual")} if is_defuser else {},
@@ -481,10 +491,18 @@ class HeistEscapeEngine(NativeGameEngine):
     max_players = 4
 
     SIZE = 7
-    ESCAPE_SECONDS = 240
+    #: What the host's pick changes: how long there is, how many walls are
+    #: tried for each row of the maze, and what a bump costs in seconds.
+    #: Normal is the game as it always was.
+    LEVELS = {
+        "easy": {"seconds": 300, "walls": 2, "bump": 5},
+        "normal": {"seconds": 240, "walls": 3, "bump": 10},
+        "hard": {"seconds": 180, "walls": 6, "bump": 15},
+    }
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
+        self.level = self.LEVELS[options.get(room, "level") or "normal"]
         self.walls: set[tuple] = set()
         self.path: list[int] = []
         self.pos = 0
@@ -500,7 +518,7 @@ class HeistEscapeEngine(NativeGameEngine):
         self.pos = 0
         self.trail = [0]
         self.exit_cell = self.SIZE * self.SIZE - 1
-        self.deadline = time.time() + self.ESCAPE_SECONDS
+        self.deadline = time.time() + self.level["seconds"]
         self._split_map(players)
 
     def _build_maze(self):
@@ -521,7 +539,7 @@ class HeistEscapeEngine(NativeGameEngine):
         self.path = path
 
         safe = set(path)
-        for _ in range(self.SIZE * 3):
+        for _ in range(self.SIZE * self.level["walls"]):
             a = random.randrange(self.SIZE * self.SIZE)
             row, col = divmod(a, self.SIZE)
             neighbours = []
@@ -580,7 +598,7 @@ class HeistEscapeEngine(NativeGameEngine):
 
         if (min(self.pos, target), max(self.pos, target)) in self.walls:
             # Hitting a wall costs time rather than ending the run.
-            self.deadline -= 10
+            self.deadline -= self.level["bump"]
             return
 
         self.pos = target
@@ -651,6 +669,8 @@ class LudoEngine(TurnBasedEngine):
         self.die = 0
         self.rolled = False
         self.seats: dict[str, int] = {}
+        #: How many tokens the host said it takes to win.
+        self.to_win = int(options.get(room, "finish") or self.TOKENS)
 
     def setup(self):
         for seat, pid in enumerate(self.order):
@@ -772,7 +792,11 @@ class LudoEngine(TurnBasedEngine):
         return captured
 
     def _has_won(self, player_id):
-        return all(v >= 100 + self.HOME_RUN - 1 for v in self.tokens[player_id])
+        return self._home(player_id) >= self.to_win
+
+    def _home(self, player_id):
+        """How many of their tokens are all the way home."""
+        return sum(1 for v in self.tokens.get(player_id, []) if v >= 100 + self.HOME_RUN - 1)
 
     def _steps(self, value):
         """How far one token has come: 0 in the yard, up to a full lap plus
@@ -791,10 +815,9 @@ class LudoEngine(TurnBasedEngine):
                     for pid in self.order}
         rows = self.winner_first(self.ranked_results(progress))
         for row in rows:
-            toks = self.tokens.get(row["playerID"], [])
-            home = sum(1 for v in toks if v >= 100 + self.HOME_RUN - 1)
+            home = self._home(row["playerID"])
             caps = self.scores.get(row["playerID"], 0)
-            row["detail"] = f"{home}/{len(toks)} home" + (f", {caps} captured" if caps else "")
+            row["detail"] = f"{home}/{self.to_win} home" + (f", {caps} captured" if caps else "")
         return rows
 
     def _end_turn(self, extra):

@@ -55,6 +55,30 @@ MENUS["twenty_questions"] = [
      "choices": [["classic", "One player answers"], ["race", "Race: AI answers everyone"]]},
 ]
 
+#: Ludo: getting all four tokens home is a long evening. A shorter race is the
+#: same game with an earlier finish line.
+MENUS["ludo"] = [
+    {"key": "finish", "label": "To win", "default": "4",
+     "choices": [["4", "All four home"], ["2", "First two home"], ["1", "First one home"]]},
+]
+
+#: The two co-op games. What each level changes is in duel.py.
+_LEVELS = {"key": "level", "label": "Difficulty", "default": "normal",
+           "choices": [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]}
+MENUS["defuse"] = [_LEVELS]
+MENUS["heist_escape"] = [_LEVELS]
+
+MENUS["roulette"] = [
+    {"key": "spins", "label": "Spins", "default": "15",
+     "choices": [["8", "8 spins"], ["15", "15 spins"], ["25", "25 spins"]]},
+]
+
+#: Raja Mantri comes in fours, so that everyone is the Raja equally often.
+MENUS["raja_mantri"] = [
+    {"key": "rounds", "label": "Rounds", "default": "4",
+     "choices": [["4", "4 rounds"], ["8", "8 rounds"]]},
+]
+
 #: Time limits for real-time score games, in minutes ("0" = play to the end).
 TIME_STEPS = (2, 3, 5, 10)
 #: Games that start with a time limit unless the host picks another, so a
