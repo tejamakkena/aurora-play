@@ -2,9 +2,9 @@ import SwiftUI
 
 // MARK: - Home screen helpers: today, play again, group size, stats
 //
-// The home screen stays small (eight party games, the brain games and the
+// The home screen stays small (nine party games, the brain games and the
 // arcade), so finding the right one is about presentation, not more games:
-//   * Today: the three short daily habits, ticked off as they are done, with a
+//   * Today: the four short daily habits, ticked off as they are done, with a
 //     spoiler-free result to share.
 //   * Play again: the last games played, one tap away.
 //   * How many of you: dims the party games that do not suit the group.
@@ -19,6 +19,7 @@ extension PhonePlayGame {
         case .headsUp:        return "5 min"
         case .guessSong:      return "10 min"
         case .spy:            return "10 min"
+        case .alteredMemory:  return "10 min"
         case .mafia:          return "20 min"
         case .truthOrDare:    return "15 min"
         case .wouldYouRather: return "10 min"
@@ -28,6 +29,7 @@ extension PhonePlayGame {
         case .wordOfDay:      return "1 min"
         case .arcade:         return "2 min"
         case .mindGym:        return "5 min"
+        case .shelfOfDay:     return "2 min"
         }
     }
 
@@ -37,12 +39,13 @@ extension PhonePlayGame {
         case .headsUp:        return 2...30
         case .guessSong:      return 2...30
         case .spy:            return 3...12
+        case .alteredMemory:  return 3...12
         case .mafia:          return 5...15
         case .truthOrDare:    return 2...16
         case .wouldYouRather: return 2...30
         case .hotPotato:      return 2...12
         case .pointAt:        return 3...30
-        case .daily, .wordOfDay, .arcade, .mindGym: return 1...1
+        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay: return 1...1
         }
     }
 }
@@ -211,7 +214,7 @@ struct PhoneContinueRow: View {
 
 // MARK: Today
 
-/// Where today's three daily habits stand, read from their own stores.
+/// Where today's four daily habits stand, read from their own stores.
 struct PhoneTodayState: Equatable {
     var mindGymPulse: Int?          // today's Mind Score, once done
     var mindGymStep: Int?           // the step a half-done workout is on
@@ -219,12 +222,16 @@ struct PhoneTodayState: Equatable {
     var quickCorrect: Int?          // Quick 5, right answers out of 5
     var quickStreak: Int
     var wordSeen: Bool
+    var shelfRight: Int? = nil      // today's shelf, changes spotted
+    var shelfSpots: Int = 0
+    var shelfStreak: Int = 0
 
     static func load(now: Date = Date()) -> PhoneTodayState {
         let today = DailyBrain.dateKey(for: now)
         let before = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now.addingTimeInterval(-86_400)
         let yesterday = DailyBrain.dateKey(for: before)
         let gym = NeuroHomeState.load()
+        let shelf = ShelfDailyStore.result(for: today)
         var pulse: Int? = nil
         var step: Int? = nil
         switch gym.mode {
@@ -237,14 +244,18 @@ struct PhoneTodayState: Equatable {
                                mindGymStreak: gym.streak,
                                quickCorrect: DailyStore.result(for: today)?.correct,
                                quickStreak: DailyStore.currentStreak(today: today, yesterday: yesterday),
-                               wordSeen: WordDayStore.seen(today))
+                               wordSeen: WordDayStore.seen(today),
+                               shelfRight: shelf?.right,
+                               shelfSpots: shelf?.spots ?? 0,
+                               shelfStreak: ShelfDailyStore.streak(now: now))
     }
 
     var doneCount: Int {
         (mindGymPulse != nil ? 1 : 0) + (quickCorrect != nil ? 1 : 0) + (wordSeen ? 1 : 0)
+            + (shelfRight != nil ? 1 : 0)
     }
 
-    var bestStreak: Int { max(mindGymStreak, quickStreak) }
+    var bestStreak: Int { max(mindGymStreak, quickStreak, shelfStreak) }
 
     /// A result to share that gives nothing away: no answers, no words.
     func shareText(now: Date = Date()) -> String {
@@ -252,6 +263,7 @@ struct PhoneTodayState: Equatable {
         var parts: [String] = []
         if let pulse = mindGymPulse { parts.append("Mind Gym \(pulse)") }
         if let right = quickCorrect { parts.append("Quick 5: \(right)/5") }
+        if let right = shelfRight { parts.append("Shelf: \(right)/\(shelfSpots)") }
         if wordSeen { parts.append("Word of the Day done") }
         var text = "Rumpus, \(day). " + parts.joined(separator: ", ") + "."
         if bestStreak > 1 { text += " \(bestStreak)-day streak." }
@@ -259,12 +271,13 @@ struct PhoneTodayState: Equatable {
     }
 }
 
-/// The Today card: today's three short habits, each a tap to open.
+/// The Today card: today's four short habits, each a tap to open.
 struct PhoneTodayCard: View {
     let state: PhoneTodayState
     let onMindGym: () -> Void
     let onQuick: () -> Void
     let onWord: () -> Void
+    let onShelf: () -> Void
     /// Opens the Mind Score history (Mind Gym's progress screen).
     var onMindScore: (() -> Void)? = nil
 
@@ -290,7 +303,8 @@ struct PhoneTodayCard: View {
                     .accessibilityLabel("Share today's results")
                 }
             }
-            HStack(spacing: 10) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                      spacing: 10) {
                 habit(title: "Mind Gym",
                       detail: state.mindGymPulse.map { "Score \($0)" }
                           ?? state.mindGymStep.map { "Step \($0) of 10" } ?? "5 min",
@@ -299,6 +313,8 @@ struct PhoneTodayCard: View {
                       symbol: "bolt.fill", done: state.quickCorrect != nil, action: onQuick)
                 habit(title: "Word", detail: state.wordSeen ? "Learned" : "1 min",
                       symbol: "text.book.closed.fill", done: state.wordSeen, action: onWord)
+                habit(title: "Shelf", detail: state.shelfRight.map { "\($0)/\(state.shelfSpots)" } ?? "2 min",
+                      symbol: "eye.fill", done: state.shelfRight != nil, action: onShelf)
             }
             if let onMindScore {
                 Button {
@@ -358,6 +374,7 @@ struct PhoneStatsSheet: View {
                 Section("Streaks") {
                     row("Mind Gym", value: today.mindGymStreak > 0 ? "\(today.mindGymStreak) days" : "Not started")
                     row("Quick 5", value: today.quickStreak > 0 ? "\(today.quickStreak) days" : "Not started")
+                    row("Today's Shelf", value: today.shelfStreak > 0 ? "\(today.shelfStreak) days" : "Not started")
                     row("Quick 5 best", value: DailyStore.bestStreak > 0 ? "\(DailyStore.bestStreak) days" : "None yet")
                 }
                 Section("Arcade bests") {

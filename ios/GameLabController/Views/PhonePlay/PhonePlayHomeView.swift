@@ -5,7 +5,7 @@ import SwiftUI
 // This is the app's home screen (ControllerScreen.join). Top to bottom:
 // today's pick with its one yellow button, "Play on TV" (opens the join
 // sheet), the last games played, the party games with Road Trip Quiz
-// (Travel Mode) as a wide card, today's three short habits, and the arcade.
+// (Travel Mode) as a wide card, today's four short habits, and the arcade.
 
 struct PhonePlayRootView: View {
     @EnvironmentObject var vm: ControllerRootViewModel
@@ -29,6 +29,11 @@ struct PhonePlayRootView: View {
             GuessSongRootView(game: game, onExit: play.closeGame)
         } else if play.active == .spy, let game = play.spy {
             SpyRootView(game: game, onExit: play.closeGame)
+        } else if play.active == .alteredMemory, let game = play.alteredMemory {
+            AlteredMemoryRootView(game: game, onExit: play.closeGame,
+                                  onSolo: { play.open(.shelfOfDay) })
+        } else if play.active == .shelfOfDay, let game = play.shelfOfDay {
+            ShelfDailyRootView(game: game, onExit: play.closeGame)
         } else if play.active == .mafia, let game = play.mafia {
             MafiaRootView(game: game, onExit: play.closeGame)
         } else if play.active == .daily, let game = play.daily {
@@ -117,6 +122,7 @@ struct PhonePlayHomeView: View {
                                    onMindGym: { play.open(.mindGym) },
                                    onQuick: { play.open(.daily) },
                                    onWord: { play.open(.wordOfDay) },
+                                   onShelf: { play.open(.shelfOfDay) },
                                    onMindScore: play.openMindScore)
                         .rumpusScrollPop()
 
@@ -245,7 +251,7 @@ struct PhonePlayHomeView: View {
     }
 
     private func badge(for game: PhonePlayGame) -> String? {
-        game == .guessSong ? "New" : nil
+        game == .alteredMemory ? "New" : nil
     }
 }
 

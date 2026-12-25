@@ -1,0 +1,1491 @@
+{
+ "look": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "look",
+   "secondsLeft": 8,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 1,
+   "questionCount": 4,
+   "question": null,
+   "said": null,
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "look",
+   "secondsLeft": 8,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 1,
+   "questionCount": 4,
+   "question": null,
+   "said": null,
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": [
+    {
+     "thing": "leaf",
+     "colour": "yellow",
+     "count": 4
+    },
+    {
+     "thing": "cup",
+     "colour": "red",
+     "count": 3
+    },
+    {
+     "thing": "book",
+     "colour": "green",
+     "count": 3
+    },
+    {
+     "thing": "sock",
+     "colour": "white",
+     "count": 4
+    },
+    {
+     "thing": "mango",
+     "colour": "white",
+     "count": 2
+    },
+    {
+     "thing": "cake",
+     "colour": "pink",
+     "count": 1
+    }
+   ],
+   "isPlaying": true,
+   "myAnswer": null,
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "ask1": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 1,
+   "questionCount": 4,
+   "question": {
+    "text": "Leaves: how many?",
+    "kind": "count",
+    "thing": "leaf",
+    "options": [
+     {
+      "id": "1",
+      "label": "1"
+     },
+     {
+      "id": "2",
+      "label": "2"
+     },
+     {
+      "id": "3",
+      "label": "3"
+     },
+     {
+      "id": "4",
+      "label": "4"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 1,
+   "questionCount": 4,
+   "question": {
+    "text": "Leaves: how many?",
+    "kind": "count",
+    "thing": "leaf",
+    "options": [
+     {
+      "id": "1",
+      "label": "1"
+     },
+     {
+      "id": "2",
+      "label": "2"
+     },
+     {
+      "id": "3",
+      "label": "3"
+     },
+     {
+      "id": "4",
+      "label": "4"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": null,
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "compare1": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 1,
+   "questionCount": 4,
+   "question": {
+    "text": "Leaves: how many?",
+    "kind": "count",
+    "thing": "leaf",
+    "options": [
+     {
+      "id": "1",
+      "label": "1"
+     },
+     {
+      "id": "2",
+      "label": "2"
+     },
+     {
+      "id": "3",
+      "label": "3"
+     },
+     {
+      "id": "4",
+      "label": "4"
+     }
+    ]
+   },
+   "said": {
+    "1": [
+     "Ben"
+    ],
+    "2": [],
+    "3": [],
+    "4": [
+     "Asha",
+     "Chloe",
+     "Dev",
+     "Ella"
+    ]
+   },
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 1,
+   "questionCount": 4,
+   "question": {
+    "text": "Leaves: how many?",
+    "kind": "count",
+    "thing": "leaf",
+    "options": [
+     {
+      "id": "1",
+      "label": "1"
+     },
+     {
+      "id": "2",
+      "label": "2"
+     },
+     {
+      "id": "3",
+      "label": "3"
+     },
+     {
+      "id": "4",
+      "label": "4"
+     }
+    ]
+   },
+   "said": {
+    "1": [
+     "Ben"
+    ],
+    "2": [],
+    "3": [],
+    "4": [
+     "Asha",
+     "Chloe",
+     "Dev",
+     "Ella"
+    ]
+   },
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": "4",
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "ask2": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 2,
+   "questionCount": 4,
+   "question": {
+    "text": "Which of these was on the shelf?",
+    "kind": "thing",
+    "thing": null,
+    "options": [
+     {
+      "id": "key",
+      "label": "Keys",
+      "thing": "key"
+     },
+     {
+      "id": "book",
+      "label": "Books",
+      "thing": "book"
+     },
+     {
+      "id": "umbrella",
+      "label": "Umbrellas",
+      "thing": "umbrella"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 2,
+   "questionCount": 4,
+   "question": {
+    "text": "Which of these was on the shelf?",
+    "kind": "thing",
+    "thing": null,
+    "options": [
+     {
+      "id": "key",
+      "label": "Keys",
+      "thing": "key"
+     },
+     {
+      "id": "book",
+      "label": "Books",
+      "thing": "book"
+     },
+     {
+      "id": "umbrella",
+      "label": "Umbrellas",
+      "thing": "umbrella"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": null,
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "compare2": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 2,
+   "questionCount": 4,
+   "question": {
+    "text": "Which of these was on the shelf?",
+    "kind": "thing",
+    "thing": null,
+    "options": [
+     {
+      "id": "key",
+      "label": "Keys",
+      "thing": "key"
+     },
+     {
+      "id": "book",
+      "label": "Books",
+      "thing": "book"
+     },
+     {
+      "id": "umbrella",
+      "label": "Umbrellas",
+      "thing": "umbrella"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     }
+    ]
+   },
+   "said": {
+    "key": [],
+    "book": [
+     "Asha",
+     "Chloe",
+     "Dev",
+     "Ella"
+    ],
+    "umbrella": [],
+    "bell": [
+     "Ben"
+    ]
+   },
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 2,
+   "questionCount": 4,
+   "question": {
+    "text": "Which of these was on the shelf?",
+    "kind": "thing",
+    "thing": null,
+    "options": [
+     {
+      "id": "key",
+      "label": "Keys",
+      "thing": "key"
+     },
+     {
+      "id": "book",
+      "label": "Books",
+      "thing": "book"
+     },
+     {
+      "id": "umbrella",
+      "label": "Umbrellas",
+      "thing": "umbrella"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     }
+    ]
+   },
+   "said": {
+    "key": [],
+    "book": [
+     "Asha",
+     "Chloe",
+     "Dev",
+     "Ella"
+    ],
+    "umbrella": [],
+    "bell": [
+     "Ben"
+    ]
+   },
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": "book",
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "ask3": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 3,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the bottom middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 3,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the bottom middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": null,
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "compare3": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 3,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the bottom middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": {
+    "mango": [
+     "Asha",
+     "Ben",
+     "Chloe",
+     "Dev",
+     "Ella"
+    ],
+    "bell": [],
+    "leaf": [],
+    "cup": []
+   },
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 3,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the bottom middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": {
+    "mango": [
+     "Asha",
+     "Ben",
+     "Chloe",
+     "Dev",
+     "Ella"
+    ],
+    "bell": [],
+    "leaf": [],
+    "cup": []
+   },
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": "mango",
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "ask4": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the top middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "ask",
+   "secondsLeft": 14,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the top middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": null,
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": null,
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "compare4": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the top middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": {
+    "leaf": [],
+    "bell": [
+     "Dev"
+    ],
+    "mango": [],
+    "cup": [
+     "Asha",
+     "Ben",
+     "Chloe",
+     "Ella"
+    ]
+   },
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "compare",
+   "secondsLeft": 7,
+   "hasSubmitted": false,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": {
+    "text": "What was at the top middle?",
+    "kind": "place",
+    "thing": null,
+    "options": [
+     {
+      "id": "leaf",
+      "label": "Leaves",
+      "thing": "leaf"
+     },
+     {
+      "id": "bell",
+      "label": "Bells",
+      "thing": "bell"
+     },
+     {
+      "id": "mango",
+      "label": "Mangoes",
+      "thing": "mango"
+     },
+     {
+      "id": "cup",
+      "label": "Cups",
+      "thing": "cup"
+     }
+    ]
+   },
+   "said": {
+    "leaf": [],
+    "bell": [
+     "Dev"
+    ],
+    "mango": [],
+    "cup": [
+     "Asha",
+     "Ben",
+     "Chloe",
+     "Ella"
+    ]
+   },
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": "cup",
+   "myVote": null,
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": []
+  }
+ },
+ "vote": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "vote",
+   "secondsLeft": 45,
+   "submittedPlayerIDs": [
+    "p0",
+    "p1",
+    "p2",
+    "p3",
+    "p4"
+   ],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": null,
+   "said": null,
+   "reveal": null
+  },
+  "private": {
+   "round": 1,
+   "phase": "vote",
+   "secondsLeft": 45,
+   "hasSubmitted": true,
+   "score": 0,
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": null,
+   "said": null,
+   "reveal": null,
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": null,
+   "myVote": "p1",
+   "wasMine": false,
+   "myPoints": 0,
+   "suspects": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "isMe": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "isMe": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "isMe": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "isMe": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "isMe": false
+    }
+   ]
+  }
+ },
+ "reveal": {
+  "public": {
+   "round": 1,
+   "totalRounds": 3,
+   "phase": "reveal",
+   "secondsLeft": 16,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 400,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 500,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 200,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 350,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 200,
+     "isHost": false
+    }
+   ],
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": null,
+   "said": null,
+   "reveal": {
+    "alteredID": "p1",
+    "alteredName": "Ben",
+    "shelf": [
+     {
+      "thing": "leaf",
+      "colour": "yellow",
+      "count": 4
+     },
+     {
+      "thing": "cup",
+      "colour": "red",
+      "count": 3
+     },
+     {
+      "thing": "book",
+      "colour": "green",
+      "count": 3
+     },
+     {
+      "thing": "sock",
+      "colour": "white",
+      "count": 4
+     },
+     {
+      "thing": "mango",
+      "colour": "white",
+      "count": 2
+     },
+     {
+      "thing": "cake",
+      "colour": "pink",
+      "count": 1
+     }
+    ],
+    "copy": [
+     {
+      "thing": "leaf",
+      "colour": "yellow",
+      "count": 1
+     },
+     {
+      "thing": "cup",
+      "colour": "red",
+      "count": 3
+     },
+     {
+      "thing": "bell",
+      "colour": "green",
+      "count": 3
+     },
+     {
+      "thing": "sock",
+      "colour": "white",
+      "count": 4
+     },
+     {
+      "thing": "mango",
+      "colour": "white",
+      "count": 2
+     },
+     {
+      "thing": "cake",
+      "colour": "pink",
+      "count": 1
+     }
+    ],
+    "changedSlots": [
+     0,
+     2
+    ],
+    "changes": [
+     "Leaves: 4 became 1",
+     "Books became bells"
+    ],
+    "ownedUp": true,
+    "spottedBy": [
+     "Asha",
+     "Dev"
+    ],
+    "votes": [
+     {
+      "id": "p1",
+      "name": "Ben",
+      "votes": 3
+     },
+     {
+      "id": "p3",
+      "name": "Dev",
+      "votes": 2
+     }
+    ]
+   }
+  },
+  "private": {
+   "round": 1,
+   "phase": "reveal",
+   "secondsLeft": 16,
+   "hasSubmitted": false,
+   "score": 400,
+   "cols": 3,
+   "questionNumber": 4,
+   "questionCount": 4,
+   "question": null,
+   "said": null,
+   "reveal": {
+    "alteredID": "p1",
+    "alteredName": "Ben",
+    "shelf": [
+     {
+      "thing": "leaf",
+      "colour": "yellow",
+      "count": 4
+     },
+     {
+      "thing": "cup",
+      "colour": "red",
+      "count": 3
+     },
+     {
+      "thing": "book",
+      "colour": "green",
+      "count": 3
+     },
+     {
+      "thing": "sock",
+      "colour": "white",
+      "count": 4
+     },
+     {
+      "thing": "mango",
+      "colour": "white",
+      "count": 2
+     },
+     {
+      "thing": "cake",
+      "colour": "pink",
+      "count": 1
+     }
+    ],
+    "copy": [
+     {
+      "thing": "leaf",
+      "colour": "yellow",
+      "count": 1
+     },
+     {
+      "thing": "cup",
+      "colour": "red",
+      "count": 3
+     },
+     {
+      "thing": "bell",
+      "colour": "green",
+      "count": 3
+     },
+     {
+      "thing": "sock",
+      "colour": "white",
+      "count": 4
+     },
+     {
+      "thing": "mango",
+      "colour": "white",
+      "count": 2
+     },
+     {
+      "thing": "cake",
+      "colour": "pink",
+      "count": 1
+     }
+    ],
+    "changedSlots": [
+     0,
+     2
+    ],
+    "changes": [
+     "Leaves: 4 became 1",
+     "Books became bells"
+    ],
+    "ownedUp": true,
+    "spottedBy": [
+     "Asha",
+     "Dev"
+    ],
+    "votes": [
+     {
+      "id": "p1",
+      "name": "Ben",
+      "votes": 3
+     },
+     {
+      "id": "p3",
+      "name": "Dev",
+      "votes": 2
+     }
+    ]
+   },
+   "totalRounds": 3,
+   "shelf": null,
+   "isPlaying": true,
+   "myAnswer": null,
+   "myVote": "p1",
+   "wasMine": false,
+   "myPoints": 400,
+   "suspects": []
+  }
+ }
+}

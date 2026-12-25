@@ -51,6 +51,7 @@ CATALOG: dict[str, dict] = {
     "mind_meld":          {"minutes": 8,  "kids": False, "tags": ["social"]},
     "wavelength":         {"minutes": 10, "kids": False, "tags": ["social"]},
     "odd_one_out":        {"minutes": 10, "kids": False, "tags": ["social"]},
+    "altered_memory":     {"minutes": 8,  "kids": True,  "tags": ["brain", "social"]},
     "cipher_grid":        {"minutes": 15, "kids": True,  "tags": ["words", "teams"]},
     "sealed_auction":     {"minutes": 8,  "kids": False, "tags": ["strategy"]},
     "last_tap":           {"minutes": 4,  "kids": False, "tags": ["action"]},

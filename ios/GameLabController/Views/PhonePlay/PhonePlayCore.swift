@@ -89,6 +89,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
     case truthOrDare
     case wouldYouRather
     case spy
+    case alteredMemory
     case mafia
     case hotPotato
     case pointAt
@@ -96,15 +97,16 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
     case wordOfDay
     case arcade
     case mindGym
+    case shelfOfDay
 
     var id: String { rawValue }
 
     /// Solo games sit in their own section of the home grid.
     var isSolo: Bool {
         switch self {
-        case .daily, .wordOfDay, .arcade, .mindGym:
+        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay:
             return true
-        case .headsUp, .guessSong, .spy, .mafia, .truthOrDare, .wouldYouRather, .hotPotato, .pointAt:
+        case .headsUp, .guessSong, .spy, .alteredMemory, .mafia, .truthOrDare, .wouldYouRather, .hotPotato, .pointAt:
             return false
         }
     }
@@ -117,11 +119,11 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         switch self {
         case .mindGym, .arcade:
             return false
-        case .headsUp, .guessSong, .spy, .mafia, .truthOrDare, .wouldYouRather, .hotPotato,
-             .pointAt:
+        case .headsUp, .guessSong, .spy, .alteredMemory, .mafia, .truthOrDare, .wouldYouRather,
+             .hotPotato, .pointAt:
             return true
-        case .wordOfDay:
-            // On the Today card with Mind Gym and Quick 5, not a tile of its own.
+        case .wordOfDay, .shelfOfDay:
+            // On the Today card with Mind Gym and Quick 5, not tiles of their own.
             return false
         case .daily:
             // Daily Brain lives on the Mind Gym card now ("Quick 5"): it was a
@@ -135,6 +137,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .headsUp:        return "Forehead Charades"
         case .guessSong:      return "Guess the Song"
         case .spy:            return "Spy"
+        case .alteredMemory:  return "Altered Memory"
         case .mafia:          return "Mafia"
         case .truthOrDare:    return "Truth or Dare"
         case .wouldYouRather: return "Would You Rather"
@@ -144,6 +147,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .wordOfDay:      return "Word of the Day"
         case .arcade:         return "Puzzles & Arcade"
         case .mindGym:        return "Mind Gym"
+        case .shelfOfDay:     return "Today's Shelf"
         }
     }
 
@@ -152,6 +156,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .headsUp:        return "Phone on your forehead. Tilt down if you got it."
         case .guessSong:      return "A word pops up. Sing a song that fits before time runs out."
         case .spy:            return "Everyone knows the place except the spy."
+        case .alteredMemory:  return "One of you remembers it wrong and has no idea."
         case .mafia:          return "A narrated night of secrets and a day of votes."
         case .truthOrDare:    return "Spin to pick a player, then truth or dare."
         case .wouldYouRather: return "Two choices, one phone. Pick a side."
@@ -161,6 +166,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .wordOfDay:      return "One new word a day. Hear it, then use it."
         case .arcade:         return "2048, reflex games and puzzles. Beat your best."
         case .mindGym:        return "A ten-step brain workout, once a day."
+        case .shelfOfDay:     return "Look, then spot what changed. Three shelves a day."
         }
     }
 
@@ -169,6 +175,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .headsUp:        return "person.fill.questionmark"
         case .guessSong:      return "music.mic"
         case .spy:            return "binoculars.fill"
+        case .alteredMemory:  return "eye.fill"
         case .mafia:          return "theatermasks.fill"
         case .truthOrDare:    return "flame.fill"
         case .wouldYouRather: return "arrow.left.arrow.right"
@@ -178,6 +185,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .wordOfDay:      return "textformat.abc"
         case .arcade:         return "gamecontroller.fill"
         case .mindGym:        return "brain.head.profile"
+        case .shelfOfDay:     return "square.grid.3x2.fill"
         }
     }
 
@@ -186,6 +194,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .headsUp:        return [PhonePlayDesign.orange, PhonePlayDesign.pink]
         case .guessSong:      return [PhonePlayDesign.pink, PhonePlayDesign.orange]
         case .spy:            return [PhonePlayDesign.indigo, PhonePlayDesign.cyan]
+        case .alteredMemory:  return [PhonePlayDesign.purple, PhonePlayDesign.cyan]
         case .mafia:          return [PhonePlayDesign.red, PhonePlayDesign.purple]
         case .truthOrDare:    return [PhonePlayDesign.pink, PhonePlayDesign.purple]
         case .wouldYouRather: return [PhonePlayDesign.blue, PhonePlayDesign.orange]
@@ -195,6 +204,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .wordOfDay:      return [PhonePlayDesign.purple, PhonePlayDesign.blue]
         case .arcade:         return [PhonePlayDesign.cyan, PhonePlayDesign.indigo]
         case .mindGym:        return [PhonePlayDesign.indigo, PhonePlayDesign.cyan]
+        case .shelfOfDay:     return [PhonePlayDesign.purple, PhonePlayDesign.cyan]
         }
     }
 
@@ -203,6 +213,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .headsUp:        return "2+ players"
         case .guessSong:      return "2 teams or everyone"
         case .spy:            return "2-12 players"
+        case .alteredMemory:  return "3-12 players"
         case .mafia:          return "5-15 players"
         case .truthOrDare:    return "2-16 players"
         case .wouldYouRather: return "2+ players"
@@ -212,6 +223,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .wordOfDay:      return "Solo"
         case .arcade:         return "Solo"
         case .mindGym:        return "Solo"
+        case .shelfOfDay:     return "Solo"
         }
     }
 }
@@ -420,6 +432,8 @@ final class PhonePlayViewModel: ObservableObject {
     @Published private(set) var headsUp: HeadsUpViewModel? = nil
     @Published private(set) var guessSong: GuessSongViewModel? = nil
     @Published private(set) var spy: SpyViewModel? = nil
+    @Published private(set) var alteredMemory: AlteredMemoryViewModel? = nil
+    @Published private(set) var shelfOfDay: ShelfDailyViewModel? = nil
     @Published private(set) var mafia: MafiaViewModel? = nil
     @Published private(set) var daily: DailyViewModel? = nil
     @Published private(set) var truthOrDare: TruthDareViewModel? = nil
@@ -440,6 +454,8 @@ final class PhonePlayViewModel: ObservableObject {
         case .headsUp: headsUp = HeadsUpViewModel()
         case .guessSong: guessSong = GuessSongViewModel()
         case .spy:     spy = SpyViewModel()
+        case .alteredMemory: alteredMemory = AlteredMemoryViewModel()
+        case .shelfOfDay:    shelfOfDay = ShelfDailyViewModel()
         case .mafia:   mafia = MafiaViewModel(speech: speech)
         case .daily:   daily = DailyViewModel()
         case .truthOrDare:    truthOrDare = TruthDareViewModel()
@@ -501,6 +517,8 @@ final class PhonePlayViewModel: ObservableObject {
         headsUp?.shutdown()
         guessSong?.shutdown()
         spy?.shutdown()
+        alteredMemory?.shutdown()
+        shelfOfDay?.shutdown()
         mafia?.shutdown()
         daily?.shutdown()
         truthOrDare?.shutdown()
@@ -513,6 +531,8 @@ final class PhonePlayViewModel: ObservableObject {
         headsUp = nil
         guessSong = nil
         spy = nil
+        alteredMemory = nil
+        shelfOfDay = nil
         mafia = nil
         daily = nil
         truthOrDare = nil
@@ -524,6 +544,27 @@ final class PhonePlayViewModel: ObservableObject {
         mindGym = nil
         active = nil
     }
+
+    #if DEBUG
+    /// Straight to one screen, for CI's pictures (DemoState).
+    func openDemo(_ name: String) {
+        if name == "shelf" || name == "shelf-look" {
+            open(.shelfOfDay)
+            shelfOfDay?.lookSeconds = 600
+            if name == "shelf-look" { shelfOfDay?.start() }
+        } else if name.hasPrefix("altered") {
+            open(.alteredMemory)
+            guard let game = alteredMemory else { return }
+            game.names = ["Asha", "Ben", "Chloe", "Dev"]
+            if name == "altered" { return }
+            game.start()
+            while game.stage == .reveal { game.nextReveal() }
+            if name == "altered-question" { return }
+            while game.stage == .questions { game.nextQuestion() }
+            if name == "altered-result" { game.accuse(game.alteredIndex) }
+        }
+    }
+    #endif
 
     /// Leaving Phone Play altogether.
     func shutdown() {

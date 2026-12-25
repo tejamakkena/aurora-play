@@ -442,6 +442,19 @@ RULES: dict[str, dict] = {
         ],
         "controls": "Talk out loud, then tap to call the vote and to vote.",
     },
+    "altered_memory": {
+        "title": "Altered Memory",
+        "objective": "Work out whose memory was altered. It might be yours.",
+        "rules": [
+            "Your phone shows a shelf of coloured things for a few seconds. Remember it.",
+            "One person's shelf had two details changed. Nobody is told who, not even them.",
+            "Answer four questions, see who said what, and argue about it.",
+            "Then vote for whose shelf was altered. You can vote for yourself.",
+            "Remembering your own shelf scores 50 an answer. Spotting the altered player scores 200.",
+            "If it was you and you voted for yourself, you score 300.",
+        ],
+        "controls": "Keep your phone to yourself while the shelf is up, then tap to answer and vote.",
+    },
     "sealed_auction": {
         "title": "Sealed Auction",
         "objective": "Finish with the most valuable collection.",

@@ -48,6 +48,13 @@ MENUS["connect4"] = [
      "choices": [["board", "One board, up to 4"], ["tournament", "Winner stays on"]]},
 ]
 
+#: Altered Memory: how many things are on the shelf, and how long it is up
+#: (games/native_hub/engines/altered_memory.py LEVELS).
+MENUS["altered_memory"] = [
+    {"key": "level", "label": "Difficulty", "default": "normal",
+     "choices": [["easy", "Easy: 4 things"], ["normal", "Normal: 6 things"], ["hard", "Hard: 8 things"]]},
+]
+
 #: 20 Questions: one player answers out loud (classic), or a race where an AI
 #: answers every phone at once and the first right guess wins.
 MENUS["twenty_questions"] = [
