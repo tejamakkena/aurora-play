@@ -15,6 +15,7 @@ built to TVTriviaBoardView/TriviaControllerView's contract.
 import random
 import time
 
+from games.native_hub import options
 from games.native_hub.engine import NativeGameEngine, ROOM_CAP
 
 # ---------------------------------------------------------------------------
@@ -52,6 +53,9 @@ class MafiaEngine(NativeGameEngine):
         self.investigate_results: dict[str, str] = {}
         self.investigate_is_mafia: dict[str, bool] = {}
         self.last_eliminated: str | None = None
+        #: Who the Doctor saved last night. They cannot be saved again tonight,
+        #: or one patient (often the Doctor) could never be killed.
+        self.last_saved: str | None = None
         self.last_day_tie = False
         self.winner: str | None = None
         self._finished = False
@@ -111,7 +115,8 @@ class MafiaEngine(NativeGameEngine):
         if self.phase == "night":
             if action == "eliminate" and role == "mafia" and target in self.alive and self.alive[target]:
                 self.night_actions[player_id] = {"action": "eliminate", "target": target}
-            elif action == "save" and role == "doctor" and target in self.alive and self.alive[target]:
+            elif (action == "save" and role == "doctor" and target in self.alive
+                    and self.alive[target] and target != self.last_saved):
                 self.night_actions[player_id] = {"action": "save", "target": target}
             elif action == "investigate" and role == "sheriff" and target in self.alive and self.alive[target]:
                 if player_id in self.night_actions:
@@ -193,6 +198,7 @@ class MafiaEngine(NativeGameEngine):
                 kills[act["target"]] = kills.get(act["target"], 0) + 1
             elif act["action"] == "save":
                 saved = act["target"]
+        self.last_saved = saved
         self.last_eliminated = None
         if kills:
             victim = max(kills, key=kills.get)
@@ -274,6 +280,12 @@ class MafiaEngine(NativeGameEngine):
             "ghostReactSeq": self.ghost_react_seq,
         }
 
+    def _cannot_pick(self, player_id):
+        """Left off this phone's list tonight: the Doctor's last patient."""
+        if self.phase == "night" and self.roles.get(player_id) == "doctor":
+            return self.last_saved
+        return None
+
     def private_state(self, player_id):
         return {
             "myID": player_id,
@@ -283,7 +295,7 @@ class MafiaEngine(NativeGameEngine):
             "secondsLeft": self.seconds_left(),
             "players": [
                 {"id": p.id, "name": p.name, "isAlive": self.alive.get(p.id, True)}
-                for p in self.room.players
+                for p in self.room.players if p.id != self._cannot_pick(player_id)
             ],
             "myVote": self.day_votes.get(player_id),
             "myNightTarget": (self.night_actions.get(player_id) or {}).get("target"),
@@ -316,13 +328,14 @@ class RajaMantriEngine(NativeGameEngine):
     min_players = 4
     max_players = 4
 
-    TOTAL_ROUNDS = 4
     REVEAL_SECONDS = 6
     GUESS_SECONDS = 45          # an idle Sipahi lets the Chor escape
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
         self.order: list[str] = []
+        self.total_rounds = options.explicit_rounds(room) or 4
+        self.rajas: list[str] = []          # who is still to be the Raja
         self.round = 0
         self.phase = "guess"
         self.roles: dict[str, str] = {}
@@ -340,9 +353,14 @@ class RajaMantriEngine(NativeGameEngine):
 
     def _deal_round(self):
         self.round += 1
-        roles = ["Raja", "Mantri", "Chor", "Sipahi"]
-        random.shuffle(roles)
-        self.roles = {pid: roles[i] for i, pid in enumerate(self.order)}
+        # The Raja's 1000 comes with the card, so everyone gets it equally
+        # often. The Raja is the one role the table can see, so taking turns
+        # at it gives nothing away; the hidden three stay a blind deal.
+        if not self.rajas:
+            self.rajas = random.sample(self.order, len(self.order))
+        raja = self.rajas.pop()
+        hidden = random.sample(["Mantri", "Chor", "Sipahi"], 3)
+        self.roles = {pid: "Raja" if pid == raja else hidden.pop() for pid in self.order}
         self.chor_id = next(pid for pid, r in self.roles.items() if r == "Chor")
         self.sipahi_id = next(pid for pid, r in self.roles.items() if r == "Sipahi")
         self.accused_id = None
@@ -398,7 +416,7 @@ class RajaMantriEngine(NativeGameEngine):
             return
         if self.phase != "reveal" or time.time() < self.reveal_until:
             return
-        if self.round >= self.TOTAL_ROUNDS:
+        if self.round >= self.total_rounds:
             self._finished = True
         else:
             self._deal_round()
@@ -409,7 +427,7 @@ class RajaMantriEngine(NativeGameEngine):
             "round": self.round,
             "phase": self.phase,
             "roundResult": self.round_result,
-            "totalRounds": self.TOTAL_ROUNDS,
+            "totalRounds": self.total_rounds,
             "secondsLeft": (max(0, int(round(self.guess_deadline - time.time())))
                             if self.phase == "guess" else 0),
             "sipahiName": self.player_name(self.sipahi_id) if self.sipahi_id else "",
@@ -436,7 +454,7 @@ class RajaMantriEngine(NativeGameEngine):
             "score": player.score if player else 0,
             "hasGuessed": self.accused_id is not None,
             "round": self.round,
-            "totalRounds": self.TOTAL_ROUNDS,
+            "totalRounds": self.total_rounds,
             "secondsLeft": (max(0, int(round(self.guess_deadline - time.time())))
                             if self.phase == "guess" else 0),
             "sipahiName": self.player_name(self.sipahi_id) if self.sipahi_id else "",

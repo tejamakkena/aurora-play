@@ -18,6 +18,7 @@ struct DailyResult: Equatable {
 struct DailyLeaderRow: Identifiable {
     let id: Int
     let name: String
+    /// How many of the five they got right.
     let score: Int
     let seconds: Int?
 }
@@ -209,7 +210,8 @@ final class DailyViewModel: ObservableObject {
             "device": AppConstants.deviceID,
             "name": playerName,
             "date": done.date,
-            "score": done.score,
+            // How many were right: the board ranks by that, then by time.
+            "score": done.correct,
             "seconds": done.seconds,
         ]
         let url = AppConstants.serverURL.appendingPathComponent("api/daily/score")

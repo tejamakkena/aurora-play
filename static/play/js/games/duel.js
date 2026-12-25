@@ -36,13 +36,14 @@
     return function (d) {
       var isDefuser = pd.bool(d, 'isDefuser');
       var strikes = pd.int(d, 'strikes');
+      var maxStrikes = pd.int(d, 'maxStrikes') || 3;
       var moduleType = pd.str(d, 'moduleType');
       var manual = pd.strings(d, 'manual');
       var mod = d.module && typeof d.module === 'object' ? d.module : {};
       var finished = pd.bool(d, 'finished'), won = pd.bool(d, 'won');
 
       var strikeRow = h('div', { class: 'row center', style: { display: 'flex', justifyContent: 'center', gap: '10px', paddingTop: '14px' } },
-        [0, 1, 2].map(function (i) {
+        Array.from({ length: maxStrikes }, function (_, i) {
           var hit = i < strikes;
           return h('span', { key: 'st' + i, style: { width: '38px', height: '38px', borderRadius: '50%', display: 'inline-flex', alignItems: 'center',
               justifyContent: 'center', color: hit ? '#fff' : 'rgba(255,255,255,0.2)', background: hit ? C.red : C.surface,

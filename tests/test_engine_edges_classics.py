@@ -327,7 +327,7 @@ def spin(engine, result):
 
 def test_roulette_ends_after_its_last_round_or_when_everyone_is_broke():
     engine, _ = make("roulette", players=2)
-    engine.round = engine.MAX_ROUNDS - 1
+    engine.round = engine.max_rounds - 1
     spin(engine, 0)
     assert engine.is_over()
     engine.tick(0.1)
