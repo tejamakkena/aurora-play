@@ -135,18 +135,18 @@ class GuessTheSongEngine(RoundBasedEngine):
         return (DECKS.get(self.deck) or {}).get("hintLabel", "")
 
     def _pick_judge(self) -> str | None:
-        connected = {p.id for p in self.room.connected_players()}
+        connected = {p.id for p in self.room.present_players()}
         if len(self.team_members) > 1:
             other = 1 - self.active_team
             pool = [pid for pid in self.team_members[other] if pid in connected]
             if pool:
                 # Each side judges every other round, rotating through its members.
                 return pool[((self.round - 1) // 2) % len(pool)]
-        host = self.room.host()
-        if host is not None and host.id in self.team_of and host.connected:
-            return host.id
-        anyone = [pid for pid in self.team_of if pid in connected]
-        return anyone[0] if anyone else None
+        # Two or three friends play as one team, so the judge is one of the
+        # guessers. Take turns at it: the host used to judge every round and
+        # so never once got to sing.
+        pool = [pid for pid in self.team_of if pid in connected]
+        return pool[(self.round - 1) % len(pool)] if pool else None
 
     def resolve_phase(self, phase: str) -> str | None:
         if phase == "guess":
@@ -176,7 +176,7 @@ class GuessTheSongEngine(RoundBasedEngine):
             return True                   # only a TV socket sends a non-player id
         # The host steps in only if the chosen judge has dropped out.
         judge = self.room.player(self.judge_id) if self.judge_id else None
-        return player.is_host and (judge is None or not judge.connected)
+        return player.is_host and (judge is None or not judge.present)
 
     def handle_action(self, player_id: str, action: str, data: dict) -> None:
         if self.phase not in ("guess", "verdict"):

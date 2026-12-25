@@ -10,6 +10,8 @@ the code in this folder, so there is no outside artwork to license.
   lids, hat, each arm with what it holds) and notes where they join
 - `scene.py`: renders the party room, balloons and paper
 - `motion.py`: how every pose moves, and the export for both apps
+- `web.py`: the browser controller's copies, small looping pictures drawn from
+  the same sheets and movements (run it after `motion.py`)
 
 You need Python with Blender's `bpy` library and Pillow:
 

@@ -12,7 +12,7 @@ from games.native_hub.engines._bases import TurnBasedEngine
 from games.native_hub.engine import NativeGameEngine
 
 WIRE_COLOURS = ["red", "blue", "yellow", "black", "white"]
-SYMBOLS = ["Ϟ", "Ѭ", "Ω", "Ѯ", "҂", "Ѽ", "Ҩ", "Ω"]
+SYMBOLS = ["Ϟ", "Ѭ", "Ω", "Ѯ", "҂", "Ѽ", "Ҩ", "Ψ"]
 
 
 class DefuseEngine(NativeGameEngine):
@@ -20,13 +20,17 @@ class DefuseEngine(NativeGameEngine):
 
     The person who can see the bomb cannot read the instructions, and the people
     with the instructions cannot see the bomb. That split is the entire game.
+
+    The rules in the manual are drawn afresh for every module, so nobody can
+    learn them by heart, and the bomb is passed on after each module, so
+    everyone gets a turn with the pliers.
     """
 
     game_id = "defuse"
     min_players = 2
     max_players = 6
 
-    FUSE_SECONDS = 300
+    FUSE_SECONDS = 240
     MAX_STRIKES = 3
 
     def __init__(self, room, broadcaster):
@@ -44,7 +48,8 @@ class DefuseEngine(NativeGameEngine):
         # Random, so "Play Again" hands the bomb to someone new.
         self.defuser = random.choice(players).id if players else None
         self.deadline = time.time() + self.FUSE_SECONDS
-        self.modules = [self._wires(), self._button(), self._symbols(), self._wires()]
+        self.modules = [self._wires(), self._button(), self._symbols(),
+                        self._button(), self._symbols(), self._wires()]
         self.module_index = 0
 
     # ---- module generation -------------------------------------------------
@@ -52,40 +57,52 @@ class DefuseEngine(NativeGameEngine):
     def _wires(self):
         count = random.randint(3, 5)
         wires = [random.choice(WIRE_COLOURS) for _ in range(count)]
-        # Rule: if there is exactly one red, cut it; otherwise cut the last wire.
-        reds = [i for i, w in enumerate(wires) if w == "red"]
-        answer = reds[0] if len(reds) == 1 else count - 1
+        # Rule: exactly one of the marked colour means cut it; otherwise cut
+        # the wire in the given place. Leaning on a colour that is really there
+        # keeps both halves of the rule in play.
+        marked = random.choice(wires + list(WIRE_COLOURS))
+        place, index = random.choice([("FIRST", 0), ("SECOND", 1), ("LAST", count - 1)])
+        matches = [i for i, w in enumerate(wires) if w == marked]
+        answer = matches[0] if len(matches) == 1 else index
+        name = marked.upper()
         return {
             "type": "wires", "wires": wires, "answer": answer, "solved": False,
             "manual": [
-                "WIRES: If there is exactly one RED wire, cut the red wire.",
-                "Otherwise, cut the LAST wire.",
+                f"WIRES: If there is exactly one {name} wire, cut the {marked} wire.",
+                f"Otherwise, cut the {place} wire.",
             ],
         }
 
     def _button(self):
-        colour = random.choice(["red", "blue", "yellow", "white"])
-        label = random.choice(["HOLD", "PRESS", "ABORT", "DETONATE"])
-        # Rule: blue+ABORT or red+HOLD means hold; otherwise tap.
-        hold = (colour == "blue" and label == "ABORT") or (colour == "red" and label == "HOLD")
+        colours, labels = ["red", "blue", "yellow", "white"], ["HOLD", "PRESS", "ABORT", "DETONATE"]
+        # Rule: two colour and word pairs mean hold; anything else means tap.
+        # Half the time the button is one of the two pairs.
+        pairs = list(zip(random.sample(colours, 2), random.sample(labels, 2)))
+        if random.random() < 0.5:
+            colour, label = random.choice(pairs)
+        else:
+            colour, label = random.choice(colours), random.choice(labels)
+        hold = (colour, label) in pairs
+        (c1, l1), (c2, l2) = pairs
         return {
             "type": "button", "colour": colour, "label": label,
             "answer": "hold" if hold else "tap", "solved": False,
             "manual": [
-                "BUTTON: If the button is BLUE and says ABORT, HOLD it.",
-                "If the button is RED and says HOLD, HOLD it.",
+                f"BUTTON: If the button is {c1.upper()} and says {l1}, HOLD it.",
+                f"If the button is {c2.upper()} and says {l2}, HOLD it.",
                 "Otherwise, TAP it.",
             ],
         }
 
     def _symbols(self):
+        listed = random.sample(SYMBOLS, len(SYMBOLS))
         shown = random.sample(SYMBOLS, 4)
-        order = sorted(range(4), key=lambda i: SYMBOLS.index(shown[i]))
+        order = sorted(range(4), key=lambda i: listed.index(shown[i]))
         return {
             "type": "symbols", "symbols": shown, "answer": order[0], "solved": False,
             "manual": [
                 "SYMBOLS: Press the symbol that appears EARLIEST in this list:",
-                " ".join(SYMBOLS),
+                " ".join(listed),
             ],
         }
 
@@ -126,11 +143,26 @@ class DefuseEngine(NativeGameEngine):
             if self.module_index >= len(self.modules):
                 self.won = True
                 self._finished = True
+            else:
+                self._pass_the_bomb()
         else:
             self.strikes += 1
             self.log.append(f"Strike {self.strikes}")
             if self.strikes >= self.MAX_STRIKES:
                 self._finished = True
+
+    def _pass_the_bomb(self):
+        """The next person at the table takes the pliers."""
+        seats = [p.id for p in self.room.present_players()]
+        if not seats:
+            return
+        at = seats.index(self.defuser) if self.defuser in seats else -1
+        self.defuser = seats[(at + 1) % len(seats)]
+
+    def on_player_leave(self, player_id):
+        # Nobody else can touch the bomb: hand it on, or the fuse just burns.
+        if player_id == self.defuser and not self._finished:
+            self._pass_the_bomb()
 
     def tick(self, dt):
         if not self._finished and self.deadline and time.time() >= self.deadline:
@@ -202,11 +234,17 @@ class BattleshipEngine(TurnBasedEngine):
             self.fleets[pid] = self._random_fleet()
             self.shots[pid] = {}
 
+    def quick_match(self):
+        """A smaller sea for knockouts, where the rest of the room is watching:
+        full-size duels one after another ran past an hour and a half."""
+        self.SIZE = 6
+        self.FLEET = [3, 2, 2]
+
     def _random_fleet(self):
         occupied: set[int] = set()
         ships = []
         for length in self.FLEET:
-            for _ in range(200):
+            while True:                       # there is always room for the next ship
                 horizontal = random.random() < 0.5
                 if horizontal:
                     row = random.randrange(self.SIZE)
@@ -394,9 +432,7 @@ class AirHockeyEngine(NativeGameEngine):
 
     def _goal(self, scorer):
         self.scores[scorer] = self.scores.get(scorer, 0) + 1
-        player = self.room.player(scorer)
-        if player is not None:
-            player.score = self.scores[scorer]
+        self.show_score(scorer, self.scores[scorer])
         if self.scores[scorer] >= self.WIN_SCORE:
             self._finished = True
         else:
@@ -509,6 +545,18 @@ class HeistEscapeEngine(NativeGameEngine):
         ids = list(self.fragments)
         for i, wall in enumerate(wall_list):
             self.fragments[ids[i % len(ids)]].append(wall)
+
+    def on_player_leave(self, player_id):
+        """Their piece of the map is copied out to whoever is still here:
+        those walls were otherwise unknowable. If they come back, they still
+        hold their own."""
+        piece = self.fragments.get(player_id) or []
+        others = [p.id for p in self.room.present_players()
+                  if p.id != player_id and p.id in self.fragments]
+        for i, wall in enumerate(piece if others else []):
+            theirs = self.fragments[others[i % len(others)]]
+            if wall not in theirs:
+                theirs.append(wall)
 
     def seconds_left(self):
         return max(0, int(round(self.deadline - time.time()))) if self.deadline else 0
@@ -658,8 +706,7 @@ class LudoEngine(TurnBasedEngine):
                 if value - 100 + self.die < self.HOME_RUN:
                     moves.append(i)
             else:
-                if value + self.die <= self.TRACK + self.HOME_RUN:
-                    moves.append(i)
+                moves.append(i)               # on the track, any roll fits
         return moves
 
     def _dest_after_roll(self, value):
@@ -759,8 +806,14 @@ class LudoEngine(TurnBasedEngine):
         else:
             self.reset_turn_clock()
 
-    def on_turn_timeout(self):
+    def next_turn(self):
+        # Whatever the last player rolled is theirs alone. Without this, a
+        # player who left between rolling and moving handed the next one a die
+        # they had not thrown and could not throw again.
         self.rolled = False
+        super().next_turn()
+
+    def on_turn_timeout(self):
         self.die = 0
         super().on_turn_timeout()
 
@@ -884,9 +937,7 @@ class CarromEngine(TurnBasedEngine):
             gained -= 1                       # pocketing the striker costs a point
         if gained:
             self.scores[player_id] = max(0, self.scores.get(player_id, 0) + gained)
-            player = self.room.player(player_id)
-            if player is not None:
-                player.score = self.scores[player_id]
+            self.show_score(player_id, self.scores[player_id])
 
         self.last_shot = {
             "playerID": player_id, "angle": angle, "power": power,
@@ -1001,7 +1052,12 @@ class CarromEngine(TurnBasedEngine):
 
 
 class TeenPattiEngine(TurnBasedEngine):
-    """Three-card Indian poker. Blind play costs half, which is the whole bluff."""
+    """Three-card Indian poker. Blind play costs half, which is the whole bluff.
+
+    A table plays ``MAX_HANDS`` hands (the first player to act moves round, and
+    the boot grows) or until one player holds every chip. Each hand ends on
+    a short pause so the TV can show the cards before the next deal.
+    """
 
     game_id = "teen_patti"
     min_players = 2
@@ -1010,6 +1066,11 @@ class TeenPattiEngine(TurnBasedEngine):
 
     ANTE = 10
     MAX_ROUNDS = 20
+    STARTING_CHIPS = 500
+    MAX_HANDS = 5
+    #: How many times the ante each hand's boot is: the last hands decide it.
+    BOOT_STEPS = (1, 1, 2, 2, 4)
+    HAND_PAUSE_SECONDS = 7
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -1022,19 +1083,65 @@ class TeenPattiEngine(TurnBasedEngine):
         self.current_stake = self.ANTE
         self.showdown: list[dict] = []
         self.betting_rounds = 0
+        self.hand_number = 0
+        self.next_hand_at = 0.0
+        self.last_hand: dict | None = None
 
     def setup(self):
+        self.chips = {pid: self.STARTING_CHIPS for pid in self.order}
+        self._deal_hand()
+
+    def _can_play(self):
+        """Who is dealt in: has chips and has not walked out."""
+        return [pid for pid in self.order
+                if self.chips.get(pid, 0) > 0 and not self.has_left(pid)]
+
+    def _deal_hand(self):
+        seated = self._can_play()
+        if len(seated) < 2:
+            self.finish(winner=seated[0] if len(seated) == 1 else None)
+            return
+        self.hand_number += 1
+        step = self.BOOT_STEPS[min(self.hand_number, len(self.BOOT_STEPS)) - 1]
+        boot = self.ANTE * step
         deck = [{"rank": r, "suit": s}
                 for r in range(2, 15)
                 for s in ("♠", "♥", "♦", "♣")]
         random.shuffle(deck)
-        for pid in self.order:
+        self.next_hand_at = 0.0
+        self.winner = None
+        self.showdown = []
+        self.betting_rounds = 0
+        self.pot = 0
+        self.current_stake = boot
+        self.hands = {}
+        self.stakes = {pid: 0 for pid in self.order}
+        self.folded = {pid for pid in self.order if pid not in seated}
+        self.blind = set(seated)         # everyone starts blind
+        for pid in seated:
             self.hands[pid] = [deck.pop() for _ in range(3)]
-            self.chips[pid] = 500
-            self.stakes[pid] = self.ANTE
-            self.chips[pid] -= self.ANTE
-            self.pot += self.ANTE
-            self.blind.add(pid)          # everyone starts blind
+            paid = min(boot, self.chips[pid])
+            self.chips[pid] -= paid
+            self.stakes[pid] = paid
+            self.pot += paid
+        # A different player opens each hand.
+        self.turn_index = self.order.index(seated[(self.hand_number - 1) % len(seated)])
+        self.reset_turn_clock()
+        if not self._is_live(self.order[self.turn_index]):
+            self.next_turn()
+
+    def tick(self, dt):
+        if self._finished:
+            return
+        if self.next_hand_at:
+            if time.time() >= self.next_hand_at:
+                self.next_hand_at = 0.0
+                if self.hand_number >= self.MAX_HANDS or len(self._can_play()) < 2:
+                    self._finish_table()
+                else:
+                    self._deal_hand()
+            return
+        super().tick(dt)
 
     def _live(self):
         return [p for p in self.order if p not in self.folded]
@@ -1051,8 +1158,18 @@ class TeenPattiEngine(TurnBasedEngine):
         # table -- otherwise one idle phone stalls everyone for 40s a lap.
         pid = self.current_player_id()
         if pid is not None and pid not in self.folded:
-            self.handle_action(pid, "fold", {})
+            self._fold(pid)
         else:
+            self.next_turn()
+
+    def _fold(self, player_id):
+        """Pack a hand; the last one left standing takes the pot."""
+        my_turn = self.is_my_turn(player_id)
+        self.folded.add(player_id)
+        live = self._live()
+        if len(live) == 1:
+            self._award(live[0])
+        elif my_turn:
             self.next_turn()
 
     def on_player_leave(self, player_id):
@@ -1060,28 +1177,19 @@ class TeenPattiEngine(TurnBasedEngine):
         # room and keeps its hand; the turn clock deals with it if it stays
         # away. Only a player who has really left the room folds. Folding on
         # every disconnect ended a two-player game the moment a screen locked.
-        if self.room.player(player_id) is not None:
-            super().on_player_leave(player_id)
+        if self._finished or self.next_hand_at or not self.has_left(player_id):
             return
-        if player_id in self.order and player_id not in self.folded and not self._finished:
-            self.folded.add(player_id)
-            if len(self._live()) == 1:
-                self._award(self._live()[0])
-                return
-        super().on_player_leave(player_id)
+        if player_id in self.order and player_id not in self.folded:
+            self._fold(player_id)
 
     def handle_action(self, player_id, action, data):
-        if self._finished or not self.is_my_turn(player_id):
+        if self._finished or self.next_hand_at or not self.is_my_turn(player_id):
             return
         if player_id in self.folded:
             return
 
         if action == "fold":
-            self.folded.add(player_id)
-            if len(self._live()) == 1:
-                self._award(self._live()[0])
-                return
-            self.next_turn()
+            self._fold(player_id)
 
         elif action in ("bet", "call"):
             # Playing blind is half price; seeing your cards doubles the stake.
@@ -1089,17 +1197,19 @@ class TeenPattiEngine(TurnBasedEngine):
             if action == "bet":
                 cost *= 2
             cost = min(cost, self.chips.get(player_id, 0))
-            if cost <= 0:
-                self.folded.add(player_id)
-                self.next_turn()
-                return
             self.chips[player_id] -= cost
             self.pot += cost
             self.stakes[player_id] = cost
             if action == "bet":
-                self.current_stake = cost if player_id in self.blind else cost // 2
+                # A short stack raising with its last chips never makes the
+                # game cheaper for everyone else.
+                raised = cost if player_id in self.blind else cost // 2
+                self.current_stake = max(self.current_stake, raised)
             self.betting_rounds += 1
-            if self.betting_rounds >= self.MAX_ROUNDS:
+            if self.betting_rounds >= self.MAX_ROUNDS or any(
+                    self.chips.get(p, 0) <= 0 for p in self._live()):
+                # Someone is all in (nobody can be bet out of a hand they have
+                # paid their last chip into), or it has gone on long enough.
                 self._showdown()
                 return
             self.next_turn()
@@ -1138,7 +1248,7 @@ class TeenPattiEngine(TurnBasedEngine):
     def _showdown(self):
         live = self._live()
         if not live:
-            self._finished = True
+            self._finish_table()
             return
         top = max(self._hand_rank(self.hands[p]) for p in live)
         best = [p for p in live if self._hand_rank(self.hands[p]) == top]
@@ -1151,20 +1261,31 @@ class TeenPattiEngine(TurnBasedEngine):
 
     def _award(self, *winners):
         """Pay the pot out (split evenly between equal best hands, the odd
-        chip to the first) and end the hand."""
+        chip to the first) and pause on the result."""
         share, odd = divmod(self.pot, len(winners))
         for index, pid in enumerate(winners):
             self.chips[pid] = self.chips.get(pid, 0) + share + (odd if index == 0 else 0)
+        self.last_hand = {"handNumber": self.hand_number, "winnerIDs": list(winners),
+                          "winnerNames": [self.player_name(w) for w in winners],
+                          "amount": share + odd}
         self.pot = 0
         self._sync_chip_scores()
-        self.finish(winner=winners[0] if len(winners) == 1 else None)
+        self.winner = winners[0] if len(winners) == 1 else None
+        self.deadline = 0.0
+        self.next_hand_at = time.time() + self.HAND_PAUSE_SECONDS
+
+    def _finish_table(self):
+        """The most chips wins the table; a shared lead is a shared win."""
+        self._sync_chip_scores()
+        self.next_hand_at = 0.0
+        top = max(self.chips.values(), default=0)
+        leaders = [pid for pid in self.order if self.chips.get(pid, 0) == top]
+        self.finish(winner=leaders[0] if len(leaders) == 1 else None)
 
     def _sync_chip_scores(self):
         for pid in self.order:
             self.scores[pid] = self.chips.get(pid, 0)
-            player = self.room.player(pid)
-            if player is not None:
-                player.score = self.chips.get(pid, 0)
+            self.show_score(pid, self.chips.get(pid, 0))
 
     def results(self):
         """Ranked by chips. A hand cut short (idle, too few players) hands the
@@ -1176,12 +1297,10 @@ class TeenPattiEngine(TurnBasedEngine):
                 self.chips[pid] = self.chips.get(pid, 0) + share + (odd if index == 0 else 0)
             self.pot = 0
         self._sync_chip_scores()
-        rows = self.winner_first(self.ranked_results(dict(self.scores)))
+        rows = self.ranked_results(dict(self.scores))
         for row in rows:
-            if row["playerID"] in self.folded:
-                row["detail"] = "Folded"
-            elif any(s["playerID"] == row["playerID"] for s in self.showdown or []):
-                row["detail"] = "Showdown"
+            net = row["score"] - self.STARTING_CHIPS
+            row["detail"] = "Even" if net == 0 else f"{'Up' if net > 0 else 'Down'} {abs(net)}"
         return rows
 
     def public_state(self):
@@ -1199,6 +1318,10 @@ class TeenPattiEngine(TurnBasedEngine):
             ],
             # Cards appear only at showdown.
             "showdown": self.showdown,
+            "handNumber": self.hand_number,
+            "maxHands": self.MAX_HANDS,
+            "betweenHands": bool(self.next_hand_at),
+            "lastHand": self.last_hand,
         })
         return state
 
@@ -1214,7 +1337,15 @@ class TeenPattiEngine(TurnBasedEngine):
             "cards": self.hands.get(player_id, []) if seen else [],
             "callCost": self.current_stake if not seen else self.current_stake * 2,
             "folded": player_id in self.folded,
-            "canAct": self.is_my_turn(player_id) and player_id not in self.folded,
+            "canAct": (self.is_my_turn(player_id) and player_id not in self.folded
+                       and not self.next_hand_at),
+            "isMyTurn": (self.is_my_turn(player_id) and player_id not in self.folded
+                         and not self.next_hand_at),
+            "handNumber": self.hand_number,
+            "maxHands": self.MAX_HANDS,
+            "betweenHands": bool(self.next_hand_at),
+            "wonLastHand": bool(self.next_hand_at and self.last_hand
+                                and player_id in self.last_hand["winnerIDs"]),
         })
         return state
 

@@ -126,11 +126,11 @@
           h('div', { class: 'txt-center c-text2', style: { fontSize: '17px', fontWeight: 600 } },
             canPick ? 'Truth or dare?' : 'is choosing: truth or dare?'),
           canPick ? h('div', { class: 'col gap12' },
-            ui.bigButton({ title: 'Truth', icon: 'bubble.left.and.bubble.right.fill', colors: [C.cyan, C.blue], onClick: function () { ctx.send('choose', { kind: 'truth' }); } }),
-            ui.bigButton({ title: 'Dare', icon: 'flame.fill', colors: [C.orange, C.red], onClick: function () { ctx.send('choose', { kind: 'dare' }); } })) : null);
+            ui.bigButton({ title: 'Truth', icon: 'bubble.left.and.bubble.right.fill', paint: true, colors: [C.ice, C.blue], onClick: function () { ctx.send('choose', { kind: 'truth' }); } }),
+            ui.bigButton({ title: 'Dare', icon: 'flame.fill', paint: true, colors: [C.orange, C.red], onClick: function () { ctx.send('choose', { kind: 'dare' }); } })) : null);
       } else if (phase === 'prompt' || phase === 'punish') {
         var label = kind === 'truth' ? 'TRUTH' : kind === 'dare' ? 'DARE' : 'PUNISHMENT';
-        var accent = kind === 'truth' ? C.cyan : kind === 'dare' ? C.orange : C.red;
+        var accent = kind === 'truth' ? C.ice : kind === 'dare' ? C.orange : C.red;
         var canSwitch = pd.bool(d, 'canSwitch') && (isHost || isMyTurn);
         var buttons = [];
         if (isHost) {

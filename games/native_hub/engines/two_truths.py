@@ -34,6 +34,7 @@ MAX_SEATS = 10           # hot seats per game, so a big room stays short
 
 class TwoTruthsEngine(RoundBasedEngine):
     game_id = "host_lies"
+    late_join = True
     min_players = 3
     max_players = ROOM_CAP
     total_rounds = 1               # set once everyone has written
@@ -104,8 +105,7 @@ class TwoTruthsEngine(RoundBasedEngine):
 
     def resolve_phase(self, phase):
         if phase == "write":
-            present = {p.id for p in self.room.players}
-            self.order = [pid for pid in self.entries if pid in present]
+            self.order = [pid for pid in self.entries if not self.has_left(pid)]
             self.rng.shuffle(self.order)
             self.order = self.order[:MAX_SEATS]
             self.written = True
@@ -132,7 +132,7 @@ class TwoTruthsEngine(RoundBasedEngine):
         # Skip hot seats whose player has left.
         while self.round < self.total_rounds:
             nxt = self.order[self.round]
-            if self.room.player(nxt) is not None:
+            if not self.has_left(nxt):
                 break
             self.round += 1
         super().end_round()
@@ -169,7 +169,7 @@ class TwoTruthsEngine(RoundBasedEngine):
             "subject": self._subject_name() if seated else "",
             "statements": list(self.shown) if seated else [],
             "votesSoFar": len(self.votes),
-            "voters": max(0, len(self.room.connected_players()) - 1),
+            "voters": max(0, len(self.room.present_players()) - 1),
             "reveal": self.reveal if self.phase == "reveal" else None,
         })
         return state
@@ -195,7 +195,8 @@ class TwoTruthsEngine(RoundBasedEngine):
 
     def on_player_leave(self, player_id):
         super().on_player_leave(player_id)
-        self.votes.pop(player_id, None)
+        if self.has_left(player_id):
+            self.votes.pop(player_id, None)
 
 
 ENGINES = {

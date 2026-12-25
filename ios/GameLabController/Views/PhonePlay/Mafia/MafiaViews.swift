@@ -27,6 +27,7 @@ struct MafiaRootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .environment(\.sceneRumpo, .mafia)
         .animation(PhonePlayDesign.smooth, value: game.stage)
         .confirmationDialog("End this game?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End game", role: .destructive) { game.editPlayers() }
@@ -42,7 +43,7 @@ struct MafiaRootView: View {
         case .morning:
             PhonePlayDesign.gradient([Color(hex: "2B1530"), Color(hex: "5A2338")])
         default:
-            PhonePlayDesign.bg
+            RumpusStage()
         }
     }
 
@@ -109,20 +110,8 @@ private struct MafiaSetupView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
-                VStack(spacing: 10) {
-                    Image(systemName: "theatermasks.fill")
-                        .font(.scaled(size: 54, weight: .bold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.gradient(MafiaStyle.colors))
-                        .phonePlayIdle(degrees: 8, duration: 1.2)
-                    Text("Mafia")
-                        .font(.scaled(size: 34, weight: .black, design: .rounded))
-                        .foregroundStyle(Color.white)
-                    Text("The phone deals secret roles, then acts as the narrator: it tells everyone when to close their eyes and who wakes up, and the Mafia, Doctor and Detective tap their choices on it.")
-                        .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(PhonePlayDesign.text2)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.top, 6)
+                RumpusGameIntro(title: "Mafia",
+                                line: "Secret roles, a narrated night, and a day of accusing your friends.")
 
                 VStack(spacing: 10) {
                     PhonePlaySectionLabel(text: "Who runs the night?")
@@ -152,16 +141,17 @@ private struct MafiaSetupView: View {
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
                     .fill(MafiaStyle.accent.opacity(0.12)))
-
-                PhonePlayBigButton(title: "Deal the roles", symbol: "rectangle.stack.fill",
-                                   colors: MafiaStyle.colors, enabled: game.canStart) {
-                    game.start()
-                }
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 30)
         }
         .scrollDismissesKeyboard(.interactively)
+        .rumpusPinned {
+            PhonePlayBigButton(title: "Deal the roles", symbol: "rectangle.stack.fill",
+                               colors: MafiaStyle.colors, enabled: game.canStart) {
+                game.start()
+            }
+        }
     }
 }
 
@@ -794,8 +784,7 @@ private struct MafiaDayView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(24)
-            .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface))
+            .background(RumpusPanel(radius: PhonePlayDesign.cardRadius))
             .transition(.scale(scale: 0.9).combined(with: .opacity))
 
             PhonePlayBigButton(title: game.winner == nil ? "Night falls" : "See who won",
@@ -891,7 +880,6 @@ private struct MafiaRoleRow: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-            .fill(PhonePlayDesign.surface))
+        .background(RumpusPanel(radius: PhonePlayDesign.chipRadius))
     }
 }

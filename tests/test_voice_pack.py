@@ -4,6 +4,7 @@ import importlib.util
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -67,7 +68,7 @@ def test_swift_scan_keeps_plain_spoken_lines_only():
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
 def test_tone_engine_writes_playable_clips_and_an_index(tmp_path):
     out = subprocess.run(
-        ["python3", str(ROOT / "tools" / "render_voice_pack.py"), "--engine", "tone",
+        [sys.executable, str(ROOT / "tools" / "render_voice_pack.py"), "--engine", "tone",
          "--sources", "wyr", "--no-swift", "--limit", "3", "--out", str(tmp_path)],
         capture_output=True, text=True, cwd=ROOT)
     assert out.returncode == 0, out.stderr
@@ -78,7 +79,7 @@ def test_tone_engine_writes_playable_clips_and_an_index(tmp_path):
     assert set(index["clips"]) == {c.stem for c in clips}
     # Re-running renders nothing already there.
     again = subprocess.run(
-        ["python3", str(ROOT / "tools" / "render_voice_pack.py"), "--engine", "tone",
+        [sys.executable, str(ROOT / "tools" / "render_voice_pack.py"), "--engine", "tone",
          "--sources", "wyr", "--no-swift", "--limit", "3", "--out", str(tmp_path)],
         capture_output=True, text=True, cwd=ROOT)
     assert len(list(tmp_path.glob("*.m4a"))) == 6

@@ -103,10 +103,11 @@ def join_qr(code: str):
     url = f"{join_url_base()}/{code}"
     try:
         import qrcode
-    except ImportError:  # pragma: no cover - dependency missing
+        from qrcode.image.pure import PyPNGImage
+    except ImportError:
         abort(501)
-    img = qrcode.make(url, box_size=10, border=2)
+    img = qrcode.make(url, image_factory=PyPNGImage, box_size=10, border=2)
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    img.save(buf)
     return Response(buf.getvalue(), mimetype="image/png",
                     headers={"Cache-Control": "no-store"})

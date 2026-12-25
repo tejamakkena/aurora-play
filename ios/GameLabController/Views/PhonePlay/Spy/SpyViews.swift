@@ -14,7 +14,7 @@ struct SpyRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             switch game.stage {
             case .setup:
                 SpySetupView(game: game, onExit: onExit)
@@ -33,6 +33,7 @@ struct SpyRootView: View {
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
         }
+        .environment(\.sceneRumpo, .spy)
         .animation(PhonePlayDesign.smooth, value: game.stage)
     }
 }
@@ -45,23 +46,11 @@ private struct SpySetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PhonePlayTopBar(title: "Spy", backTitle: "Games", onBack: onExit)
+            PhonePlayTopBar(title: "", backTitle: "Games", onBack: onExit)
             ScrollView {
                 VStack(spacing: 22) {
-                    VStack(spacing: 10) {
-                        Image(systemName: "binoculars.fill")
-                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.gradient(SpyStyle.colors))
-                            .symbolEffect(.pulse)
-                        Text("Who is the Spy?")
-                            .font(.scaled(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(Color.white)
-                        Text("Everyone sees the same place except one player, the spy. Ask each other questions to find them. The spy wins by blending in or guessing the place.")
-                            .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 6)
+                    RumpusGameIntro(title: "Who is the Spy?",
+                                    line: "Everyone sees the same place except one player. Ask questions, find the spy.")
 
                     PhonePlayNamesEditor(names: $game.names, range: game.playerRange,
                                          accent: SpyStyle.accent2)
@@ -86,16 +75,17 @@ private struct SpySetupView: View {
                             }
                         }
                     }
-
-                    PhonePlayBigButton(title: "Deal the cards", symbol: "rectangle.stack.fill",
-                                       colors: SpyStyle.colors, enabled: game.canStart) {
-                        game.start()
-                    }
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 30)
             }
             .scrollDismissesKeyboard(.interactively)
+            .rumpusPinned {
+                PhonePlayBigButton(title: "Deal the cards", symbol: "rectangle.stack.fill",
+                                   colors: SpyStyle.colors, enabled: game.canStart) {
+                    game.start()
+                }
+            }
         }
     }
 }
@@ -420,8 +410,7 @@ private struct SpySuspectButton: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: PhonePlayDesign.buttonRadius)
                     .overlay(
                         RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
                             .strokeBorder(selected ? PhonePlayDesign.red : Color.clear, lineWidth: 2)

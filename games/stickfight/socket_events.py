@@ -2,8 +2,14 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from utils.legacy_socket import RoomTable
 
-stickfight_rooms = {}
+stickfight_rooms = RoomTable()
+
+
+def _in_room(room, sid):
+    """Only someone playing in a room may send its movement updates."""
+    return any(p['id'] == sid for p in room['players'])
 
 COLORS = ['#00f5ff', '#ff00cc', '#ffcc00', '#00ff88']
 
@@ -67,7 +73,10 @@ def register_stickfight_events(socketio):
             emit('error', {'message': 'Room is full!'})
             return
 
-        idx = len(room['players'])
+        # The first free place: counting heads gave two players the same colour
+        # and start position once somebody had left the lobby.
+        taken = {p['index'] for p in room['players']}
+        idx = next(i for i in range(room['max_players']) if i not in taken)
         room['players'].append({
             'id': player_id,
             'name': player_name,
@@ -110,6 +119,8 @@ def register_stickfight_events(socketio):
         """Relay player position/animation state to everyone else."""
         room_code = data.get('room_code', '').upper()
         if room_code not in stickfight_rooms:
+            return
+        if not _in_room(stickfight_rooms[room_code], request.sid):
             return
         socketio.emit('sf_player_state', {
             'player_id': request.sid,

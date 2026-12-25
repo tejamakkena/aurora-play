@@ -21,6 +21,7 @@ import threading
 from pathlib import Path
 
 from flask import Blueprint, jsonify, request
+from utils.client_input import json_object
 
 _lock = threading.RLock()
 _KEEP_DAYS = 14
@@ -84,7 +85,7 @@ def submit(device: str, name: str, date: str, score: int, seconds: float,
         return False
     try:
         seconds = float(seconds)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return False
     if not MIN_SECONDS <= seconds < 24 * 3600:
         return False
@@ -130,7 +131,7 @@ daily_bp = Blueprint("daily", __name__)
 
 @daily_bp.route("/daily/score", methods=["POST"])
 def daily_score():
-    body = request.get_json(force=True, silent=True) or {}
+    body = json_object()
     from games import gc_auth
     device = str(body.get("device") or "")
     if not _DEVICE_RE.match(device):

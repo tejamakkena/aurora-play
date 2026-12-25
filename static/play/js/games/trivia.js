@@ -29,7 +29,7 @@
     return out ? out.toUpperCase() : '?';
   }
   var POWER = {
-    freeze: { icon: 'snowflake', color: C.cyan, name: 'Freeze', verb: 'froze', detail: 'They tap 5 times to break the ice' },
+    freeze: { icon: 'snowflake', color: C.ice, name: 'Freeze', verb: 'froze', detail: 'They tap 5 times to break the ice' },
     scramble: { icon: 'shuffle', color: C.pink, name: 'Scramble', verb: 'scrambled', detail: 'Their answers keep jumping' },
     fog: { icon: 'cloud.fog.fill', color: C.purple, name: 'Fog', verb: 'fogged', detail: 'Their answers start blurry' },
     shield: { icon: 'shield.fill', color: C.yellow, name: 'Shield', verb: 'zapped', detail: 'Block one power aimed at you' }
@@ -107,14 +107,11 @@
 
       var showsTimer = ['category_vote', 'power_pick', 'question', 'finale_question'].indexOf(phase) >= 0 && seconds > 0;
 
-      var header = h('div', { class: 'shell-head' },
-        h('div', { class: 'col gap4 grow' },
-          h('div', { style: { fontSize: '18px', fontWeight: 900, color: GOLD } }, 'TRIVIA SHOWDOWN'),
-          h('div', { class: 'c-text2', style: { fontSize: '13px' } }, subtitle)),
+      var header = ui.gameHead('Trivia', subtitle, h('div', { class: 'row gap10' },
         h('div', { class: 'col', style: { alignItems: 'flex-end' } },
           h('div', { class: 'num', style: { fontSize: '22px', fontWeight: 900 } }, String(score)),
-          h('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '2px', color: C.text3 } }, 'POINTS')),
-        showsTimer ? ui.timerChip(seconds) : null);
+          h('div', { style: { fontSize: '12px', fontWeight: 700, color: C.text2 } }, 'points')),
+        showsTimer ? ui.timerChip(seconds) : null));
 
       var content;
       switch (phase) {

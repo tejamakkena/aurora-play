@@ -197,16 +197,24 @@ final class GuessSongViewModel: ObservableObject {
 
     // MARK: - Clock
 
+    private var turnEnds: Date = Date()
+
+    /// A call or a swipe away does not cost the singers their turn.
+    func absorbPause(_ seconds: TimeInterval) {
+        guard stage == .singing else { return }
+        turnEnds = turnEnds.addingTimeInterval(seconds)
+    }
+
     private func startClock() {
         stopLoop()
         token += 1
         let myToken = token
-        let endsAt = Date().addingTimeInterval(TimeInterval(turnSeconds))
+        turnEnds = Date().addingTimeInterval(TimeInterval(turnSeconds))
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 250_000_000)
                 guard let self, self.isActive, myToken == self.token, self.stage == .singing else { return }
-                let left = max(0, Int(ceil(endsAt.timeIntervalSinceNow)))
+                let left = max(0, Int(ceil(self.turnEnds.timeIntervalSinceNow)))
                 if left != self.secondsLeft {
                     self.secondsLeft = left
                     if left > 0 && left <= 5 {

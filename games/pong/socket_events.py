@@ -2,8 +2,14 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from utils.legacy_socket import RoomTable
 
-pong_rooms = {}
+pong_rooms = RoomTable()
+
+
+def _in_room(room, sid):
+    """Only someone playing in a room may send its movement updates."""
+    return any(p['id'] == sid for p in room['players'])
 
 
 def generate_room_code():
@@ -94,6 +100,8 @@ def register_pong_events(socketio):
     def handle_paddle_update(data):
         room_code = data.get('room_code', '').upper()
         if room_code not in pong_rooms:
+            return
+        if not _in_room(pong_rooms[room_code], request.sid):
             return
         # Relay paddle position to everyone else in the room
         socketio.emit('pong_paddle_update', {

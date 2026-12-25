@@ -57,6 +57,7 @@ def _payload(data) -> dict:
 
 class TruthOrDareEngine(NativeGameEngine):
     game_id = "truth_or_dare"
+    late_join = True
     min_players = 1           # one phone can run the whole table
     max_players = ROOM_CAP
 
@@ -118,7 +119,7 @@ class TruthOrDareEngine(NativeGameEngine):
         if entry.get("guest"):
             return True
         player = self.room.player(pid)
-        return player is not None and (player.connected or player.is_bot)
+        return player is not None and player.present
 
     def is_over(self):
         return self._ended
@@ -149,6 +150,7 @@ class TruthOrDareEngine(NativeGameEngine):
         return True
 
     def _remove_participant(self, pid: str) -> None:
+        """Only from the setup screen, so it is never anyone's turn."""
         if not any(p["id"] == pid for p in self.participants):
             return
         self.participants = [p for p in self.participants if p["id"] != pid]
@@ -156,14 +158,6 @@ class TruthOrDareEngine(NativeGameEngine):
             self.bag.remove(pid)
         if self.last_id == pid:
             self.last_id = None
-        if self.current == pid and self.phase in ("choose", "prompt", "punish"):
-            self.current = None
-            self.kind, self.prompt = None, ""
-            if len(self.participants) < MIN_PARTICIPANTS:
-                self.phase = "setup"
-                self.say("Not enough players. Add a name to carry on.")
-            else:
-                self._next_turn("")
 
     def _name(self, pid) -> str:
         for p in self.participants:
@@ -290,13 +284,13 @@ class TruthOrDareEngine(NativeGameEngine):
             if action == "choose" and self._may_act_for_current(player_id):
                 self._choose(data.get("kind"))
             return
-        if self.phase in ("prompt", "punish"):
-            if action == "switch" and self._may_act_for_current(player_id):
-                self._switch()
-            elif action in ("done", "skip", "caught") and self._is_host(player_id):
-                self._judge(action)
-            elif action == "rate":
-                self._rate(player_id, data.get("stars"))
+        # "prompt" or "punish"
+        if action == "switch" and self._may_act_for_current(player_id):
+            self._switch()
+        elif action in ("done", "skip", "caught") and self._is_host(player_id):
+            self._judge(action)
+        elif action == "rate":
+            self._rate(player_id, data.get("stars"))
 
     def _rate(self, player_id, stars) -> None:
         if player_id == self.current or self.room.player(player_id) is None:
@@ -363,13 +357,11 @@ class TruthOrDareEngine(NativeGameEngine):
 
     def _judge(self, action):
         pid = self.current
-        if pid is None:
-            return
         name = self._name(pid)
         if self.phase == "punish":
             if action == "done":
                 self._finish_turn("punished", f"{name} took the punishment.")
-            elif action == "skip":
+            elif action == "skip":        # "caught" means nothing on a punishment
                 self._score(pid, -SKIP_PUNISH_PENALTY)
                 self._finish_turn("refused", f"{name} chickened out of the punishment.")
             return
@@ -383,10 +375,10 @@ class TruthOrDareEngine(NativeGameEngine):
                 self.phase = "punish"
                 self.prompt = self._draw("punish")
                 self.say(f"Caught lying! {name}, your punishment. {self.prompt}")
-            elif action == "skip":
+            else:
                 self._score(pid, -SKIP_PENALTY)
                 self._finish_turn("skipped", f"{name} passed.")
-        elif self.kind == "dare":
+        else:
             if action == "done":
                 self._score(pid, DARE_POINTS)
                 self._finish_turn("dare", f"Well done {name}.")

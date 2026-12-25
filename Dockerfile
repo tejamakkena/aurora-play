@@ -1,33 +1,29 @@
+FROM python:3.13-slim-bookworm
 
-FROM python:3.10-slim-bookworm
-
-# Set working directory
 WORKDIR /app
 
-# Install system dependencies. build-essential is the only one anything in
-# requirements.txt could conceivably need (a transitive dependency compiling
-# from source); curl, software-properties-common and git were never actually
-# used anywhere in this app, so they're dropped -- smaller image, less apt
-# surface to fail on. --no-install-recommends keeps the ripple-effect
-# packages down too.
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy project files
-COPY . /app
-
-# Install Python dependencies. Only the runtime ones -- pylint/pytest/bandit
-# etc. (dev-requirements.txt) are for local development, not for running
-# the server, so they don't belong in a deploy image.
+# Dependencies first, so a code change does not reinstall them. Only the
+# runtime ones: pylint/pytest/bandit (dev-requirements.txt) are for local
+# development. Everything installs from ready-made wheels, so the image needs
+# no compiler or other system packages.
+COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Set environment variables
-ENV FLASK_APP=app.py
-# Production mode unless FLASK_DEBUG=1 (see app.py's __main__).
-ENV FLASK_DEBUG=0
+COPY . /app
 
-# Expose application port
+# Run as an ordinary user: a bug in the app should not hand anyone root. The
+# server only writes under data/ (caches, scores, profiles).
+RUN useradd --system --no-create-home --shell /usr/sbin/nologin app \
+    && mkdir -p /app/data && chown -R app:app /app/data
+USER app
+
+# Production mode unless FLASK_DEBUG=1 (see app.py's __main__).
+ENV FLASK_APP=app.py FLASK_DEBUG=0 PYTHONDONTWRITEBYTECODE=1
+
 EXPOSE 5000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD \
+    ["python", "-c", "import os, urllib.request as u; u.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '5000') + '/healthz', timeout=4)"]
 
 # Run the application under gunicorn with one gevent worker (see wsgi.py:
 # one worker because rooms live in memory; gevent so hundreds of phone

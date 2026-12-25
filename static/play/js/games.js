@@ -46,6 +46,22 @@
     twenty_questions:  ['20 Questions', 'questionmark.bubble.fill', 3, 8, true]
   };
 
+  // Which Rumpo plays which game: GameID.rumpo in ios/Shared/Rumpo/GameRumpo.swift.
+  var RUMPO = {
+    trivia: 'quiz', npat: 'quiz', last_tap: 'quiz', brain_battle: 'quiz',
+    poker: 'cards', teen_patti: 'cards', snake_ladder: 'dice', ludo: 'dice',
+    raja_mantri: 'crown', heist: 'loot', heist_escape: 'loot', speed_sculptor: 'paint',
+    roulette: 'chips', connect4: 'chips', sealed_auction: 'gavel', defuse: 'bomb',
+    battleship: 'boat', tambola: 'balls', mafia: 'mafia', bluff_it: 'mafia', host_lies: 'mafia',
+    cipher_grid: 'spy', odd_one_out: 'spy', twenty_questions: 'headsUp',
+    bollywood_charades: 'headsUp', emoji_movie: 'headsUp', would_rather: 'wouldYouRather',
+    mind_meld: 'wouldYouRather', wavelength: 'wouldYouRather', herd: 'pointAt',
+    most_likely_to: 'pointAt', hot_takes: 'hotPotato', guess_the_song: 'guessSong',
+    antakshari: 'guessSong', truth_or_dare: 'truthOrDare', never_have_i_ever: 'truthOrDare',
+    atlas: 'roadTrip'
+  };
+  AP.gameRumpo = function (id) { return RUMPO[id] || 'tv'; };
+
   var RETIRED = {
     chess: 'Chess', pong: 'Pong', air_hockey: 'Air Hockey', carrom: 'Carrom',
     blast_runners: 'Blast Runners', neon_snake: 'Neon Snake', twenty48: '2048',

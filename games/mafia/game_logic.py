@@ -122,14 +122,25 @@ class MafiaGame:
         return {'success': True}
 
     def remove_player_actions(self, player_id):
-        """Drop any pending night actions / votes from a departed player."""
+        """Forget what a departed player did, and what was done to them."""
         self.night_actions.pop(player_id, None)
         self.day_votes.pop(player_id, None)
+        # A night action aimed at them stays, but no longer hits anyone
+        for action in self.night_actions.values():
+            if action['target'] == player_id:
+                action['target'] = None
+        if self.investigated_tonight == player_id:
+            self.investigated_tonight = None
         # Votes aimed at the departed player no longer count
         self.day_votes = {
             voter: target for voter, target in self.day_votes.items()
             if target != player_id
         }
+
+    def votes_complete(self):
+        """True when every living player has voted."""
+        return self.phase == Phase.VOTING and len(self.day_votes) >= sum(
+            1 for p in self.players.values() if p['alive'])
 
     def night_actions_complete(self):
         """True when every living special role has submitted a night action."""
@@ -137,7 +148,7 @@ class MafiaGame:
             return False
         alive_with_actions = sum(
             1 for p in self.players.values()
-            if p['alive'] and p['role'] and p['role'].value in ['mafia', 'doctor', 'detective']
+            if p['alive'] and p['role'] != Role.VILLAGER
         )
         return len(self.night_actions) >= alive_with_actions
 
@@ -151,36 +162,33 @@ class MafiaGame:
         self.saved_tonight = None
         self.investigated_tonight = None
         
-        # Process mafia kills
+        # Each role can only submit its own kind of action, so the action says
+        # who did it. A missing target means "nobody".
         mafia_kills = {}
-        for player_id, action in self.night_actions.items():
-            if action['action'] == 'kill' and self.players[player_id]['role'] == Role.MAFIA:
-                target = action['target']
+        for action in self.night_actions.values():
+            target = action['target']
+            if not target:
+                continue
+            if action['action'] == 'kill':
                 mafia_kills[target] = mafia_kills.get(target, 0) + 1
+            elif action['action'] == 'save':
+                self.saved_tonight = target
+            else:
+                self.investigated_tonight = target
         
         if mafia_kills:
             # Most voted target dies
             self.killed_tonight = max(mafia_kills, key=mafia_kills.get)
         
-        # Process doctor save
-        for player_id, action in self.night_actions.items():
-            if action['action'] == 'save' and self.players[player_id]['role'] == Role.DOCTOR:
-                self.saved_tonight = action['target']
-        
-        # Process detective investigation
-        for player_id, action in self.night_actions.items():
-            if action['action'] == 'investigate' and self.players[player_id]['role'] == Role.DETECTIVE:
-                self.investigated_tonight = action['target']
-        
         # Apply kill if not saved
-        if self.killed_tonight and self.killed_tonight != self.saved_tonight:
+        if self.killed_tonight is None:
+            self.log_event("Nobody died tonight.")
+        elif self.killed_tonight != self.saved_tonight:
             self.players[self.killed_tonight]['alive'] = False
             victim_name = self.players[self.killed_tonight]['name']
             self.log_event(f"{victim_name} was killed by the Mafia!")
-        elif self.killed_tonight == self.saved_tonight:
-            self.log_event("The Doctor saved someone tonight!")
         else:
-            self.log_event("Nobody died tonight.")
+            self.log_event("The Doctor saved someone tonight!")
         
         # Clear night actions
         self.night_actions = {}
@@ -251,6 +259,20 @@ class MafiaGame:
         
         return {'success': True}
 
+    def carry_on(self):
+        """Move on if nobody is left to wait for: after an action, a vote, or
+        somebody leaving. Returns the winner once there is one."""
+        if self.phase in (Phase.LOBBY, Phase.FINISHED):
+            return None
+        if self.night_actions_complete():
+            return self.resolve_night().get('winner')
+        if self.votes_complete():
+            return self.resolve_voting().get('winner')
+        winner = self.check_winner()            # the last of a side may have left
+        if winner:
+            self.phase = Phase.FINISHED
+        return winner
+
     def start_voting(self):
         """Transition from day to voting phase"""
         if self.phase != Phase.DAY:
@@ -302,20 +324,19 @@ class MafiaGame:
         if player_id and player_id in self.players:
             player_role = self.players[player_id]['role']
             
+            # The detective learns the answer as soon as the night is over, in
+            # time to use it in the day's discussion
+            if player_role == Role.DETECTIVE and self.investigated_tonight:
+                target = self.players[self.investigated_tonight]
+                state['investigation_result'] = {
+                    'target': target['name'],
+                    'is_mafia': target['role'] == Role.MAFIA
+                }
+
             if self.phase == Phase.NIGHT:
                 # Show who has submitted actions
                 state['actions_submitted'] = len(self.night_actions)
-                
-                # Detective gets investigation result
-                if player_role == Role.DETECTIVE and self.investigated_tonight:
-                    target_role = self.players[self.investigated_tonight]['role']
-                    target_name = self.players[self.investigated_tonight]['name']
-                    is_mafia = target_role == Role.MAFIA
-                    state['investigation_result'] = {
-                        'target': target_name,
-                        'is_mafia': is_mafia
-                    }
-            
+
             elif self.phase == Phase.VOTING:
                 state['votes_cast'] = len(self.day_votes)
                 state['alive_count'] = sum(1 for p in self.players.values() if p['alive'])
@@ -325,9 +346,3 @@ class MafiaGame:
     def log_event(self, message):
         """Add event to game log"""
         self.game_log.append(message)
-
-    def get_player_role(self, player_id):
-        """Get a player's role"""
-        if player_id not in self.players:
-            return None
-        return self.players[player_id]['role'].value

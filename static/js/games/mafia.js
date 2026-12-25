@@ -133,7 +133,7 @@ function updateGameState(state) {
         const playerCard = document.createElement('div');
         playerCard.className = 'player-card' + (player.alive ? '' : ' player-dead');
         playerCard.innerHTML = `
-            <div class="player-name">${player.name}</div>
+            <div class="player-name">${escapeHtml(player.name)}</div>
             <div class="player-status">${player.alive ? 'Alive' : 'Out'}</div>
         `;
         playersContainer.appendChild(playerCard);
@@ -217,14 +217,8 @@ function showActionPanel(players, phase) {
     });
 }
 
-// ── DOM wiring (tracked for cleanup) ──────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-    cleanup.addEventListener(document.getElementById('mafia-join-btn'), 'click', joinGame);
-    cleanup.addEventListener(document.getElementById('mafia-confirm-btn'), 'click', confirmAction);
-    cleanup.addEventListener(document.getElementById('start-game-btn'), 'click', startGame);
-    cleanup.addEventListener(document.getElementById('start-voting-btn'), 'click', startVoting);
-    cleanup.addEventListener(document.getElementById('mafia-leave-btn'), 'click', leaveGame);
-});
+// The buttons carry data-click (static/js/actions.js); wiring them here as well
+// ran every action twice.
 
 // Cleanup on page unload
 window.addEventListener('beforeunload', () => {

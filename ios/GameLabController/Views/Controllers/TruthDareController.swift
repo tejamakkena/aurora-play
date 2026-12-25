@@ -67,7 +67,7 @@ struct TruthDareControllerView: View {
 
     private var kindColor: Color {
         switch kind {
-        case "truth": return PhonePlayDesign.cyan
+        case "truth": return PhonePlayDesign.ice
         case "dare":  return PhonePlayDesign.orange
         default:      return PhonePlayDesign.red
         }
@@ -265,8 +265,7 @@ struct TruthDareControllerView: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity)
-                .background(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface))
+                .background(RumpusPanel(radius: PhonePlayDesign.cardRadius))
                 .overlay(RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                     .strokeBorder(kindColor.opacity(0.5), lineWidth: 1))
                 .padding(.horizontal, 20)

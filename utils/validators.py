@@ -104,7 +104,7 @@ def action_data(value: Any) -> dict:
     if not isinstance(value, dict):
         return {}
     try:
-        if len(json.dumps(value)) > MAX_ACTION_DATA_BYTES:
+        if len(json.dumps(value, allow_nan=False)) > MAX_ACTION_DATA_BYTES:   # no NaN: phones cannot read it back
             return {}
     except (TypeError, ValueError):
         return {}

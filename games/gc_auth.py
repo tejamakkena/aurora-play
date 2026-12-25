@@ -32,6 +32,7 @@ from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, jsonify, request
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
+from utils.client_input import json_object
 
 TOKEN_MAX_AGE = 30 * 24 * 3600        # a month; the phone refreshes on launch
 MAX_CLOCK_SKEW_MS = 10 * 60 * 1000    # a signature older than 10 minutes is stale
@@ -200,7 +201,7 @@ def verify(body: dict, now_ms: int | None = None) -> str:
     salt = _b64(body.get("salt"), "salt")
     try:
         timestamp = int(body.get("timestamp"))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):      # OverflowError: int(inf)
         raise AuthError("bad timestamp")
     now_ms = int(time.time() * 1000) if now_ms is None else now_ms
     if timestamp < now_ms - MAX_CLOCK_SKEW_MS or timestamp > now_ms + FUTURE_SKEW_MS:
@@ -322,7 +323,7 @@ def require_player(device: str):
 
 @gc_auth_bp.route("/gamecenter", methods=["POST"])
 def gamecenter_sign_in():
-    body = request.get_json(force=True, silent=True) or {}
+    body = json_object()
     try:
         player = verify(body)
     except AuthError as exc:

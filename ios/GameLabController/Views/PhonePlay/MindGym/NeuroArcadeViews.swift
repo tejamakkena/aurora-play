@@ -21,8 +21,7 @@ struct NeuroArcadeShelf: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 
@@ -175,7 +174,7 @@ struct NeuroArcadeRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             VStack(spacing: 0) {
                 PhonePlayTopBar(title: game.title, backTitle: "Back", onBack: onClose)
                 Group {
@@ -256,8 +255,7 @@ private struct NeuroArcadeIntro: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                        .fill(PhonePlayDesign.surface)
+                    RumpusPanel(radius: PhonePlayDesign.cardRadius)
                 )
 
                 Text(flow.practice
@@ -478,8 +476,7 @@ private struct ProbePlayView: View {
         .padding(16)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 
@@ -513,8 +510,7 @@ private struct ProbePlayView: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 
@@ -709,8 +705,7 @@ private struct DriftPlayView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: PhonePlayDesign.buttonRadius)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)

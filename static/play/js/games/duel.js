@@ -74,10 +74,10 @@
             h('div', { class: 'idle', style: { '--sc': '0.03', '--dur': '1.2s' } },
               h('div', { style: { width: '150px', height: '150px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   background: AP.grad([wc, AP.alpha(wc, 0.7)]), border: '3px solid rgba(255,255,255,0.25)', boxShadow: '0 8px 20px ' + AP.alpha(wc, 0.45),
-                  fontSize: '20px', fontWeight: 800, color: colour === 'white' ? '#000' : '#fff' } }, typeof mod.label === 'string' ? mod.label : '')),
+                  fontSize: '20px', fontWeight: 800, color: colour === 'white' ? C.ink : '#fff' } }, typeof mod.label === 'string' ? mod.label : '')),
             h('div', { class: 'row gap12 px20 w100' },
-              h('div', { class: 'grow' }, ui.bigButton({ title: 'TAP', icon: 'hand.tap.fill', colors: [C.green, AP.alpha(C.green, 0.65)], onClick: function () { ctx.send('button', { press: 'tap' }); } })),
-              h('div', { class: 'grow' }, ui.bigButton({ title: 'HOLD', icon: 'hand.raised.fill', colors: [C.orange, AP.alpha(C.orange, 0.65)], onClick: function () { ctx.send('button', { press: 'hold' }); } }))));
+              h('div', { class: 'grow' }, ui.bigButton({ title: 'TAP', icon: 'hand.tap.fill', paint: true, colors: [C.green, AP.alpha(C.green, 0.65)], onClick: function () { ctx.send('button', { press: 'tap' }); } })),
+              h('div', { class: 'grow' }, ui.bigButton({ title: 'HOLD', icon: 'hand.raised.fill', paint: true, colors: [C.orange, AP.alpha(C.orange, 0.65)], onClick: function () { ctx.send('button', { press: 'hold' }); } }))));
         } else if (moduleType === 'symbols') {
           var symbols = (Array.isArray(mod.symbols) ? mod.symbols : []).filter(function (x) { return typeof x === 'string'; });
           inner = h('div', { class: 'px20', style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' } }, symbols.map(function (s, i) {
@@ -88,7 +88,7 @@
           }));
         } else { inner = h('div', { class: 'center', style: { display: 'flex' } }, ui.spinner()); }
         body = h('div', { class: 'col gap14', key: 'defuser' },
-          hint('Describe what you see — they have the instructions', 'bubble.left.and.bubble.right.fill', C.orange), inner);
+          hint('Describe what you see. They have the instructions', 'bubble.left.and.bubble.right.fill', C.orange), inner);
       } else {
         body = h('div', { class: 'col gap14', key: 'manual' },
           h('div', { class: 'col center gap6 txt-center px20' },
@@ -121,7 +121,7 @@
         (function (cell) {
           var result = showingFleet ? incoming[cell] : shots[cell];
           var fill = result === 'hit' ? C.red : result === 'miss' ? 'rgba(255,255,255,0.12)'
-            : (showingFleet && shipCells[cell]) ? AP.alpha(C.cyan, 0.85) : AP.alpha(C.blue, 0.22);
+            : (showingFleet && shipCells[cell]) ? AP.alpha(C.ice, 0.85) : AP.alpha(C.blue, 0.22);
           var dis = showingFleet || !mine || shots[cell] !== undefined;
           cells.push(h('button', { class: 'press', key: 'b' + cell, disabled: dis,
             style: { appearance: 'none', border: 0, padding: 0, aspectRatio: '1', borderRadius: '5px', background: fill, color: '#fff',
@@ -137,7 +137,7 @@
             ui.chip({ title: 'My Fleet', selected: showingFleet, colors: [C.cyan, C.blue], onClick: function () { showingFleet = true; ctx.refresh(); } })),
           h('div', { style: { margin: '0 16px', padding: '10px', borderRadius: 'var(--r-card)', background: C.surface } },
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(' + Math.max(size, 1) + ', 1fr)', gap: '4px' } }, cells)),
-          hint(showingFleet ? 'Your fleet — keep this hidden' : (mine ? 'Tap a square to fire' : 'Waiting...'),
+          hint(showingFleet ? 'Your fleet. Keep this hidden' : (mine ? 'Tap a square to fire' : 'Waiting...'),
             showingFleet ? 'eye.slash.fill' : (mine ? 'scope' : 'hourglass'), showingFleet ? C.orange : (mine ? C.red : C.text2))));
     };
   };
@@ -158,7 +158,7 @@
       } else {
         var cells = [];
         for (var cell = 0; cell < size * size; cell++) {
-          var bg = cell === position ? AP.alpha(C.cyan, 0.5) : (cell === exitCell ? AP.alpha(C.green, 0.4) : C.surface2);
+          var bg = cell === position ? AP.alpha(C.ice, 0.5) : (cell === exitCell ? AP.alpha(C.green, 0.4) : C.surface2);
           cells.push(h('div', { key: 'hc' + cell, style: { position: 'relative', aspectRatio: '1', borderRadius: '5px', background: bg, color: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center' } },
             cell === position ? AP.icon('person.fill', 12) : (cell === exitCell ? AP.icon('door.left.hand.open', 12) : null),
@@ -167,7 +167,7 @@
         }
         function arrow(dir, icon) { return arrowButton(icon, 70, 58, function () { ctx.send('move', { direction: dir }); }); }
         content = h('div', { class: 'col gap14', key: 'play', style: { flex: '1 1 auto', minHeight: 0, overflowY: 'auto', paddingBottom: '16px' } },
-          h('div', { style: { paddingTop: '12px' } }, hint('Only you can see these walls — describe them', 'eye.fill', C.orange)),
+          h('div', { style: { paddingTop: '12px' } }, hint('Only you can see these walls. Describe them', 'eye.fill', C.orange)),
           h('div', { style: { margin: '0 16px', padding: '10px', borderRadius: 'var(--r-card)', background: C.surface } },
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(' + Math.max(size, 1) + ', 1fr)', gap: '3px' } }, cells)),
           h('div', { class: 'col center gap8', style: { paddingTop: '6px' } }, arrow('up', 'chevron.up'),
@@ -224,7 +224,7 @@
             var ok = legal.indexOf(i) >= 0;
             return ui.choiceRow({ text: 'Token ' + (i + 1), detail: ok ? (destLabel(i) || positionLabel(v)) : positionLabel(v), disabled: !ok,
               onClick: function () { ctx.send('move', { token: i }); } });
-          })), legal.length === 0 ? hint('No legal moves — passing', 'forward.fill', C.orange) : null];
+          })), legal.length === 0 ? hint('No legal moves, passing', 'forward.fill', C.orange) : null];
         }
         content = h('div', { class: 'col gap20', key: 'mine', style: { flex: '1 1 auto', minHeight: 0, overflowY: 'auto', paddingBottom: '20px' } }, dieBtn, picks);
       }
@@ -242,7 +242,11 @@
       var chips = pd.int(d, 'chips'), pot = pd.int(d, 'pot'), callCost = pd.int(d, 'callCost');
       var canAct = pd.bool(d, 'canAct'), folded = pd.bool(d, 'folded');
       var body;
-      if (folded) {
+      var between = pd.bool(d, 'betweenHands'), took = pd.bool(d, 'wonLastHand');
+      if (between) {
+        body = waiting('between', took ? 'trophy.fill' : 'rectangle.stack.fill', took ? 'You took the pot!' : 'Next hand coming up',
+          "See everyone's cards on the TV");
+      } else if (folded) {
         body = waiting('fold', 'door.left.hand.open', 'You folded', 'Waiting for the hand to finish');
       } else {
         var hand;
@@ -267,16 +271,19 @@
         }
         body = h('div', { class: 'col gap16', key: 'play' },
           h('div', { class: 'row center', style: { display: 'flex', justifyContent: 'center', gap: '10px', padding: '24px 0 6px' } }, hand),
-          blind ? [hint('Playing blind — half price to stay in', 'eye.slash.fill', C.orange),
+          blind ? [hint('Playing blind: half price to stay in', 'eye.slash.fill', C.orange),
             ui.ctlButton({ title: 'See My Cards', icon: 'eye.fill', tint: C.yellow, onClick: function () { ctx.send('see', {}); } })] : null,
           h('div', { class: 'col gap10', style: { paddingTop: '6px' } },
             ui.ctlButton({ title: 'Call  (' + callCost + ')', tint: C.cyan, enabled: canAct, onClick: function () { ctx.send('call', {}); } }),
-            ui.ctlButton({ title: 'Raise  (' + (callCost * 2) + ')', tint: C.green, enabled: canAct, onClick: function () { ctx.send('bet', {}); } }),
+            ui.ctlButton({ title: 'Raise  (' + (callCost * 2) + ')', tint: C.surface2, enabled: canAct, onClick: function () { ctx.send('bet', {}); } }),
             h('div', { class: 'px20', style: { opacity: canAct ? 1 : 0.4, pointerEvents: canAct ? 'auto' : 'none' } },
               ui.ghostButton({ title: 'Fold', icon: 'xmark', onClick: function () { ctx.send('fold', {}); } }))),
           !canAct ? hint('Waiting for your turn...', 'hourglass') : null);
       }
-      return ui.shell({ title: 'Teen Patti', subtitle: 'Chips ' + chips + ' · Pot ' + pot }, scrollCol('tp', [body]));
+      return ui.shell({ title: 'Teen Patti', subtitle: 'Chips ' + chips + ' · Pot ' + pot,
+          secondsLeft: canAct ? pd.int(d, 'secondsLeft') : null },
+        scrollCol('tp', [pd.int(d, 'maxHands') > 0 ? h('div', { class: 'txt-center c-text2', key: 'handno', style: { paddingTop: '12px', fontSize: '14px', fontWeight: 800 } },
+          'Hand ' + pd.int(d, 'handNumber') + ' of ' + pd.int(d, 'maxHands')) : null, body]));
     };
   };
 })();

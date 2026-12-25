@@ -18,44 +18,11 @@ private struct ClassicShell<Trailing: View, Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.scaled(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Color.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundStyle(PhonePlayDesign.text2)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-                Spacer(minLength: 8)
-                trailing()
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
-                    .padding(.horizontal, 10)
-            )
-            .padding(.top, 6)
-
+            RumpusGameHeader(title: title, subtitle: subtitle, trailing: trailing)
             content()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(
-            ZStack {
-                PhonePlayDesign.bg
-                LinearGradient(colors: [glow.opacity(0.16), Color.clear],
-                               startPoint: .top, endPoint: .center)
-            }
-            .ignoresSafeArea()
-        )
+        .background { RumpusStage(glow: glow) }
     }
 }
 
@@ -173,15 +140,7 @@ private struct ClassicPickRow: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .fill(selected ? tint.opacity(0.2) : PhonePlayDesign.surface)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                    .strokeBorder(selected ? tint : Color.white.opacity(0.06),
-                                  lineWidth: selected ? 2 : 1)
-            )
+            .background { RumpusPanel(radius: PhonePlayDesign.buttonRadius, lit: selected) }
             .animation(PhonePlayDesign.pop, value: selected)
         }
         .buttonStyle(PhonePlayPressStyle())
@@ -206,11 +165,15 @@ private struct ClassicCenteredScroll<Content: View>: View {
 
 private extension View {
     /// The standard Phone Play surface card behind a panel.
-    func classicCard(_ fill: Color = PhonePlayDesign.surface) -> some View {
-        background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(fill)
-        )
+    func classicCard(_ fill: Color? = nil) -> some View {
+        background {
+            if let fill {
+                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
+                    .fill(fill)
+            } else {
+                RumpusPanel()
+            }
+        }
     }
 }
 
@@ -1245,10 +1208,18 @@ struct RajaMantriControllerView: View {
     }
     private var myScore: Int { privateData["score"] as? Int ?? 0 }
     private var hasGuessed: Bool { privateData["hasGuessed"] as? Bool ?? false }
+    private var sipahiName: String { privateData.str("sipahiName") }
 
     var body: some View {
         ClassicShell(title: "Raja Mantri",
-                     trailing: { ClassicStatBadge(value: "\(myScore)", label: "SCORE") }) {
+                     subtitle: privateData.int("totalRounds") > 0
+                        ? "Round \(privateData.int("round")) of \(privateData.int("totalRounds"))" : nil,
+                     trailing: {
+                         ClassicStatBadge(value: "\(myScore)", label: "SCORE")
+                         if privateData.int("secondsLeft") > 0 {
+                             ControllerTimerChip(secondsLeft: privateData.int("secondsLeft"))
+                         }
+                     }) {
             ClassicCenteredScroll {
                 VStack(spacing: 24) {
                     // Role card
@@ -1276,7 +1247,10 @@ struct RajaMantriControllerView: View {
                         }
                         .padding(.horizontal, 20)
                     } else if phase == "wait" || hasGuessed {
-                        ClassicPill(text: "Wait for the round to end", systemImage: "hourglass")
+                        ClassicPill(text: sipahiName.isEmpty || role == "Sipahi"
+                                        ? "Look at the TV"
+                                        : "\(sipahiName) is hunting the Chor. Keep a straight face.",
+                                    systemImage: "eye.fill")
                     }
                 }
                 .padding(.vertical, 20)
@@ -1316,7 +1290,7 @@ struct RajaMantriControllerView: View {
     }
 
     private func roleInitial(_ r: String) -> String {
-        switch r { case "Raja": return "R"; case "Mantri": return "M"; case "Chor": return "C"; default: return "?" }
+        switch r { case "Raja": return "R"; case "Mantri": return "M"; case "Chor": return "C"; default: return "S" }
     }
     private func roleColor(_ r: String) -> Color {
         switch r {

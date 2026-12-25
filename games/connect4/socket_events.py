@@ -2,9 +2,10 @@ from flask_socketio import emit, join_room, leave_room
 from flask import request
 import random
 import string
+from utils.legacy_socket import RoomTable
 
 # Store active Connect4 rooms
-connect4_rooms = {}
+connect4_rooms = RoomTable()
 
 
 def generate_room_code():
@@ -228,6 +229,10 @@ def register_connect4_events(socketio):
             return
 
         room = connect4_rooms[room_code]
+
+        if room['status'] != 'playing':
+            emit('error', {'message': 'The game is not running'})
+            return
 
         # Find player
         player = None

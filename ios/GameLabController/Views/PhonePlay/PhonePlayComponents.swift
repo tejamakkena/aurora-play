@@ -54,39 +54,29 @@ struct PhonePlayTopBar: View {
     }
 }
 
-/// The big gradient call-to-action.
+/// The big call-to-action: yellow, one per screen. `colors` only matters for
+/// a quiet button (`surface2`) or, with `keepsColors`, for a game piece whose
+/// colour means something, like the buttons of a bomb.
 struct PhonePlayBigButton: View {
     let title: String
     let symbol: String
     let colors: [Color]
     var enabled: Bool = true
+    var keepsColors: Bool = false
     let action: () -> Void
+
+    private var kind: RumpusButtonKind {
+        colors.first == PhonePlayDesign.surface2 ? .quiet : .go
+    }
 
     var body: some View {
         Button {
             guard enabled else { return }
-            PhonePlayHaptics.tap()
+            PhonePlayHaptics.thump()
             action()
         } label: {
-            HStack(spacing: 10) {
-                Image(systemName: symbol)
-                    .font(.scaled(size: 20, weight: .bold, design: .rounded))
-                Text(title)
-                    .font(.scaled(size: 20, weight: .heavy, design: .rounded))
-            }
-            .foregroundStyle(enabled ? Color.white : Color.white.opacity(0.35))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 18)
-            .background {
-                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous),
-                                      tint: enabled ? colors.first : nil) {
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(enabled ? PhonePlayDesign.gradient(colors)
-                                      : PhonePlayDesign.gradient([Color.white.opacity(0.08),
-                                                                  Color.white.opacity(0.08)]))
-                }
-            }
-            .shadow(color: (colors.first ?? .clear).opacity(enabled ? 0.35 : 0), radius: 14, y: 6)
+            RumpusButtonLabel(title: title, symbol: symbol, kind: kind, enabled: enabled,
+                              paint: keepsColors ? colors : nil)
         }
         .buttonStyle(PhonePlayPressStyle())
         .disabled(!enabled)
@@ -110,17 +100,12 @@ struct PhonePlayGhostButton: View {
                 Text(title)
                     .font(.scaled(size: 17, weight: .bold, design: .rounded))
             }
-            .foregroundStyle(Color.white.opacity(0.85))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 15)
+            .foregroundStyle(Color.white)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .background {
-                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)) {
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(Color.white.opacity(0.07))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                        )
+                RumpusGlassBackground(shape: Capsule()) {
+                    Capsule().fill(Color.white.opacity(0.1))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
                 }
             }
         }
@@ -136,16 +121,16 @@ struct PhonePlaySectionLabel: View {
         Text(text.uppercased())
             .font(.scaled(size: 12, weight: .heavy, design: .rounded))
             .tracking(2)
-            .foregroundStyle(PhonePlayDesign.text3)
+            .foregroundStyle(PhonePlayDesign.text2)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 // MARK: - Surface card
 
-/// The quiet dark card every non-game Phone Play surface sits on (join
-/// sheet, lobby, results, one-stop panels). `tint` adds a soft wash and
-/// a matching hairline.
+/// The purple card every non-game Phone Play surface sits on (join
+/// sheet, lobby, results, one-stop panels). `tint` adds a
+/// matching hairline.
 struct PhonePlaySurfaceCard: ViewModifier {
     var tint: Color? = nil
     var padding: CGFloat = 16
@@ -154,18 +139,13 @@ struct PhonePlaySurfaceCard: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                            .fill(PhonePlayDesign.gradient([(tint ?? .clear).opacity(0.16), Color.clear]))
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .strokeBorder((tint ?? .white).opacity(tint == nil ? 0.06 : 0.3), lineWidth: 1)
-            )
+            .background { RumpusPanel() }
+            .overlay {
+                if let tint {
+                    RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
+                        .strokeBorder(tint.opacity(0.35), lineWidth: 1)
+                }
+            }
     }
 }
 
@@ -251,6 +231,7 @@ struct HoldToRevealCard<Secret: View>: View {
     let secret: Secret
 
     @State private var holding: Bool = false
+    @Environment(\.sceneRumpo) private var rumpo
 
     init(accent: Color, prompt: String = "Hold to reveal",
          onRevealed: @escaping () -> Void, @ViewBuilder secret: () -> Secret) {
@@ -281,24 +262,28 @@ struct HoldToRevealCard<Secret: View>: View {
     }
 
     private var frontFace: some View {
-        RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-            .fill(PhonePlayDesign.gradient([accent.opacity(0.9), accent.opacity(0.45)]))
+        RumpusScene(radius: PhonePlayDesign.cardRadius, glow: 220)
             .overlay(
-                VStack(spacing: 16) {
-                    Image(systemName: "hand.tap.fill")
-                        .font(.scaled(size: 54, weight: .bold, design: .rounded))
+                VStack(spacing: 8) {
+                    if let rumpo {
+                        RumpoView(art: rumpo)
+                            .frame(height: 170)
+                    } else {
+                        Image(systemName: "hand.tap.fill")
+                            .font(.scaled(size: 54, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
+                    }
+                    Label(prompt, systemImage: "hand.tap.fill")
+                        .font(.scaled(size: 24, weight: .black, design: .rounded))
                         .foregroundStyle(Color.white)
                         .symbolEffect(.pulse, options: .repeating)
-                    Text(prompt)
-                        .font(.scaled(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Color.white)
                     Text("Keep it hidden from everyone else")
                         .font(.scaled(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.75))
+                        .foregroundStyle(Color.white.opacity(0.8))
                 }
-                .padding(24)
+                .padding(20)
             )
-            .shadow(color: accent.opacity(0.4), radius: 20, y: 10)
+            .shadow(color: RumpusLook.sceneGlow.opacity(0.35), radius: 20, y: 10)
     }
 
     private var backFace: some View {
@@ -328,6 +313,7 @@ struct PassAndRevealView<Secret: View>: View {
 
     @State private var confirmed: Bool = false
     @State private var peeked: Bool = false
+    @Environment(\.sceneRumpo) private var rumpo
 
     init(name: String, index: Int, total: Int, accent: Color,
          doneTitle: String = "Hide it and pass on",
@@ -365,9 +351,13 @@ struct PassAndRevealView<Secret: View>: View {
     private var passStep: some View {
         VStack(spacing: 26) {
             Spacer(minLength: 10)
+            if let rumpo {
+                RumpoView(art: rumpo)
+                    .frame(maxHeight: 210)
+            }
             Image(systemName: "iphone.and.arrow.forward")
-                .font(.scaled(size: 64, weight: .bold, design: .rounded))
-                .foregroundStyle(PhonePlayDesign.gradient([accent, .white]))
+                .font(.scaled(size: rumpo == nil ? 64 : 38, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .phonePlayIdle(dx: 10, duration: 0.9)
             VStack(spacing: 6) {
                 Text("Pass the phone to")
@@ -478,8 +468,7 @@ struct PhonePlayNamesEditor: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-            .fill(PhonePlayDesign.surface))
+        .background { RumpusPanel(radius: PhonePlayDesign.chipRadius) }
         .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
                                 removal: .scale(scale: 0.8).combined(with: .opacity)))
     }
@@ -489,7 +478,7 @@ struct PhonePlayNamesEditor: View {
             TextField("", text: $draft)
                 .placeholder(when: draft.isEmpty) {
                     Text("Add a name")
-                        .foregroundStyle(Color.white.opacity(0.25))
+                        .foregroundStyle(Color.white.opacity(0.5))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.scaled(size: 18, weight: .semibold, design: .rounded))
@@ -580,16 +569,9 @@ struct PhonePlayChip: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, subtitle == nil ? 14 : 10)
             .padding(.horizontal, 6)
-            .background {
-                RumpusGlassBackground(shape: RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous),
-                                      tint: selected ? colors.first : nil) {
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-                        .fill(selected ? PhonePlayDesign.gradient(colors)
-                                       : PhonePlayDesign.gradient([PhonePlayDesign.surface,
-                                                                   PhonePlayDesign.surface]))
-                }
-            }
+            .background { RumpusPanel(radius: PhonePlayDesign.chipRadius, lit: selected) }
         }
+        .accessibilityAddTraits(selected ? .isSelected : [])
         .buttonStyle(PhonePlayPressStyle())
         .animation(PhonePlayDesign.pop, value: selected)
     }
@@ -698,7 +680,6 @@ struct PhonePlayHowToCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: PhonePlayDesign.chipRadius, style: .continuous)
-            .fill(Color.white.opacity(0.06)))
+        .background { RumpusPanel(radius: PhonePlayDesign.buttonRadius) }
     }
 }

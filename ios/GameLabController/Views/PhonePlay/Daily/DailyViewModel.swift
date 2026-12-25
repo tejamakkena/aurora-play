@@ -140,6 +140,12 @@ final class DailyViewModel: ObservableObject {
         stage = .playing
     }
 
+    /// Time spent away from the app does not count against the speed bonus.
+    func absorbPause(_ seconds: TimeInterval) {
+        guard stage == .playing else { return }
+        startedAt = startedAt.addingTimeInterval(seconds)
+    }
+
     func answer(_ option: Int) {
         guard stage == .playing, selected == nil, let puzzle = current else { return }
         selected = option

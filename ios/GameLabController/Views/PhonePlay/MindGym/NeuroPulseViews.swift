@@ -18,7 +18,7 @@ enum NeuroStyle {
     static func tint(_ discipline: String) -> Color {
         switch discipline {
         case "logic":   return PhonePlayDesign.indigo
-        case "math":    return PhonePlayDesign.cyan
+        case "math":    return PhonePlayDesign.ice
         case "memory":  return PhonePlayDesign.pink
         case "pattern": return PhonePlayDesign.yellow
         case "zen":     return PhonePlayDesign.green
@@ -65,7 +65,7 @@ struct NeuroPulseRootView: View {
 
     var body: some View {
         ZStack {
-            PhonePlayDesign.bg.ignoresSafeArea()
+            RumpusStage()
             VStack(spacing: 0) {
                 topBar
                 Group {
@@ -359,8 +359,7 @@ private struct NeuroPromptCard: View {
         }
         .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
                 .overlay(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                         .strokeBorder(NeuroStyle.tint(step.discipline).opacity(0.25), lineWidth: 1)
@@ -457,8 +456,7 @@ private struct NeuroVisualPanel: View {
         .frame(maxWidth: .infinity)
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 }
@@ -600,8 +598,7 @@ struct NeuroNumberArea: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(PhonePlayDesign.surface)
+                    RumpusPanel(radius: 16)
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
@@ -725,8 +722,7 @@ private struct NeuroGridArea: View {
         .padding(14)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 
@@ -971,8 +967,7 @@ private struct NeuroFeedbackCard: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
                 .overlay(
                     RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                         .fill(PhonePlayDesign.gradient([tint.opacity(0.14), Color.clear]))
@@ -1112,8 +1107,7 @@ private struct NeuroResultsView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 
@@ -1151,8 +1145,7 @@ private struct NeuroResultsView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                .fill(PhonePlayDesign.surface)
+            RumpusPanel(radius: PhonePlayDesign.cardRadius)
         )
     }
 

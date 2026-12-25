@@ -58,6 +58,11 @@ class BluffItEngine(RoundBasedEngine):
 
     POINTS_FOR_TRUTH = 1000
     POINTS_PER_FOOL = 500
+    #: With few players (or few lies) the truth would stand almost alone, so
+    #: the house slips in answers of its own until there are this many.
+    MIN_OPTIONS = 4
+    HOUSE = "house"
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -67,9 +72,11 @@ class BluffItEngine(RoundBasedEngine):
         self.picks: dict[str, int] = {}    # player -> option index
         self.used: set[str] = set()       # content keys picked this game
         self.round_log: list[dict] = []
+        self.told_truth: set[str] = set()  # typed the real answer by accident
 
     def begin_phase(self, phase):
         if phase == "write":
+            self.told_truth = set()
             # Fresh for this table across games and nights (content_service).
             fact = cs.pick_one(self.room, "bluff", avoid=self.used)
             self.used.add(cs.KINDS["bluff"].key(fact))
@@ -82,29 +89,47 @@ class BluffItEngine(RoundBasedEngine):
             self.submissions = {}
 
     def _build_options(self):
-        """Mix the lies with the truth, dropping duplicates and accidental hits."""
-        seen = {_norm(self.truth)}
+        """Mix the lies with the truth. Two people with the same lie share it
+        (and share in whoever it fools)."""
+        seen: dict[str, dict | None] = {_norm(self.truth): None}   # nobody may submit it
         opts = []
         for pid, lie in self.submissions.items():
             key = _norm(lie)
-            if not key or key in seen:
-                # An empty or duplicate lie would be unpickable; skip it.
+            if key in seen:
+                seen[key]["owners"].append(pid)
                 continue
-            seen.add(key)
-            opts.append({"text": str(lie)[:60], "ownerID": pid})
-        opts.append({"text": self.truth, "ownerID": None})
+            seen[key] = {"text": str(lie)[:60], "ownerID": pid, "owners": [pid]}
+            opts.append(seen[key])
+        for decoy in self._house_lies(self.MIN_OPTIONS - 1 - len(opts), seen):
+            opts.append({"text": decoy, "ownerID": self.HOUSE, "owners": []})
+        opts.append({"text": self.truth, "ownerID": None, "owners": []})
         random.shuffle(opts)
         self.options = opts
+
+    def _house_lies(self, count, seen):
+        """Real answers to other questions: they read like answers, and they
+        are wrong here."""
+        if count <= 0:
+            return []
+        numeric = any(ch.isdigit() for ch in self.truth)
+        pool = [t for p, t in cs.all_items("bluff")
+                if p != self.prompt and _norm(t) and _norm(t) not in seen]
+        # A number among words (or the other way round) gives itself away.
+        alike = [t for t in pool if any(ch.isdigit() for ch in t) == numeric] or pool
+        return random.sample(alike, min(count, len(alike)))
 
     def handle_action(self, player_id, action, data):
         if action == "submit_lie" and self.phase == "write":
             text = str(data.get("text", ""))[:60].strip()
-            if text and _norm(text) != _norm(self.truth):
+            if text and _norm(text) == _norm(self.truth):
+                self.told_truth.add(player_id)      # say so: it looked like a dead button
+            elif text:
+                self.told_truth.discard(player_id)
                 self.submissions[player_id] = text
         elif action == "pick" and self.phase == "pick":
             idx = data.get("index")
             if isinstance(idx, int) and 0 <= idx < len(self.options):
-                if self.options[idx]["ownerID"] == player_id:
+                if player_id in self.options[idx]["owners"]:
                     return           # can't pick your own lie
                 self.picks[player_id] = idx
                 self.submissions[player_id] = idx
@@ -119,14 +144,13 @@ class BluffItEngine(RoundBasedEngine):
 
     def _score(self):
         for voter, idx in self.picks.items():
-            if idx >= len(self.options):
-                continue
             opt = self.options[idx]
             if opt["ownerID"] is None:
                 self.award(voter, self.POINTS_FOR_TRUTH)
                 self.round_log.append({"playerID": voter, "found": True})
             else:
-                self.award(opt["ownerID"], self.POINTS_PER_FOOL)
+                for owner in opt["owners"]:
+                    self.award(owner, self.POINTS_PER_FOOL)
                 self.round_log.append({"playerID": voter, "found": False,
                                        "fooledBy": opt["ownerID"]})
 
@@ -142,7 +166,7 @@ class BluffItEngine(RoundBasedEngine):
             ) if self.phase == "reveal" else None,
             "optionOwners": [
                 {"index": i, "ownerID": o["ownerID"],
-                 "ownerName": self.player_name(o["ownerID"]) if o["ownerID"] else "TRUTH"}
+                 "ownerName": self._owner_name(o)}
                 for i, o in enumerate(self.options)
             ] if self.phase == "reveal" else [],
             "roundLog": self.round_log if self.phase == "reveal" else [],
@@ -157,12 +181,20 @@ class BluffItEngine(RoundBasedEngine):
             # The truth is never sent to a phone before the reveal.
             "options": [
                 {"index": i, "text": o["text"],
-                 "isMine": o["ownerID"] == player_id}
+                 "isMine": player_id in o["owners"]}
                 for i, o in enumerate(self.options)
             ] if self.phase == "pick" else [],
             "myPick": self.picks.get(player_id),
+            "toldTruth": self.phase == "write" and player_id in self.told_truth,
         })
         return state
+
+    def _owner_name(self, option):
+        if option["ownerID"] is None:
+            return "TRUTH"
+        if option["ownerID"] == self.HOUSE:
+            return "The house"
+        return " and ".join(self.player_name(p) for p in option["owners"])
 
 
 class HerdEngine(RoundBasedEngine):
@@ -174,6 +206,7 @@ class HerdEngine(RoundBasedEngine):
     total_rounds = 6
     first_phase = "answer"
     phase_seconds = {"answer": 30, "reveal": 10}
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -314,8 +347,6 @@ class EmojiMovieEngine(RoundBasedEngine):
     def _score(self):
         for guesser, per_entry in self.guesses.items():
             for idx, text in per_entry.items():
-                if idx >= len(self.entries):
-                    continue
                 entry = self.entries[idx]
                 if guess_matches(text, entry["title"]):
                     self.award(guesser, 300)
@@ -368,10 +399,15 @@ class NPATEngine(RoundBasedEngine):
 
     UNIQUE_POINTS = 10
     SHARED_POINTS = 5
+    #: The first full sheet starts the count: everyone else has this long.
+    #: The classroom rule ("Stop!"), and what turns it from a form into a race.
+    HURRY_SECONDS = 15
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
         self.letter = ""
+        self.first_done: str | None = None
         self.used: set[str] = set()
         self.breakdown: list[dict] = []
 
@@ -382,6 +418,7 @@ class NPATEngine(RoundBasedEngine):
                 or random.choice(C.NPAT_LETTERS)
             self.used.add(cs.norm_key(self.letter))
             self.breakdown = []
+            self.first_done = None
 
     def handle_action(self, player_id, action, data):
         if action == "submit" and self.phase == "fill":
@@ -390,6 +427,11 @@ class NPATEngine(RoundBasedEngine):
                 for field in C.NPAT_FIELDS
             }
             self.submissions[player_id] = entry
+            if self.first_done is None and all(
+                    _norm(v).startswith(self.letter.lower()) and len(_norm(v)) > 1
+                    for v in entry.values()):
+                self.first_done = player_id
+                self.deadline = min(self.deadline, time.time() + self.HURRY_SECONDS)
 
     def resolve_phase(self, phase):
         if phase == "fill":
@@ -426,6 +468,7 @@ class NPATEngine(RoundBasedEngine):
         state.update({
             "letter": self.letter,
             "fields": C.NPAT_FIELDS,
+            "firstDone": self.player_name(self.first_done) if self.first_done else None,
             "breakdown": self.breakdown if self.phase == "reveal" else [],
             "answers": [
                 {"playerID": pid, "name": self.player_name(pid), **entry}
@@ -440,6 +483,8 @@ class NPATEngine(RoundBasedEngine):
             "letter": self.letter,
             "fields": C.NPAT_FIELDS,
             "myEntry": self.submissions.get(player_id, {}),
+            "hurryName": (self.player_name(self.first_done)
+                          if self.first_done and self.first_done != player_id else ""),
         })
         return state
 
@@ -461,6 +506,10 @@ class MostLikelyToEngine(RoundBasedEngine):
 
     POINTS_PER_VOTE = 100
     TOP_VOTE_BONUS = 250
+    #: For reading the room: your pick was the group's pick. Without it a
+    #: voter could do nothing to score, only wait to be voted for.
+    MATCH_POINTS = 100
+    late_join = True
 
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
@@ -516,6 +565,10 @@ class MostLikelyToEngine(RoundBasedEngine):
             self.award(tid, self.POINTS_PER_VOTE * n)
             if n == top:
                 self.award(tid, self.TOP_VOTE_BONUS)
+        if top > 1:
+            for voter, target in self.votes.items():
+                if counts.get(target) == top:
+                    self.award(voter, self.MATCH_POINTS)
 
     def public_state(self):
         state = self.base_public()
@@ -542,7 +595,8 @@ class MostLikelyToEngine(RoundBasedEngine):
 
     def on_player_leave(self, player_id):
         super().on_player_leave(player_id)
-        self.votes.pop(player_id, None)
+        if self.has_left(player_id):
+            self.votes.pop(player_id, None)
 
 
 ENGINES = {

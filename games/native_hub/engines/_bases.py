@@ -99,7 +99,7 @@ class RoundBasedEngine(NativeGameEngine):
     # ---- helpers -----------------------------------------------------------
 
     def active_players(self) -> list[Player]:
-        return self.room.connected_players()
+        return self.room.present_players()
 
     def everyone_submitted(self) -> bool:
         active = self.active_players()
@@ -112,9 +112,7 @@ class RoundBasedEngine(NativeGameEngine):
 
     def award(self, player_id: str, points: int) -> None:
         self.scores[player_id] = self.scores.get(player_id, 0) + points
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
 
     def scoreboard(self) -> list[dict]:
         return [
@@ -150,7 +148,13 @@ class RoundBasedEngine(NativeGameEngine):
         return self.ranked_results(self.scores)
 
     def on_player_leave(self, player_id: str) -> None:
-        self.submissions.pop(player_id, None)
+        # Someone who tapped Leave takes their answer with them. A phone that
+        # only went to sleep after answering keeps it: they did answer.
+        if self.has_left(player_id):
+            self.submissions.pop(player_id, None)
+
+    def on_player_join(self, player: Player) -> None:
+        self.scores.setdefault(player.id, 0)
 
     # ---- subclass contract -------------------------------------------------
 
@@ -204,7 +208,7 @@ class TurnBasedEngine(NativeGameEngine):
 
     def _is_live(self, player_id: str) -> bool:
         player = self.room.player(player_id)
-        return player is not None and player.connected
+        return player is not None and player.present
 
     def next_turn(self) -> None:
         if not self.order:
@@ -218,23 +222,15 @@ class TurnBasedEngine(NativeGameEngine):
     def is_my_turn(self, player_id: str) -> bool:
         return self.current_player_id() == player_id
 
-    #: How long the player whose turn it is may be offline before the table
-    #: moves on without them. Short, because the turn clock (when a game has
-    #: one) is much longer than a table is willing to wait on an empty seat.
-    AWAY_SKIP_SECONDS = 6.0
-
     def current_is_away(self) -> bool:
-        """True when the player on turn has been offline long enough to skip."""
+        """True when the player on turn has been offline long enough to skip.
+        Short (``DROP_GRACE_SECONDS``), because the turn clock, when a game has
+        one, is much longer than a table is willing to wait on an empty seat."""
         pid = self.current_player_id()
         if pid is None:
             return False
         player = self.room.player(pid)
-        if player is None:
-            return True
-        if player.connected or player.is_bot:
-            return False
-        gone = player.disconnected_at
-        return gone is not None and time.time() - gone >= self.AWAY_SKIP_SECONDS
+        return player is None or not player.present
 
     def tick(self, dt: float) -> None:
         if self._finished:

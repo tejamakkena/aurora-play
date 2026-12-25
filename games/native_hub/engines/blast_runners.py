@@ -401,7 +401,7 @@ class BlastRunnersEngine(NativeGameEngine):
         self.level = 1
         self.levels_cleared = 0
         self._finished = False
-        self._start_level(self.level, refill_lives=True)
+        self._start_level(self.level)
 
     def on_player_join(self, player):
         if player.id in self.players:
@@ -412,7 +412,7 @@ class BlastRunnersEngine(NativeGameEngine):
             "alive": True, "invuln_until": now + INVULN_SECONDS, "respawn_at": 0.0,
         }
 
-    def _start_level(self, level_number: int, refill_lives: bool) -> None:
+    def _start_level(self, level_number: int) -> None:
         spec = generate_level(level_number)
         self.tiles = [list(row) for row in spec["tiles"]]
         self.height = len(self.tiles)
@@ -435,10 +435,9 @@ class BlastRunnersEngine(NativeGameEngine):
         self._enemy_accum = 0.0
         self._proj_accum = 0.0
 
-        if refill_lives:
-            connected = max(1, len(self.room.connected_players()))
-            self.lives_max = LIVES_PER_PLAYER * connected
-            self.lives_current = self.lives_max
+        connected = max(1, len(self.room.connected_players()))
+        self.lives_max = LIVES_PER_PLAYER * connected
+        self.lives_current = self.lives_max
 
         now = time.time()
         for state in self.players.values():
@@ -512,17 +511,15 @@ class BlastRunnersEngine(NativeGameEngine):
             for pid in list(self.players):
                 self._apply_hit_if_colliding(pid)
             self._check_win()
-        elif self.phase == "levelFailed":
-            if now >= self.phase_until:
-                self._start_level(self.level, refill_lives=True)
-        elif self.phase == "levelComplete":
-            if now >= self.phase_until:
-                if self.level >= MAX_LEVEL:
-                    self.phase = "gameComplete"
-                    self._finished = True
-                else:
-                    self.level += 1
-                    self._start_level(self.level, refill_lives=True)
+        elif now >= self.phase_until:         # the level was failed or cleared
+            if self.phase == "levelFailed":
+                self._start_level(self.level)
+            elif self.level >= MAX_LEVEL:
+                self.phase = "gameComplete"
+                self._finished = True
+            else:
+                self.level += 1
+                self._start_level(self.level)
 
     def _process_respawns(self, now: float) -> None:
         for state in self.players.values():

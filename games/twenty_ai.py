@@ -15,6 +15,7 @@ import json
 import os
 import re
 import threading
+import time
 import urllib.request
 
 from games import llm_json, openai_models
@@ -79,8 +80,28 @@ def _gemini(prompt: str) -> str:
     return model.generate_content(f"{_SYSTEM}\n\n{prompt}").text
 
 
+#: After this many failures in a row the answerer counts as down for a while
+#: (an expired key, no network), and new games are not offered the race.
+_FAILS_DOWN = 3
+_DOWN_SECONDS = 600
+_fails = 0
+_failed_at = 0.0
+
+
+def healthy() -> bool:
+    """Set up, and not failing every call it gets."""
+    down = _fails >= _FAILS_DOWN and time.time() - _failed_at < _DOWN_SECONDS
+    return configured() and not down
+
+
 def answer(secret: str, category: str, question: str) -> str:
     """yes / no / sometimes / unsure. Never raises: a failure is "unsure"."""
+    return answer_or_none(secret, category, question) or "unsure"
+
+
+def answer_or_none(secret: str, category: str, question: str) -> str | None:
+    """Like ``answer``, but None when nobody could be asked."""
+    global _fails, _failed_at
     key = _key(secret, question)
     with _lock:
         if key in _cache:
@@ -94,8 +115,11 @@ def answer(secret: str, category: str, question: str) -> str:
         except Exception:
             continue
     if not ok:
-        return result                   # a failed call is not remembered
+        with _lock:
+            _fails, _failed_at = _fails + 1, time.time()
+        return None                     # a failed call is not remembered
     with _lock:
+        _fails = 0
         if len(_cache) > 5000:
             _cache.clear()
         _cache[key] = result

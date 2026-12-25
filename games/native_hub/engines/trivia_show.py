@@ -90,6 +90,7 @@ def brain_questions(count: int = BRAIN_QUESTIONS, rng: random.Random | None = No
 
 class TriviaEngine(NativeGameEngine):
     game_id = "trivia"
+    late_join = True
     min_players = 2
     max_players = ROOM_CAP
 
@@ -216,8 +217,6 @@ class TriviaEngine(NativeGameEngine):
             pool = [topic_gen.question_dict_to_tuple(topic or "Your quiz", q)
                     for q in seeds]
         except Exception:
-            return False
-        if not pool:
             return False
         self._pack = "seeded"
         self._setup_custom(pool, topic or "Your quiz")
@@ -383,7 +382,7 @@ class TriviaEngine(NativeGameEngine):
         return max(0, int(round(self.deadline - time.time())))
 
     def active_ids(self) -> list[str]:
-        return [p.id for p in self.room.connected_players()]
+        return [p.id for p in self.room.present_players()]
 
     def tick(self, dt=0.0):
         if self._finished:
@@ -432,11 +431,9 @@ class TriviaEngine(NativeGameEngine):
             self._finale_reveal()
         elif phase == "finale_reveal":
             self._after_finale_reveal()
-        elif phase == "summary":
+        else:                                    # "summary", the last one
             self._finished = True
             self.deadline = 0.0
-        else:
-            self._finished = True
 
     # ---- rounds and category vote ------------------------------------------
 
@@ -458,20 +455,15 @@ class TriviaEngine(NativeGameEngine):
     def _vote_counts(self) -> list[int]:
         counts = [0] * len(self.categories)
         for idx in self.votes.values():
-            if 0 <= idx < len(counts):
-                counts[idx] += 1
+            counts[idx] += 1
         return counts
 
     def _resolve_vote(self) -> None:
-        counts = self._vote_counts()
-        if not counts:
-            self.chosen_index = -1
-            self.chosen_category = MIXED_CATEGORY
-        else:
-            top = max(counts)
-            leaders = [i for i, n in enumerate(counts) if n == top]
-            self.chosen_index = random.choice(leaders)
-            self.chosen_category = self.categories[self.chosen_index]
+        counts = self._vote_counts()             # there is always at least one door
+        top = max(counts)
+        leaders = [i for i, n in enumerate(counts) if n == top]
+        self.chosen_index = random.choice(leaders)
+        self.chosen_category = self.categories[self.chosen_index]
         self._enter("category_reveal", self.CATEGORY_REVEAL_SECONDS)
 
     # ---- powers ---------------------------------------------------------------
@@ -752,9 +744,7 @@ class TriviaEngine(NativeGameEngine):
 
     def _award(self, player_id: str, points: int) -> None:
         self.scores[player_id] = self.scores.get(player_id, 0) + points
-        player = self.room.player(player_id)
-        if player is not None:
-            player.score = self.scores[player_id]
+        self.show_score(player_id, self.scores[player_id])
 
     def _ranks(self) -> dict[str, int]:
         ordered = sorted(self.scores.items(), key=lambda kv: kv[1], reverse=True)
@@ -893,7 +883,7 @@ class TriviaEngine(NativeGameEngine):
             "powers": [dict(p) for p in POWERS],
             "rivals": [{"id": p.id, "name": p.name}
                        for p in self.room.players
-                       if p.id != player_id and p.connected],
+                       if p.id != player_id and p.present],
             "myPower": dict(self.power_picks[player_id])
             if player_id in self.power_picks else None,
             "hitBy": [dict(h) for h in self.hits.get(player_id, [])],

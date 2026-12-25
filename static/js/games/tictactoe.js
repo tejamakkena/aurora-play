@@ -44,13 +44,13 @@ async function loadRooms() {
             return `
                 <div class="room-item">
                     <div class="room-info">
-                        <div class="room-code">${room.room_code}</div>
+                        <div class="room-code">${escapeHtml(room.room_code)}</div>
                         <div class="room-status ${statusClass}">
                             ${room.player_count}/${room.max_players} • ${statusText}
                         </div>
                     </div>
                     <button class="join-room-btn btn" 
-                            onclick="joinGameByCode('${room.room_code}')" 
+                            data-click="joinGameByCode" data-arg="${escapeHtml(room.room_code)}" 
                             ${room.is_full ? 'disabled' : ''}>
                         ${room.is_full ? 'Full' : 'Join'}
                     </button>

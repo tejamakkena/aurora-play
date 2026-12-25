@@ -133,7 +133,7 @@ struct DefuseControllerView: View {
     @ViewBuilder
     private var defuserControls: some View {
         VStack(spacing: 14) {
-            DuelHint(text: "Describe what you see — they have the instructions",
+            DuelHint(text: "Describe what you see. They have the instructions",
                      systemImage: "bubble.left.and.bubble.right.fill",
                      tint: PhonePlayDesign.orange)
 
@@ -169,8 +169,7 @@ struct DefuseControllerView: View {
                             }
                             .padding(14)
                             .background(
-                                RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                                    .fill(PhonePlayDesign.surface)
+                                RumpusPanel(radius: PhonePlayDesign.buttonRadius)
                             )
                         }
                         .buttonStyle(PhonePlayPressStyle())
@@ -192,11 +191,11 @@ struct DefuseControllerView: View {
                         .phonePlayIdle(scale: 0.03, duration: 1.2)
                     HStack(spacing: 12) {
                         PhonePlayBigButton(title: "TAP", symbol: "hand.tap.fill",
-                                           colors: [PhonePlayDesign.green, PhonePlayDesign.green.opacity(0.65)]) {
+                                           colors: [PhonePlayDesign.green, PhonePlayDesign.green.opacity(0.65)], keepsColors: true) {
                             onAction("button", ["press": "tap"])
                         }
                         PhonePlayBigButton(title: "HOLD", symbol: "hand.raised.fill",
-                                           colors: [PhonePlayDesign.orange, PhonePlayDesign.orange.opacity(0.65)]) {
+                                           colors: [PhonePlayDesign.orange, PhonePlayDesign.orange.opacity(0.65)], keepsColors: true) {
                             onAction("button", ["press": "hold"])
                         }
                     }
@@ -369,7 +368,7 @@ struct BattleshipControllerView: View {
                 .duelCard()
                 .padding(.horizontal, 16)
 
-                DuelHint(text: showingFleet ? "Your fleet — keep this hidden"
+                DuelHint(text: showingFleet ? "Your fleet. Keep this hidden"
                                             : isMyTurn ? "Tap a square to fire" : "Waiting…",
                          systemImage: showingFleet ? "eye.slash.fill" : (isMyTurn ? "scope" : "hourglass"),
                          tint: showingFleet ? PhonePlayDesign.orange
@@ -416,7 +415,7 @@ struct HeistEscapeControllerView: View {
                                  text: won ? "Escaped!" : "Out of time")
                         .transition(.scale(scale: 0.85).combined(with: .opacity))
                 } else {
-                    DuelHint(text: "Only you can see these walls — describe them",
+                    DuelHint(text: "Only you can see these walls. Describe them",
                              systemImage: "eye.fill", tint: PhonePlayDesign.orange)
                         .padding(.top, 12)
 
@@ -595,7 +594,7 @@ struct LudoControllerView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
 
                         if legalMoves.isEmpty {
-                            DuelHint(text: "No legal moves — passing", systemImage: "forward.fill",
+                            DuelHint(text: "No legal moves, passing", systemImage: "forward.fill",
                                      tint: PhonePlayDesign.orange)
                         }
                     }
@@ -627,6 +626,10 @@ struct TeenPattiControllerView: View {
     private var callCost: Int { privateData.int("callCost") }
     private var canAct: Bool { privateData.bool("canAct") }
     private var folded: Bool { privateData.bool("folded") }
+    private var handNumber: Int { privateData.int("handNumber") }
+    private var maxHands: Int { privateData.int("maxHands") }
+    private var betweenHands: Bool { privateData.bool("betweenHands") }
+    private var wonLastHand: Bool { privateData.bool("wonLastHand") }
 
     private func label(_ rank: Int) -> String {
         switch rank {
@@ -645,10 +648,22 @@ struct TeenPattiControllerView: View {
 
     var body: some View {
         ControllerShell(title: "Teen Patti",
-                        subtitle: "Chips \(chips) · Pot \(pot)") {
+                        subtitle: "Chips \(chips) · Pot \(pot)",
+                        secondsLeft: canAct ? privateData.int("secondsLeft") : nil) {
             ScrollView {
                 VStack(spacing: 18) {
-                    if folded {
+                    if maxHands > 0 {
+                        Text("Hand \(handNumber) of \(maxHands)")
+                            .font(.scaled(size: 14, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PhonePlayDesign.text2)
+                            .padding(.top, 12)
+                    }
+                    if betweenHands {
+                        WaitingState(systemIcon: wonLastHand ? "trophy.fill" : "rectangle.stack.fill",
+                                     text: wonLastHand ? "You took the pot!" : "Next hand coming up",
+                                     detail: "See everyone's cards on the TV")
+                            .transition(.opacity)
+                    } else if folded {
                         WaitingState(systemIcon: "door.left.hand.open", text: "You folded",
                                      detail: "Waiting for the hand to finish")
                             .transition(.opacity)
@@ -697,7 +712,7 @@ struct TeenPattiControllerView: View {
                         .padding(.bottom, 6)
 
                         if blind {
-                            DuelHint(text: "Playing blind — half price to stay in",
+                            DuelHint(text: "Playing blind: half price to stay in",
                                      systemImage: "eye.slash.fill", tint: PhonePlayDesign.orange)
                             BigButton(title: "See My Cards", systemImage: "eye.fill", tint: PhonePlayDesign.yellow) {
                                 onAction("see", [:])
@@ -708,7 +723,7 @@ struct TeenPattiControllerView: View {
                             BigButton(title: "Call  (\(callCost))", tint: PhonePlayDesign.cyan, enabled: canAct) {
                                 onAction("call", [:])
                             }
-                            BigButton(title: "Raise  (\(callCost * 2))", tint: PhonePlayDesign.green, enabled: canAct) {
+                            BigButton(title: "Raise  (\(callCost * 2))", tint: PhonePlayDesign.surface2, enabled: canAct) {
                                 onAction("bet", [:])
                             }
                             PhonePlayGhostButton(title: "Fold", symbol: "xmark") {
@@ -728,6 +743,7 @@ struct TeenPattiControllerView: View {
                 .padding(.bottom, 24)
                 .animation(PhonePlayDesign.pop, value: blind)
                 .animation(PhonePlayDesign.pop, value: folded)
+                .animation(PhonePlayDesign.pop, value: betweenHands)
                 .animation(PhonePlayDesign.pop, value: canAct)
             }
             .scrollBounceBehavior(.basedOnSize)

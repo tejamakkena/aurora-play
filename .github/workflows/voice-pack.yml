@@ -51,9 +51,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
 
@@ -65,9 +65,16 @@ jobs:
 
       - name: Install Piper and download the voice
         if: ${{ inputs.engine == 'piper' }}
+        # Typed-in values reach every script here through the environment: put
+        # straight into the script text, they would run as part of it.
+        env:
+          PIPER_VOICE: ${{ inputs.piper_voice }}
         run: |
           pip install piper-tts==1.2.0
-          voice="${{ inputs.piper_voice }}"
+          voice="$PIPER_VOICE"
+          if ! [[ "$voice" =~ ^[A-Za-z0-9_]+-[A-Za-z0-9_]+-[a-z_]+$ ]]; then
+            echo "Not a Piper voice id: expected something like en_US-ljspeech-high"; exit 1
+          fi
           lang_region="${voice%%-*}"          # en_US
           lang="${lang_region%%_*}"           # en
           rest="${voice#*-}"                  # ljspeech-high
@@ -86,11 +93,12 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
           ELEVENLABS_VOICE_ID_INDIAN: ${{ vars.ELEVENLABS_VOICE_ID_INDIAN || secrets.ELEVENLABS_VOICE_ID_INDIAN }}
-        run: python3 tools/render_voice_pack.py --engine ${{ inputs.engine }} --audition audition
+          ENGINE: ${{ inputs.engine }}
+        run: python3 tools/render_voice_pack.py --engine "$ENGINE" --audition audition
 
       - name: Attach the audition clips to this run
         if: ${{ inputs.audition }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: voice-audition
           path: audition/
@@ -104,24 +112,29 @@ jobs:
           ELEVENLABS_VOICE_ID_INDIAN: ${{ vars.ELEVENLABS_VOICE_ID_INDIAN || secrets.ELEVENLABS_VOICE_ID_INDIAN }}
           PARTY_NAMES: ${{ inputs.names }}
           PARTY_OCCASIONS: ${{ inputs.occasions }}
+          ENGINE: ${{ inputs.engine }}
+          MAX_MB: ${{ inputs.max_mb }}
+          REDO: ${{ inputs.redo }}
+          LIMIT: ${{ inputs.limit }}
+          PIPER_VOICE: ${{ inputs.piper_voice }}
         run: |
-          args="--engine ${{ inputs.engine }} --max-mb ${{ inputs.max_mb }}"
-          if [ "${{ inputs.redo }}" = "true" ]; then args="$args --force"; fi
-          if [ "${{ inputs.limit }}" != "0" ]; then args="$args --limit ${{ inputs.limit }}"; fi
-          if [ "${{ inputs.engine }}" = "piper" ]; then
-            args="$args --piper-model voices/${{ inputs.piper_voice }}.onnx"
-          fi
+          args=(--engine "$ENGINE" --max-mb "$MAX_MB")
+          if [ "$REDO" = "true" ]; then args+=(--force); fi
+          if [ "$LIMIT" != "0" ]; then args+=(--limit "$LIMIT"); fi
+          if [ "$ENGINE" = "piper" ]; then args+=(--piper-model "voices/${PIPER_VOICE}.onnx"); fi
           python3 tools/render_voice_pack.py --dry-run --names "$PARTY_NAMES" --occasions "$PARTY_OCCASIONS"
-          python3 tools/render_voice_pack.py $args --names "$PARTY_NAMES" --occasions "$PARTY_OCCASIONS"
+          python3 tools/render_voice_pack.py "${args[@]}" --names "$PARTY_NAMES" --occasions "$PARTY_OCCASIONS"
 
       - name: Push the clips to a branch
         if: ${{ !inputs.audition }}
+        env:
+          ENGINE: ${{ inputs.engine }}
         run: |
-          branch="voice-pack/${{ github.run_id }}"
+          branch="voice-pack/${GITHUB_RUN_ID}"
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout -b "$branch"
           git add ios/Shared/Voice/Pack
-          git commit -m "Voice pack: ${{ inputs.engine }} clips (run ${{ github.run_id }})"
+          git commit -m "Voice pack: ${ENGINE} clips (run ${GITHUB_RUN_ID})"
           git push origin "$branch"
           echo "Pushed branch $branch. Listen to a few clips, then open a pull request from it." >> "$GITHUB_STEP_SUMMARY"

@@ -322,7 +322,7 @@ class TestLevelProgression:
 
     def test_completing_level_25_ends_the_game(self):
         engine, room, players = make()
-        engine._start_level(25, refill_lives=True)
+        engine._start_level(25)
         engine.level = 25
         engine.gems.clear()
         engine.exit_unlocked = True

@@ -22,8 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
           cache: pip
@@ -33,6 +35,9 @@ jobs:
         env:
           FLASK_DEBUG: "0"
           SECRET_KEY: ci-only-not-a-secret
+          # The scan makes far more than 100 requests an hour; at the normal
+          # limit it would mostly be scanning "too many requests" replies.
+          RATE_LIMIT: "100000 per hour"
         run: |
           nohup python app.py > server.log 2>&1 &
           for i in $(seq 1 40); do
@@ -42,7 +47,7 @@ jobs:
           cat server.log
           exit 1
       - name: ZAP baseline scan
-        uses: zaproxy/action-baseline@v0.14.0
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
         with:
           target: "http://localhost:5000"
           allow_issue_writing: false

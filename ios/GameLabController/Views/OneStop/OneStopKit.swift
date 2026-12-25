@@ -28,8 +28,7 @@ struct OneStopCard: ViewModifier {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
-                    .fill(PhonePlayDesign.surface)
+                RumpusPanel(radius: PhonePlayDesign.cardRadius)
                     .overlay(
                         RoundedRectangle(cornerRadius: PhonePlayDesign.cardRadius, style: .continuous)
                             .fill(PhonePlayDesign.gradient([tint.opacity(0.22), tint.opacity(0.02)]))

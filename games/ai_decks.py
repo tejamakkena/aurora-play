@@ -29,9 +29,10 @@ import os
 import threading
 from pathlib import Path
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
 from games import llm_json, topic_gen
+from utils.client_input import json_object, whole
 
 KINDS = ("quiz", "headsup", "truth", "dare", "wyr", "hotpotato")
 LANGUAGES = {"en": "English", "te": "Telugu (in Telugu script)", "hi": "Hindi (in Devanagari script)"}
@@ -166,16 +167,14 @@ decks_bp = Blueprint("decks", __name__)
 
 @decks_bp.route("/decks/generate", methods=["POST"])
 def decks_generate():
-    body = request.get_json(force=True, silent=True) or {}
+    body = json_object()
     kind = body.get("kind")
     if kind not in KINDS:
         return jsonify({"success": False, "error": f"kind must be one of {', '.join(KINDS)}"}), 400
-    try:
-        count = int(body.get("count") or 20)
-    except (TypeError, ValueError):
-        count = 20
-    items, source = generate(kind, body.get("topic") or "", count,
+    count = whole(body.get("count") or 20, 20)
+    topic = str(body.get("topic") or "")[:200]
+    items, source = generate(kind, topic, count,
                              body.get("familySafe", True) is not False,
-                             str(body.get("language") or "en"))
-    return jsonify({"success": True, "kind": kind, "topic": body.get("topic") or "",
+                             str(body.get("language") or "en")[:20])
+    return jsonify({"success": True, "kind": kind, "topic": topic,
                     "source": source, "items": items})

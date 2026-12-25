@@ -73,7 +73,7 @@
       var rows = plan.playlist.map(function (gid, i) {
         var g = AP.game(gid);
         return h('div', { class: 'row gap12', key: 'pl' + gid, style: { padding: '8px 12px', borderRadius: 'var(--r-chip)', background: 'rgba(255,255,255,0.05)' } },
-          h('span', { style: { width: '22px', height: '22px', borderRadius: '50%', background: C.orange, color: '#000', fontSize: '12px', fontWeight: 800,
+          h('span', { style: { width: '22px', height: '22px', borderRadius: '50%', background: C.orange, color: C.ink, fontSize: '12px', fontWeight: 800,
               display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' } }, String(i + 1)),
           h('span', { style: { width: '24px', display: 'inline-flex', justifyContent: 'center', color: 'rgba(255,255,255,0.85)' } }, AP.icon(g.icon, 18)),
           h('span', { class: 'grow', style: { fontSize: '15px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, g.name),
@@ -115,12 +115,12 @@
   function standingsList(standings, limit, myID) {
     return h('div', { class: 'col gap6' }, standings.slice(0, limit).map(function (row) {
       var me = row.playerID === myID;
-      return h('div', { class: 'row gap10', key: 'sd' + row.playerID, style: { padding: '7px 12px', borderRadius: 'var(--r-chip)', background: me ? AP.alpha(C.cyan, 0.12) : 'rgba(255,255,255,0.04)' } },
+      return h('div', { class: 'row gap10', key: 'sd' + row.playerID, style: { padding: '7px 12px', borderRadius: 'var(--r-chip)', background: me ? 'var(--panel-lit)' : 'rgba(255,255,255,0.06)' } },
         h('span', { style: { width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 800,
-            color: row.rank <= 3 ? '#000' : 'rgba(255,255,255,0.7)', background: AP.rankColor(row.rank), flex: '0 0 auto' } }, String(row.rank)),
-        h('span', { style: { fontSize: '15px', fontWeight: me ? 700 : 400, color: me ? C.cyan : '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, row.name),
+            color: row.rank <= 3 ? C.ink : 'rgba(255,255,255,0.7)', background: AP.rankColor(row.rank), flex: '0 0 auto' } }, String(row.rank)),
+        h('span', { style: { fontSize: '15px', fontWeight: me ? 800 : 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, row.name),
         row.isBot ? h('span', { style: { fontSize: '11px', color: C.orange } }, 'BOT') : null,
-        me ? h('span', { style: { fontSize: '11px', fontWeight: 800, color: C.cyan } }, 'YOU') : null,
+        me ? h('span', { style: { fontSize: '11px', fontWeight: 800, color: C.yellow } }, 'YOU') : null,
         h('span', { class: 'spacer' }),
         h('span', { class: 'num', style: { fontSize: '15px', fontWeight: 700 } }, row.points + ' pts'));
     }).concat(standings.length > limit ? [h('div', { class: 'txt-center', style: { fontSize: '11px', color: 'rgba(255,255,255,0.4)' } }, '+ ' + (standings.length - limit) + ' more')] : []));
@@ -147,7 +147,7 @@
     return h('div', { class: 'hscroll', style: { padding: '4px 2px' } }, night.playlist.map(function (gid, i) {
       var done = i < night.index, cur = i === night.index;
       return h('span', { key: 'st' + i, style: { width: '30px', height: '30px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto',
-          color: cur ? '#000' : 'rgba(255,255,255,' + (done ? 0.4 : 0.8) + ')', background: cur ? C.orange : 'rgba(255,255,255,' + (done ? 0.04 : 0.1) + ')',
+          color: cur ? C.ink : 'rgba(255,255,255,' + (done ? 0.4 : 0.8) + ')', background: cur ? C.orange : 'rgba(255,255,255,' + (done ? 0.04 : 0.1) + ')',
           border: (cur || done) ? '1px solid transparent' : '1px solid ' + AP.alpha(C.orange, 0.3), transform: cur ? 'scale(1.12)' : 'none', transition: 'transform .4s var(--pop)' } },
         AP.icon(gameIcon(gid), 14));
     }));
@@ -345,7 +345,7 @@
     var correctText = (d.options[d.correct] || '').trim() || 'No answer marked';
     var head = h('button', { class: 'press', style: { appearance: 'none', border: 0, background: 'none', color: '#fff', width: '100%', textAlign: 'left', padding: 0, display: 'flex', alignItems: 'flex-start', gap: '12px' },
       onclick: function () { AP.haptic.tap(); quiz.expanded = open ? null : d.id; renderMaker(); } },
-      h('span', { style: { width: '26px', height: '26px', borderRadius: '50%', background: tint, color: '#000', fontSize: '12px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' } }, String(number)),
+      h('span', { style: { width: '26px', height: '26px', borderRadius: '50%', background: tint, color: C.ink, fontSize: '12px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' } }, String(number)),
       h('span', { class: 'grow col gap4' }, h('span', { style: { fontSize: '15px', fontWeight: 700 } }, d.question || 'Untitled question'),
         open ? null : h('span', { class: 'row gap6', style: { fontSize: '12px', color: C.green } }, AP.icon('checkmark.circle.fill', 13), correctText)),
       h('span', { style: { color: 'rgba(255,255,255,0.45)', display: 'inline-flex', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .3s' } }, AP.icon('chevron.down', 13)));
@@ -355,7 +355,7 @@
         var isC = d.correct === i;
         return h('div', { class: 'row gap10', key: 'o' + d.id + i },
           h('button', { class: 'press', 'aria-label': 'Mark option ' + LETTERS[i] + ' correct', style: { appearance: 'none', border: 0, width: '30px', height: '30px', borderRadius: '50%', flex: '0 0 auto',
-              background: isC ? C.green : 'rgba(255,255,255,0.08)', color: isC ? '#000' : 'rgba(255,255,255,0.7)', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+              background: isC ? C.green : 'rgba(255,255,255,0.08)', color: isC ? C.ink : 'rgba(255,255,255,0.7)', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' },
             onclick: function () { AP.haptic.tap(); d.correct = i; renderMaker(); } }, isC ? AP.icon('checkmark', 13) : LETTERS[i]),
           h('input', { class: 'input-sm', key: 'oi' + d.id + i, type: 'text', placeholder: 'Option ' + LETTERS[i], value: d.options[i], style: { background: isC ? AP.alpha(C.green, 0.15) : 'rgba(255,255,255,0.05)' },
             oninput: function (ev) { d.options[i] = ev.target.value.slice(0, 80); } }));
