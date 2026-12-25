@@ -1,13 +1,13 @@
 import SwiftUI
 
 /// Shared Kolam on the phone: the whole pattern, and big buttons for the
-/// letters that are yours. Everything the TV shows is here too, so a room
+/// letters that are yours to tap. Everything the TV shows is here too, so a room
 /// without a TV can play.
 struct SharedKolamControllerView: View {
     let privateData: [String: Any]
     let onAction: (String, [String: Any]) -> Void
 
-    /// A double tap would turn a knot there and back, and cost two turns.
+    /// A double tap would turn a knot there and back, and cost two taps.
     @State private var tappedAt: [String: Date] = [:]
 
     private var phase: String { privateData.str("phase", "look") }
@@ -15,9 +15,13 @@ struct SharedKolamControllerView: View {
     private var turnsLeft: Int { privateData.int("turnsLeft") }
     private var isTurning: Bool { phase == "turn" }
     private var mine: [String] { privateData.strings("mine") }
+    /// The first board is where a new table learns the game.
+    private var isFirst: Bool { privateData.int("round") == 1 }
+    private var isJoined: Bool { phase == "done" && privateData.bool("joined") }
+    private var last: KolamTold? { KolamTold(privateData["last"]) }
 
     private var subtitle: String {
-        "Board \(privateData.int("round")) of \(privateData.int("totalRounds")). "
+        "Level \(privateData.int("round")) of \(privateData.int("totalRounds")). "
             + "Joined \(privateData.int("wins")), need \(privateData.int("target"))"
     }
 
@@ -32,10 +36,12 @@ struct SharedKolamControllerView: View {
                               colours: (privateData["colours"] as? [Any] ?? []).compactMap { $0 as? Int },
                               letters: KolamLetter.list(from: privateData["letters"]),
                               mine: Set(mine),
+                              hit: last.map { KolamHit(letter: $0.letter, id: turnsLeft) },
+                              finished: isJoined,
                               onTurn: isTurning ? { turn($0) } : nil)
                     Text(line)
                         .font(.scaled(size: 19, weight: .heavy, design: .rounded))
-                        .foregroundStyle(phase == "done" && privateData.bool("joined") ? RumpusLook.accent : Color.white)
+                        .foregroundStyle(isJoined ? RumpusLook.accent : Color.white)
                         .multilineTextAlignment(.center)
                     if phase == "look" || isTurning { foot }
                 }
@@ -47,24 +53,23 @@ struct SharedKolamControllerView: View {
 
     private var line: String {
         if phase == "look" {
+            if isFirst { return "Each colour is its own thread. Join them all into one." }
             return "Look first. Join \(threads) \(threads == 1 ? "thread" : "threads") into one."
         }
         if isTurning {
-            if let last = privateData["last"] as? [String: Any],
-               let by = last["by"] as? String, let letter = last["letter"] as? String {
-                return "\(by) turned \(letter)."
-            }
+            if let last { return last.said(threads: threads) }
             if privateData.int("springs") > 0 {
-                return "Out of turns, so it sprang back. That cost \(privateData.int("springCost")) seconds."
+                return "Out of taps, so it started again. That cost \(privateData.int("springCost")) seconds."
             }
-            return "Talk first, then turn."
+            return isFirst ? "Find a knot with two colours. Tapping it can join them."
+                           : "Talk first, then tap."
         }
         if privateData.bool("joined") { return "One thread. You did it together." }
         let answer: [String] = privateData.strings("answer")
         let listed: String = answer.count > 1
             ? answer.dropLast().joined(separator: ", ") + " and " + (answer.last ?? "")
             : answer.joined()
-        return "Out of time. Turning \(listed) joins it."
+        return "Out of time. Tapping \(listed) joins it."
     }
 
     @ViewBuilder
@@ -75,7 +80,7 @@ struct SharedKolamControllerView: View {
                 .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
         } else {
-            Text(mine.count == 1 ? "This knot is yours" : "These knots are yours")
+            Text(mine.count == 1 ? "This letter is yours to tap" : "These letters are yours to tap")
                 .font(.scaled(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(PhonePlayDesign.text2)
             KolamLetterButtons(letters: mine, enabled: isTurning) { turn($0) }
@@ -91,19 +96,24 @@ struct SharedKolamControllerView: View {
     }
 }
 
-/// "4 threads" and "5 turns left", side by side.
+/// "4 threads" and "5 taps left", side by side.
 struct KolamCounts: View {
     let threads: Int
     let turnsLeft: Int
 
     var body: some View {
         HStack(spacing: 10) {
-            chip(threads, threads == 1 ? "thread" : "threads")
-            chip(turnsLeft, turnsLeft == 1 ? "turn left" : "turns left")
+            KolamChip(value: threads, word: threads == 1 ? "thread" : "threads")
+            KolamChip(value: turnsLeft, word: turnsLeft == 1 ? "tap left" : "taps left")
         }
     }
+}
 
-    private func chip(_ value: Int, _ word: String) -> some View {
+struct KolamChip: View {
+    let value: Int
+    let word: String
+
+    var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
             Text("\(value)")
                 .font(.scaled(size: 22, weight: .black, design: .rounded))
@@ -120,7 +130,7 @@ struct KolamCounts: View {
     }
 }
 
-/// One big round button for each letter that can be turned from this phone.
+/// One big round button for each letter that can be tapped from this phone.
 struct KolamLetterButtons: View {
     let letters: [String]
     let enabled: Bool
@@ -141,7 +151,7 @@ struct KolamLetterButtons: View {
                 .buttonStyle(PhonePlayPressStyle())
                 .disabled(!enabled)
                 .opacity(enabled ? 1 : 0.45)
-                .accessibilityLabel("Turn \(letter)")
+                .accessibilityLabel("Tap \(letter)")
             }
         }
     }

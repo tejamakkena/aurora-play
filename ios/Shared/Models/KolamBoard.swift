@@ -136,6 +136,23 @@ enum KolamPattern {
         return threads
     }
 
+    /// The colours of the two threads beside a knot, and which way the first
+    /// lies (degrees, 0 is east): what the two halves of a knot show. Two
+    /// colours can join; one colour can split.
+    static func beside(_ n: Int, _ knot: Int, _ knots: [KolamKnot], _ colours: [Int]) -> KolamBeside {
+        let pairs = sides(n)
+        guard pairs.indices.contains(knot), knots.indices.contains(knot), colours.count == n * n * 4 else {
+            return KolamBeside(first: 0, second: 0, degrees: 0)
+        }
+        let a: Int = pairs[knot].0 * 4
+        let b: Int = pairs[knot].1 * 4
+        let out: Int = pairs[knot].1 == pairs[knot].0 + 1 ? 1 : 2
+        if knots[knot] == .apart {
+            return KolamBeside(first: colours[a + out], second: colours[b + (out + 2) % 4], degrees: out * 90 + 90)
+        }
+        return KolamBeside(first: colours[a + (out + 3) % 4], second: colours[a + out], degrees: out * 90 - 180)
+    }
+
     static func turn(_ knots: [KolamKnot], _ group: [Int]) -> [KolamKnot] {
         var out = knots
         for i in group { out[i] = out[i].turned }
@@ -201,6 +218,57 @@ enum KolamPattern {
     }
 }
 
+/// What a knot's two halves show.
+struct KolamBeside: Equatable {
+    let first: Int
+    let second: Int
+    let degrees: Int
+
+    var twoColours: Bool { first != second }
+}
+
+/// What one tap did to the number of threads. The server says it in the same
+/// words.
+enum KolamChange: String {
+    case joined, split, same
+
+    init(from before: Int, to after: Int) {
+        self = after < before ? .joined : after > before ? .split : .same
+    }
+
+    /// "It joined! 2 threads left."
+    func said(threads: Int) -> String {
+        let many: String = threads == 1 ? "1 thread" : "\(threads) threads"
+        switch self {
+        case .joined: return threads == 1 ? "It joined! One thread." : "It joined! \(many) left."
+        case .split:  return "That split one: \(many) now."
+        case .same:   return "Still \(many)."
+        }
+    }
+}
+
+/// The last tap in a room, as the server sends it: who, which letter, and
+/// what it did.
+struct KolamTold: Equatable {
+    let by: String
+    let letter: String
+    /// Nil from a server that doesn't say yet.
+    let did: KolamChange?
+
+    init?(_ value: Any?) {
+        guard let d = value as? [String: Any], let by = d["by"] as? String,
+              let letter = d["letter"] as? String else { return nil }
+        self.by = by
+        self.letter = letter
+        did = (d["did"] as? String).flatMap { KolamChange(rawValue: $0) }
+    }
+
+    /// "Asha tapped C. It joined! 2 threads left."
+    func said(threads: Int) -> String {
+        "\(by) tapped \(letter)." + (did.map { " " + $0.said(threads: threads) } ?? "")
+    }
+}
+
 /// How big a board is and how hard.
 struct KolamStep: Equatable {
     let n: Int
@@ -222,6 +290,39 @@ struct KolamPuzzle: Equatable {
 
     var letters: [KolamLetter] {
         groups.enumerated().map { KolamLetter(letter: KolamPuzzle.names[$0.offset], at: $0.element) }
+    }
+
+    /// The fewest letters that join everything, from however it stands now.
+    /// Empty when it is one thread already.
+    func shortest(from now: [KolamKnot]) -> [Int] {
+        let counts = KolamPattern.counts(n, now, groups)
+        let right: [Int] = counts.indices.filter { counts[$0] == 1 }
+        let best: Int = right.min { a, b in
+            (a.nonzeroBitCount, a) < (b.nonzeroBitCount, b)
+        } ?? 0
+        return groups.indices.filter { (best >> $0) & 1 == 1 }
+    }
+
+    /// A saved level: "dots knots groups", as tools/make_kolam_levels.py
+    /// writes it, e.g. "2 =OOX 0/1,2".
+    init?(level text: String) {
+        let parts = text.split(separator: " ")
+        guard parts.count == 3, let n = Int(parts[0]) else { return nil }
+        let knots = KolamKnot.list(from: String(parts[1]))
+        let groups: [[Int]] = parts[2].split(separator: "/").map { group in
+            group.split(separator: ",").compactMap { Int($0) }
+        }
+        guard knots.count == KolamPattern.sides(n).count, !groups.isEmpty else { return nil }
+        let start = KolamPuzzle(n: n, knots: knots, groups: groups, answer: [])
+        self.init(n: n, knots: knots, groups: groups, answer: start.shortest(from: knots))
+    }
+
+    /// Spelled out, because the init above takes the free one away.
+    init(n: Int, knots: [KolamKnot], groups: [[Int]], answer: [Int]) {
+        self.n = n
+        self.knots = knots
+        self.groups = groups
+        self.answer = answer
     }
 
     static func make<R: RandomNumberGenerator>(_ step: KolamStep, using rng: inout R) -> KolamPuzzle {

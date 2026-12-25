@@ -337,7 +337,7 @@ jobs:
             xcrun simctl io "$DEVICE" screenshot "phone-screens/$1.png"
           }
           for screen in altered altered-question altered-accuse altered-result shelf shelf-look \
-                        kolam kolam-board kolam-done; do
+                        kolam kolam-lesson-2 kolam-lesson-3 kolam-done kolam-level kolam-today kolam-menu; do
             SIMCTL_CHILD_RUMPUS_DEMO_PHONE="$screen" demo "one-phone-$screen"
           done
           with_tv() {
@@ -346,7 +346,7 @@ jobs:
               demo "with-tv-$1-$2"
           }
           for screen in look ask2 compare2 vote reveal; do with_tv altered_memory "$screen"; done
-          for screen in look turn done; do with_tv shared_kolam "$screen"; done
+          for screen in first look turn done; do with_tv shared_kolam "$screen"; done
           ls -la phone-screens
 
       - name: Upload iPhone screenshots

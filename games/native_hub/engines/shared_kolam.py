@@ -12,8 +12,13 @@ one setting in five is right, so a room that just taps would stumble on it. The
 shared limit on turns is what makes it a puzzle: run out and the threads spring
 back, and time is lost.
 
+The boards are levels that build up, and the first one is where a new table
+learns the game: a small board, longer to look at it, and taps to spare. After
+every tap the room is told what it did: joined threads, split one, or neither.
+
 No AI, no network, nothing to run out of: every board is made up here. The
-iPhone makes its own for the daily one (KolamBoard.swift, same rules).
+iPhone makes its own for the daily one (KolamBoard.swift, same rules), and has
+a ladder of levels for one, picked by tools/make_kolam_levels.py.
 
 How a board is written down. Dots are numbered row by row. A knot sits between
 each pair of neighbouring dots, in the order ``sides`` gives them, and is one
@@ -43,12 +48,16 @@ LEVELS = {
     "easy": {"seconds": 100, "spare": 3,
              "boards": ((3, 4, 2, 0), (3, 5, 2, 0), (4, 5, 2, 0), (4, 6, 3, 0), (4, 6, 3, 0))},
     "normal": {"seconds": 90, "spare": 2,
-               "boards": ((3, 5, 2, 0), (4, 6, 3, 0), (4, 6, 3, 1), (5, 7, 3, 1), (5, 8, 4, 1))},
+               "boards": ((3, 4, 2, 0), (4, 6, 3, 0), (4, 6, 3, 1), (5, 7, 3, 1), (5, 8, 4, 1))},
     "hard": {"seconds": 90, "spare": 1,
-             "boards": ((4, 6, 3, 1), (4, 7, 3, 1), (5, 8, 4, 1), (5, 8, 4, 1), (5, 8, 4, 1))},
+             "boards": ((4, 6, 3, 0), (4, 7, 3, 1), (5, 8, 4, 1), (5, 8, 4, 1), (5, 8, 4, 1))},
 }
 #: Seconds lost each time the turns run out.
 SPRING_COST = 10
+#: The first board: seconds to look and read how it works, and taps on top of
+#: the level's own.
+FIRST_LOOK = 14
+FIRST_SPARE = 3
 
 
 # ---- the pattern -------------------------------------------------------------
@@ -209,7 +218,7 @@ class SharedKolamEngine(RoundBasedEngine):
     def __init__(self, room, broadcaster):
         super().__init__(room, broadcaster)
         self.level = LEVELS[options.get(room, "level") or "normal"]
-        self.phase_seconds = {**self.phase_seconds, "turn": self.level["seconds"]}
+        self.look_seconds = self.phase_seconds["look"]
         self.rng = random.Random()
         self.board: dict = {}
         self.knots = ""
@@ -248,6 +257,8 @@ class SharedKolamEngine(RoundBasedEngine):
             self.dealt[j] = seats[seat % len(seats)]
         self.springs = 0
         self.joined = False
+        self.phase_seconds = {**self.phase_seconds, "turn": self.level["seconds"],
+                              "look": FIRST_LOOK if self.round == 1 else self.look_seconds}
         self._lay_out()
         super().start_round()
 
@@ -255,7 +266,8 @@ class SharedKolamEngine(RoundBasedEngine):
         """The board as it was dealt, with every turn back in hand."""
         self.knots = self.board["knots"]
         self.colours = paint(trace(self.board["n"], self.knots))
-        self.turns_left = len(self.board["answer"]) + self.level["spare"]
+        self.turns_left = (len(self.board["answer"]) + self.level["spare"]
+                           + (FIRST_SPARE if self.round == 1 else 0))
         self.last = None
 
     def owner(self, letter: int) -> str:
@@ -277,10 +289,13 @@ class SharedKolamEngine(RoundBasedEngine):
         j = LETTERS.index(letter)
         if self.owner(j) != player_id:
             return
+        before = len(set(self.colours))
         self._turn(j)
         self.turns_left -= 1
-        self.last = {"letter": letter, "by": self.room.player(player_id).name}
-        if len(set(self.colours)) == 1:
+        after = len(set(self.colours))
+        self.last = {"letter": letter, "by": self.room.player(player_id).name,
+                     "did": "joined" if after < before else "split" if after > before else "same"}
+        if after == 1:
             self.joined = True
             self.wins += 1
             self.enter_phase("done")

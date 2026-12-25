@@ -35,7 +35,7 @@ struct PhonePlayRootView: View {
         } else if play.active == .shelfOfDay, let game = play.shelfOfDay {
             ShelfDailyRootView(game: game, onExit: play.closeGame)
         } else if play.active == .kolamOfDay, let game = play.kolamOfDay {
-            KolamDailyRootView(game: game, onExit: play.closeGame)
+            KolamSoloRootView(game: game, onExit: play.closeGame)
         } else if play.active == .mafia, let game = play.mafia {
             MafiaRootView(game: game, onExit: play.closeGame)
         } else if play.active == .daily, let game = play.daily {

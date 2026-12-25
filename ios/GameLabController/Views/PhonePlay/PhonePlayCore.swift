@@ -169,7 +169,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "2048, reflex games and puzzles. Beat your best."
         case .mindGym:        return "A ten-step brain workout, once a day."
         case .shelfOfDay:     return "Look, then spot what changed. Three shelves a day."
-        case .kolamOfDay:     return "Turn the knots until every thread is one. One pattern a day."
+        case .kolamOfDay:     return "Join every thread into one. Levels, and a new pattern each day."
         }
     }
 
@@ -440,7 +440,7 @@ final class PhonePlayViewModel: ObservableObject {
     @Published private(set) var spy: SpyViewModel? = nil
     @Published private(set) var alteredMemory: AlteredMemoryViewModel? = nil
     @Published private(set) var shelfOfDay: ShelfDailyViewModel? = nil
-    @Published private(set) var kolamOfDay: KolamDailyViewModel? = nil
+    @Published private(set) var kolamOfDay: KolamSoloViewModel? = nil
     @Published private(set) var mafia: MafiaViewModel? = nil
     @Published private(set) var daily: DailyViewModel? = nil
     @Published private(set) var truthOrDare: TruthDareViewModel? = nil
@@ -463,7 +463,7 @@ final class PhonePlayViewModel: ObservableObject {
         case .spy:     spy = SpyViewModel()
         case .alteredMemory: alteredMemory = AlteredMemoryViewModel()
         case .shelfOfDay:    shelfOfDay = ShelfDailyViewModel()
-        case .kolamOfDay:    kolamOfDay = KolamDailyViewModel()
+        case .kolamOfDay:    kolamOfDay = KolamSoloViewModel()
         case .mafia:   mafia = MafiaViewModel(speech: speech)
         case .daily:   daily = DailyViewModel()
         case .truthOrDare:    truthOrDare = TruthDareViewModel()
@@ -563,9 +563,18 @@ final class PhonePlayViewModel: ObservableObject {
             if name == "shelf-look" { shelfOfDay?.start() }
         } else if name.hasPrefix("kolam") {
             open(.kolamOfDay)
-            if name == "kolam" { return }
-            kolamOfDay?.start()
-            if name == "kolam-done" { kolamOfDay?.solve() }
+            guard let game = kolamOfDay else { return }
+            switch name {
+            case "kolam-lesson-2": game.play(.level(2))
+            case "kolam-lesson-3": game.play(.level(3))
+            case "kolam-done":     game.play(.level(3)); game.solve()
+            case "kolam-level":    game.play(.level(28)); game.showHint()
+            case "kolam-today":    game.play(.today)
+            case "kolam-menu":
+                for level in 1...12 { game.play(.level(level)); game.solve() }
+                game.toMenu()
+            default: game.play(.level(1))        // what a new player sees first
+            }
         } else if name.hasPrefix("altered") {
             open(.alteredMemory)
             guard let game = alteredMemory else { return }

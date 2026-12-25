@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Shared Kolam
 //
 // The whole pattern on the big screen, so the talking happens looking up and
-// not down. Beside it: how many threads are left, the turns the room shares,
+// not down. Beside it: how many threads are left, the taps the room shares,
 // and whose letter is whose.
 
 struct SharedKolamState {
@@ -19,7 +19,7 @@ struct SharedKolamState {
     var wins = 0
     var target = 0
     var joined = false
-    var lastTurn: String? = nil
+    var last: KolamTold? = nil
     var answer: [String] = []
 
     mutating func update(from d: [String: AnyCodable]) {
@@ -36,12 +36,7 @@ struct SharedKolamState {
         if let v = d["target"]?.value as? Int { target = v }
         if let v = d["joined"]?.value as? Bool { joined = v }
         answer = (d["answer"]?.value as? [Any] ?? []).compactMap { $0 as? String }
-        if let last = d["last"]?.value as? [String: Any],
-           let by = last["by"] as? String, let letter = last["letter"] as? String {
-            lastTurn = "\(by) turned \(letter)"
-        } else {
-            lastTurn = nil
-        }
+        last = KolamTold(d["last"]?.value)
     }
 
     /// "A, C and F"
@@ -56,6 +51,8 @@ struct TVSharedKolamBoardView: View {
     @StateObject private var vm = TVBoardModel(initial: SharedKolamState()) { $0.update(from: $1) }
 
     private var phase: String { vm.state.base.phase }
+    /// The first board is where a new table learns the game.
+    private var isFirst: Bool { vm.state.base.round == 1 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,7 +62,9 @@ struct TVSharedKolamBoardView: View {
                           phaseLabel: "joined \(vm.state.wins), need \(vm.state.target)")
             HStack(spacing: 80) {
                 KolamView(n: vm.state.n, knots: vm.state.knots, colours: vm.state.colours,
-                          letters: vm.state.letters, lightAll: true)
+                          letters: vm.state.letters, lightAll: true,
+                          hit: vm.state.last.map { KolamHit(letter: $0.letter, id: vm.state.turnsLeft) },
+                          finished: phase == "done" && vm.state.joined)
                 side
                     .frame(width: 640)
             }
@@ -85,7 +84,7 @@ struct TVSharedKolamBoardView: View {
                 .minimumScaleFactor(0.6)
             HStack(spacing: 20) {
                 number(vm.state.threads, vm.state.threads == 1 ? "thread" : "threads")
-                number(vm.state.turnsLeft, vm.state.turnsLeft == 1 ? "turn left" : "turns left")
+                number(vm.state.turnsLeft, vm.state.turnsLeft == 1 ? "tap left" : "taps left")
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
                       alignment: .leading, spacing: 14) {
@@ -94,22 +93,24 @@ struct TVSharedKolamBoardView: View {
                 }
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: vm.state.lastTurn)
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: vm.state.last)
     }
 
     private var headline: String {
         switch phase {
         case "look":
+            if isFirst { return "Each colour is its own thread. Join them all into one" }
             return "Look first. Join \(vm.state.threads) threads into one"
         case "turn":
-            if let last = vm.state.lastTurn { return last }
+            if let last = vm.state.last { return last.said(threads: vm.state.threads) }
             if vm.state.springs > 0 {
-                return "Out of turns. It sprang back, and that cost \(vm.state.springCost) seconds"
+                return "Out of taps. It started again, and that cost \(vm.state.springCost) seconds"
             }
-            return "Talk first, then turn"
+            return isFirst ? "Find a knot with two colours. Tapping it can join them"
+                           : "Talk first, then tap"
         default:
             return vm.state.joined ? "One thread. You did it together"
-                                   : "Out of time. Turning \(vm.state.answerText) joins it"
+                                   : "Out of time. Tapping \(vm.state.answerText) joins it"
         }
     }
 
