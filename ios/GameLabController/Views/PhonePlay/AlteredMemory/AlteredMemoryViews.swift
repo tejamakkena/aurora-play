@@ -169,7 +169,15 @@ struct MemoryLookView: View {
     let seconds: Int
     let onEnd: () -> Void
 
-    @State private var left: Int = 0
+    @State private var left: Int
+
+    init(items: [MemoryItem], cols: Int, seconds: Int, onEnd: @escaping () -> Void) {
+        self.items = items
+        self.cols = cols
+        self.seconds = seconds
+        self.onEnd = onEnd
+        _left = State(initialValue: seconds)
+    }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -182,7 +190,6 @@ struct MemoryLookView: View {
             MemoryShelfView(items: items, cols: cols)
         }
         .task {
-            left = seconds
             while left > 0 {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 if Task.isCancelled { return }

@@ -111,7 +111,7 @@ struct ShelfDailyRootView: View {
                 if game.stage == .checked {
                     PhonePlaySectionLabel(text: "How it was")
                     MemoryShelfView(items: game.puzzle.shelf, cols: game.puzzle.cols)
-                        .frame(maxHeight: 190)
+                        .padding(.horizontal, 50)
                     Text(game.changeLines.joined(separator: ". ") + ".")
                         .font(.scaled(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(Color.white)

@@ -139,12 +139,9 @@ def make_questions(rng, shelf, copy, changes, cols) -> list[dict]:
     used = {q["kind"] for q in questions}
     plan.sort(key=lambda p: p[0] in used)
     for kind, slot in plan:
-        if len(questions) == QUESTIONS:
-            break
         fresh = ask(rng, kind, slot, shelf, copy, cols)
-        if any(q["text"] == fresh["text"] for q in questions):
-            continue
-        questions.append(fresh)
+        if len(questions) < QUESTIONS and all(q["text"] != fresh["text"] for q in questions):
+            questions.append(fresh)
     rng.shuffle(questions)
     return questions
 
