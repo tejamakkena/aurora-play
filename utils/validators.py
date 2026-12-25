@@ -30,7 +30,7 @@ GAME_IDS = frozenset({
     "cipher_grid", "odd_one_out", "sealed_auction", "wavelength",
     "kbc", "bollywood_charades", "altered_memory",
     # Duel / co-op (2-6)
-    "defuse", "battleship", "air_hockey", "heist_escape",
+    "defuse", "battleship", "air_hockey", "heist_escape", "shared_kolam",
     "ludo", "carrom", "teen_patti",
     # Solo / Siri Remote
     "neon_snake", "twenty48", "brick_breaker", "simon_says", "atlas",

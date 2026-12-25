@@ -234,7 +234,7 @@
     var myRank = me ? me.rank : sorted.length;
     var tiedMe = sorted.filter(function (p) { return p.rank === myRank; }).length > 1;
     // Everyone wins or loses these together, so there is no "2nd".
-    var coop = room.gameID === 'defuse' || room.gameID === 'heist_escape';
+    var coop = ['defuse', 'heist_escape', 'shared_kolam'].indexOf(room.gameID) >= 0;
     // No winner by design (Truth or Dare): the server sends no score text.
     var social = sorted.every(function (p) { return p.scoreText === ''; });
     // Nobody scored a thing: that is a draw, not a table full of winners.

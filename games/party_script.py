@@ -51,6 +51,7 @@ TEASERS: dict[str, str] = {
     "mind_meld": "Two minds, one word. Tonight we find out who really knows who.",
     "wavelength": "Read the mind of the psychic. Spoiler: it is mostly guessing.",
     "odd_one_out": "One of you has no idea what is going on. Try to look confident.",
+    "shared_kolam": "One pattern, everybody's hands on it. Talk first, then turn.",
     "altered_memory": "One of you remembers it wrong and has no idea. It could be you.",
     "cipher_grid": "Teams, secret words, and clues that only make sense to you. Arguments are expected.",
     "sealed_auction": "Secret bids and bad decisions. May the biggest ego win.",

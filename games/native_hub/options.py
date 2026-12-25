@@ -69,11 +69,12 @@ MENUS["ludo"] = [
      "choices": [["4", "All four home"], ["2", "First two home"], ["1", "First one home"]]},
 ]
 
-#: The two co-op games. What each level changes is in duel.py.
+#: The co-op games. What each level changes is in duel.py and shared_kolam.py.
 _LEVELS = {"key": "level", "label": "Difficulty", "default": "normal",
            "choices": [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]}
 MENUS["defuse"] = [_LEVELS]
 MENUS["heist_escape"] = [_LEVELS]
+MENUS["shared_kolam"] = [_LEVELS]
 
 MENUS["roulette"] = [
     {"key": "spins", "label": "Spins", "default": "15",
