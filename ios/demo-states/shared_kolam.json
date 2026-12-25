@@ -1,4 +1,244 @@
 {
+ "first": {
+  "public": {
+   "round": 1,
+   "totalRounds": 5,
+   "phase": "look",
+   "secondsLeft": 14,
+   "submittedPlayerIDs": [],
+   "players": [
+    {
+     "id": "p0",
+     "name": "Asha",
+     "score": 0,
+     "isHost": true
+    },
+    {
+     "id": "p1",
+     "name": "Ben",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p2",
+     "name": "Chloe",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p3",
+     "name": "Dev",
+     "score": 0,
+     "isHost": false
+    },
+    {
+     "id": "p4",
+     "name": "Ella",
+     "score": 0,
+     "isHost": false
+    }
+   ],
+   "n": 3,
+   "knots": "=O=OOOOOXOXX",
+   "colours": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    0,
+    3,
+    3,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "threads": 4,
+   "letters": [
+    {
+     "letter": "A",
+     "at": [
+      0,
+      2
+     ],
+     "owner": "p4",
+     "name": "Ella"
+    },
+    {
+     "letter": "B",
+     "at": [
+      1,
+      4
+     ],
+     "owner": "p0",
+     "name": "Asha"
+    },
+    {
+     "letter": "C",
+     "at": [
+      3
+     ],
+     "owner": "p1",
+     "name": "Ben"
+    },
+    {
+     "letter": "D",
+     "at": [
+      5,
+      7
+     ],
+     "owner": "p2",
+     "name": "Chloe"
+    },
+    {
+     "letter": "E",
+     "at": [
+      6,
+      9
+     ],
+     "owner": "p3",
+     "name": "Dev"
+    }
+   ],
+   "turnsLeft": 7,
+   "springs": 0,
+   "springCost": 10,
+   "last": null,
+   "wins": 0,
+   "target": 3,
+   "joined": false
+  },
+  "private": {
+   "round": 1,
+   "phase": "look",
+   "secondsLeft": 14,
+   "hasSubmitted": false,
+   "score": 0,
+   "n": 3,
+   "knots": "=O=OOOOOXOXX",
+   "colours": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    0,
+    3,
+    3,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "threads": 4,
+   "letters": [
+    {
+     "letter": "A",
+     "at": [
+      0,
+      2
+     ],
+     "owner": "p4",
+     "name": "Ella"
+    },
+    {
+     "letter": "B",
+     "at": [
+      1,
+      4
+     ],
+     "owner": "p0",
+     "name": "Asha"
+    },
+    {
+     "letter": "C",
+     "at": [
+      3
+     ],
+     "owner": "p1",
+     "name": "Ben"
+    },
+    {
+     "letter": "D",
+     "at": [
+      5,
+      7
+     ],
+     "owner": "p2",
+     "name": "Chloe"
+    },
+    {
+     "letter": "E",
+     "at": [
+      6,
+      9
+     ],
+     "owner": "p3",
+     "name": "Dev"
+    }
+   ],
+   "turnsLeft": 7,
+   "springs": 0,
+   "springCost": 10,
+   "last": null,
+   "wins": 0,
+   "target": 3,
+   "joined": false,
+   "totalRounds": 5,
+   "mine": [
+    "B"
+   ]
+  }
+ },
  "look": {
   "public": {
    "round": 4,
@@ -613,7 +853,8 @@
    "springCost": 10,
    "last": {
     "letter": "E",
-    "by": "Ben"
+    "by": "Ben",
+    "did": "split"
    },
    "wins": 2,
    "target": 3,
@@ -798,7 +1039,8 @@
    "springCost": 10,
    "last": {
     "letter": "E",
-    "by": "Ben"
+    "by": "Ben",
+    "did": "split"
    },
    "wins": 2,
    "target": 3,
@@ -1021,7 +1263,8 @@
    "springCost": 10,
    "last": {
     "letter": "G",
-    "by": "Ella"
+    "by": "Ella",
+    "did": "joined"
    },
    "wins": 3,
    "target": 3,
@@ -1211,7 +1454,8 @@
    "springCost": 10,
    "last": {
     "letter": "G",
-    "by": "Ella"
+    "by": "Ella",
+    "did": "joined"
    },
    "wins": 3,
    "target": 3,

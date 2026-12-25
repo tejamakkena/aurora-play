@@ -202,7 +202,7 @@ final class GameLabTVUITests: XCTestCase {
 
     /// The same for Shared Kolam: a whole board, mid-way, and joined.
     func testCaptureSharedKolam() throws {
-        try captureBoard("shared_kolam", screens: ["look", "turn", "done"], as: "tv-kolam")
+        try captureBoard("shared_kolam", screens: ["first", "look", "turn", "done"], as: "tv-kolam")
     }
 
     private func captureBoard(_ game: String, screens: [String], as name: String) throws {

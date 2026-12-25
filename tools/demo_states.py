@@ -78,6 +78,7 @@ def shared_kolam() -> dict:
     from games.native_hub.engines.shared_kolam import LETTERS, SharedKolamEngine
 
     engine, save, out = _seat("shared_kolam", SharedKolamEngine, 7)
+    save("first")                                     # the board that teaches it
     engine.round = 4                                  # a five by five board
     engine.wins = 2
     engine.start_round()

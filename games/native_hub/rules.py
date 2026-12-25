@@ -457,15 +457,16 @@ RULES: dict[str, dict] = {
     },
     "shared_kolam": {
         "title": "Shared Kolam",
-        "objective": "Together, join every thread into one before the turns run out.",
+        "objective": "Together, join every thread into one.",
         "rules": [
-            "A kolam is a looped pattern drawn around dots. This one is tangled into several threads.",
-            "Some knots have a letter. Turning one joins threads or splits them, on both sides at once.",
-            "Each phone can turn only its own letters, so talk before you tap.",
-            "The room shares a few turns. Run out and the threads spring back, and you lose 10 seconds.",
-            "Join more than half of the boards and the whole room wins.",
+            "Each colour is its own thread. Join them all into one thread and the board is done.",
+            "A lettered knot shows the colours beside it. Two colours: tapping it can join them.",
+            "One colour: tapping it can split that thread. A letter that shows twice moves in both places.",
+            "Each phone can tap only its own letters, so talk before you tap.",
+            "You share a few taps. Run out and the board starts again, and you lose 10 seconds.",
+            "Every board is a harder level. Finish more than half and the whole room wins.",
         ],
-        "controls": "Tap one of your glowing letters to turn that knot.",
+        "controls": "Tap one of your letters.",
     },
     "sealed_auction": {
         "title": "Sealed Auction",

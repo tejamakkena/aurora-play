@@ -13,7 +13,7 @@ from games.native_hub import bots, scoring
 from games.native_hub.engines import shared_kolam as sk
 from games.native_hub.engines.shared_kolam import LETTERS, SharedKolamEngine as Engine
 from tests.test_native_engines import _NullBroadcaster
-from tools import demo_states
+from tools import demo_states, make_kolam_levels as ladder
 from utils.room_manager import RoomRegistry, RoomState
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,7 +140,10 @@ def test_running_out_of_time_shows_the_answer():
 
 
 def test_the_turns_are_shared_and_running_out_springs_back():
-    engine = turning(table(4))
+    engine = table(4)
+    solve(engine)
+    engine.advance()                                        # the first board has taps to spare
+    turning(engine)
     spare = next(j for j in range(len(engine.dealt)) if j not in engine.board["answer"])
     deadline, turns = engine.deadline, engine.turns_left
     assert turns == len(engine.board["answer"]) + sk.LEVELS["normal"]["spare"]
@@ -152,6 +155,36 @@ def test_the_turns_are_shared_and_running_out_springs_back():
     assert engine.springs == 1 and engine.turns_left == turns and engine.last is None
     assert engine.knots == engine.board["knots"]
     assert engine.deadline == pytest.approx(deadline - sk.SPRING_COST)
+
+
+def test_the_first_board_gives_a_new_table_time_and_taps():
+    engine = table(4)
+    level = sk.LEVELS["normal"]
+    assert engine.seconds_left() == sk.FIRST_LOOK
+    assert engine.turns_left == len(engine.board["answer"]) + level["spare"] + sk.FIRST_SPARE
+    turning(engine)
+    assert engine.seconds_left() == level["seconds"]
+    solve(engine)
+    engine.advance()
+    assert engine.round == 2 and engine.seconds_left() == Engine.phase_seconds["look"]
+    assert engine.turns_left == len(engine.board["answer"]) + level["spare"]
+
+
+def test_the_room_is_told_what_each_tap_did():
+    seen = set()
+    for seed in range(12):
+        engine = turning(table(4, seed=seed))
+        for j in range(len(engine.dealt)):
+            before = engine.public_state()["threads"]
+            tap(engine, j)
+            if engine.phase != "turn":
+                break
+            after = engine.public_state()["threads"]
+            did = engine.last["did"]
+            assert did == ("joined" if after < before else "split" if after > before else "same")
+            assert engine.last["by"] == engine.room.player(engine.owner(j)).name
+            seen.add(did)
+    assert seen == {"joined", "split", "same"}
 
 
 def test_taps_that_do_not_count():
@@ -256,6 +289,35 @@ def test_the_browser_draws_threads_that_meet():
             assert ends[a] & ends[b], (a, b)
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_a_knot_shows_the_threads_beside_it():
+    """Two colours on a knot with no twin always join, and one colour never
+    does: what the first lessons and the first board teach."""
+    cases = []
+    for seed in range(8):
+        board = sk.make_board(random.Random(seed), 4, 7, 3)
+        cases.append((board, sk.paint(sk.trace(4, board["knots"]))))
+    js = ROOT / "static" / "play" / "js" / "games" / "kolam.js"
+    asked = [[b["knots"], colours, sorted(i for g in b["groups"] for i in g)] for b, colours in cases]
+    script = ("global.window = {AP: {controllers: {}}};"
+              f"require({json.dumps(str(js))});"
+              f"process.stdout.write(JSON.stringify({json.dumps(asked)}.map(([knots, colours, at]) =>"
+              " at.map((i) => window.AP.kolam.beside(4, i, knots, colours)))));")
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    looked = 0
+    for (board, _), (knots, colours, at), sees in zip(cases, asked, out):
+        before = len(set(colours))
+        for i, (first, second, degrees) in zip(at, sees):
+            after = len(sk.trace(4, sk.turn(knots, [i])))
+            assert after < before if first != second else after >= before
+            # The halves lie the way the threads do: end to end when they turn
+            # back, side by side when they run on.
+            a, b = sk.sides(4)[i]
+            assert (degrees % 180 == 0) == ((b == a + 1) == (knots[i] == "O"))
+            looked += 1
+    assert looked > 60
+
+
 def test_the_phone_draws_and_deals_by_the_same_rules():
     """The daily pattern is made in Swift, which can't run here: check its
     numbers against the browser's drawing, and that every day has a board."""
@@ -265,9 +327,82 @@ def test_the_phone_draws_and_deals_by_the_same_rules():
         ours = re.search(rf"static let {name}: CGFloat = (\d+)", swift).group(1)
         assert ours == re.search(rf"\b{name.upper()} = (\d+)", js).group(1), name
     daily = (ROOT / "ios" / "GameLabController" / "Views" / "PhonePlay" / "Kolam"
-             / "KolamDailyViewModel.swift").read_text(encoding="utf-8")
+             / "KolamSoloViewModel.swift").read_text(encoding="utf-8")
     week = [tuple(map(int, d)) for d in
             re.findall(r"KolamStep\(n: (\d), letters: (\d), par: (\d), traps: (\d)\)", daily)]
     assert len(week) == 7
     for step in week:
         assert len(sk.make_board(random.Random(1), *step)["answer"]) == step[2]
+
+
+# ---- the levels for one ----------------------------------------------------------------
+
+KOLAM = ROOT / "ios" / "GameLabController" / "Views" / "PhonePlay" / "Kolam"
+
+
+def saved_levels():
+    text = (KOLAM / "KolamLevels.swift").read_text(encoding="utf-8")
+    levels = re.findall(r'^        "(\d) ([XO=]+) ([\d,/]+)",$', text, re.M)
+    return text, [(int(n), knots, [[int(i) for i in g.split(",")] for g in groups.split("/")])
+                  for n, knots, groups in levels]
+
+
+def measured(level):
+    """Threads at the start, the fewest taps, and how often "tap whatever
+    joins" finds them."""
+    n, knots, groups = level
+    counts = sk._counts(n, knots, groups)
+    best = min(m.bit_count() for m, count in enumerate(counts) if count == 1)
+    return counts[0], best, ladder.chance(counts, len(groups), best)
+
+
+def test_the_app_has_the_levels_the_tool_picks():
+    _, saved = saved_levels()
+    assert saved == [tuple(level) for level in ladder.levels()] and len(saved) == 40
+    assert len({knots for _, knots, _ in saved[4:]}) == 36
+
+
+def test_every_level_can_be_joined_and_asks_for_at_least_one_tap():
+    for n, knots, groups in saved_levels()[1]:
+        assert len(knots) == len(sk.sides(n)) and len(groups) <= len(LETTERS)
+        assert all(knots[i] in "O=" for g in groups for i in g)
+        assert all(sorted(g) in sk.twins(n) for g in groups)
+        threads, best, _ = measured((n, knots, groups))
+        assert threads == len(sk.trace(n, knots)) > 1 and best >= 1
+
+
+def test_the_levels_build_up():
+    text, saved = saved_levels()
+    sets = [(title, int(a), int(b)) for title, a, b in
+            re.findall(r'KolamSet\(title: "(\w+)", levels: (\d+)\.\.\.(\d+)', text)]
+    assert [s[0] for s in sets] == ["Learn", "Easy", "Medium", "Hard", "Expert"]
+    assert sets[0][1] == 1 and sets[-1][2] == len(saved)
+    assert all(b + 1 == a for (_, _, b), (_, a, _) in zip(sets, sets[1:]))
+    chances = {title: [measured(level)[2] for level in saved[a - 1:b]] for title, a, b in sets}
+    assert min(chances["Learn"]) == 1 and min(chances["Easy"]) >= 0.5
+    assert 0 < min(chances["Medium"]) and max(chances["Medium"]) <= 0.6
+    assert set(chances["Hard"]) == set(chances["Expert"]) == {0}     # joining alone never gets there
+    taps = {title: max(measured(level)[1] for level in saved[a - 1:b]) for title, a, b in sets}
+    assert taps == {"Learn": 2, "Easy": 2, "Medium": 3, "Hard": 3, "Expert": 5}
+
+
+def test_each_lesson_is_what_its_words_say():
+    first, twin, colours, four, stars = saved_levels()[1][:5]
+    assert first[2] == [[0]] and measured(first)[:2] == (2, 1)       # "two threads, tap the knot"
+    assert len(twin[2]) == 1 and len(twin[2][0]) == 2                # "some knots have a twin"
+    assert measured(twin)[:2] == (3, 1)                              # "one tap, three threads"
+    after = [len(sk.trace(2, sk.turn(colours[1], g))) for g in colours[2]]
+    assert sorted(after) == [1, 3] and measured(colours)[0] == 2     # one joins, one splits
+    assert measured(four)[:2] == (4, 2)                              # "four threads now"
+    assert measured(stars)[1] == 2                                   # "this one can be done in 2"
+
+
+def test_the_tool_writes_what_it_picked(tmp_path, monkeypatch):
+    copy = tmp_path / "KolamLevels.swift"
+    text = (KOLAM / "KolamLevels.swift").read_text(encoding="utf-8")
+    copy.write_text(re.sub(r'(?m)^        "\d [XO=]+ .*\n', "", text), encoding="utf-8")
+    monkeypatch.setattr(ladder, "SWIFT", copy)
+    ladder.main()
+    assert copy.read_text(encoding="utf-8") == text
+    with pytest.raises(ValueError):
+        ladder.pick(random.Random(1), (3, 4, 2, 0, 0), set())

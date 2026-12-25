@@ -226,7 +226,7 @@ struct PhoneTodayState: Equatable {
     var shelfRight: Int? = nil      // today's shelf, changes spotted
     var shelfSpots: Int = 0
     var shelfStreak: Int = 0
-    var kolamGoes: Int? = nil       // today's kolam, goes it took to join
+    var kolamStars: Int? = nil      // today's kolam, stars won
     var kolamStreak: Int = 0
 
     static func load(now: Date = Date()) -> PhoneTodayState {
@@ -251,13 +251,13 @@ struct PhoneTodayState: Equatable {
                                shelfRight: shelf?.right,
                                shelfSpots: shelf?.spots ?? 0,
                                shelfStreak: ShelfDailyStore.streak(now: now),
-                               kolamGoes: KolamDailyStore.goes(for: today),
+                               kolamStars: KolamDailyStore.stars(for: today),
                                kolamStreak: KolamDailyStore.streak(now: now))
     }
 
     var doneCount: Int {
         (mindGymPulse != nil ? 1 : 0) + (quickCorrect != nil ? 1 : 0) + (wordSeen ? 1 : 0)
-            + (shelfRight != nil ? 1 : 0) + (kolamGoes != nil ? 1 : 0)
+            + (shelfRight != nil ? 1 : 0) + (kolamStars != nil ? 1 : 0)
     }
 
     var bestStreak: Int { max(mindGymStreak, quickStreak, shelfStreak, kolamStreak) }
@@ -269,7 +269,7 @@ struct PhoneTodayState: Equatable {
         if let pulse = mindGymPulse { parts.append("Mind Gym \(pulse)") }
         if let right = quickCorrect { parts.append("Quick 5: \(right)/5") }
         if let right = shelfRight { parts.append("Shelf: \(right)/\(shelfSpots)") }
-        if let goes = kolamGoes { parts.append("Kolam: \(KolamDailyStore.said(goes))") }
+        if let stars = kolamStars { parts.append("Kolam: \(KolamDailyStore.said(stars))") }
         if wordSeen { parts.append("Word of the Day done") }
         var text = "Rumpus, \(day). " + parts.joined(separator: ", ") + "."
         if bestStreak > 1 { text += " \(bestStreak)-day streak." }
@@ -323,8 +323,8 @@ struct PhoneTodayCard: View {
                 habit(title: "Shelf", detail: state.shelfRight.map { "\($0)/\(state.shelfSpots)" } ?? "2 min",
                       symbol: "eye.fill", done: state.shelfRight != nil, action: onShelf)
             }
-            habit(title: "Kolam", detail: state.kolamGoes.map { KolamDailyStore.said($0) } ?? "2 min",
-                  symbol: "circle.grid.3x3.fill", done: state.kolamGoes != nil, action: onKolam)
+            habit(title: "Kolam", detail: state.kolamStars.map { KolamDailyStore.said($0) } ?? "Levels and today's pattern",
+                  symbol: "circle.grid.3x3.fill", done: state.kolamStars != nil, action: onKolam)
             if let onMindScore {
                 Button {
                     PhonePlayHaptics.tap()

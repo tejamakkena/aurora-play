@@ -1,4 +1,4 @@
-/* Shared Kolam: everyone sees the pattern, each phone turns its own letters.
+/* Shared Kolam: everyone sees the pattern, each phone taps its own letters.
  * Port of SharedKolamController.swift; the drawing matches KolamView.swift.
  */
 (function () {
@@ -50,10 +50,34 @@
     }
     return out;
   }
-  AP.kolam = { curves: curves, sides: sides };
+
+  /** The colours of the two threads beside knot i, and which way the first of
+   *  them lies (degrees, 0 is east): what a knot's two halves show. */
+  function beside(n, i, knots, colours) {
+    var pair = sides(n)[i], a = pair[0], b = pair[1], out = b === a + 1 ? 1 : 2;
+    if (knots[i] === 'O') { return [colours[a * 4 + out], colours[b * 4 + (out + 2) % 4], out * 90 + 90]; }
+    return [colours[a * 4 + (out + 3) % 4], colours[a * 4 + out], out * 90 - 180];
+  }
+  AP.kolam = { curves: curves, sides: sides, beside: beside };
+
+  /** One lettered knot. Yours are big and bright; the others' are small. */
+  function badge(x, y, letter, sees, own, one, tap) {
+    var R = own ? 17 : 16;
+    function half(colour, turn) {
+      return h('path', { d: 'M0 ' + -R + ' A' + R + ' ' + R + ' 0 0 1 0 ' + R + ' Z', fill: one ? ONE : COLOURS[colour % COLOURS.length],
+        transform: 'translate(' + x + ' ' + y + ') rotate(' + turn + ')' });
+    }
+    return h('g', { onclick: tap, style: { cursor: tap ? 'pointer' : 'default' } },
+      h('circle', { cx: x, cy: y, r: 34, fill: 'transparent' }),
+      h('circle', { cx: x, cy: y, r: R + (own ? 4 : 2), fill: own ? '#fff' : '#24123f' }),
+      half(sees[0], sees[2]), half(sees[1], sees[2] + 180),
+      own ? null : h('circle', { cx: x, cy: y, r: 12, fill: '#24123f' }),
+      h('text', { x: x, y: y + (own ? 7 : 5.5), 'text-anchor': 'middle', 'font-size': own ? 20 : 16, 'font-weight': 900,
+        fill: own ? '#24123F' : '#E8DEFF' }, letter));
+  }
 
   function board(d, mine, tap) {
-    var n = pd.int(d, 'n', 3), size = n * STEP, colours = d.colours || [], one = pd.int(d, 'threads') === 1;
+    var n = pd.int(d, 'n', 3), size = n * STEP, colours = d.colours || [], one = pd.int(d, 'threads') === 1, joined = pd.bool(d, 'joined');
     var paths = curves(n, d.knots || ''), pairs = sides(n), kids = [], i;
     var width = n > 4 ? 10 : 9;
     paths.forEach(function (p, arc) {
@@ -65,10 +89,10 @@
       var own = mine.indexOf(l.letter) >= 0;
       l.at.forEach(function (k) {
         var a = centre(pairs[k][0], n), b = centre(pairs[k][1], n), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
-        kids.push(h('g', { onclick: own && tap ? function () { tap(l.letter); } : null, style: { cursor: own && tap ? 'pointer' : 'default' } },
-          own && tap ? h('circle', { cx: x, cy: y, r: 34, fill: 'transparent' }) : null,
-          h('circle', { cx: x, cy: y, r: 15, fill: own ? ONE : '#3B2A66', stroke: own ? '#fff' : '#9C86E0', 'stroke-width': own ? 3 : 2 }),
-          h('text', { x: x, y: y + 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: own ? '#24123F' : '#E8DEFF' }, l.letter)));
+        if (d.last && d.last.letter === l.letter) {         // a ring runs out from what was just tapped
+          kids.push(h('circle', { key: 'hit-' + k + '-' + d.turnsLeft, class: 'kolam-hit', cx: x, cy: y, r: 24, fill: 'none', stroke: '#fff', 'stroke-width': 5 }));
+        }
+        if (!joined) { kids.push(badge(x, y, l.letter, beside(n, k, d.knots, colours), own, one, own && tap ? function () { tap(l.letter); } : null)); }
       });
     });
     return h('div', { class: 'kolam-floor' + (one ? ' one' : ''), role: 'img',
@@ -85,6 +109,14 @@
     return h('div', { class: 'kolam-chip' }, h('b', null, big), h('span', null, small));
   }
 
+  /** What the last tap did, so that nobody has to work it out from the picture. */
+  function told(last, threads) {
+    return last.by + ' tapped ' + last.letter + '. ' +
+      (last.did === 'joined' ? 'It joined! ' + count(threads, 'thread', 'threads') + ' left.'
+        : last.did === 'split' ? 'That split one: ' + threads + ' threads now.'
+        : 'Still ' + count(threads, 'thread', 'threads') + '.');
+  }
+
   AP.controllers.shared_kolam = function (ctx) {
     var busy = {};                         // a double tap would turn it there and back
     function tap(letter) {
@@ -98,38 +130,40 @@
     return function (d) {
       var phase = pd.str(d, 'phase', 'look'), mine = d.mine || [], playing = phase === 'turn';
       var threads = pd.int(d, 'threads'), turns = pd.int(d, 'turnsLeft'), springs = pd.int(d, 'springs');
-      var last = d.last, line, foot;
+      var last = d.last, first = pd.int(d, 'round') === 1, line, foot;
 
       if (phase === 'look') {
-        line = 'Look first. Join ' + count(threads, 'thread', 'threads') + ' into one.';
+        line = first ? 'Each colour is its own thread. Join them all into one.'
+          : 'Look first. Join ' + count(threads, 'thread', 'threads') + ' into one.';
       } else if (playing) {
-        line = last ? last.by + ' turned ' + last.letter + '.'
-          : springs ? 'Out of turns, so it sprang back. That cost ' + pd.int(d, 'springCost') + ' seconds.'
-          : 'Talk first, then turn.';
+        line = last ? told(last, threads)
+          : springs ? 'Out of taps, so it started again. That cost ' + pd.int(d, 'springCost') + ' seconds.'
+          : first ? 'Find a knot with two colours. Tapping it can join them.'
+          : 'Talk first, then tap.';
       } else {
         line = pd.bool(d, 'joined') ? 'One thread. You did it together.'
-          : 'Out of time. Turning ' + listed(d.answer || []) + ' joins it.';
+          : 'Out of time. Tapping ' + listed(d.answer || []) + ' joins it.';
       }
 
       if (phase === 'look' || playing) {
         foot = mine.length
           ? h('div', { class: 'col gap8' },
             h('div', { class: 'txt-center c-text2', style: { fontSize: '15px', fontWeight: 700 } },
-              mine.length === 1 ? 'This knot is yours' : 'These knots are yours'),
+              mine.length === 1 ? 'This letter is yours to tap' : 'These letters are yours to tap'),
             h('div', { class: 'kolam-mine' }, mine.map(function (letter) {
               return h('button', { class: 'kolam-turn press', key: 't-' + letter, disabled: !playing,
-                'aria-label': 'Turn ' + letter, onclick: playing ? function () { tap(letter); } : null }, letter);
+                'aria-label': 'Tap ' + letter, onclick: playing ? function () { tap(letter); } : null }, letter);
             })))
           : h('div', { class: 'txt-center c-text2', style: { fontSize: '16px', fontWeight: 700 } },
             'You get letters on the next board. Help them see it.');
       }
 
-      return ui.shell({ title: 'Shared Kolam', subtitle: 'Board ' + pd.int(d, 'round') + ' of ' + pd.int(d, 'totalRounds') +
+      return ui.shell({ title: 'Shared Kolam', subtitle: 'Level ' + pd.int(d, 'round') + ' of ' + pd.int(d, 'totalRounds') +
           '. Joined ' + pd.int(d, 'wins') + ', need ' + pd.int(d, 'target'), secondsLeft: pd.int(d, 'secondsLeft') },
         h('div', { class: 'scroll', key: 'kolam-' + d.round, style: { display: 'flex', flexDirection: 'column' } },
           h('div', { class: 'col gap14 px20', style: { flex: '1 1 auto', justifyContent: 'center', padding: '6px 20px 24px' } },
             h('div', { class: 'kolam-chips' }, chip(threads, threads === 1 ? 'thread' : 'threads'),
-              chip(turns, turns === 1 ? 'turn left' : 'turns left')),
+              chip(turns, turns === 1 ? 'tap left' : 'taps left')),
             board(d, mine, playing ? tap : null),
             h('div', { class: 'txt-center', style: { fontSize: '19px', fontWeight: 800, minHeight: '48px' }, 'aria-live': 'polite' }, line),
             foot)));
