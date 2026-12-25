@@ -211,7 +211,8 @@ private struct KolamPlayView: View {
         HStack(spacing: 10) {
             KolamChip(value: game.threads, word: game.threads == 1 ? "thread" : "threads")
             if game.showsTaps {
-                KolamChip(value: game.tapped.count, word: "of \(game.best) taps")
+                KolamChip(value: game.tapped.count,
+                          word: (game.tapped.count == 1 ? "tap" : "taps") + ", best is \(game.best)")
             }
         }
     }
