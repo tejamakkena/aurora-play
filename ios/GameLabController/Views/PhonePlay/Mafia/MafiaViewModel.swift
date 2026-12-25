@@ -47,7 +47,7 @@ enum MafiaRole: String {
         case .mafia:
             return "Each night, wake with the other Mafia and pick someone to eliminate. By day, act innocent."
         case .doctor:
-            return "Each night, choose one person to save. You may save yourself."
+            return "Each night, choose one person to save. You may save yourself, but nobody two nights running."
         case .detective:
             return "Each night, point at a suspect. The narrator will tell you if they are Mafia."
         case .villager:
@@ -198,6 +198,9 @@ final class MafiaViewModel: ObservableObject {
     @Published private(set) var round: Int = 0
     @Published private(set) var mafiaTarget: Int? = nil
     @Published private(set) var doctorSave: Int? = nil
+    /// Saved last night, so not on the Doctor's list tonight. The same rule
+    /// as the TV game (MafiaEngine.last_saved).
+    private var lastDoctorSave: Int? = nil
     @Published private(set) var detectiveCheck: Int? = nil
     /// Who died in the night; nil when the doctor saved them.
     @Published private(set) var nightVictim: Int? = nil
@@ -263,7 +266,7 @@ final class MafiaViewModel: ObservableObject {
     var pickChoices: [MafiaPlayer] {
         switch currentStep {
         case .mafiaWake:     return players.filter { $0.alive && !$0.role.isMafia }
-        case .doctorWake:    return alivePlayers
+        case .doctorWake:    return alivePlayers.filter { $0.id != lastDoctorSave }
         case .detectiveWake: return players.filter { $0.alive && $0.role != .detective }
         default:             return []
         }
@@ -307,6 +310,7 @@ final class MafiaViewModel: ObservableObject {
         }
         revealIndex = 0
         round = 0
+        doctorSave = nil
         winner = nil
         stage = .reveal
         prepareVoice()
@@ -350,6 +354,7 @@ final class MafiaViewModel: ObservableObject {
         guard stage == .handoff || stage == .day else { return }
         round += 1
         mafiaTarget = nil
+        lastDoctorSave = doctorSave
         doctorSave = nil
         detectiveCheck = nil
         nightVictim = nil
