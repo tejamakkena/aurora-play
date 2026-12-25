@@ -109,6 +109,11 @@ class TestConnect4:
             assert private["isMyTurn"] is True and private["cols"] == 10
             act(socketio, actor, code, pid, "drop", {"column": 9 - turn})
         board = latest(tv, "game_state")["boardState"]
+        if board["moveCount"] < 4:
+            # The once-a-second refresh was built just before the last drop and
+            # sent just after it. The next one has every disc.
+            socketio.sleep(1.5)
+            board = latest(tv, "game_state")["boardState"]
         assert [board["grid"][7][9 - t] for t in range(4)] == [
             board["colors"][pid] for pid in order]
         assert board["currentPlayerID"] == order[0]
