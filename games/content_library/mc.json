@@ -9040,5 +9040,302 @@
   ],
   "correct_answer": 0,
   "category": "General"
+ },
+ {
+  "question": "On a dartboard, what number is directly opposite No. 1?",
+  "options": [
+   "20",
+   "19",
+   "15",
+   "12"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which is the capital of Spain?",
+  "options": [
+   "Barcelona",
+   "Madrid",
+   "Paris",
+   "Lisboa"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Who is the founder of \"The Lego Group\"?",
+  "options": [
+   "Ole Kirk Christiansen",
+   "Gerhardt Kirk Christiansen",
+   "Jens Niels Christiansen",
+   "Kirstine Christiansen"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What technology is named after a tenth-century ruler of Denmark and Norway?",
+  "options": [
+   "Internet",
+   "Bluetooth",
+   "Wi-Fi",
+   "GPS"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "The phrase \"accident waiting to happen\" is an example of what type of figure of speech?",
+  "options": [
+   "Simile",
+   "Metaphor",
+   "Idiom",
+   "Analogy"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Which of the following correctly describes Japanese word order?",
+  "options": [
+   "Subject Verb Object",
+   "Subject Object Verb",
+   "Verb Subject Object",
+   "Verb Object Subject"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "What kind of aircraft was developed by Igor Sikorsky in the United States in 1942?",
+  "options": [
+   "Stealth Blimp",
+   "Space Capsule",
+   "Jet",
+   "Helicopter"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "This field is sometimes known as “The Dismal Science.”",
+  "options": [
+   "Philosophy",
+   "Politics",
+   "Economics",
+   "Physics"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Which of these American singers and songwriters won a Nobel Prize in Literature?",
+  "options": [
+   "Bob Dylan",
+   "Johnny Cash",
+   "Buddy Holly",
+   "Alice Cooper"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "If a person's hair is described as 'Titian', what colour is it?",
+  "options": [
+   "Black",
+   "Brunette",
+   "Red",
+   "Blonde"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What character was once considered to be the 27th letter of the alphabet?",
+  "options": [
+   "Pilcrow",
+   "Interrobang",
+   "Ampersand",
+   "Tilde"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Which of the following British Monarchs never appeared on a circulated pound sterling coin?",
+  "options": [
+   "Edward VIII",
+   "Victoria",
+   "George VI",
+   "Charles II"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Out of these four buildings, which one is the tallest, with a height of 1,483 ft (451.9 m)?",
+  "options": [
+   "Zifeng Tower, China",
+   "Al Hamra Tower, Kuwait",
+   "Trump Intl. Hotel & Tower, United States",
+   "Petronas Twin Towers, Malaysia"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What is the Spanish word for \"donkey\"?",
+  "options": [
+   "Perro",
+   "Caballo",
+   "Burro",
+   "Toro"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "How many colors are there in a rainbow?",
+  "options": [
+   "8",
+   "9",
+   "7",
+   "10"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What type of dog is 'Handsome Dan', the mascot of Yale University?",
+  "options": [
+   "Yorkshire Terrier",
+   "Pug",
+   "Boxer",
+   "Bulldog"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Which of these companies does NOT manufacture automobiles?",
+  "options": [
+   "Ducati",
+   "GMC",
+   "Nissan",
+   "Fiat"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Which sign of the zodiac is represented by the Crab?",
+  "options": [
+   "Sagittarius",
+   "Libra",
+   "Virgo",
+   "Cancer"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "\"A3\", \"B1\", and \"Legal\" are typical names of sizes for what object?",
+  "options": [
+   "Airplanes",
+   "Paper",
+   "Phone screens",
+   "Law books"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "What year was the first Apple iPod introduced?",
+  "options": [
+   "1998",
+   "2001",
+   "1999",
+   "2000"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which slogan did the fast food company, McDonald's, use before their \"I'm Lovin' It\" slogan?",
+  "options": [
+   "We Love to See You Smile",
+   "Why Pay More!?",
+   "Making People Happy Through Food",
+   "Have It Your Way"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What fruit is a traditional ingredient of a Black Forest Gateau?",
+  "options": [
+   "Raisins",
+   "Apricots",
+   "Apples",
+   "Cherries"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What zodiac sign is represented by a pair of scales?",
+  "options": [
+   "Aries",
+   "Sagittarius",
+   "Libra",
+   "Capricorn"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is the currency of India and Pakistan as well as a few other Asian countries?",
+  "options": [
+   "Peso",
+   "Dinar",
+   "Rupee",
+   "Riyal"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What company developed the vocaloid Hatsune Miku?",
+  "options": [
+   "Yamaha Corporation",
+   "Crypton Future Media",
+   "Sega",
+   "Sony"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which of these is the name of a Japanese system of alternative medicine, literally meaning \"finger pressure\"?",
+  "options": [
+   "Ukiyo",
+   "Shiatsu",
+   "Majime",
+   "Ikigai"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "What is Tasmania?",
+  "options": [
+   "A Psychological Disorder",
+   "A flavor of Ben and Jerry's ice-cream",
+   "The Name of a Warner Brothers Cartoon Character",
+   "An Australian State"
+  ],
+  "correct_answer": 3,
+  "category": "General"
  }
 ]
