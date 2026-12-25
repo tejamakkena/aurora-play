@@ -73,6 +73,7 @@ enum GameID: String, Codable, CaseIterable {
     case battleship  = "battleship"
     case airHockey   = "air_hockey"
     case heistEscape = "heist_escape"
+    case sharedKolam = "shared_kolam"
     case ludo        = "ludo"
     case carrom      = "carrom"
     case teenPatti   = "teen_patti"
@@ -253,6 +254,10 @@ enum GameID: String, Codable, CaseIterable {
         case .alteredMemory:
             return .init(displayName: "Altered Memory", sfSymbol: "eye.fill", category: .social,
                          minPlayers: 3, maxPlayers: 50, hasPrivateInfo: true,
+                         phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
+        case .sharedKolam:
+            return .init(displayName: "Shared Kolam", sfSymbol: "circle.grid.3x3.fill", category: .strategy,
+                         minPlayers: 2, maxPlayers: 8, hasPrivateInfo: true,
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .sealedAuction:
             return .init(displayName: "Sealed Auction", sfSymbol: "hammer.fill", category: .strategy,

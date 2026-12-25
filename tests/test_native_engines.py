@@ -55,6 +55,7 @@ ACTIONS = {
     "cipher_grid": [("give_clue", {"word": "animal", "count": 2}),
                     ("guess", {"index": 0}), ("end_turn", {})],
     "odd_one_out": [("call_vote", {}), ("vote", {"targetID": "p1"})],
+    "shared_kolam": [("turn", {"letter": "A"}), ("turn", {"letter": "B"})],
     "altered_memory": [("answer", {"option": "red"}), ("vote", {"targetID": "p1"})],
     "sealed_auction": [("bid", {"amount": 20})],
     "wavelength": [("give_clue", {"clue": "tea"}), ("set_dial", {"value": 60})],

@@ -34,6 +34,7 @@
     truth_or_dare:     ['Truth or Dare', 'bubble.left.and.bubble.right.fill', 1, 20, false],
     cipher_grid:       ['Cipher Grid', 'key.fill', 4, 12, true],
     odd_one_out:       ['Odd One Out', 'eyeglasses', 4, 10, true],
+    shared_kolam:      ['Shared Kolam', 'circle.grid.3x3.fill', 2, 8, true],
     altered_memory:    ['Altered Memory', 'eye.fill', 3, 50, true],
     sealed_auction:    ['Sealed Auction', 'hammer.fill', 2, 8, true],
     wavelength:        ['Spectrum', 'antenna.radiowaves.left.and.right', 3, 10, true],
@@ -51,7 +52,7 @@
   var RUMPO = {
     trivia: 'quiz', npat: 'quiz', last_tap: 'quiz', brain_battle: 'quiz',
     poker: 'cards', teen_patti: 'cards', snake_ladder: 'dice', ludo: 'dice',
-    raja_mantri: 'crown', heist: 'loot', heist_escape: 'loot', speed_sculptor: 'paint',
+    raja_mantri: 'crown', heist: 'loot', heist_escape: 'loot', shared_kolam: 'paint', speed_sculptor: 'paint',
     roulette: 'chips', connect4: 'chips', sealed_auction: 'gavel', defuse: 'bomb',
     battleship: 'boat', tambola: 'balls', mafia: 'mafia', bluff_it: 'mafia', host_lies: 'mafia',
     cipher_grid: 'spy', odd_one_out: 'spy', altered_memory: 'spy', twenty_questions: 'headsUp',

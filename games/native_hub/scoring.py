@@ -14,7 +14,8 @@ Each game has a *kind*:
           the rest. Chess, Connect 4.
   side    one side wins or loses and the score is only a win flag: "Won" or
           "Lost". Mafia, Heist.
-  coop    everyone wins or loses together: "Won" or "Lost". Defuse, Heist Escape.
+  coop    everyone wins or loses together: "Won" or "Lost". Defuse, Heist Escape,
+          Shared Kolam.
   social  no winner at all, just play: no score shown, and Game Night gives
           everyone the same small participation point. Truth or Dare, Would
           You Rather, Most Likely To, Never Have I Ever.
@@ -42,6 +43,7 @@ SCORING: dict[str, tuple[str, str]] = {
     "heist": (SIDE, ""),
     "defuse": (COOP, ""),
     "heist_escape": (COOP, ""),
+    "shared_kolam": (COOP, ""),
     "would_rather": (SOCIAL, ""),
     "truth_or_dare": (SOCIAL, ""),
     "most_likely_to": (SOCIAL, ""),
