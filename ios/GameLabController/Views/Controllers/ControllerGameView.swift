@@ -71,6 +71,7 @@ struct ControllerGameView: View {
             BollywoodCharadesControllerView(privateData: privateData, onAction: onAction)
 
         // Duel and co-op
+        case .sharedKolam:   SharedKolamControllerView(privateData: privateData, onAction: onAction)
         case .defuse:        DefuseControllerView(privateData: privateData, onAction: onAction)
         case .battleship:
             TournamentGate(privateData: privateData, onAction: onAction) {

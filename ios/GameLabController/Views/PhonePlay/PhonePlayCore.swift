@@ -98,13 +98,14 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
     case arcade
     case mindGym
     case shelfOfDay
+    case kolamOfDay
 
     var id: String { rawValue }
 
     /// Solo games sit in their own section of the home grid.
     var isSolo: Bool {
         switch self {
-        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay:
+        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay, .kolamOfDay:
             return true
         case .headsUp, .guessSong, .spy, .alteredMemory, .mafia, .truthOrDare, .wouldYouRather, .hotPotato, .pointAt:
             return false
@@ -122,7 +123,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .headsUp, .guessSong, .spy, .alteredMemory, .mafia, .truthOrDare, .wouldYouRather,
              .hotPotato, .pointAt:
             return true
-        case .wordOfDay, .shelfOfDay:
+        case .wordOfDay, .shelfOfDay, .kolamOfDay:
             // On the Today card with Mind Gym and Quick 5, not tiles of their own.
             return false
         case .daily:
@@ -148,6 +149,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "Puzzles & Arcade"
         case .mindGym:        return "Mind Gym"
         case .shelfOfDay:     return "Today's Shelf"
+        case .kolamOfDay:     return "Today's Kolam"
         }
     }
 
@@ -167,6 +169,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "2048, reflex games and puzzles. Beat your best."
         case .mindGym:        return "A ten-step brain workout, once a day."
         case .shelfOfDay:     return "Look, then spot what changed. Three shelves a day."
+        case .kolamOfDay:     return "Turn the knots until every thread is one. One pattern a day."
         }
     }
 
@@ -186,6 +189,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "gamecontroller.fill"
         case .mindGym:        return "brain.head.profile"
         case .shelfOfDay:     return "square.grid.3x2.fill"
+        case .kolamOfDay:     return "circle.grid.3x3.fill"
         }
     }
 
@@ -205,6 +209,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return [PhonePlayDesign.cyan, PhonePlayDesign.indigo]
         case .mindGym:        return [PhonePlayDesign.indigo, PhonePlayDesign.cyan]
         case .shelfOfDay:     return [PhonePlayDesign.purple, PhonePlayDesign.cyan]
+        case .kolamOfDay:     return [PhonePlayDesign.pink, PhonePlayDesign.orange]
         }
     }
 
@@ -224,6 +229,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "Solo"
         case .mindGym:        return "Solo"
         case .shelfOfDay:     return "Solo"
+        case .kolamOfDay:     return "Solo"
         }
     }
 }
@@ -434,6 +440,7 @@ final class PhonePlayViewModel: ObservableObject {
     @Published private(set) var spy: SpyViewModel? = nil
     @Published private(set) var alteredMemory: AlteredMemoryViewModel? = nil
     @Published private(set) var shelfOfDay: ShelfDailyViewModel? = nil
+    @Published private(set) var kolamOfDay: KolamDailyViewModel? = nil
     @Published private(set) var mafia: MafiaViewModel? = nil
     @Published private(set) var daily: DailyViewModel? = nil
     @Published private(set) var truthOrDare: TruthDareViewModel? = nil
@@ -456,6 +463,7 @@ final class PhonePlayViewModel: ObservableObject {
         case .spy:     spy = SpyViewModel()
         case .alteredMemory: alteredMemory = AlteredMemoryViewModel()
         case .shelfOfDay:    shelfOfDay = ShelfDailyViewModel()
+        case .kolamOfDay:    kolamOfDay = KolamDailyViewModel()
         case .mafia:   mafia = MafiaViewModel(speech: speech)
         case .daily:   daily = DailyViewModel()
         case .truthOrDare:    truthOrDare = TruthDareViewModel()
@@ -533,6 +541,7 @@ final class PhonePlayViewModel: ObservableObject {
         spy = nil
         alteredMemory = nil
         shelfOfDay = nil
+        kolamOfDay = nil
         mafia = nil
         daily = nil
         truthOrDare = nil
@@ -552,6 +561,11 @@ final class PhonePlayViewModel: ObservableObject {
             open(.shelfOfDay)
             shelfOfDay?.lookSeconds = 600
             if name == "shelf-look" { shelfOfDay?.start() }
+        } else if name.hasPrefix("kolam") {
+            open(.kolamOfDay)
+            if name == "kolam" { return }
+            kolamOfDay?.start()
+            if name == "kolam-done" { kolamOfDay?.solve() }
         } else if name.hasPrefix("altered") {
             open(.alteredMemory)
             guard let game = alteredMemory else { return }

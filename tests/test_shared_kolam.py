@@ -254,3 +254,20 @@ def test_the_browser_draws_threads_that_meet():
     for thread in sk.trace(4, board["knots"]):
         for a, b in zip(thread, thread[1:] + thread[:1]):
             assert ends[a] & ends[b], (a, b)
+
+
+def test_the_phone_draws_and_deals_by_the_same_rules():
+    """The daily pattern is made in Swift, which can't run here: check its
+    numbers against the browser's drawing, and that every day has a board."""
+    swift = (ROOT / "ios" / "Shared" / "Views" / "KolamView.swift").read_text(encoding="utf-8")
+    js = (ROOT / "static" / "play" / "js" / "games" / "kolam.js").read_text(encoding="utf-8")
+    for name in ("step", "rim", "near", "off", "bend"):
+        ours = re.search(rf"static let {name}: CGFloat = (\d+)", swift).group(1)
+        assert ours == re.search(rf"\b{name.upper()} = (\d+)", js).group(1), name
+    daily = (ROOT / "ios" / "GameLabController" / "Views" / "PhonePlay" / "Kolam"
+             / "KolamDailyViewModel.swift").read_text(encoding="utf-8")
+    week = [tuple(map(int, d)) for d in
+            re.findall(r"KolamStep\(n: (\d), letters: (\d), par: (\d), traps: (\d)\)", daily)]
+    assert len(week) == 7
+    for step in week:
+        assert len(sk.make_board(random.Random(1), *step)["answer"]) == step[2]
