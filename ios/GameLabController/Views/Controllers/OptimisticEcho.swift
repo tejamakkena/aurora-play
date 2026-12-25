@@ -32,6 +32,12 @@ enum OptimisticEcho {
         case (.oddOneOut, "vote"):
             guard let target = data["targetID"] as? String else { return nil }
             return ["myVote": target, "canVote": false]
+        case (.alteredMemory, "answer"):
+            guard let option = data["option"] as? String else { return nil }
+            return ["myAnswer": option, "hasSubmitted": true]
+        case (.alteredMemory, "vote"):
+            guard let target = data["targetID"] as? String else { return nil }
+            return ["myVote": target, "hasSubmitted": true]
         case (.bluffIt, "submit_lie"):
             guard let text = data["text"] as? String, !text.isEmpty else { return nil }
             return ["myLie": text, "hasSubmitted": true]

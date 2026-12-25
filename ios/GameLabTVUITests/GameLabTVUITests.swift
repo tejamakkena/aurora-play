@@ -194,6 +194,26 @@ final class GameLabTVUITests: XCTestCase {
         attachScreen(named: "tv-2-after-picking-trivia")
     }
 
+    /// Pictures only, like testCaptureScreens: Altered Memory's board needs a
+    /// table of phones, so it is opened on made-up states (DemoState).
+    func testCaptureAlteredMemory() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("demo-states/altered_memory.json")
+        let all = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: [String: Any]]
+        for screen in ["ask2", "compare2", "vote", "reveal"] {
+            guard let state = all?[screen]?["public"] else { return XCTFail("No demo state for \(screen)") }
+            let json = try JSONSerialization.data(withJSONObject: state)
+            let app = XCUIApplication()
+            app.launchArguments += ["-aurora_fresh_start"]
+            app.launchEnvironment["RUMPUS_DEMO_GAME"] = "altered_memory"
+            app.launchEnvironment["RUMPUS_DEMO_STATE"] = String(data: json, encoding: .utf8)
+            app.launch()
+            sleep(5)
+            attachScreen(named: "tv-altered-\(screen)")
+            app.terminate()
+        }
+    }
+
     private func attachScreen(named name: String) {
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = name

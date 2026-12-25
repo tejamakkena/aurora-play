@@ -124,6 +124,9 @@ class TVBoardModel<S>: ObservableObject {
             guard let self, r.roomCode == roomCode else { return }
             self.apply(&self.state, r.boardState)
         }
+        #if DEBUG
+        if let demo = DemoState.state { apply(&state, demo) }
+        #endif
     }
 }
 

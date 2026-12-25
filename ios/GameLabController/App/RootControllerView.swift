@@ -428,6 +428,12 @@ final class ControllerRootViewModel: ObservableObject {
         phonePlay = PhonePlayViewModel()
         resumableRoomCode = Self.loadResumableRoom()
         phonePlay.$active.map { $0 != nil }.removeDuplicates().assign(to: &$isPhoneGameOpen)
+        #if DEBUG
+        if let screen = DemoState.phoneScreen { phonePlay.openDemo(screen) }
+        if let room = DemoState.room {
+            screen = .playing(room, (DemoState.state ?? [:]).mapValues { $0.value })
+        }
+        #endif
 
         // Server confirms the join (or a reconnect re-seat) -- route by the
         // room's state so a phone that rejoins mid-game stays on its

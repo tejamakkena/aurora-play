@@ -28,7 +28,7 @@ GAME_IDS = frozenset({
     "never_have_i_ever", "guess_the_song",
     # Mid group (4-12)
     "cipher_grid", "odd_one_out", "sealed_auction", "wavelength",
-    "kbc", "bollywood_charades",
+    "kbc", "bollywood_charades", "altered_memory",
     # Duel / co-op (2-6)
     "defuse", "battleship", "air_hockey", "heist_escape",
     "ludo", "carrom", "teen_patti",

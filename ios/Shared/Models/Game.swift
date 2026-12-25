@@ -63,6 +63,7 @@ enum GameID: String, Codable, CaseIterable {
     case cipherGrid        = "cipher_grid"
     case oddOneOut         = "odd_one_out"
     case sealedAuction     = "sealed_auction"
+    case alteredMemory     = "altered_memory"
     case wavelength        = "wavelength"
     case kbc               = "kbc"
     case bollywoodCharades = "bollywood_charades"
@@ -248,6 +249,10 @@ enum GameID: String, Codable, CaseIterable {
         case .oddOneOut:
             return .init(displayName: "Odd One Out", sfSymbol: "eyeglasses", category: .social,
                          minPlayers: 4, maxPlayers: 50, hasPrivateInfo: true,
+                         phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
+        case .alteredMemory:
+            return .init(displayName: "Altered Memory", sfSymbol: "eye.fill", category: .social,
+                         minPlayers: 3, maxPlayers: 50, hasPrivateInfo: true,
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .sealedAuction:
             return .init(displayName: "Sealed Auction", sfSymbol: "hammer.fill", category: .strategy,

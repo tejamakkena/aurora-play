@@ -226,6 +226,9 @@ final class TVRootViewModel: ObservableObject {
     private let socket = GameSocketManager.shared
 
     init() {
+        #if DEBUG
+        if let room = DemoState.room { screen = .playing(room) }
+        #endif
         // The server carries the how-to-play payload on game_started (see
         // games/native_hub/socket_events.py) -- the single source of truth
         // for the rules interstitial. It arrives just before the

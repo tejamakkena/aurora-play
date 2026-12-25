@@ -60,6 +60,7 @@ struct TVGameBoardView: View {
         // Mid group
         case .cipherGrid:    TVCipherGridBoardView(room: room)
         case .oddOneOut:     TVOddOneOutBoardView(room: room)
+        case .alteredMemory: TVAlteredMemoryBoardView(room: room)
         case .sealedAuction: TVSealedAuctionBoardView(room: room)
         case .wavelength:    TVWavelengthBoardView(room: room)
         case .bollywoodCharades: TVBollywoodCharadesBoardView(room: room)

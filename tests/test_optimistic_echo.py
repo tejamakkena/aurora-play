@@ -42,6 +42,19 @@ def _odd_vote(engine, roster):
     return roster[1].id
 
 
+def _altered_answer(engine, roster):
+    engine.enter_phase("look")
+    engine.enter_phase("ask")
+    engine.question()["options"][0]["id"] = "red"
+    return roster[1].id
+
+
+def _altered_vote(engine, roster):
+    engine.enter_phase("look")
+    engine.enter_phase("vote")
+    return roster[1].id
+
+
 # game, phase to enter, action, data, who acts (default: the second seat)
 CASES = [
     ("would_rather", "vote", "vote", {"side": "a"}, None),
@@ -49,6 +62,8 @@ CASES = [
     ("hot_takes", "vote", "vote", {"side": "for"}, _hot_takes_voter),
     ("most_likely_to", "vote", "vote", {"targetID": "p2"}, None),
     ("odd_one_out", None, "vote", {"targetID": "p2"}, _odd_vote),
+    ("altered_memory", None, "answer", {"option": "red"}, _altered_answer),
+    ("altered_memory", None, "vote", {"targetID": "p2"}, _altered_vote),
     ("bluff_it", "write", "submit_lie", {"text": "banana"}, None),
     ("bluff_it", "pick", "pick", {"index": 0}, None),
     ("herd", "answer", "answer", {"text": "idli"}, None),
@@ -87,7 +102,7 @@ def test_browser_prediction_matches_the_server(game, phase, action, data, who):
 
 SWIFT_CASE = {
     "would_rather": "wouldRather", "host_lies": "hostLies", "hot_takes": "hotTakes",
-    "most_likely_to": "mostLikelyTo", "odd_one_out": "oddOneOut", "bluff_it": "bluffIt",
+    "most_likely_to": "mostLikelyTo", "odd_one_out": "oddOneOut", "altered_memory": "alteredMemory", "bluff_it": "bluffIt",
     "herd": "herd", "emoji_movie": "emojiMovie", "npat": "npat", "atlas": "atlas",
 }
 

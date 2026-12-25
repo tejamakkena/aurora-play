@@ -21,11 +21,11 @@ extension PhonePlayGame {
         case .guessSong:      return .guessSong
         case .truthOrDare:    return .truthOrDare
         case .wouldYouRather: return .wouldYouRather
-        case .spy:            return .spy
+        case .spy, .alteredMemory: return .spy
         case .mafia:          return .mafia
         case .hotPotato:      return .hotPotato
         case .pointAt:        return .pointAt
-        case .daily, .wordOfDay, .arcade, .mindGym: return nil
+        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay: return nil
         }
     }
 }
