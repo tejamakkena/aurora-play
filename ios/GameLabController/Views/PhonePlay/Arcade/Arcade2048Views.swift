@@ -36,25 +36,66 @@ private enum Arcade2048Palette {
     }
 }
 
+private extension View {
+    /// Only a clean tap presses these buttons. A finger that lands on one
+    /// and then moves was swiping the tiles, so the press is dropped.
+    func dropsPressOnSwipe() -> some View {
+        highPriorityGesture(DragGesture(minimumDistance: 10))
+    }
+}
+
+/// Undo sits in the top corner, away from the board: there is one per game,
+/// and thumbs start their swipes on and below the tiles. Everything under
+/// the scores takes swipes, so a swipe begun below the board counts too.
 struct Arcade2048PlayView: View {
     @ObservedObject var board: Arcade2048Model
     let onClose: () -> Void
     let onFinish: () -> Void
 
+    /// A banner is up and waiting for an answer.
+    private var paused: Bool { board.stuck || board.showGoal }
+
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 0) {
             header
-            Spacer(minLength: 0)
-            Arcade2048BoardView(model: board, onFinish: onFinish)
-            controls
-            Spacer(minLength: 0)
+                .padding(.horizontal, 18)
+            VStack(spacing: 18) {
+                Spacer(minLength: 0)
+                Arcade2048BoardView(model: board, onFinish: onFinish)
+                Text("Swipe anywhere. Two the same merge into one.")
+                    .font(.scaled(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PhonePlayDesign.text3)
+                    .multilineTextAlignment(.center)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(swipe, including: paused ? .subviews : .all)
         }
-        .padding(.horizontal, 18)
-        .padding(.bottom, 20)
+    }
+
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 16)
+            .onEnded { value in
+                let dx: CGFloat = value.translation.width
+                let dy: CGFloat = value.translation.height
+                guard max(abs(dx), abs(dy)) > 24 else { return }
+                let direction: Arcade2048Direction
+                if abs(dx) > abs(dy) {
+                    direction = dx > 0 ? .right : .left
+                } else {
+                    direction = dy > 0 ? .down : .up
+                }
+                withAnimation(.easeOut(duration: 0.13)) {
+                    board.swipe(direction)
+                }
+            }
     }
 
     private var header: some View {
-        HStack {
+        HStack(alignment: .top) {
             Button {
                 PhonePlayHaptics.tap()
                 onClose()
@@ -78,45 +119,36 @@ struct Arcade2048PlayView: View {
             Spacer()
             Arcade2048Stat(label: "BEST", value: board.shownBest, tint: PhonePlayDesign.yellow)
             Spacer()
-            Color.clear.frame(width: 40, height: 40)
+            undoButton
         }
         .padding(.top, 10)
     }
 
-    private var controls: some View {
-        VStack(spacing: 10) {
-            Button {
-                guard board.canUndo else { return }
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    board.undo()
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "arrow.uturn.backward")
-                        .font(.scaled(size: 16, weight: .bold, design: .rounded))
-                    Text(board.undoUsed ? "Undo used" : "Undo last move")
-                        .font(.scaled(size: 17, weight: .bold, design: .rounded))
-                }
-                .foregroundStyle(Color.white.opacity(board.canUndo ? 0.9 : 0.3))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(
-                    RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                        .fill(Color.white.opacity(0.07))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: PhonePlayDesign.buttonRadius, style: .continuous)
-                                .strokeBorder(Color.white.opacity(board.canUndo ? 0.14 : 0.05), lineWidth: 1)
-                        )
-                )
+    private var undoButton: some View {
+        Button {
+            guard board.canUndo else { return }
+            withAnimation(.easeInOut(duration: 0.18)) {
+                board.undo()
             }
-            .buttonStyle(PhonePlayPressStyle())
-            .disabled(!board.canUndo)
-
-            Text("Swipe to slide the tiles. Two the same merge into one.")
-                .font(.scaled(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(PhonePlayDesign.text3)
-                .multilineTextAlignment(.center)
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(Color.white.opacity(board.canUndo ? 0.14 : 0.05)))
+                Text(board.undoUsed ? "Used" : "Undo")
+                    .font(.scaled(size: 11, weight: .heavy, design: .rounded))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .foregroundStyle(Color.white.opacity(board.canUndo ? 0.9 : 0.3))
+            .frame(minWidth: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(PhonePlayPressStyle())
+        .disabled(!board.canUndo)
+        .dropsPressOnSwipe()
+        .accessibilityLabel(board.undoUsed ? "Undo used" : "Undo last move")
         .animation(PhonePlayDesign.smooth, value: board.canUndo)
     }
 }
@@ -140,7 +172,7 @@ private struct Arcade2048Stat: View {
                 .contentTransition(.numericText())
                 .animation(PhonePlayDesign.smooth, value: value)
         }
-        .frame(minWidth: 96)
+        .frame(minWidth: 84)
     }
 }
 
@@ -210,8 +242,6 @@ private struct Arcade2048BoardView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .aspectRatio(1, contentMode: .fit)
-        .contentShape(Rectangle())
-        .gesture(swipe)
         .overlay {
             banner
         }
@@ -222,24 +252,6 @@ private struct Arcade2048BoardView: View {
     private func center(row: Int, col: Int, cell: CGFloat) -> CGPoint {
         CGPoint(x: gap + cell / 2 + CGFloat(col) * (cell + gap),
                 y: gap + cell / 2 + CGFloat(row) * (cell + gap))
-    }
-
-    private var swipe: some Gesture {
-        DragGesture(minimumDistance: 16)
-            .onEnded { value in
-                let dx: CGFloat = value.translation.width
-                let dy: CGFloat = value.translation.height
-                guard max(abs(dx), abs(dy)) > 24 else { return }
-                let direction: Arcade2048Direction
-                if abs(dx) > abs(dy) {
-                    direction = dx > 0 ? .right : .left
-                } else {
-                    direction = dy > 0 ? .down : .up
-                }
-                withAnimation(.easeOut(duration: 0.13)) {
-                    model.swipe(direction)
-                }
-            }
     }
 
     @ViewBuilder
@@ -312,6 +324,7 @@ private struct Arcade2048Banner<Buttons: View>: View {
                 .foregroundStyle(PhonePlayDesign.text2)
                 .multilineTextAlignment(.center)
             buttons
+                .dropsPressOnSwipe()
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
