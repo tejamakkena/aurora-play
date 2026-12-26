@@ -76,6 +76,13 @@ MENUS["defuse"] = [_LEVELS]
 MENUS["heist_escape"] = [_LEVELS]
 MENUS["shared_kolam"] = [_LEVELS]
 
+#: Knot Alone: one knot for the whole room, or two teams racing on the same one.
+MENUS["knot_alone"] = [
+    {"key": "mode", "label": "Mode", "default": "together",
+     "choices": [["together", "All together"], ["race", "Two teams race"]]},
+    _LEVELS,
+]
+
 MENUS["roulette"] = [
     {"key": "spins", "label": "Spins", "default": "15",
      "choices": [["8", "8 spins"], ["15", "15 spins"], ["25", "25 spins"]]},

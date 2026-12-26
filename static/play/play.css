@@ -734,3 +734,17 @@ input, textarea { font: inherit; color: inherit; }
   color: #24123f; background: var(--yellow); box-shadow: inset 0 -6px 0 rgba(36, 18, 63, 0.2);
 }
 .kolam-turn:disabled { opacity: 0.45; }
+
+/* ---- Knot Alone: the ropes ---------------------------------------------- */
+.rope-board {
+  display: block; width: 100%; max-width: min(460px, 54vh); aspect-ratio: 1; margin: 0 auto; border-radius: 26px;
+  box-shadow: 0 9px 0 #1a0a3d, 0 16px 28px rgba(8, 0, 25, 0.45); touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.rope-asks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.rope-ask {
+  border: 2px solid transparent; border-radius: 16px; padding: 10px 8px; min-height: 56px; font: inherit; color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+}
+.rope-ask.on { border-color: var(--yellow); }
+.rope-ask b { display: block; font-size: 16px; font-weight: 900; }
+.rope-ask span { font-size: 13px; font-weight: 700; opacity: 0.8; }

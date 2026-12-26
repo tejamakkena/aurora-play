@@ -92,7 +92,38 @@ def shared_kolam() -> dict:
     return out
 
 
-GAMES = {"altered_memory": altered_memory, "shared_kolam": shared_kolam}
+def knot_alone() -> dict:
+    from games.native_hub.engines.knot_alone import KnotAloneEngine
+
+    engine, save, out = _seat("knot_alone", KnotAloneEngine, 5)
+
+    def play(side, moves):
+        for rope, end, hole in moves:
+            engine.handle_action(engine.owner(side, rope), "move", {"rope": rope, "end": end, "hole": hole})
+
+    save("first")                                     # the knot that teaches it
+    engine.round = 4                                  # seven ropes
+    engine.sides[0].wins = 2
+    engine.start_round()
+    engine.advance()
+    knot = engine.sides[0].knot
+    play(engine.sides[0], knot.board.answer[:2])
+    save("free")
+    play(engine.sides[0], knot.board.answer[2:])
+    save("done")
+
+    engine.race = True                                # the same table as two teams
+    engine.round = 3
+    engine.sides = engine._teams([p.id for p in engine.room.players])
+    engine.start_round()
+    engine.advance()
+    for side, done in zip(engine.sides, (3, 1)):
+        play(side, side.knot.board.answer[:done])
+    save("race")
+    return out
+
+
+GAMES = {"altered_memory": altered_memory, "shared_kolam": shared_kolam, "knot_alone": knot_alone}
 
 
 def build(game: str) -> dict:

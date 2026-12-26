@@ -74,6 +74,7 @@ enum GameID: String, Codable, CaseIterable {
     case airHockey   = "air_hockey"
     case heistEscape = "heist_escape"
     case sharedKolam = "shared_kolam"
+    case knotAlone   = "knot_alone"
     case ludo        = "ludo"
     case carrom      = "carrom"
     case teenPatti   = "teen_patti"
@@ -257,6 +258,10 @@ enum GameID: String, Codable, CaseIterable {
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .sharedKolam:
             return .init(displayName: "Shared Kolam", sfSymbol: "circle.grid.3x3.fill", category: .strategy,
+                         minPlayers: 2, maxPlayers: 8, hasPrivateInfo: true,
+                         phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
+        case .knotAlone:
+            return .init(displayName: "Knot Alone", sfSymbol: "scribble.variable", category: .strategy,
                          minPlayers: 2, maxPlayers: 8, hasPrivateInfo: true,
                          phoneInputStyle: .tap, supportsRemote: false, soloPlayable: false)
         case .sealedAuction:

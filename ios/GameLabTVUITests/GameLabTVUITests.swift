@@ -205,6 +205,11 @@ final class GameLabTVUITests: XCTestCase {
         try captureBoard("shared_kolam", screens: ["first", "look", "turn", "done"], as: "tv-kolam")
     }
 
+    /// And for Knot Alone: a knot dealt, half free, free, and two teams racing.
+    func testCaptureKnotAlone() throws {
+        try captureBoard("knot_alone", screens: ["first", "free", "done", "race"], as: "tv-ropes")
+    }
+
     private func captureBoard(_ game: String, screens: [String], as name: String) throws {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("demo-states/\(game).json")
