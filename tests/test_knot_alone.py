@@ -177,7 +177,9 @@ def test_a_rope_waits_until_nothing_lies_on_it():
     drag(engine, (buried, 0, knot.empty()[0]))
     assert knot.ends == before and side.last is None
     move = knot.board.answer[0]
+    step = engine.bot_step
     drag(engine, move)
+    assert engine.bot_step != step                                # every move is a fresh decision for a bot
     assert knot.ends[move[0]][move[1]] == move[2] and knot.order[-1] == move[0]
     assert side.last["rope"] == move[0] and side.last["id"] == 1
 
