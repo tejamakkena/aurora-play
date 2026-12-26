@@ -328,7 +328,7 @@ jobs:
           xcrun simctl ui "$DEVICE" content_size accessibility-extra-extra-extra-large
           xcrun simctl launch "$DEVICE" "$BUNDLE"
           shoot phone-screens/phone-2-largest-text.png
-          # Altered Memory and Shared Kolam, opened on made-up states (ios/Shared/DemoState.swift).
+          # Altered Memory, Shared Kolam and Knot Alone, opened on made-up states (ios/Shared/DemoState.swift).
           xcrun simctl ui "$DEVICE" content_size large
           demo() {
             xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
@@ -337,7 +337,8 @@ jobs:
             xcrun simctl io "$DEVICE" screenshot "phone-screens/$1.png"
           }
           for screen in altered altered-question altered-accuse altered-result shelf shelf-look \
-                        kolam kolam-lesson-2 kolam-lesson-3 kolam-done kolam-level kolam-today kolam-menu; do
+                        kolam kolam-lesson-2 kolam-lesson-3 kolam-done kolam-level kolam-today kolam-menu \
+                        ropes ropes-hint ropes-nailed ropes-expert ropes-done ropes-menu; do
             SIMCTL_CHILD_RUMPUS_DEMO_PHONE="$screen" demo "one-phone-$screen"
           done
           with_tv() {
@@ -347,6 +348,7 @@ jobs:
           }
           for screen in look ask2 compare2 vote reveal; do with_tv altered_memory "$screen"; done
           for screen in first look turn done; do with_tv shared_kolam "$screen"; done
+          for screen in first free done race; do with_tv knot_alone "$screen"; done
           ls -la phone-screens
 
       - name: Upload iPhone screenshots

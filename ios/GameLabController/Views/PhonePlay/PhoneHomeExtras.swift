@@ -31,6 +31,7 @@ extension PhonePlayGame {
         case .mindGym:        return "5 min"
         case .shelfOfDay:     return "2 min"
         case .kolamOfDay:     return "2 min"
+        case .ropes:          return "3 min"
         }
     }
 
@@ -46,7 +47,7 @@ extension PhonePlayGame {
         case .wouldYouRather: return 2...30
         case .hotPotato:      return 2...12
         case .pointAt:        return 3...30
-        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay, .kolamOfDay: return 1...1
+        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay, .kolamOfDay, .ropes: return 1...1
         }
     }
 }

@@ -284,6 +284,32 @@ def _policy_shared_kolam(engine, bot_id):
     return None
 
 
+def _policy_knot_alone(engine, bot_id):
+    """Knot Alone: moves a rope of its own about half the time, by the shortest
+    answer while the table is still on it, else wherever it clears a crossing."""
+    from games.native_hub.engines.knot_alone import Knot
+    side = engine.side_of(bot_id)
+    if engine.phase != "free" or side is None or random.random() < 0.5:
+        return None
+    knot, plan = side.knot, Knot(side.knot.board)
+    for move in plan.board.answer[:knot.moves]:
+        plan.move(*move)
+    best, choice = knot.crossings(), None
+    if (plan.ends, plan.order) == (knot.ends, knot.order):
+        choice = next((m for m in plan.board.answer[knot.moves:knot.moves + 1]
+                       if engine.owner(side, m[0]) == bot_id), None)
+    if choice is None:
+        for rope in [i for i in knot.order if engine.owner(side, i) == bot_id]:
+            for end, hole in [(end, hole) for end in (0, 1) for hole in knot.empty()]:
+                if knot.can(rope, end, hole):
+                    tried = Knot(knot.board)
+                    tried.ends, tried.order = [list(pair) for pair in knot.ends], list(knot.order)
+                    tried.move(rope, end, hole)
+                    if tried.crossings() < best:
+                        best, choice = tried.crossings(), (rope, end, hole)
+    return ("move", dict(zip(("rope", "end", "hole"), choice))) if choice else None
+
+
 #: NOTE: emoji_movie is intentionally excluded -- bot emoji output would be
 #: app-generated emoji content, which the no-emoji policy forbids. Human
 #: players' own emoji submissions are user-generated and remain allowed.
@@ -301,6 +327,7 @@ POLICIES = {
     "twenty_questions": _policy_twenty_questions,
     "altered_memory": _policy_altered_memory,
     "shared_kolam": _policy_shared_kolam,
+    "knot_alone": _policy_knot_alone,
 }
 
 

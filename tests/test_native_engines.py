@@ -56,6 +56,7 @@ ACTIONS = {
                     ("guess", {"index": 0}), ("end_turn", {})],
     "odd_one_out": [("call_vote", {}), ("vote", {"targetID": "p1"})],
     "shared_kolam": [("turn", {"letter": "A"}), ("turn", {"letter": "B"})],
+    "knot_alone": [("move", {"rope": r, "end": e, "hole": h}) for r in range(4) for e in (0, 1) for h in (3, 7)],
     "altered_memory": [("answer", {"option": "red"}), ("vote", {"targetID": "p1"})],
     "sealed_auction": [("bid", {"amount": 20})],
     "wavelength": [("give_clue", {"clue": "tea"}), ("set_dial", {"value": 60})],

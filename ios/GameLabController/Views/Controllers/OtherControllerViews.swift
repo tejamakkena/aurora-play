@@ -809,7 +809,10 @@ struct ResultsControllerView: View {
     private var myResult: RoomResult? { sorted.first(where: { $0.id == myID }) }
     private var isTied: Bool { sorted.filter { $0.rank == myRank }.count > 1 }
     /// Everyone wins or loses these together, so there is no "2nd".
-    private var isCoop: Bool { [.defuse, .heistEscape, .sharedKolam].contains(room.gameID) }
+    private var isCoop: Bool {
+        if room.gameID == .knotAlone { return sorted.allSatisfy { $0.rank == 1 } }      // not a race
+        return [.defuse, .heistEscape, .sharedKolam].contains(room.gameID)
+    }
     /// No winner by design (Truth or Dare, Would You Rather): the server
     /// sends an empty score for everyone, so nobody "came 4th".
     private var isSocial: Bool { sorted.allSatisfy { ($0.scoreLabel ?? "-").isEmpty } }

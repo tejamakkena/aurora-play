@@ -25,7 +25,7 @@ extension PhonePlayGame {
         case .mafia:          return .mafia
         case .hotPotato:      return .hotPotato
         case .pointAt:        return .pointAt
-        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay, .kolamOfDay: return nil
+        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay, .kolamOfDay, .ropes: return nil
         }
     }
 }

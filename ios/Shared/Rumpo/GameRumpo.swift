@@ -8,7 +8,7 @@ extension GameID {
     /// to choose one.
     var rumpo: RumpoArt {
         switch self {
-        case .trivia, .npat, .lastTap, .brainBattle, .kbc, .simonSays, .digitGuess:
+        case .trivia, .npat, .lastTap, .brainBattle, .kbc, .simonSays, .digitGuess, .knotAlone:
             return .quiz
         case .poker, .teenPatti, .memory:
             return .cards

@@ -5,7 +5,7 @@ import SwiftUI
 // This is the app's home screen (ControllerScreen.join). Top to bottom:
 // today's pick with its one yellow button, "Play on TV" (opens the join
 // sheet), the last games played, the party games with Road Trip Quiz
-// (Travel Mode) as a wide card, today's five short habits, and the arcade.
+// (Travel Mode) as a wide card, today's five short habits, the rope levels, and the arcade.
 
 struct PhonePlayRootView: View {
     @EnvironmentObject var vm: ControllerRootViewModel
@@ -36,6 +36,8 @@ struct PhonePlayRootView: View {
             ShelfDailyRootView(game: game, onExit: play.closeGame)
         } else if play.active == .kolamOfDay, let game = play.kolamOfDay {
             KolamSoloRootView(game: game, onExit: play.closeGame)
+        } else if play.active == .ropes, let game = play.ropes {
+            RopeSoloRootView(game: game, onExit: play.closeGame)
         } else if play.active == .mafia, let game = play.mafia {
             MafiaRootView(game: game, onExit: play.closeGame)
         } else if play.active == .daily, let game = play.daily {
@@ -81,6 +83,7 @@ struct PhonePlayHomeView: View {
                                                quickCorrect: nil, quickStreak: 0, wordSeen: false)
     @State private var recents: [PhoneRecentItem] = []
     @State private var groupSize: PhoneGroupSize? = PhoneGroupSize.saved
+    @State private var ropeStars: [Int] = RopeLevelStore.stars
     @State private var showStats = false
     /// How far "pick another" has moved on from today's pick.
     @State private var pickOffset: Int = 0
@@ -129,6 +132,9 @@ struct PhonePlayHomeView: View {
                                    onMindScore: play.openMindScore)
                         .rumpusScrollPop()
 
+                    RopeHomeCard(stars: ropeStars) { play.open(.ropes) }
+                        .rumpusScrollPop()
+
                     arcadeSection
 
                     Text("Phone games work offline. No TV or Wi-Fi needed.")
@@ -158,6 +164,7 @@ struct PhonePlayHomeView: View {
         }
         .onAppear {
             today = PhoneTodayState.load()
+            ropeStars = RopeLevelStore.stars
             recents = PhonePlayRecents.ids.compactMap(PhoneRecentItem.from)
             withAnimation(PhonePlayDesign.pop) {
                 appeared = true
