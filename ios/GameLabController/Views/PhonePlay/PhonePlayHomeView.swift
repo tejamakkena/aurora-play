@@ -34,8 +34,6 @@ struct PhonePlayRootView: View {
                                   onSolo: { play.open(.shelfOfDay) })
         } else if play.active == .shelfOfDay, let game = play.shelfOfDay {
             ShelfDailyRootView(game: game, onExit: play.closeGame)
-        } else if play.active == .kolamOfDay, let game = play.kolamOfDay {
-            KolamSoloRootView(game: game, onExit: play.closeGame)
         } else if play.active == .ropes, let game = play.ropes {
             RopeSoloRootView(game: game, onExit: play.closeGame)
         } else if play.active == .mafia, let game = play.mafia {
@@ -128,7 +126,6 @@ struct PhonePlayHomeView: View {
                                    onQuick: { play.open(.daily) },
                                    onWord: { play.open(.wordOfDay) },
                                    onShelf: { play.open(.shelfOfDay) },
-                                   onKolam: { play.open(.kolamOfDay) },
                                    onMindScore: play.openMindScore)
                         .rumpusScrollPop()
 

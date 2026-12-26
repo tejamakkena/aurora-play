@@ -74,24 +74,6 @@ def altered_memory() -> dict:
     return out
 
 
-def shared_kolam() -> dict:
-    from games.native_hub.engines.shared_kolam import LETTERS, SharedKolamEngine
-
-    engine, save, out = _seat("shared_kolam", SharedKolamEngine, 7)
-    save("first")                                     # the board that teaches it
-    engine.round = 4                                  # a five by five board
-    engine.wins = 2
-    engine.start_round()
-    save("look")
-    engine.advance()
-    for j in engine.board["answer"]:
-        engine.handle_action(engine.owner(j), "turn", {"letter": LETTERS[j]})
-        if engine.phase == "turn":
-            save("turn")
-    save("done")
-    return out
-
-
 def knot_alone() -> dict:
     from games.native_hub.engines.knot_alone import KnotAloneEngine
 
@@ -123,7 +105,7 @@ def knot_alone() -> dict:
     return out
 
 
-GAMES = {"altered_memory": altered_memory, "shared_kolam": shared_kolam, "knot_alone": knot_alone}
+GAMES = {"altered_memory": altered_memory, "knot_alone": knot_alone}
 
 
 def build(game: str) -> dict:

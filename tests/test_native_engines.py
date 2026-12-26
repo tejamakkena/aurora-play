@@ -55,7 +55,6 @@ ACTIONS = {
     "cipher_grid": [("give_clue", {"word": "animal", "count": 2}),
                     ("guess", {"index": 0}), ("end_turn", {})],
     "odd_one_out": [("call_vote", {}), ("vote", {"targetID": "p1"})],
-    "shared_kolam": [("turn", {"letter": "A"}), ("turn", {"letter": "B"})],
     "knot_alone": [("move", {"rope": r, "end": e, "hole": h}) for r in range(4) for e in (0, 1) for h in (3, 7)]
                   + [("ask", {"for": "skip"})],      # no clock: a stuck table votes its way on
     "altered_memory": [("answer", {"option": "red"}), ("vote", {"targetID": "p1"})],

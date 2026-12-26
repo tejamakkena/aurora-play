@@ -200,11 +200,6 @@ final class GameLabTVUITests: XCTestCase {
         try captureBoard("altered_memory", screens: ["ask2", "compare2", "vote", "reveal"], as: "tv-altered")
     }
 
-    /// The same for Shared Kolam: a whole board, mid-way, and joined.
-    func testCaptureSharedKolam() throws {
-        try captureBoard("shared_kolam", screens: ["first", "look", "turn", "done"], as: "tv-kolam")
-    }
-
     /// And for Knot Alone: a knot dealt, half free, free, and two teams racing.
     func testCaptureKnotAlone() throws {
         try captureBoard("knot_alone", screens: ["first", "free", "done", "race"], as: "tv-ropes")

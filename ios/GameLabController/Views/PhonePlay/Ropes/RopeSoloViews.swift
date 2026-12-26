@@ -80,7 +80,7 @@ private struct RopeMenuView: View {
                         .font(.scaled(size: 22, weight: .black, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    KolamStars(won: stars, size: 9)
+                    RopeStars(won: stars, size: 9)
                 } else {
                     Image(systemName: "lock.fill")
                         .font(.scaled(size: 16, weight: .bold, design: .rounded))
@@ -115,7 +115,7 @@ private struct RopePlayView: View {
                 // Two lines' room, so the board never jumps under a finger.
                 .frame(maxWidth: .infinity, minHeight: 58)
             if game.showsTools {
-                KolamChip(value: game.moves.count,
+                RopeChip(value: game.moves.count,
                           word: (game.moves.count == 1 ? "move" : "moves") + ", best is \(game.best)")
             }
             RopeView(knot: game.knot, inks: RopeInk.solo.map(\.ink),
@@ -168,7 +168,7 @@ private struct RopePlayView: View {
 
     private var done: some View {
         VStack(spacing: 8) {
-            KolamStars(won: game.stars, size: 36)
+            RopeStars(won: game.stars, size: 36)
                 .transition(.scale.combined(with: .opacity))
             if game.stars < 3 {
                 Button {
@@ -248,5 +248,47 @@ struct RopeHomeCard: View {
         }
         .buttonStyle(PhonePlayPressStyle())
         .accessibilityLabel("Knot Alone. \(detail)")
+    }
+}
+
+// MARK: Stars and counts
+
+/// One to three stars, won or still to win.
+struct RopeStars: View {
+    let won: Int
+    let size: CGFloat
+
+    var body: some View {
+        HStack(spacing: size * 0.12) {
+            ForEach(1...3, id: \.self) { star in
+                Image(systemName: star <= won ? "star.fill" : "star")
+                    .font(.system(size: size, weight: .black))
+                    .foregroundStyle(star <= won ? RumpusLook.accent : Color.white.opacity(0.35))
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("\(won) of 3 stars")
+    }
+}
+
+/// A count and its word: "3 moves".
+struct RopeChip: View {
+    let value: Int
+    let word: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            Text("\(value)")
+                .font(.scaled(size: 22, weight: .black, design: .rounded))
+                .contentTransition(.numericText())
+            Text(word)
+                .font(.scaled(size: 14, weight: .bold, design: .rounded))
+                .opacity(0.85)
+        }
+        .foregroundStyle(Color.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(Color.black.opacity(0.22)))
+        .accessibilityElement(children: .combine)
     }
 }

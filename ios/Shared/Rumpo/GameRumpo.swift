@@ -18,7 +18,7 @@ extension GameID {
             return .crown
         case .heist, .heistEscape:
             return .loot
-        case .speedSculptor, .brickBreaker, .sharedKolam:
+        case .speedSculptor, .brickBreaker:
             return .paint
         case .roulette, .connectFour, .stockPanic, .carrom:
             return .chips

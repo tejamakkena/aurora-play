@@ -271,19 +271,6 @@ def _policy_altered_memory(engine, bot_id):
     return None
 
 
-def _policy_shared_kolam(engine, bot_id):
-    """Shared Kolam: turns a letter of its own that the answer still needs,
-    about half the time, so the people at the table still have to think."""
-    if engine.phase != "turn" or random.random() < 0.5:
-        return None
-    board = engine.board
-    for j in board["answer"]:
-        at = board["groups"][j][0]
-        if engine.owner(j) == bot_id and engine.knots[at] == board["knots"][at]:
-            return ("turn", {"letter": "ABCDEFGH"[j]})
-    return None
-
-
 def _policy_knot_alone(engine, bot_id):
     """Knot Alone: moves a rope of its own about half the time, by the shortest
     answer while the table is still on it, else wherever it clears a crossing."""
@@ -326,7 +313,6 @@ POLICIES = {
     "hot_takes": _policy_hot_takes,
     "twenty_questions": _policy_twenty_questions,
     "altered_memory": _policy_altered_memory,
-    "shared_kolam": _policy_shared_kolam,
     "knot_alone": _policy_knot_alone,
 }
 
