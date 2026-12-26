@@ -16,13 +16,14 @@ struct RopeBoard: Codable {
         let p: String
     }
 
-    /// The fewest pulls anybody has cleared it in.
+    /// The fewest pulls we know a way in.
     let b: Int
+    /// The pulls to aim for: one more where that way needs a very exact hand.
+    let g: Int
     /// That way: rope, point, and where to.
     let m: [[Double]]
     let r: [Rope]
 
-    var best: Int { b }
     /// For a picture of it.
     var lines: [RopeLine] {
         r.enumerated().map { at, rope in

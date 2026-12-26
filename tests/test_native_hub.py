@@ -422,6 +422,33 @@ class TestGameAction:
         assert received(phones[0], "game_state") == []
 
 
+class TestMovingFinger:
+    def test_a_drag_sends_frames_and_not_the_whole_room(self, server, tv):
+        app, socketio = server
+        code, phones = open_room(app, socketio, tv, "knot_alone", players=2)
+        tv.emit("start_game", {"roomCode": code}, namespace=NS)
+        begin_game(tv, code)
+        engine = rooms.get(code).engine
+        with rooms.get(code).lock:
+            engine.advance()
+        rope = engine.private_state("dev-0")["mine"][0]
+        for client in (tv, *phones):
+            client.get_received(NS)
+
+        def act(action, data):
+            phones[0].emit("game_action", {"roomCode": code, "playerID": "dev-0", "action": action, "data": data}, namespace=NS)
+
+        act("hold", {"rope": rope, "point": 3, "x": 50, "y": 50})
+        for client in (tv, *phones):
+            frame = latest(client, "game_frame")
+            assert frame["roomCode"] == code and frame["frame"]["keeper"] == "dev-0"
+        everything = list(range(len(engine.sides[0].knot.ropes)))
+        with rooms.get(code).lock:
+            engine.sides[0].knot.gone = [i != rope for i in everything]
+        act("lay", {"ropes": {}, "gone": everything})
+        assert latest(phones[1], "private_state")["privateData"]["phase"] == "done", "the end goes to everybody at once"
+
+
 class TestSoloRoom:
     def test_placeholder_player_is_deferred_until_start_not_created_immediately(self, tv):
         # Reported directly: a solo game (Atlas, whose only input is typed

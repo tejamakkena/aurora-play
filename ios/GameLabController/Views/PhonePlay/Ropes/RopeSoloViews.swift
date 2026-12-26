@@ -119,7 +119,7 @@ private struct RopePlayView: View {
                 .frame(maxWidth: .infinity, minHeight: 58)
             if game.showsTools {
                 RopeChip(value: game.pulls,
-                         word: (game.pulls == 1 ? "pull" : "pulls") + ", best is \(game.best)")
+                         word: (game.pulls == 1 ? "pull" : "pulls") + ", aim for \(game.goal)")
             }
             RopeTrayView(tray: game.tray, label: "\(game.left) of \(game.ropes) ropes are still in the knot")
                 .frame(maxWidth: 560)
@@ -169,7 +169,7 @@ private struct RopePlayView: View {
                 .transition(.scale.combined(with: .opacity))
             if game.stars < 3 {
                 Button(action: game.startAgain) {
-                    Label("Try for 3 stars: \(game.best) \(game.best == 1 ? "pull" : "pulls")",
+                    Label("Try for 3 stars: \(game.goal) \(game.goal == 1 ? "pull" : "pulls")",
                           systemImage: "arrow.counterclockwise")
                         .font(.scaled(size: 16, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color.white)

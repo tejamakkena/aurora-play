@@ -28,17 +28,18 @@ final class RopeSoloViewModel: ObservableObject {
     let tray = RopeTray()
     private var board: RopeBoard? = nil
 
-    var best: Int { board?.best ?? 0 }
+    /// The pulls to aim for, for three stars.
+    var goal: Int { board?.g ?? 0 }
     var ropes: Int { board?.r.count ?? 0 }
     /// The first levels have nothing on screen but the ropes.
     var showsTools: Bool { isToday || level >= 3 }
     var nextLevel: Int? { level < RopeLevels.count ? level + 1 : nil }
-    var stars: Int { RopeSoloViewModel.stars(pulls: pulls, best: best) }
+    var stars: Int { RopeSoloViewModel.stars(pulls: pulls, goal: goal) }
     var streak: Int { RopeDailyStore.streak() }
 
-    static func stars(pulls: Int, best: Int) -> Int {
-        if pulls <= best { return 3 }
-        return pulls <= best + 2 ? 2 : 1
+    static func stars(pulls: Int, goal: Int) -> Int {
+        if pulls <= goal { return 3 }
+        return pulls <= goal + 2 ? 2 : 1
     }
 
     /// `today`: straight to today's rope.

@@ -349,6 +349,17 @@ jobs:
           for screen in look ask2 compare2 vote reveal; do with_tv altered_memory "$screen"; done
           for screen in first free done race; do with_tv knot_alone "$screen"; done
           ls -la phone-screens
+          # The tray of ropes is a page inside the app. A picture of an empty
+          # one looks fine to a script, so ask the page: it has to draw, and a
+          # level played to its end has to be won.
+          xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
+          SIMCTL_CHILD_RUMPUS_DEMO_PHONE=ropes-done \
+            xcrun simctl launch --console-pty "$DEVICE" "$BUNDLE" > ropes.log 2>&1 &
+          sleep 25
+          xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
+          grep "\[ropes\]" ropes.log | cut -c1-200 | tail -20
+          if grep -q '"name":"fail"' ropes.log; then echo "::error::The ropes could not be drawn"; exit 1; fi
+          grep -q '"won":true' ropes.log || { echo "::error::The level was not won"; exit 1; }
 
       - name: Upload iPhone screenshots
         if: always()

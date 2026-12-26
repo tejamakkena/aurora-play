@@ -58,6 +58,9 @@ final class RopeTray: NSObject, ObservableObject {
     }
 
     fileprivate func heard(_ text: String) {
+        #if DEBUG
+        print("[ropes] \(text)")                             // CI reads this: did the tray draw, and can it be won
+        #endif
         guard let event = try? JSONDecoder().decode(RopeTrayEvent.self, from: Data(text.utf8)) else { return }
         if event.name == "ready" {
             isReady = true
