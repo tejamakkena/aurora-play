@@ -48,6 +48,7 @@ enum ServerEvent: String {
     case gameBegun      = "game_begun"     // rules gate lifted, engine started
     case gameState      = "game_state"     // board update for TV
     case privateState   = "private_state"  // private data for phone only
+    case gameFrame      = "game_frame"     // what moved since the last state, many times a second
     case gameEnded      = "game_ended"
     case error          = "error"
     case roomClosed     = "room_closed"
@@ -131,6 +132,11 @@ struct RoomJoinedResponse: Decodable {
 struct GameStateResponse: Decodable {
     let roomCode: String
     let boardState: [String: AnyCodable]   // TV renders this
+}
+
+struct GameFrameResponse: Decodable {
+    let roomCode: String
+    let frame: [String: AnyCodable]
 }
 
 /// One line of the Game Night show host (games/show_host.py). `text` is the

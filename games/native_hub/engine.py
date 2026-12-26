@@ -53,6 +53,11 @@ class NativeGameEngine(ABC):
     #: room. Use for high-frequency or large payloads the phones do not need.
     heavy_state: ClassVar[bool] = False
 
+    #: Actions sent many times a second while a finger moves. They do not send
+    #: the whole room its state again: the engine queues small frames instead,
+    #: and ``broadcast.push_frames`` sends those.
+    light_actions: ClassVar[frozenset] = frozenset()
+
     def __init__(self, room: Room, broadcaster) -> None:
         self.room = room
         self.bc = broadcaster
@@ -119,6 +124,11 @@ class NativeGameEngine(ABC):
 
     def on_player_leave(self, player_id: str) -> None:
         """A player left or dropped."""
+
+    def take_frames(self) -> list:
+        """The frames queued since the last call: ``[(who, frame), ...]``, where
+        ``who`` lists player ids, and None for the screens."""
+        return []
 
     def stop(self) -> None:
         """Release anything held. Called when the room finishes or is reaped."""

@@ -23,9 +23,14 @@ struct KnotAloneState {
         if let v = d["skipped"]?.value as? Bool { skipped = v }
         winner = d["winner"]?.value as? Int
         if let v = d["sides"]?.value as? [Any] {
-            let holes = RopeSide.holes(from: d["holes"]?.value)
-            sides = v.map { RopeSide($0, holes: holes) }
+            sides = v.map { RopeSide($0) }
         }
+    }
+
+    /// What moved since the last state.
+    mutating func take(_ frame: [String: AnyCodable]) {
+        guard let at = frame["side"]?.value as? Int, sides.indices.contains(at) else { return }
+        sides[at].take(frame)
     }
 }
 
@@ -49,12 +54,18 @@ struct TVKnotAloneBoardView: View {
                 together
             }
         }
-        .onAppear { vm.bind(roomCode: room.code) }
+        .onAppear {
+            vm.bind(roomCode: room.code)
+            GameSocketManager.shared.on(.gameFrame) { [weak board = vm] (r: GameFrameResponse) in
+                if r.roomCode == room.code { board?.state.take(r.frame) }
+            }
+        }
+        .onDisappear { GameSocketManager.shared.off(.gameFrame) }
     }
 
     private func board(_ side: RopeSide) -> some View {
-        RopeView(knot: side.knot, inks: RopeInk.room(side.held), letters: side.held.map(\.initial))
-            .id(vm.state.base.round)
+        RopeView(ropes: side.ropes, inks: RopeInk.room(side.ropes), letters: side.ropes.map(\.initial))
+            .id(side.deal)
     }
 
     // MARK: One knot
@@ -65,8 +76,8 @@ struct TVKnotAloneBoardView: View {
             VStack(alignment: .leading, spacing: 30) {
                 headline(size: 54)
                 HStack(spacing: 20) {
-                    number("\(first.lit) of \(first.knot.order.count)", "ropes lit")
-                    number("\(first.moves)", first.moves == 1 ? "move" : "moves")
+                    number("\(first.out) of \(first.ropes.count)", "ropes out")
+                    number("\(first.pulls)", first.pulls == 1 ? "pull" : "pulls")
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
                           alignment: .leading, spacing: 14) {
@@ -121,7 +132,7 @@ struct TVKnotAloneBoardView: View {
                                 .foregroundStyle(vm.state.winner == at ? RumpusLook.accent : Color.white)
                             TVAccentPill(text: side.wins == 1 ? "1 knot" : "\(side.wins) knots")
                             Spacer(minLength: 0)
-                            Text("\(side.lit) of \(side.knot.order.count) lit")
+                            Text("\(side.out) of \(side.ropes.count) out")
                                 .font(ShellTheme.display(30, weight: .bold))
                                 .foregroundStyle(Color.white)
                                 .contentTransition(.numericText())
@@ -144,12 +155,12 @@ struct TVKnotAloneBoardView: View {
 
     // MARK: Who holds what
 
-    private func people(_ side: RopeSide) -> [RopeHeld] {
+    private func people(_ side: RopeSide) -> [RopeLine] {
         var seen: Set<String> = []
-        return side.held.filter { seen.insert($0.owner).inserted }
+        return side.ropes.filter { seen.insert($0.owner).inserted }
     }
 
-    private func person(_ held: RopeHeld) -> some View {
+    private func person(_ held: RopeLine) -> some View {
         HStack(spacing: 14) {
             Text(held.initial)
                 .font(ShellTheme.display(28, weight: .black))
@@ -169,20 +180,20 @@ struct TVKnotAloneBoardView: View {
     private var words: String {
         switch phase {
         case "look":
-            return vm.state.isRace ? "Same knot, two teams. Get every rope clear of the others"
-                                   : "Get every rope clear of the others. Your phone moves your own ropes"
+            return vm.state.isRace ? "Same knot, two teams. Get every rope out of it"
+                                   : "Get every rope out of the knot. Your phone pulls your own ropes"
         case "free":
-            if vm.state.isRace { return "Talk to your team, then drag" }
-            if let last = first.last { return "\(last.by) moved" }
-            return "Talk first, then drag. A rope can't move while another lies on it"
+            if vm.state.isRace { return "Talk to your team, then pull" }
+            if let by = first.lastBy { return "\(by) pulled last" }
+            return "Hold a rope anywhere and drag it anywhere"
         default:
-            if vm.state.skipped { return "Skipped. This is how it comes free" }
+            if vm.state.skipped { return "Skipped. The next knot is on its way" }
             if vm.state.isRace {
-                guard let winner = vm.state.winner, vm.state.sides.indices.contains(winner) else { return "Every rope is lit" }
+                guard let winner = vm.state.winner, vm.state.sides.indices.contains(winner) else { return "All free" }
                 return "\(vm.state.sides[winner].team) freed it first"
             }
-            return first.moves <= vm.state.best ? "Every rope is lit, in the fewest moves possible"
-                                                : "Every rope is lit. The fewest moves is \(vm.state.best)"
+            return first.pulls <= vm.state.best ? "All free. We don't know a way with fewer pulls"
+                                                : "All free. It can be done in \(vm.state.best) pulls"
         }
     }
 }

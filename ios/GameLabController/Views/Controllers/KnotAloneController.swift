@@ -1,24 +1,22 @@
 import SwiftUI
 
-/// Knot Alone on the phone: the whole knot, of which you can drag your own
+/// Knot Alone on the phone: the whole knot, of which you can pull your own
 /// ropes. Everything the TV shows is here too, so a room without a TV can play.
 struct KnotAloneControllerView: View {
     let privateData: [String: Any]
     let onAction: (String, [String: Any]) -> Void
 
-    /// This phone's own last move, shown until the server has answered.
-    @State private var sent: RopeMove? = nil
-    /// Why the last touch did nothing, until the next move.
+    @StateObject private var tray = RopeTray()
+    /// Why the last touch did nothing, until the next pull.
     @State private var said: String? = nil
+    @State private var isBroken = false
 
     private var phase: String { privateData.str("phase", "look") }
     private var isPlaying: Bool { phase == "free" }
     private var isRace: Bool { privateData.bool("race") }
     private var mine: [Int] { (privateData["mine"] as? [Any] ?? []).compactMap { $0 as? Int } }
     private var rivals: [[String: Any]] { privateData.dicts("rivals") }
-    private var side: RopeSide {
-        RopeSide(privateData["side"], holes: RopeSide.holes(from: privateData["holes"]))
-    }
+    private var side: RopeSide { RopeSide(privateData["side"]) }
 
     private func subtitle(_ side: RopeSide) -> String {
         if isRace {
@@ -31,30 +29,22 @@ struct KnotAloneControllerView: View {
 
     var body: some View {
         let side: RopeSide = self.side
-        let knot: RopeKnot = shown(side)
         ControllerShell(title: "Knot Alone", subtitle: subtitle(side),
                         secondsLeft: privateData.int("secondsLeft")) {
             // No scrolling here: it would take the finger off the rope. The
             // board gives way instead.
             VStack(spacing: 14) {
                 Spacer(minLength: 0)
-                Text(line(side, knot))
+                Text(line(side))
                     .font(.scaled(size: 19, weight: .heavy, design: .rounded))
-                    .foregroundStyle(knot.isFree && !isPlaying ? RumpusLook.accent : Color.white)
+                    .foregroundStyle(privateData.bool("won") && !isPlaying ? RumpusLook.accent : Color.white)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                RopeView(knot: knot, inks: RopeInk.room(side.held),
-                         letters: side.held.indices.map { mine.contains($0) ? "" : side.held[$0].initial },
-                         mine: Set(mine),
-                         names: side.held.indices.map { mine.contains($0) ? "Your rope" : side.held[$0].name + "'s rope" },
-                         onMove: isPlaying ? { move($0) } : nil,
-                         onLift: { PhonePlayHaptics.tap() },
-                         onStuck: { said = stuck(side, knot, rope: $0, end: $1) })
-                    .id(privateData.int("round"))
+                RopeTrayView(tray: tray, label: "\(side.out) of \(side.ropes.count) ropes are out of the knot")
                 if isRace && isPlaying {
                     ForEach(rivals.indices, id: \.self) { at in
-                        Text("\(rivals[at].str("team")): \(rivals[at].int("lit")) of \(knot.order.count) lit")
+                        Text("\(rivals[at].str("team")): \(side.ropes.count - rivals[at].int("left")) of \(side.ropes.count) out")
                             .font(.scaled(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(PhonePlayDesign.text2)
                     }
@@ -71,60 +61,69 @@ struct KnotAloneControllerView: View {
             .padding(.vertical, 10)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
-        .onChange(of: side.moves) { _, _ in said = nil }
-        .task(id: sent) {
-            guard sent != nil else { return }
-            try? await Task.sleep(for: .seconds(1.5))
-            if !Task.isCancelled { sent = nil }
+        .onAppear {
+            GameSocketManager.shared.on(.gameFrame) { [weak ropes = tray] (r: GameFrameResponse) in
+                ropes?.frame(r.frame)
+            }
+            show(side)
         }
+        .onDisappear { GameSocketManager.shared.off(.gameFrame) }
+        // Every state goes to the tray, which knows what is new in it.
+        .onChange(of: RopeTray.text(privateData)) { _, _ in show(side) }
+        .onChange(of: phase + side.deal) { _, _ in said = nil }
+        .onChange(of: side.pulls) { _, _ in said = nil }
     }
 
-    private func shown(_ side: RopeSide) -> RopeKnot {
-        guard let sent, side.knot.can(sent) else { return side.knot }
-        return side.knot.moved(sent)
+    private func show(_ side: RopeSide) {
+        tray.onEvent = { heard($0) }                         // knows whose rope is whose in this knot
+        guard !side.ropes.isEmpty else { return }
+        tray.room(privateData, inks: RopeInk.room(side.ropes),
+                  letters: side.ropes.indices.map { mine.contains($0) ? "" : side.ropes[$0].initial })
     }
 
-    private func move(_ move: RopeMove) {
-        PhonePlayHaptics.thump()
-        said = nil
-        sent = move
-        onAction("move", ["rope": move.rope, "end": move.end, "hole": move.hole])
+    private func heard(_ event: RopeTrayEvent) {
+        switch event.name {
+        case "pull": PhonePlayHaptics.tap()
+        case "gone": PhonePlayHaptics.rigid()
+        case "fail": isBroken = true
+        case "nope":
+            PhonePlayHaptics.warning()
+            let ropes = side.ropes
+            let rope = event.int("rope")
+            if ropes.indices.contains(rope) { said = "That's \(ropes[rope].name)'s rope. Only they can pull it." }
+        case "send":
+            guard let action = event.data["action"]?.value as? String else { return }
+            onAction(action, event.data["data"]?.value as? [String: Any] ?? [:])
+        default: break
+        }
     }
 
     // MARK: Words
 
-    private func line(_ side: RopeSide, _ knot: RopeKnot) -> String {
+    private func line(_ side: RopeSide) -> String {
+        if isBroken { return "This phone can't draw the ropes." }
         if phase == "done" || phase == "final" { return ending(side) }
-        guard let first = mine.first, side.held.indices.contains(first) else {
-            return "You get ropes on the next knot. Help them see it."
+        let me: String = privateData.str("me")
+        guard let first = mine.first, side.ropes.indices.contains(first) else {
+            return side.ropes.contains { $0.owner == me } ? "Yours are out. Help the others see theirs."
+                                                          : "You get ropes on the next knot. Help them see it."
         }
-        let colour: String = RopeInk.people[side.held[first].colour % RopeInk.people.count].name
+        let colour: String = RopeInk.people[side.ropes[first].colour % RopeInk.people.count].name
         if phase == "look" {
             return "Your \(mine.count == 1 ? "rope is" : "ropes are") \(colour). "
-                + (isRace ? "Free the knot before the other team." : "Get every rope clear of the others.")
+                + (isRace ? "Free the knot before the other team." : "Get every rope out of the knot.")
         }
         if let said { return said }
-        if !mine.contains(where: { knot.over($0).isEmpty }) { return "Yours are all buried. Ask whoever is on top." }
-        if let last = side.last { return "\(last.by) moved. \(side.lit) of \(knot.order.count) ropes lit." }
-        return privateData.int("round") == 1 ? "Drag a ringed end to an empty hole." : "Talk first, then drag."
+        if let by = side.lastBy { return "\(by) pulled last. \(side.out) of \(side.ropes.count) ropes out." }
+        return privateData.int("round") == 1 ? "Hold your rope anywhere and drag it anywhere." : "Talk first, then pull."
     }
 
     private func ending(_ side: RopeSide) -> String {
-        if privateData.bool("skipped") { return "Skipped. This is how it comes free." }
+        if privateData.bool("skipped") { return "Skipped. The next knot is on its way." }
         guard privateData.bool("won") else { return "\(rivals.first?.str("team") ?? "The other team") freed it first." }
         let best: Int = privateData.int("best")
-        return "Every rope is lit, in \(side.moves) \(side.moves == 1 ? "move" : "moves"). "
-            + (side.moves <= best ? "That's the fewest possible." : "The fewest is \(best).")
-    }
-
-    /// Why this end can't move.
-    private func stuck(_ side: RopeSide, _ knot: RopeKnot, rope: Int, end: Int) -> String {
-        PhonePlayHaptics.warning()
-        guard mine.contains(rope) else { return "That's \(side.held[rope].name)'s rope. Only they can move it." }
-        if knot.nailed[rope][end] { return "That end is nailed down. Try the other one." }
-        guard let top = knot.over(rope).last else { return "Let go over an empty hole." }
-        return mine.contains(top) ? "Your other rope lies on it. Move that one first."
-                                  : "\(side.held[top].name) is lying on it. Ask them to go first."
+        return "All free in \(side.pulls) \(side.pulls == 1 ? "pull" : "pulls"). "
+            + (side.pulls <= best ? "We don't know a way with fewer." : "It can be done in \(best).")
     }
 
     // MARK: Asking the room

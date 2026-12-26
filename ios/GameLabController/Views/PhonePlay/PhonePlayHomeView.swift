@@ -5,7 +5,8 @@ import SwiftUI
 // This is the app's home screen (ControllerScreen.join). Top to bottom:
 // today's pick with its one yellow button, "Play on TV" (opens the join
 // sheet), the last games played, the party games with Road Trip Quiz
-// (Travel Mode) as a wide card, today's five short habits, the rope levels, and the arcade.
+// (Travel Mode) as a wide card, today's five short habits, the rope
+// levels, and the arcade.
 
 struct PhonePlayRootView: View {
     @EnvironmentObject var vm: ControllerRootViewModel
@@ -126,6 +127,7 @@ struct PhonePlayHomeView: View {
                                    onQuick: { play.open(.daily) },
                                    onWord: { play.open(.wordOfDay) },
                                    onShelf: { play.open(.shelfOfDay) },
+                                   onRope: play.openTodaysRope,
                                    onMindScore: play.openMindScore)
                         .rumpusScrollPop()
 

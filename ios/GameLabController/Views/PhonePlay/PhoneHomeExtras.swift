@@ -226,6 +226,8 @@ struct PhoneTodayState: Equatable {
     var shelfRight: Int? = nil      // today's shelf, changes spotted
     var shelfSpots: Int = 0
     var shelfStreak: Int = 0
+    var ropeStars: Int? = nil       // today's rope, once it is out
+    var ropeStreak: Int = 0
 
     static func load(now: Date = Date()) -> PhoneTodayState {
         let today = DailyBrain.dateKey(for: now)
@@ -248,15 +250,17 @@ struct PhoneTodayState: Equatable {
                                wordSeen: WordDayStore.seen(today),
                                shelfRight: shelf?.right,
                                shelfSpots: shelf?.spots ?? 0,
-                               shelfStreak: ShelfDailyStore.streak(now: now))
+                               shelfStreak: ShelfDailyStore.streak(now: now),
+                               ropeStars: RopeDailyStore.stars(for: today),
+                               ropeStreak: RopeDailyStore.streak(now: now))
     }
 
     var doneCount: Int {
         (mindGymPulse != nil ? 1 : 0) + (quickCorrect != nil ? 1 : 0) + (wordSeen ? 1 : 0)
-            + (shelfRight != nil ? 1 : 0)
+            + (shelfRight != nil ? 1 : 0) + (ropeStars != nil ? 1 : 0)
     }
 
-    var bestStreak: Int { max(mindGymStreak, quickStreak, shelfStreak) }
+    var bestStreak: Int { max(mindGymStreak, quickStreak, shelfStreak, ropeStreak) }
 
     /// A result to share that gives nothing away: no answers, no words.
     func shareText(now: Date = Date()) -> String {
@@ -265,6 +269,7 @@ struct PhoneTodayState: Equatable {
         if let pulse = mindGymPulse { parts.append("Mind Gym \(pulse)") }
         if let right = quickCorrect { parts.append("Quick 5: \(right)/5") }
         if let right = shelfRight { parts.append("Shelf: \(right)/\(shelfSpots)") }
+        if let stars = ropeStars { parts.append("Rope: \(stars)/3 stars") }
         if wordSeen { parts.append("Word of the Day done") }
         var text = "Rumpus, \(day). " + parts.joined(separator: ", ") + "."
         if bestStreak > 1 { text += " \(bestStreak)-day streak." }
@@ -272,13 +277,14 @@ struct PhoneTodayState: Equatable {
     }
 }
 
-/// The Today card: today's four short habits, each a tap to open.
+/// The Today card: today's five short habits, each a tap to open.
 struct PhoneTodayCard: View {
     let state: PhoneTodayState
     let onMindGym: () -> Void
     let onQuick: () -> Void
     let onWord: () -> Void
     let onShelf: () -> Void
+    let onRope: () -> Void
     /// Opens the Mind Score history (Mind Gym's progress screen).
     var onMindScore: (() -> Void)? = nil
 
@@ -317,6 +323,8 @@ struct PhoneTodayCard: View {
                 habit(title: "Shelf", detail: state.shelfRight.map { "\($0)/\(state.shelfSpots)" } ?? "2 min",
                       symbol: "eye.fill", done: state.shelfRight != nil, action: onShelf)
             }
+            habit(title: "Today's rope", detail: state.ropeStars.map { "\($0) of 3 stars" } ?? "Drag it free. 2 min",
+                  symbol: "scribble.variable", done: state.ropeStars != nil, action: onRope)
             if let onMindScore {
                 Button {
                     PhonePlayHaptics.tap()
@@ -376,6 +384,7 @@ struct PhoneStatsSheet: View {
                     row("Mind Gym", value: today.mindGymStreak > 0 ? "\(today.mindGymStreak) days" : "Not started")
                     row("Quick 5", value: today.quickStreak > 0 ? "\(today.quickStreak) days" : "Not started")
                     row("Today's Shelf", value: today.shelfStreak > 0 ? "\(today.shelfStreak) days" : "Not started")
+                    row("Today's rope", value: today.ropeStreak > 0 ? "\(today.ropeStreak) days" : "Not started")
                     row("Quick 5 best", value: DailyStore.bestStreak > 0 ? "\(DailyStore.bestStreak) days" : "None yet")
                 }
                 Section("Arcade bests") {

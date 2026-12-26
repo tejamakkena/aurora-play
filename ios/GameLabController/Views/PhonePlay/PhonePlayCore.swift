@@ -169,7 +169,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "2048, reflex games and puzzles. Beat your best."
         case .mindGym:        return "A ten-step brain workout, once a day."
         case .shelfOfDay:     return "Look, then spot what changed. Three shelves a day."
-        case .ropes:          return "Drag the ropes apart until none cross. A hundred levels."
+        case .ropes:          return "Drag the ropes free, any way you like. A hundred levels."
         }
     }
 
@@ -488,6 +488,14 @@ final class PhonePlayViewModel: ObservableObject {
         }
     }
 
+    /// The Today card's rope: straight to it, and back home from there.
+    func openTodaysRope() {
+        closeGame()
+        ropes = RopeSoloViewModel(today: true)
+        PhonePlayHaptics.tap()
+        active = .ropes
+    }
+
     /// An arcade tile on the home grid: straight into that game, and back
     /// home (not to the arcade menu) when it is left.
     func openArcade(_ choice: PocketArcadeGame) {
@@ -562,16 +570,15 @@ final class PhonePlayViewModel: ObservableObject {
             shelfOfDay?.lookSeconds = 600
             if name == "shelf-look" { shelfOfDay?.start() }
         } else if name.hasPrefix("ropes") {
+            if name == "ropes-menu" { (1...12).forEach { RopeLevelStore.record($0, stars: $0 % 3 + 1) } }
             open(.ropes)
             guard let game = ropes else { return }
             switch name {
-            case "ropes-hint": game.play(24); game.solve(1); game.showHint()
-            case "ropes-nailed": game.play(58)
-            case "ropes-expert": game.play(98); game.solve(2)
-            case "ropes-done": game.play(41); game.solve()
-            case "ropes-menu":
-                for level in 1...12 { game.play(level); game.solve() }
-                game.toMenu()
+            case "ropes-woven": game.play(24)
+            case "ropes-expert": game.play(100)
+            case "ropes-done": game.play(41); game.finish()
+            case "ropes-today": game.playToday()
+            case "ropes-menu": game.toMenu()
             default: game.play(1)                // what a new player sees first
             }
         } else if name.hasPrefix("altered") {

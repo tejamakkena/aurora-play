@@ -15,6 +15,9 @@ struct RopeSoloRootView: View {
                 if game.stage == .menu {
                     PhonePlayTopBar(title: "Knot Alone", backTitle: "Games", onBack: onExit)
                     RopeMenuView(game: game)
+                } else if game.isToday {
+                    PhonePlayTopBar(title: "Today's rope", backTitle: "Games", onBack: onExit)
+                    RopePlayView(game: game)
                 } else {
                     PhonePlayTopBar(title: "Level \(game.level)", backTitle: "Levels", onBack: game.toMenu)
                     RopePlayView(game: game)
@@ -37,7 +40,7 @@ private struct RopeMenuView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                ForEach(RopeSet.all) { set in
+                ForEach(RopeLevels.sets) { set in
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline) {
                             RumpusSectionTitle(text: set.title)
@@ -115,16 +118,10 @@ private struct RopePlayView: View {
                 // Two lines' room, so the board never jumps under a finger.
                 .frame(maxWidth: .infinity, minHeight: 58)
             if game.showsTools {
-                RopeChip(value: game.moves.count,
-                          word: (game.moves.count == 1 ? "move" : "moves") + ", best is \(game.best)")
+                RopeChip(value: game.pulls,
+                         word: (game.pulls == 1 ? "pull" : "pulls") + ", best is \(game.best)")
             }
-            RopeView(knot: game.knot, inks: RopeInk.solo.map(\.ink),
-                     mine: free ? [] : Set(game.knot.order), hint: game.hint,
-                     names: RopeInk.solo.map { "The \($0.name) rope" },
-                     onMove: free ? nil : { game.move($0) },
-                     onLift: { PhonePlayHaptics.tap() },
-                     onStuck: { game.stuck($0, $1) })
-                .id(game.level)
+            RopeTrayView(tray: game.tray, label: "\(game.left) of \(game.ropes) ropes are still in the knot")
                 .frame(maxWidth: 560)
             // The same room for both, so that freeing it doesn't move it.
             Group {
@@ -142,9 +139,9 @@ private struct RopePlayView: View {
 
     private var tools: some View {
         HStack(spacing: 10) {
-            tool("Undo", "arrow.uturn.backward", on: game.canGoBack, action: game.undo)
-            tool("Hint", "lightbulb.fill", on: game.hint == nil, action: game.showHint)
-            tool("Start again", "arrow.counterclockwise", on: game.canGoBack, action: game.startAgain)
+            tool("Undo", "arrow.uturn.backward", on: game.canUndo, action: game.undo)
+            tool("Show me", "lightbulb.fill", on: !game.isShowing, action: game.showMe)
+            tool("Start again", "arrow.counterclockwise", on: game.canUndo || game.wasShown, action: game.startAgain)
         }
     }
 
@@ -171,16 +168,19 @@ private struct RopePlayView: View {
             RopeStars(won: game.stars, size: 36)
                 .transition(.scale.combined(with: .opacity))
             if game.stars < 3 {
-                Button {
-                    PhonePlayHaptics.tap()
-                    game.play(game.level)
-                } label: {
-                    Label("Try for 3 stars: \(game.best) \(game.best == 1 ? "move" : "moves"), no hints",
+                Button(action: game.startAgain) {
+                    Label("Try for 3 stars: \(game.best) \(game.best == 1 ? "pull" : "pulls")",
                           systemImage: "arrow.counterclockwise")
                         .font(.scaled(size: 16, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color.white)
                         .padding(.vertical, 8)
                 }
+            } else if game.isToday {
+                Text(game.streak > 1 ? "\(game.streak) days in a row. A new one tomorrow."
+                                     : "A new one tomorrow.")
+                    .font(.scaled(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.white)
+                    .padding(.vertical, 8)
             }
         }
         .frame(maxWidth: .infinity)
@@ -188,7 +188,7 @@ private struct RopePlayView: View {
 
     @ViewBuilder
     private var onward: some View {
-        if let next = game.nextLevel {
+        if !game.isToday, let next = game.nextLevel {
             PhonePlayBigButton(title: "Play level \(next)", symbol: "arrow.right", colors: ropeColors) { game.play(next) }
         } else {
             PhonePlayBigButton(title: "See the levels", symbol: "square.grid.3x3.fill",
@@ -204,12 +204,12 @@ struct RopeHomeCard: View {
     let stars: [Int]
     let action: () -> Void
 
-    private static let knot: RopeKnot = RopeLevels.board(14)?.start ?? RopeKnot()
+    private static let ropes: [RopeLine] = RopeLevels.board(38)?.lines ?? []
 
     private var detail: String {
         let freed: Int = stars.filter { $0 > 0 }.count
-        if freed == 0 { return "Untangle the ropes. 100 levels, no clock" }
-        return freed == stars.count ? "All \(freed) levels freed" : "\(freed) of \(stars.count) levels freed"
+        if freed == 0 { return "Drag the ropes free. \(stars.count) levels, no clock" }
+        return freed == stars.count ? "All \(freed) levels cleared" : "\(freed) of \(stars.count) levels cleared"
     }
 
     var body: some View {
@@ -236,8 +236,8 @@ struct RopeHomeCard: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                RopeView(knot: RopeHomeCard.knot, inks: RopeInk.solo.map(\.ink))
-                    .frame(width: 124, height: 124)
+                RopeView(ropes: RopeHomeCard.ropes, inks: RopeInk.solo)
+                    .frame(width: 104, height: 131)
                     .rotationEffect(.degrees(4))
             }
             .padding(.leading, 18)
@@ -271,7 +271,7 @@ struct RopeStars: View {
     }
 }
 
-/// A count and its word: "3 moves".
+/// A count and its word: "3 pulls".
 struct RopeChip: View {
     let value: Int
     let word: String

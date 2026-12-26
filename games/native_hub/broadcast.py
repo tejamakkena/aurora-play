@@ -105,6 +105,7 @@ def broadcast_state(socketio, room) -> None:
 
     try:
         with room.lock:
+            engine.take_frames()         # what they say is all in the state itself
             public = {"roomCode": room.code, "boardState": engine.public_state()}
             privates = [
                 (p.sid, {"roomCode": room.code, "playerID": p.id,
@@ -163,6 +164,25 @@ def push_private(socketio, room, player_id: str) -> None:
         logger.exception("private state build failed room=%s", room.code)
         return
     socketio.emit("private_state", payload, to=sid, namespace=NAMESPACE)
+
+
+def push_frames(socketio, room) -> None:
+    """Send the small frames an engine has queued (``light_actions``), each only
+    to the phones and screens it is for."""
+    engine = room.engine
+    if engine is None:
+        return
+    try:
+        with room.lock:
+            sids = {p.id: [p.sid] for p in room.connected_players() if p.sid}
+            sids[None] = [*room.tv_sids, *room.board_sids]
+            out = [(sid, {"roomCode": room.code, "frame": frame})
+                   for who, frame in engine.take_frames() for pid in who for sid in sids.get(pid, ())]
+    except Exception:
+        logger.exception("frames failed room=%s", room.code)
+        return
+    for sid, payload in out:
+        socketio.emit("game_frame", payload, to=sid, namespace=NAMESPACE)
 
 
 def final_results(room, results, forfeit: bool = False) -> list[dict]:

@@ -3,10 +3,11 @@ name: iOS + tvOS → TestFlight
 on:
   push:
     branches: [main]
-    paths: ["ios/**"]          # only runs when Swift code changes
+    paths: ["ios/**", "static/play/js/ropes/**"]   # what is in the app: the Swift code, and the tray of ropes
   pull_request:
     paths:
       - "ios/**"
+      - "static/play/js/ropes/**"
       - ".github/workflows/ios-deploy.yml"   # build-check below is gated on
                                               # this event; without this line
                                               # a PR that only edits this file
@@ -337,7 +338,7 @@ jobs:
             xcrun simctl io "$DEVICE" screenshot "phone-screens/$1.png"
           }
           for screen in altered altered-question altered-accuse altered-result shelf shelf-look \
-                        ropes ropes-hint ropes-nailed ropes-expert ropes-done ropes-menu; do
+                        ropes ropes-woven ropes-expert ropes-done ropes-today ropes-menu; do
             SIMCTL_CHILD_RUMPUS_DEMO_PHONE="$screen" demo "one-phone-$screen"
           done
           with_tv() {

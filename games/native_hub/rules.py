@@ -457,16 +457,16 @@ RULES: dict[str, dict] = {
     },
     "knot_alone": {
         "title": "Knot Alone",
-        "objective": "Move your ropes until no two of them cross.",
+        "objective": "Pull the ropes apart until every one of them is free.",
         "rules": [
-            "Your ropes have your colour. Drag one of their ends to an empty hole.",
-            "A rope can't move while another lies on it. Ask whoever is on top to go first.",
-            "A rope you move lands on top, so look at who you are about to bury.",
-            "A rope lights up when nothing crosses it. Light them all and the knot is free.",
+            "Your ropes have your colour. Hold one anywhere and drag it anywhere.",
+            "Real ropes catch: one that goes under another only comes out the way it went in.",
+            "A rope that nothing crosses winds itself up. When they have all gone, the knot is free.",
+            "Everybody can pull at the same time.",
             "Stuck? Ask to start the knot again or to skip it. More than half of you have to agree.",
             "All together: free more than half the knots. Race: the first team to free the same knot takes the round.",
         ],
-        "controls": "Drag the end of a rope, or tap it and then tap a hole.",
+        "controls": "Hold a rope and drag it. Let go when it lies where you want it.",
     },
     "sealed_auction": {
         "title": "Sealed Auction",
