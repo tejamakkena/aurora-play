@@ -4,6 +4,7 @@ The phone generates the day's five puzzles itself (seeded by the date,
 so everyone gets the same set, offline). The server only keeps scores:
 
     POST /api/daily/score {"device", "name", "date": "YYYY-MM-DD", "score", "seconds"}
+         score is the number of right answers, 0 to 5
     GET  /api/daily/leaderboard?date=YYYY-MM-DD[&device=ID]
          -> {"everyone": [...top 20], "friends": [...the device's friends + itself]}
 
@@ -69,6 +70,27 @@ def _valid_date(date: str) -> bool:
 #: faster time is a made-up score rather than a quick player.
 MIN_SECONDS = 5.0
 
+QUESTIONS = 5
+#: The points older phones show their player, and post as the score: 100 a
+#: right answer, plus a second's bonus for every second under two minutes.
+_POINTS_EACH = 100
+_BONUS_SECONDS = 120
+
+
+def right_answers(score, seconds: float) -> int | None:
+    """How many of the five were right, or None for a score nobody can get.
+
+    The board ranks by right answers, then by time. Older phones
+    post their points instead ("483"), which this board
+    used to refuse, so no score was ever kept. The points say exactly how
+    many were right once the speed bonus is taken off."""
+    if not isinstance(score, int) or isinstance(score, bool):
+        return None
+    if 0 <= score <= QUESTIONS:
+        return score
+    right, left_over = divmod(score - max(0, _BONUS_SECONDS - int(seconds)), _POINTS_EACH)
+    return right if left_over == 0 and 1 <= right <= QUESTIONS else None
+
 
 def submit(device: str, name: str, date: str, score: int, seconds: float,
            player: str | None = None) -> bool:
@@ -81,13 +103,14 @@ def submit(device: str, name: str, date: str, score: int, seconds: float,
         return False
     if not _DEVICE_RE.match(device or "") or not _valid_date(date):
         return False
-    if not isinstance(score, int) or isinstance(score, bool) or not 0 <= score <= 5:
-        return False
     try:
         seconds = float(seconds)
     except (TypeError, ValueError, OverflowError):
         return False
     if not MIN_SECONDS <= seconds < 24 * 3600:
+        return False
+    right = right_answers(score, seconds)
+    if right is None:
         return False
     with _lock:
         data = _load()
@@ -98,7 +121,7 @@ def submit(device: str, name: str, date: str, score: int, seconds: float,
         if device in day or any(row.get("gc") == player for row in day.values()):
             return False                    # one try a day, per phone and per player
         day[device] = {"name": " ".join(str(name or "Player").split())[:24] or "Player",
-                       "score": score, "seconds": round(seconds, 1), "gc": player}
+                       "score": right, "seconds": round(seconds, 1), "gc": player}
         for old in sorted(data)[:-_KEEP_DAYS]:
             data.pop(old, None)
         _save(data)

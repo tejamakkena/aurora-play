@@ -64,12 +64,14 @@ struct ControllerGameView: View {
         // Mid group
         case .cipherGrid:    CipherGridControllerView(privateData: privateData, onAction: onAction)
         case .oddOneOut:     OddOneOutControllerView(privateData: privateData, onAction: onAction)
+        case .alteredMemory: AlteredMemoryControllerView(privateData: privateData, onAction: onAction)
         case .sealedAuction: SealedAuctionControllerView(privateData: privateData, onAction: onAction)
         case .wavelength:    WavelengthControllerView(privateData: privateData, onAction: onAction)
         case .bollywoodCharades:
             BollywoodCharadesControllerView(privateData: privateData, onAction: onAction)
 
         // Duel and co-op
+        case .sharedKolam:   SharedKolamControllerView(privateData: privateData, onAction: onAction)
         case .defuse:        DefuseControllerView(privateData: privateData, onAction: onAction)
         case .battleship:
             TournamentGate(privateData: privateData, onAction: onAction) {

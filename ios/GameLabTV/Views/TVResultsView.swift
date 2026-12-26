@@ -178,7 +178,7 @@ struct TVResultsView: View {
 
     private var ending: Ending {
         guard !isChampion, let first = entries.first else { return .ranked }
-        if room.gameID == .defuse || room.gameID == .heistEscape {
+        if [.defuse, .heistEscape, .sharedKolam].contains(room.gameID) {
             return first.score > 0 ? .togetherWon : .togetherLost
         }
         // The server sends an empty score for everyone in games without a

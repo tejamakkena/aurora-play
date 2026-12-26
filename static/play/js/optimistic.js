@@ -27,6 +27,10 @@
         return str(data.targetID) ? { myVoteTargetID: data.targetID, hasVoted: true, hasSubmitted: true } : null;
       case 'odd_one_out:vote':
         return str(data.targetID) ? { myVote: data.targetID, canVote: false } : null;
+      case 'altered_memory:answer':
+        return str(data.option) ? { myAnswer: data.option, hasSubmitted: true } : null;
+      case 'altered_memory:vote':
+        return str(data.targetID) ? { myVote: data.targetID, hasSubmitted: true } : null;
       case 'bluff_it:submit_lie':
         return str(data.text) ? { myLie: data.text, hasSubmitted: true } : null;
       case 'bluff_it:pick':

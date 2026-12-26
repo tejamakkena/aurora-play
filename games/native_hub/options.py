@@ -48,11 +48,43 @@ MENUS["connect4"] = [
      "choices": [["board", "One board, up to 4"], ["tournament", "Winner stays on"]]},
 ]
 
+#: Altered Memory: how many things are on the shelf, and how long it is up
+#: (games/native_hub/engines/altered_memory.py LEVELS).
+MENUS["altered_memory"] = [
+    {"key": "level", "label": "Difficulty", "default": "normal",
+     "choices": [["easy", "Easy: 4 things"], ["normal", "Normal: 6 things"], ["hard", "Hard: 8 things"]]},
+]
+
 #: 20 Questions: one player answers out loud (classic), or a race where an AI
 #: answers every phone at once and the first right guess wins.
 MENUS["twenty_questions"] = [
     {"key": "mode", "label": "Mode", "default": "classic",
      "choices": [["classic", "One player answers"], ["race", "Race: AI answers everyone"]]},
+]
+
+#: Ludo: getting all four tokens home is a long evening. A shorter race is the
+#: same game with an earlier finish line.
+MENUS["ludo"] = [
+    {"key": "finish", "label": "To win", "default": "4",
+     "choices": [["4", "All four home"], ["2", "First two home"], ["1", "First one home"]]},
+]
+
+#: The co-op games. What each level changes is in duel.py and shared_kolam.py.
+_LEVELS = {"key": "level", "label": "Difficulty", "default": "normal",
+           "choices": [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]}
+MENUS["defuse"] = [_LEVELS]
+MENUS["heist_escape"] = [_LEVELS]
+MENUS["shared_kolam"] = [_LEVELS]
+
+MENUS["roulette"] = [
+    {"key": "spins", "label": "Spins", "default": "15",
+     "choices": [["8", "8 spins"], ["15", "15 spins"], ["25", "25 spins"]]},
+]
+
+#: Raja Mantri comes in fours, so that everyone is the Raja equally often.
+MENUS["raja_mantri"] = [
+    {"key": "rounds", "label": "Rounds", "default": "4",
+     "choices": [["4", "4 rounds"], ["8", "8 rounds"]]},
 ]
 
 #: Time limits for real-time score games, in minutes ("0" = play to the end).

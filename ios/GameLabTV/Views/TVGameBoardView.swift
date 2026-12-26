@@ -60,11 +60,13 @@ struct TVGameBoardView: View {
         // Mid group
         case .cipherGrid:    TVCipherGridBoardView(room: room)
         case .oddOneOut:     TVOddOneOutBoardView(room: room)
+        case .alteredMemory: TVAlteredMemoryBoardView(room: room)
         case .sealedAuction: TVSealedAuctionBoardView(room: room)
         case .wavelength:    TVWavelengthBoardView(room: room)
         case .bollywoodCharades: TVBollywoodCharadesBoardView(room: room)
 
         // Duel and co-op
+        case .sharedKolam:   TVSharedKolamBoardView(room: room)
         case .defuse:        TVDefuseBoardView(room: room)
         case .battleship:    ZStack {
                                  TVBattleshipBoardView(room: room)

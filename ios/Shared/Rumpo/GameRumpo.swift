@@ -18,7 +18,7 @@ extension GameID {
             return .crown
         case .heist, .heistEscape:
             return .loot
-        case .speedSculptor, .brickBreaker:
+        case .speedSculptor, .brickBreaker, .sharedKolam:
             return .paint
         case .roulette, .connectFour, .stockPanic, .carrom:
             return .chips
@@ -32,7 +32,7 @@ extension GameID {
             return .balls
         case .mafia, .bluffIt, .hostLies:
             return .mafia
-        case .cipherGrid, .oddOneOut:
+        case .cipherGrid, .oddOneOut, .alteredMemory:
             return .spy
         case .twentyQuestions, .bollywoodCharades, .emojiMovie:
             return .headsUp
