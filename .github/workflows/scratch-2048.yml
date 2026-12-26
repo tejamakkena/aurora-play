@@ -2,6 +2,9 @@ name: Scratch 2048 swipe test
 on:
   push:
     branches: [claude/scratch-2048-sim-test]
+concurrency:
+  group: scratch-2048
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -40,8 +43,8 @@ jobs:
           xcrun simctl list devicetypes | grep iPhone | tail -30
           fail=0
           for kind in ${{ matrix.size }}; do
-            if [ $kind = small ]; then PICK='iPhone-SE-3rd'; else PICK='Pro-Max'; fi
-            TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print([d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if '$PICK' in d['identifier']][-1])")
+            if [ $kind = small ]; then PICK='iPhone-SE-3rd'; else PICK='iPhone-1[678]-Pro-Max'; fi
+            TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print([d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if __import__('re').search('$PICK', d['identifier'])][0])")
             ID=$(xcrun simctl create "probe-$kind" "$TYPE" "$RT") || { echo "PROBE could not make $TYPE"; continue; }
             xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null
             xcrun simctl spawn "$ID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true

@@ -4,7 +4,9 @@ import XCTest
 final class Undo2048Tests: XCTestCase {
     private let app = XCUIApplication()
     private var old: Bool { ProcessInfo.processInfo.environment["LAYOUT"] == "old" }
-    private func say(_ s: String) { print("PROBE \(old ? "old" : "new") | \(s)") }
+    private func say(_ s: String) {
+        FileHandle.standardError.write("PROBE \(old ? "old" : "new") | \(s)\n".data(using: .utf8)!)
+    }
 
     private func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
@@ -19,10 +21,18 @@ final class Undo2048Tests: XCTestCase {
     private var hint: XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Swipe '")).firstMatch
     }
+    /// One snapshot of the whole screen; asking element by element times out.
     private func tiles() -> String {
-        app.staticTexts.allElementsBoundByIndex
-            .filter { Int($0.label) != nil && $0.frame.minY > 150 }
-            .map { "\($0.label)@\(Int($0.frame.midX)),\(Int($0.frame.midY))" }.sorted().joined(separator: " ")
+        guard let root = try? app.snapshot() else { return "?" }
+        var found: [String] = []
+        func walk(_ e: XCUIElementSnapshot) {
+            if e.elementType == .staticText, Int(e.label) != nil, e.frame.minY > 150 {
+                found.append("\(e.label)@\(Int(e.frame.midX)),\(Int(e.frame.midY))")
+            }
+            e.children.forEach(walk)
+        }
+        walk(root)
+        return found.sorted().joined(separator: " ")
     }
     private func state() -> String { "'\(undo.label)' enabled=\(undo.isEnabled)" }
 
