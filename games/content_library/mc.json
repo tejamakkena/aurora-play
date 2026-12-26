@@ -9337,5 +9337,335 @@
   ],
   "correct_answer": 3,
   "category": "General"
+ },
+ {
+  "question": "Which wrestler won the 2019 Men’s Royal Rumble?",
+  "options": [
+   "Andrade",
+   "Braun Strowman",
+   "AJ Styles",
+   "Seth Rollins"
+  ],
+  "correct_answer": 3,
+  "category": "Sports"
+ },
+ {
+  "question": "Prior to 2018, which car company is the only Japanese company which won the 24 Hours of Le Mans?",
+  "options": [
+   "Nissan",
+   "Mazda",
+   "Toyota",
+   "Subaru"
+  ],
+  "correct_answer": 1,
+  "category": "Sports"
+ },
+ {
+  "question": "The F1 season of 1994 is remembered for what tragic event?",
+  "options": [
+   "Schumacher's Ban (Britain)",
+   "Verstappen on Fire (Germany)",
+   "Death of Ayrton Senna (San Marino)",
+   "The Showdown (Australia)"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "With which doubles partner did John McEnroe have most success?",
+  "options": [
+   "Michael Stich",
+   "Peter Fleming",
+   "Mark Woodforde",
+   "Mary Carillo"
+  ],
+  "correct_answer": 1,
+  "category": "Sports"
+ },
+ {
+  "question": "Which English football club has the nickname 'The Foxes'?",
+  "options": [
+   "Northampton Town",
+   "Leicester City",
+   "Bradford City",
+   "West Bromwich Albion"
+  ],
+  "correct_answer": 1,
+  "category": "Sports"
+ },
+ {
+  "question": "What year was hockey legend Wayne Gretzky born?",
+  "options": [
+   "1961",
+   "1965",
+   "1963",
+   "1959"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "In a game of snooker, what colour ball is worth 3 points?",
+  "options": [
+   "Blue",
+   "Brown",
+   "Green",
+   "Yellow"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "Josh Mansour is part of what NRL team?",
+  "options": [
+   "Penrith Panthers",
+   "Sydney Roosters",
+   "Melbourne Storm",
+   "North Queensland Cowboys"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "How many scoring zones are there on a conventional dart board?",
+  "options": [
+   "42",
+   "102",
+   "62",
+   "82"
+  ],
+  "correct_answer": 3,
+  "category": "Sports"
+ },
+ {
+  "question": "What country hosted the 2014 Winter Olympics?",
+  "options": [
+   "Germany",
+   "Russia",
+   "Canada",
+   "United States"
+  ],
+  "correct_answer": 1,
+  "category": "Sports"
+ },
+ {
+  "question": "How many French Open's did Björn Borg win?",
+  "options": [
+   "6",
+   "9",
+   "2",
+   "4"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "Which country did Kabaddi, a contact sport involving tackling, originate from?",
+  "options": [
+   "Turkey",
+   "Australia",
+   "India",
+   "Cambodia"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "Which sport is NOT traditionally played during the Mongolian Naadam festival?",
+  "options": [
+   "American Football",
+   "Archery",
+   "Horse-Racing",
+   "Wrestling"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "Which of these jersey numbers has Shaquille O'Neal never worn?",
+  "options": [
+   "36",
+   "33",
+   "32",
+   "35"
+  ],
+  "correct_answer": 3,
+  "category": "Sports"
+ },
+ {
+  "question": "In Baseball, how many times does the ball have to be pitched outside of the strike zone before the batter is walked?",
+  "options": [
+   "1",
+   "2",
+   "4",
+   "3"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "Which country hosted the 2022 FIFA World Cup?",
+  "options": [
+   "Japan",
+   "USA",
+   "Qatar",
+   "Switzerland"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "In the 2014 FIFA World Cup, what was the final score in the match Brazil - Germany?",
+  "options": [
+   "1-6",
+   "2-6",
+   "1-5",
+   "1-7"
+  ],
+  "correct_answer": 3,
+  "category": "Sports"
+ },
+ {
+  "question": "Which Formula One driver was nicknamed 'The Professor'?",
+  "options": [
+   "Alain Prost",
+   "Niki Lauda",
+   "Emerson Fittipaldi",
+   "Ayrton Senna"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "Which team was the 2015-2016 NBA Champions?",
+  "options": [
+   "Cleveland Cavaliers",
+   "Golden State Warriors",
+   "Toronto Raptors",
+   "Oklahoma City Thunders"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "Which German sportswear company's logo is the 'Formstripe'?",
+  "options": [
+   "Reebok",
+   "Puma",
+   "Adidas",
+   "Nike"
+  ],
+  "correct_answer": 1,
+  "category": "Sports"
+ },
+ {
+  "question": "Which team was the 2014-2015 NBA Champions?",
+  "options": [
+   "Golden State Warriors",
+   "Houston Rockets",
+   "Atlanta Hawks",
+   "Cleveland Cavaliers"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "Which of these NHL players have never won a Hart Trophy for Regular Season MVP?",
+  "options": [
+   "Steve Yzerman",
+   "Jose Theodore",
+   "Henrik Sedin",
+   "Chris Pronger"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "\"Stadium of Light\" is the home stadium for which soccer team?",
+  "options": [
+   "Paris Saints-Germain",
+   "Manchester United",
+   "Barcelona FC",
+   "Sunderland FC"
+  ],
+  "correct_answer": 3,
+  "category": "Sports"
+ },
+ {
+  "question": "Which of these teams isn't a member of the NHL's \"Original Six\" era?",
+  "options": [
+   "New York Rangers",
+   "Boston Bruins",
+   "Philadelphia Flyers",
+   "Toronto Maple Leafs"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "In bowling, what is the term used for getting three consecutive strikes?",
+  "options": [
+   "Flamingo",
+   "Eagle",
+   "Turkey",
+   "Birdie"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "Who is regarded as the best Romanian footballer of all time?",
+  "options": [
+   "Gheorghe Popescu",
+   "Nicolae Dobrin",
+   "Cristian Chivu",
+   "Gheorghe Hagi"
+  ],
+  "correct_answer": 3,
+  "category": "Sports"
+ },
+ {
+  "question": "What city did the Lakers represent before relocating to Los Angeles?",
+  "options": [
+   "Philadelphia",
+   "Chicago",
+   "Minneapolis",
+   "San Francisco"
+  ],
+  "correct_answer": 2,
+  "category": "Sports"
+ },
+ {
+  "question": "Which of these European cities was the first to host the modern Summer Olympic Games three times?",
+  "options": [
+   "London",
+   "Athens",
+   "Paris",
+   "Rome"
+  ],
+  "correct_answer": 0,
+  "category": "Sports"
+ },
+ {
+  "question": "What tool lends it's name to a last-stone advantage in an end in Curling?",
+  "options": [
+   "Drill",
+   "Screwdriver",
+   "Wrench",
+   "Hammer"
+  ],
+  "correct_answer": 3,
+  "category": "Sports"
+ },
+ {
+  "question": "Who won the 2015 Formula 1 World Championship?",
+  "options": [
+   "Nico Rosberg",
+   "Lewis Hamilton",
+   "Sebastian Vettel",
+   "Jenson Button"
+  ],
+  "correct_answer": 1,
+  "category": "Sports"
  }
 ]
