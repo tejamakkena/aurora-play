@@ -62,7 +62,7 @@ struct Arcade2048PlayView: View {
             VStack(spacing: 18) {
                 Spacer(minLength: 0)
                 Arcade2048BoardView(model: board, onFinish: onFinish)
-                Text("Swipe anywhere to slide the tiles. Two the same merge into one.")
+                Text("Swipe anywhere. Two the same merge into one.")
                     .font(.scaled(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(PhonePlayDesign.text3)
                     .multilineTextAlignment(.center)
