@@ -21,7 +21,7 @@ from flask_socketio import leave_room as socket_leave_room
 from games.native_hub import NAMESPACE
 from games.native_hub.bots import POLICIES as BOT_POLICIES
 from games.native_hub.broadcast import (
-    Broadcaster, broadcast_state, coalesces_actions, finish_game, push_error,
+    Broadcaster, broadcast_state, coalesces_actions, finish_game, push_error, push_frames,
     push_private, push_room, start_pump, start_reaper,
 )
 from games.native_hub.registry import engine_for

@@ -362,7 +362,6 @@ class KnotAloneEngine(RoundBasedEngine):
             self._bots_alone(side, rope)
             return
         side.hands[player_id] = Hand(rope, point, x, y, auto)
-        side.asks = {}                               # somebody is on it, so nobody is stuck
         side.last = {"rope": rope, "by": self.room.player(player_id).name, "id": (side.last or {}).get("id", 0) + 1}
         knot.pulls += 1
         self.touched = time.time()

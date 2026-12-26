@@ -367,11 +367,9 @@ def test_more_than_half_start_it_again():
     assert engine.private_state("p1")["side"]["deal"] != before
     engine.handle_action("p1", "ask", {"for": "again"})
     hold(engine, "p0")
-    assert side.asks == {}, "somebody is on it"
-    engine.handle_action("p1", "ask", {"for": "pizza"})
-    engine.handle_action("p1", "sing", {})
-    assert side.asks == {}
-    engine.handle_action("p1", "ask", {"for": "skip"})
+    engine.handle_action("p2", "ask", {"for": "pizza"})
+    engine.handle_action("p2", "sing", {})
+    assert side.asks == {"p1": "again"}, "a vote stands while others go on pulling"
     engine.on_player_leave("p1")
     assert side.asks == {}
 
