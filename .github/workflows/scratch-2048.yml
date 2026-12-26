@@ -7,11 +7,12 @@ permissions:
 jobs:
   probe:
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         layout: [new, old]
+        size: [small, large]
     defaults:
       run:
         working-directory: ios
@@ -38,10 +39,12 @@ jobs:
           RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if 'iOS' in r['name'] and r['isAvailable']][-1])")
           xcrun simctl list devicetypes | grep iPhone | tail -30
           fail=0
-          for kind in small large; do
+          for kind in ${{ matrix.size }}; do
             if [ $kind = small ]; then PICK='iPhone-SE-3rd'; else PICK='Pro-Max'; fi
             TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print([d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if '$PICK' in d['identifier']][-1])")
             ID=$(xcrun simctl create "probe-$kind" "$TYPE" "$RT") || { echo "PROBE could not make $TYPE"; continue; }
+            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null
+            xcrun simctl spawn "$ID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
             echo "PROBE ==== ${{ matrix.layout }} $kind $TYPE"
             TEST_RUNNER_LAYOUT=${{ matrix.layout }} xcodebuild test-without-building -project GameLab.xcodeproj \
               -scheme GameLabController -destination "id=$ID" -derivedDataPath build \

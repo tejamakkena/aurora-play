@@ -26,12 +26,25 @@ final class Undo2048Tests: XCTestCase {
     }
     private func state() -> String { "'\(undo.label)' enabled=\(undo.isEnabled)" }
 
+    /// The home screen never stops moving, so do not wait for it to go still.
+    override class func setUp() {
+        super.setUp()
+        guard let c: AnyClass = NSClassFromString("XCUIApplicationProcess") else { return }
+        for name in ["waitForQuiescenceIncludingAnimationsIdle:", "waitForQuiescenceIncludingAnimationsIdle:isPreEvent:"] {
+            guard let m = class_getInstanceMethod(c, NSSelectorFromString(name)) else { continue }
+            let nothing: @convention(block) (AnyObject) -> Void = { _ in }
+            method_setImplementation(m, imp_implementationWithBlock(nothing))
+            print("PROBE not waiting: \(name)")
+        }
+    }
+
     func testUndo() throws {
+        let began = Date()
         app.launch()
         sleep(8)
         let tile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '2048,'")).firstMatch
         for _ in 0..<14 where !(tile.exists && tile.isHittable && tile.frame.maxY < app.frame.height - 40) {
-            app.swipeUp(velocity: .slow)
+            app.swipeUp(velocity: .slow); usleep(500_000)
         }
         XCTAssertTrue(tile.exists, "no 2048 tile")
         tile.tap()
@@ -97,7 +110,7 @@ final class Undo2048Tests: XCTestCase {
         if !old {
             let end = app.buttons["See score"]
             var n = 0
-            while !end.exists && n < 400 {
+            while n < 600 && Date().timeIntervalSince(began) < 420 && !(n % 8 == 0 && end.exists) {
                 let d = [(110, 0), (0, 110), (-110, 0), (0, -110)][n % 4]
                 at(boardMid.x, y).press(forDuration: 0.01, thenDragTo: at(boardMid.x + CGFloat(d.0), y + CGFloat(min(d.1, 60))), withVelocity: .fast, thenHoldForDuration: 0)
                 n += 1
