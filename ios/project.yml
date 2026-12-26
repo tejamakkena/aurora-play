@@ -112,6 +112,25 @@ targets:
           CODE_SIGN_IDENTITY: "Apple Development"
           PROVISIONING_PROFILE_SPECIFIER: ""
 
+    scheme:
+      testTargets:
+        - PhoneScratchUITests
+
+  PhoneScratchUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PhoneScratchUITests
+    dependencies:
+      - target: GameLabController
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gamelab.controller.uitests
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+
   # ── Apple TV board app ────────────────────────────────────────────────────
   GameLabTV:
     type: application
