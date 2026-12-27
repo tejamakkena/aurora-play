@@ -66,7 +66,6 @@ struct TVGameBoardView: View {
         case .bollywoodCharades: TVBollywoodCharadesBoardView(room: room)
 
         // Duel and co-op
-        case .sharedKolam:   TVSharedKolamBoardView(room: room)
         case .knotAlone:     TVKnotAloneBoardView(room: room)
         case .defuse:        TVDefuseBoardView(room: room)
         case .battleship:    ZStack {

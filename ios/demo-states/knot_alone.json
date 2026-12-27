@@ -39,73 +39,7 @@
     }
    ],
    "race": false,
-   "holes": [
-    [
-     8.0,
-     6.6
-    ],
-    [
-     19.9,
-     27.5
-    ],
-    [
-     7.2,
-     72.7
-    ],
-    [
-     23.8,
-     72.5
-    ],
-    [
-     33.5,
-     10.4
-    ],
-    [
-     42.9,
-     33.8
-    ],
-    [
-     37.7,
-     49.5
-    ],
-    [
-     37.0,
-     80.8
-    ],
-    [
-     85.0,
-     6.0
-    ],
-    [
-     64.4,
-     34.2
-    ],
-    [
-     61.9,
-     53.1
-    ],
-    [
-     47.9,
-     94.0
-    ],
-    [
-     92.9,
-     26.4
-    ],
-    [
-     81.4,
-     52.1
-    ],
-    [
-     86.0,
-     61.6
-    ],
-    [
-     73.2,
-     83.2
-    ]
-   ],
-   "best": 4,
+   "best": 3,
    "target": 3,
    "winner": null,
    "skipped": false,
@@ -116,12 +50,10 @@
      "wins": 0,
      "ropes": [
       {
-       "ends": [
-        15,
-        0
-       ],
-       "nailed": [
-        false,
+       "points": "JA6EA9IATA6wBNIAdA7cBdIAiA4IB9IAiA40CNIAiA5gCdIAfg6WCtIAVg64C9IALg7kDNIA/A0QDtIAyg08D9IAmA1oENIAZg2KEdIAPg22EtIA+AzYE9IAvAwEFdIAbAwmFtIACAw+F9IApAtWGNIANgtuGdIAtAp8GtIAPAqUG9IAugmiHNwAQgmcHUoBygigHpoBZgiuH+oBFgiyIHYCvAfUIXYCdgfOIuoBOgfmI5ABCAcIJXIB1gYMJtwArgYuJ9IA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
        "owner": "p2",
@@ -129,12 +61,10 @@
        "colour": 0
       },
       {
-       "ends": [
-        13,
-        3
-       ],
-       "nailed": [
-        false,
+       "points": "hAMgIdIAsAQgIdIA3AUgIdIACAc0IdIANAg+IdIAYAlcIdIAjAqEIdIArgvAIdIA0AwGItIA8g1WIvAAAA/EIjYBDhAyI3IBEhG+I7gBDBJeJPQB8hL0JGIC2BOyJYACqhRwJhwCchVCJ8wBRBYUKJAB+BbmKCIBthfCKdIAiBieKtIAZBlmK9IAXhoQLNIAYhuSLNIAjhzOLNIAuh2wLNIA0h5CLNIAwh+OK9IAgCCoKtIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
        "owner": "p1",
@@ -142,12 +72,10 @@
        "colour": 1
       },
       {
-       "ends": [
-        12,
-        2
-       ],
-       "nailed": [
-        false,
+       "points": "khO0LdIAfhOILNIAYBNcK9IAVhMwKtIAVhMEKdIAYBPYJ9IAdBOsJtIAnBOAJdIA2BNeJNIAHhQ8I9IAeBQaItIA3BT4INIAQBXgH9IApBXIHtIACBawHdIAbBaOHNwAvBaKG1QBDBdyGpoBSBdaGf4BhBdWGIAC1Bc0F2wCBhg6FtYBOBgYFXwBahj2E3IBiBjyEtIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
        "owner": "p4",
@@ -155,42 +83,34 @@
        "colour": 2
       },
       {
-       "ends": [
-        14,
-        7
-       ],
-       "nailed": [
-        false,
-        false
-       ],
-       "owner": "p0",
-       "name": "Asha",
-       "colour": 3
-      },
-      {
-       "ends": [
-        10,
-        11
-       ],
-       "nailed": [
-        false,
+       "points": "jCMOH9IAfiKCHtIAeiHsHdIAdiBWHdIAaB/KHNIAZB40HNIAYB2eG9IAXBwIG9IAYhteGtIAaBq0GdIAbhkKGdIAfhhgGNIAjhesF9IAnhb4FtIApBVOFtIAtBSaFdIAxBPmFNIA1BIyFNIA5BGIExgB/hDoEnIB+g9SEpoBAA/GEeABBg5YEWwC7gzqEIAC9AuaEP4B3ApUEJoBsAksEIYBtggYEOYAigcYENIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
        "owner": "p3",
        "name": "Dev",
+       "colour": 3
+      },
+      {
+       "points": "jCPgC9IAYCLCC9IANCG4C9IACCCuC9IA3B6uC9IAsB3CC9IAhBzgC9IAWBsIDNIALBowDNIAChlYDNIA3hd2DNIAshaUDNIAhhWoDNIAWhSyDNIAOBOoDCIBFhKKDGgB9BBYDK4B3A8SDP4B2A64C3YCwA1UC3YC0AzcCuoBzAtGCq4B3AqwCV4BAAoaCdIABglwCNIAFgjGB9IAJgcIB9IA",
+       "gone": false,
+       "screws": [
+        true,
+        false
+       ],
+       "owner": "p0",
+       "name": "Asha",
        "colour": 4
       }
      ],
-     "order": [
-      0,
-      1,
-      2,
-      3,
-      4
-     ],
-     "lit": 0,
-     "moves": 0,
-     "last": null
+     "left": 5,
+     "pulls": 0,
+     "last": null,
+     "deal": "1-0",
+     "keeper": "",
+     "hands": []
     }
    ]
   },
@@ -201,73 +121,7 @@
    "hasSubmitted": false,
    "score": 0,
    "race": false,
-   "holes": [
-    [
-     8.0,
-     6.6
-    ],
-    [
-     19.9,
-     27.5
-    ],
-    [
-     7.2,
-     72.7
-    ],
-    [
-     23.8,
-     72.5
-    ],
-    [
-     33.5,
-     10.4
-    ],
-    [
-     42.9,
-     33.8
-    ],
-    [
-     37.7,
-     49.5
-    ],
-    [
-     37.0,
-     80.8
-    ],
-    [
-     85.0,
-     6.0
-    ],
-    [
-     64.4,
-     34.2
-    ],
-    [
-     61.9,
-     53.1
-    ],
-    [
-     47.9,
-     94.0
-    ],
-    [
-     92.9,
-     26.4
-    ],
-    [
-     81.4,
-     52.1
-    ],
-    [
-     86.0,
-     61.6
-    ],
-    [
-     73.2,
-     83.2
-    ]
-   ],
-   "best": 4,
+   "best": 3,
    "target": 3,
    "winner": null,
    "skipped": false,
@@ -278,12 +132,10 @@
     "wins": 0,
     "ropes": [
      {
-      "ends": [
-       15,
-       0
-      ],
-      "nailed": [
-       false,
+      "points": "JA6EA9IATA6wBNIAdA7cBdIAiA4IB9IAiA40CNIAiA5gCdIAfg6WCtIAVg64C9IALg7kDNIA/A0QDtIAyg08D9IAmA1oENIAZg2KEdIAPg22EtIA+AzYE9IAvAwEFdIAbAwmFtIACAw+F9IApAtWGNIANgtuGdIAtAp8GtIAPAqUG9IAugmiHNwAQgmcHUoBygigHpoBZgiuH+oBFgiyIHYCvAfUIXYCdgfOIuoBOgfmI5ABCAcIJXIB1gYMJtwArgYuJ9IA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p2",
@@ -291,12 +143,10 @@
       "colour": 0
      },
      {
-      "ends": [
-       13,
-       3
-      ],
-      "nailed": [
-       false,
+      "points": "hAMgIdIAsAQgIdIA3AUgIdIACAc0IdIANAg+IdIAYAlcIdIAjAqEIdIArgvAIdIA0AwGItIA8g1WIvAAAA/EIjYBDhAyI3IBEhG+I7gBDBJeJPQB8hL0JGIC2BOyJYACqhRwJhwCchVCJ8wBRBYUKJAB+BbmKCIBthfCKdIAiBieKtIAZBlmK9IAXhoQLNIAYhuSLNIAjhzOLNIAuh2wLNIA0h5CLNIAwh+OK9IAgCCoKtIA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p1",
@@ -304,12 +154,10 @@
       "colour": 1
      },
      {
-      "ends": [
-       12,
-       2
-      ],
-      "nailed": [
-       false,
+      "points": "khO0LdIAfhOILNIAYBNcK9IAVhMwKtIAVhMEKdIAYBPYJ9IAdBOsJtIAnBOAJdIA2BNeJNIAHhQ8I9IAeBQaItIA3BT4INIAQBXgH9IApBXIHtIACBawHdIAbBaOHNwAvBaKG1QBDBdyGpoBSBdaGf4BhBdWGIAC1Bc0F2wCBhg6FtYBOBgYFXwBahj2E3IBiBjyEtIA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p4",
@@ -317,47 +165,41 @@
       "colour": 2
      },
      {
-      "ends": [
-       14,
-       7
-      ],
-      "nailed": [
-       false,
-       false
-      ],
-      "owner": "p0",
-      "name": "Asha",
-      "colour": 3
-     },
-     {
-      "ends": [
-       10,
-       11
-      ],
-      "nailed": [
-       false,
+      "points": "jCMOH9IAfiKCHtIAeiHsHdIAdiBWHdIAaB/KHNIAZB40HNIAYB2eG9IAXBwIG9IAYhteGtIAaBq0GdIAbhkKGdIAfhhgGNIAjhesF9IAnhb4FtIApBVOFtIAtBSaFdIAxBPmFNIA1BIyFNIA5BGIExgB/hDoEnIB+g9SEpoBAA/GEeABBg5YEWwC7gzqEIAC9AuaEP4B3ApUEJoBsAksEIYBtggYEOYAigcYENIA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p3",
       "name": "Dev",
+      "colour": 3
+     },
+     {
+      "points": "jCPgC9IAYCLCC9IANCG4C9IACCCuC9IA3B6uC9IAsB3CC9IAhBzgC9IAWBsIDNIALBowDNIAChlYDNIA3hd2DNIAshaUDNIAhhWoDNIAWhSyDNIAOBOoDCIBFhKKDGgB9BBYDK4B3A8SDP4B2A64C3YCwA1UC3YC0AzcCuoBzAtGCq4B3AqwCV4BAAoaCdIABglwCNIAFgjGB9IAJgcIB9IA",
+      "gone": false,
+      "screws": [
+       true,
+       false
+      ],
+      "owner": "p0",
+      "name": "Asha",
       "colour": 4
      }
     ],
-    "order": [
-     0,
-     1,
-     2,
-     3,
-     4
-    ],
-    "lit": 0,
-    "moves": 0,
-    "last": null
+    "left": 5,
+    "pulls": 0,
+    "last": null,
+    "deal": "1-0",
+    "keeper": "",
+    "hands": []
    },
+   "me": "p0",
+   "sideIndex": 0,
    "won": false,
    "rivals": [],
    "mine": [
-    3
+    4
    ],
    "asks": {
     "again": {
@@ -412,88 +254,6 @@
     }
    ],
    "race": false,
-   "holes": [
-    [
-     9.9,
-     17.3
-    ],
-    [
-     21.2,
-     6.0
-    ],
-    [
-     56.2,
-     10.1
-    ],
-    [
-     71.2,
-     9.5
-    ],
-    [
-     90.1,
-     16.5
-    ],
-    [
-     16.6,
-     40.8
-    ],
-    [
-     33.3,
-     38.7
-    ],
-    [
-     53.2,
-     46.7
-    ],
-    [
-     68.0,
-     47.5
-    ],
-    [
-     83.2,
-     39.1
-    ],
-    [
-     7.3,
-     63.7
-    ],
-    [
-     39.8,
-     48.5
-    ],
-    [
-     44.2,
-     74.8
-    ],
-    [
-     90.1,
-     69.3
-    ],
-    [
-     83.0,
-     53.6
-    ],
-    [
-     21.0,
-     85.5
-    ],
-    [
-     44.3,
-     93.2
-    ],
-    [
-     58.0,
-     84.4
-    ],
-    [
-     72.9,
-     87.1
-    ],
-    [
-     86.7,
-     78.9
-    ]
-   ],
    "best": 4,
    "target": 3,
    "winner": null,
@@ -505,12 +265,21 @@
      "wins": 2,
      "ropes": [
       {
-       "ends": [
-        17,
-        9
+       "points": "hAMIKtIAsATgKdIA3AXCKdIACAekKdIANAiQKdIAYAl8KdIAjApyKdIAuAtoKdIA5AxoKdIAEA5eKdIAPA9eKdIAaBBUKeYAgBFAKVQBmBIiKcIBkhP6KFgCtBTIKJQC1hWCKGIC+BYyKGICEBjYJ4oCKBlgJ2ICGBryJuABHBtmJpoBFhzQJVQB/BwwJdwA4h18JNIAyB6+I9IAmh/iItIA",
+       "gone": true,
+       "screws": [
+        true,
+        false
        ],
-       "nailed": [
-        false,
+       "owner": "p0",
+       "name": "Asha",
+       "colour": 4
+      },
+      {
+       "points": "hAPmGdIAsAQOGtIA0gVKGtIA9AaQGtIAFgj0GtIALgliG9IAPArkG9IANguEHNIAJgxCHdIAAg0KHtIAwA3wHtIAag7qH9IA9g7uINIAbg8GItIAyA8oI9IABBBKJNIALBBOJV4BQBB6JmgBNhCSJ8wBBBCMKHYC3A+uKZQCvg/GKhICeA+2K3IB7A66LFQBOA6MLdIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
        "owner": "p4",
@@ -518,64 +287,43 @@
        "colour": 2
       },
       {
-       "ends": [
-        3,
-        11
-       ],
-       "nailed": [
-        false,
+       "points": "HgqEA9IAeAqmBNIA3ArIBdIAQAvgBtIAmgsCCNIA/gsaCdIAWAw8CtIAqAxeC9IA+AyADNIAPg2sDdIAeg3ODtIArA36D9IA3g0cEdIAEA5IEtIALg50E9IATA6gFNIATA7MFdIAQg74FtIAGg4kGNIA8g08GSIBog1UGmgBPg1sG6QB2gxmHDACRAxWHYoCpAtaHmICGAssH8IBZAoSIKQBxAnQIPAAEAm2IdIASAicItIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p2",
-       "name": "Chloe",
-       "colour": 0
+       "owner": "p4",
+       "name": "Ella",
+       "colour": 2
       },
       {
-       "ends": [
-        15,
-        4
-       ],
-       "nailed": [
-        false,
+       "points": "dhuEA9IAdhuwBNIAdhvcBdwAdhv+BjYBYhsgCHwBOhtCCbgBCBtkCvQBuBpyC2ICVBqKDIAC3BmODRwCUBmSDtYBphiCD5AB8hdeEEoBKhcmEdwARBbkEdIAQBV6EtIAMhQGE9IAGhN0E9IADBKSE0AB6hCwE5oByA+wE/QBug6SE3YCmA1WE3YCngz8EvQBkAuEEqQBggoMEnIBpgmAEdwAtgjMENIA0AcOENIACAcyD9IAXgY4DtIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
        "owner": "p3",
        "name": "Dev",
-       "colour": 4
+       "colour": 3
       },
       {
-       "ends": [
-        16,
-        12
-       ],
-       "nailed": [
-        false,
-        true
+       "points": "jCPuDNIAYCLkDNIANCHkDNIACCDaDNIA3B7GDNIAsB2yDNIAhByeDNIAWBt2DNIALBpEDNIAChkIDNIA3hfCC9IAvBaGC9IAmhVUC9IAbhQiC9IAQhPwCtIAIBK0CtIA/hB4CtIA5g88CjYBzg7sCXIBtg2mCcwBvAxgCWICpAsQCYAClgq2CBICnAlcCIYBmAgCCA4B",
+       "gone": false,
+       "screws": [
+        true,
+        false
        ],
        "owner": "p1",
        "name": "Ben",
        "colour": 1
       },
       {
-       "ends": [
-        19,
-        13
-       ],
-       "nailed": [
-        false,
-        false
-       ],
-       "owner": "p3",
-       "name": "Dev",
-       "colour": 4
-      },
-      {
-       "ends": [
-        5,
-        0
-       ],
-       "nailed": [
-        false,
+       "points": "jCNAKdIAYCJoKdIANCGGKdIAEiCaKdIA5h6uKdIAuh2kKdIAjhyGKdIAYhtKKdIAShrwKNIAPBluKNIAdBiIJ9IAhBfUJtIA5BbaJdIAdhbCJNIARBagI9IAThZ0ItIAihZIIdIA+BY6INIAohc2H9IAahhkHtIAZBmwHdIAchouHdIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
        "owner": "p2",
@@ -583,35 +331,36 @@
        "colour": 0
       },
       {
-       "ends": [
-        8,
-        2
-       ],
-       "nailed": [
+       "points": "vhS0LdIAoBSILNIAeBRcK9IAZBQwKtIAWhQEKdIAKBTYJ9IAChSsJtIA7BOAJdIAzhNUJNIAuhMoI9IAsBP8IdIAphPQINIAkhOkH9IAiBN4HtIAfhNCHdIAfhMWHNIAfhP0GtIAfhO+GdIAiBOcGNIAiBOEF0oBiBNYFlQBkhNAFcIBiBM8FFgCfhMQE4ACahMCEhwCYBP0EIYBQhPmDw4B",
+       "gone": false,
+       "screws": [
         true,
         false
        ],
-       "owner": "p0",
-       "name": "Asha",
-       "colour": 3
+       "owner": "p1",
+       "name": "Ben",
+       "colour": 1
       }
      ],
-     "order": [
-      0,
-      1,
-      2,
-      3,
-      6,
-      4,
-      5
-     ],
-     "lit": 4,
-     "moves": 2,
+     "left": 5,
+     "pulls": 1,
      "last": {
-      "rope": 5,
-      "by": "Chloe",
-      "id": 2
-     }
+      "rope": 2,
+      "by": "Ella",
+      "id": 1
+     },
+     "deal": "4-0",
+     "keeper": "p4",
+     "hands": [
+      {
+       "id": "p4",
+       "rope": 2,
+       "point": 29,
+       "x": 21.2,
+       "y": 88.6,
+       "auto": false
+      }
+     ]
     }
    ]
   },
@@ -622,88 +371,6 @@
    "hasSubmitted": false,
    "score": 0,
    "race": false,
-   "holes": [
-    [
-     9.9,
-     17.3
-    ],
-    [
-     21.2,
-     6.0
-    ],
-    [
-     56.2,
-     10.1
-    ],
-    [
-     71.2,
-     9.5
-    ],
-    [
-     90.1,
-     16.5
-    ],
-    [
-     16.6,
-     40.8
-    ],
-    [
-     33.3,
-     38.7
-    ],
-    [
-     53.2,
-     46.7
-    ],
-    [
-     68.0,
-     47.5
-    ],
-    [
-     83.2,
-     39.1
-    ],
-    [
-     7.3,
-     63.7
-    ],
-    [
-     39.8,
-     48.5
-    ],
-    [
-     44.2,
-     74.8
-    ],
-    [
-     90.1,
-     69.3
-    ],
-    [
-     83.0,
-     53.6
-    ],
-    [
-     21.0,
-     85.5
-    ],
-    [
-     44.3,
-     93.2
-    ],
-    [
-     58.0,
-     84.4
-    ],
-    [
-     72.9,
-     87.1
-    ],
-    [
-     86.7,
-     78.9
-    ]
-   ],
    "best": 4,
    "target": 3,
    "winner": null,
@@ -715,12 +382,21 @@
     "wins": 2,
     "ropes": [
      {
-      "ends": [
-       17,
-       9
+      "points": "hAMIKtIAsATgKdIA3AXCKdIACAekKdIANAiQKdIAYAl8KdIAjApyKdIAuAtoKdIA5AxoKdIAEA5eKdIAPA9eKdIAaBBUKeYAgBFAKVQBmBIiKcIBkhP6KFgCtBTIKJQC1hWCKGIC+BYyKGICEBjYJ4oCKBlgJ2ICGBryJuABHBtmJpoBFhzQJVQB/BwwJdwA4h18JNIAyB6+I9IAmh/iItIA",
+      "gone": true,
+      "screws": [
+       true,
+       false
       ],
-      "nailed": [
-       false,
+      "owner": "p0",
+      "name": "Asha",
+      "colour": 4
+     },
+     {
+      "points": "hAPmGdIAsAQOGtIA0gVKGtIA9AaQGtIAFgj0GtIALgliG9IAPArkG9IANguEHNIAJgxCHdIAAg0KHtIAwA3wHtIAag7qH9IA9g7uINIAbg8GItIAyA8oI9IABBBKJNIALBBOJV4BQBB6JmgBNhCSJ8wBBBCMKHYC3A+uKZQCvg/GKhICeA+2K3IB7A66LFQBOA6MLdIA",
+      "gone": true,
+      "screws": [
+       true,
        false
       ],
       "owner": "p4",
@@ -728,64 +404,43 @@
       "colour": 2
      },
      {
-      "ends": [
-       3,
-       11
-      ],
-      "nailed": [
-       false,
+      "points": "HgqEA9IAeAqmBNIA3ArIBdIAQAvgBtIAmgsCCNIA/gsaCdIAWAw8CtIAqAxeC9IA+AyADNIAPg2sDdIAeg3ODtIArA36D9IA3g0cEdIAEA5IEtIALg50E9IATA6gFNIATA7MFdIAQg74FtIAGg4kGNIA8g08GSIBog1UGmgBPg1sG6QB2gxmHDACRAxWHYoCpAtaHmICGAssH8IBZAoSIKQBxAnQIPAAEAm2IdIASAicItIA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
-      "owner": "p2",
-      "name": "Chloe",
-      "colour": 0
+      "owner": "p4",
+      "name": "Ella",
+      "colour": 2
      },
      {
-      "ends": [
-       15,
-       4
-      ],
-      "nailed": [
-       false,
+      "points": "dhuEA9IAdhuwBNIAdhvcBdwAdhv+BjYBYhsgCHwBOhtCCbgBCBtkCvQBuBpyC2ICVBqKDIAC3BmODRwCUBmSDtYBphiCD5AB8hdeEEoBKhcmEdwARBbkEdIAQBV6EtIAMhQGE9IAGhN0E9IADBKSE0AB6hCwE5oByA+wE/QBug6SE3YCmA1WE3YCngz8EvQBkAuEEqQBggoMEnIBpgmAEdwAtgjMENIA0AcOENIACAcyD9IAXgY4DtIA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p3",
       "name": "Dev",
-      "colour": 4
+      "colour": 3
      },
      {
-      "ends": [
-       16,
-       12
-      ],
-      "nailed": [
-       false,
-       true
+      "points": "jCPuDNIAYCLkDNIANCHkDNIACCDaDNIA3B7GDNIAsB2yDNIAhByeDNIAWBt2DNIALBpEDNIAChkIDNIA3hfCC9IAvBaGC9IAmhVUC9IAbhQiC9IAQhPwCtIAIBK0CtIA/hB4CtIA5g88CjYBzg7sCXIBtg2mCcwBvAxgCWICpAsQCYAClgq2CBICnAlcCIYBmAgCCA4B",
+      "gone": false,
+      "screws": [
+       true,
+       false
       ],
       "owner": "p1",
       "name": "Ben",
       "colour": 1
      },
      {
-      "ends": [
-       19,
-       13
-      ],
-      "nailed": [
-       false,
-       false
-      ],
-      "owner": "p3",
-      "name": "Dev",
-      "colour": 4
-     },
-     {
-      "ends": [
-       5,
-       0
-      ],
-      "nailed": [
-       false,
+      "points": "jCNAKdIAYCJoKdIANCGGKdIAEiCaKdIA5h6uKdIAuh2kKdIAjhyGKdIAYhtKKdIAShrwKNIAPBluKNIAdBiIJ9IAhBfUJtIA5BbaJdIAdhbCJNIARBagI9IAThZ0ItIAihZIIdIA+BY6INIAohc2H9IAahhkHtIAZBmwHdIAchouHdIA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p2",
@@ -793,41 +448,42 @@
       "colour": 0
      },
      {
-      "ends": [
-       8,
-       2
-      ],
-      "nailed": [
+      "points": "vhS0LdIAoBSILNIAeBRcK9IAZBQwKtIAWhQEKdIAKBTYJ9IAChSsJtIA7BOAJdIAzhNUJNIAuhMoI9IAsBP8IdIAphPQINIAkhOkH9IAiBN4HtIAfhNCHdIAfhMWHNIAfhP0GtIAfhO+GdIAiBOcGNIAiBOEF0oBiBNYFlQBkhNAFcIBiBM8FFgCfhMQE4ACahMCEhwCYBP0EIYBQhPmDw4B",
+      "gone": false,
+      "screws": [
        true,
        false
       ],
-      "owner": "p0",
-      "name": "Asha",
-      "colour": 3
+      "owner": "p1",
+      "name": "Ben",
+      "colour": 1
      }
     ],
-    "order": [
-     0,
-     1,
-     2,
-     3,
-     6,
-     4,
-     5
-    ],
-    "lit": 4,
-    "moves": 2,
+    "left": 5,
+    "pulls": 1,
     "last": {
-     "rope": 5,
-     "by": "Chloe",
-     "id": 2
-    }
+     "rope": 2,
+     "by": "Ella",
+     "id": 1
+    },
+    "deal": "4-0",
+    "keeper": "p4",
+    "hands": [
+     {
+      "id": "p4",
+      "rope": 2,
+      "point": 29,
+      "x": 21.2,
+      "y": 88.6,
+      "auto": false
+     }
+    ]
    },
+   "me": "p0",
+   "sideIndex": 0,
    "won": false,
    "rivals": [],
-   "mine": [
-    6
-   ],
+   "mine": [],
    "asks": {
     "again": {
      "asked": 0,
@@ -881,88 +537,6 @@
     }
    ],
    "race": false,
-   "holes": [
-    [
-     9.9,
-     17.3
-    ],
-    [
-     21.2,
-     6.0
-    ],
-    [
-     56.2,
-     10.1
-    ],
-    [
-     71.2,
-     9.5
-    ],
-    [
-     90.1,
-     16.5
-    ],
-    [
-     16.6,
-     40.8
-    ],
-    [
-     33.3,
-     38.7
-    ],
-    [
-     53.2,
-     46.7
-    ],
-    [
-     68.0,
-     47.5
-    ],
-    [
-     83.2,
-     39.1
-    ],
-    [
-     7.3,
-     63.7
-    ],
-    [
-     39.8,
-     48.5
-    ],
-    [
-     44.2,
-     74.8
-    ],
-    [
-     90.1,
-     69.3
-    ],
-    [
-     83.0,
-     53.6
-    ],
-    [
-     21.0,
-     85.5
-    ],
-    [
-     44.3,
-     93.2
-    ],
-    [
-     58.0,
-     84.4
-    ],
-    [
-     72.9,
-     87.1
-    ],
-    [
-     86.7,
-     78.9
-    ]
-   ],
    "best": 4,
    "target": 3,
    "winner": 0,
@@ -974,12 +548,21 @@
      "wins": 3,
      "ropes": [
       {
-       "ends": [
-        14,
-        9
+       "points": "hAMIKtIAsATgKdIA3AXCKdIACAekKdIANAiQKdIAYAl8KdIAjApyKdIAuAtoKdIA5AxoKdIAEA5eKdIAPA9eKdIAaBBUKeYAgBFAKVQBmBIiKcIBkhP6KFgCtBTIKJQC1hWCKGIC+BYyKGICEBjYJ4oCKBlgJ2ICGBryJuABHBtmJpoBFhzQJVQB/BwwJdwA4h18JNIAyB6+I9IAmh/iItIA",
+       "gone": true,
+       "screws": [
+        true,
+        false
        ],
-       "nailed": [
-        false,
+       "owner": "p0",
+       "name": "Asha",
+       "colour": 4
+      },
+      {
+       "points": "hAPmGdIAsAQOGtIA0gVKGtIA9AaQGtIAFgj0GtIALgliG9IAPArkG9IANguEHNIAJgxCHdIAAg0KHtIAwA3wHtIAag7qH9IA9g7uINIAbg8GItIAyA8oI9IABBBKJNIALBBOJV4BQBB6JmgBNhCSJ8wBBBCMKHYC3A+uKZQCvg/GKhICeA+2K3IB7A66LFQBOA6MLdIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
        "owner": "p4",
@@ -987,64 +570,43 @@
        "colour": 2
       },
       {
-       "ends": [
-        3,
-        11
-       ],
-       "nailed": [
-        false,
+       "points": "HgqEA9IAeAqmBNIA3ArIBdIAQAvgBtIAmgsCCNIA/gsaCdIAWAw8CtIAqAxeC9IA+AyADNIAPg2sDdIAeg3ODtIArA36D9IA3g0cEdIAEA5IEtIALg50E9IATA6gFNIATA7MFdIAQg74FtIAGg4kGNIA8g08GSIBog1UGmgBPg1sG6QB2gxmHDACRAxWHYoCpAtaHmICGAssH8IBZAoSIKQBxAnQIPAAEAm2IdIASAicItIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p2",
-       "name": "Chloe",
-       "colour": 0
+       "owner": "p4",
+       "name": "Ella",
+       "colour": 2
       },
       {
-       "ends": [
-        15,
-        4
-       ],
-       "nailed": [
-        false,
+       "points": "dhuEA9IAdhuwBNIAdhvcBdwAdhv+BjYBYhsgCHwBOhtCCbgBCBtkCvQBuBpyC2ICVBqKDIAC3BmODRwCUBmSDtYBphiCD5AB8hdeEEoBKhcmEdwARBbkEdIAQBV6EtIAMhQGE9IAGhN0E9IADBKSE0AB6hCwE5oByA+wE/QBug6SE3YCmA1WE3YCngz8EvQBkAuEEqQBggoMEnIBpgmAEdwAtgjMENIA0AcOENIACAcyD9IAXgY4DtIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
        "owner": "p3",
        "name": "Dev",
-       "colour": 4
+       "colour": 3
       },
       {
-       "ends": [
-        16,
-        12
-       ],
-       "nailed": [
-        false,
-        true
+       "points": "jCPuDNIAYCLkDNIANCHkDNIACCDaDNIA3B7GDNIAsB2yDNIAhByeDNIAWBt2DNIALBpEDNIAChkIDNIA3hfCC9IAvBaGC9IAmhVUC9IAbhQiC9IAQhPwCtIAIBK0CtIA/hB4CtIA5g88CjYBzg7sCXIBtg2mCcwBvAxgCWICpAsQCYAClgq2CBICnAlcCIYBmAgCCA4B",
+       "gone": true,
+       "screws": [
+        true,
+        false
        ],
        "owner": "p1",
        "name": "Ben",
        "colour": 1
       },
       {
-       "ends": [
-        19,
-        13
-       ],
-       "nailed": [
-        false,
-        false
-       ],
-       "owner": "p3",
-       "name": "Dev",
-       "colour": 4
-      },
-      {
-       "ends": [
-        5,
-        0
-       ],
-       "nailed": [
-        false,
+       "points": "jCNAKdIAYCJoKdIANCGGKdIAEiCaKdIA5h6uKdIAuh2kKdIAjhyGKdIAYhtKKdIAShrwKNIAPBluKNIAdBiIJ9IAhBfUJtIA5BbaJdIAdhbCJNIARBagI9IAThZ0ItIAihZIIdIA+BY6INIAohc2H9IAahhkHtIAZBmwHdIAchouHdIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
        "owner": "p2",
@@ -1052,35 +614,36 @@
        "colour": 0
       },
       {
-       "ends": [
-        8,
-        17
-       ],
-       "nailed": [
+       "points": "vhS0LdIAoBSILNIAeBRcK9IAZBQwKtIAWhQEKdIAKBTYJ9IAChSsJtIA7BOAJdIAzhNUJNIAuhMoI9IAsBP8IdIAphPQINIAkhOkH9IAiBN4HtIAfhNCHdIAfhMWHNIAfhP0GtIAfhO+GdIAiBOcGNIAiBOEF0oBiBNYFlQBkhNAFcIBiBM8FFgCfhMQE4ACahMCEhwCYBP0EIYBQhPmDw4B",
+       "gone": true,
+       "screws": [
         true,
         false
        ],
-       "owner": "p0",
-       "name": "Asha",
-       "colour": 3
+       "owner": "p1",
+       "name": "Ben",
+       "colour": 1
       }
      ],
-     "order": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      0,
-      6
-     ],
-     "lit": 7,
-     "moves": 4,
+     "left": 0,
+     "pulls": 1,
      "last": {
-      "rope": 6,
-      "by": "Asha",
-      "id": 4
-     }
+      "rope": 2,
+      "by": "Ella",
+      "id": 1
+     },
+     "deal": "4-0",
+     "keeper": "p4",
+     "hands": [
+      {
+       "id": "p4",
+       "rope": 2,
+       "point": 29,
+       "x": 21.2,
+       "y": 88.6,
+       "auto": false
+      }
+     ]
     }
    ]
   },
@@ -1091,88 +654,6 @@
    "hasSubmitted": false,
    "score": 0,
    "race": false,
-   "holes": [
-    [
-     9.9,
-     17.3
-    ],
-    [
-     21.2,
-     6.0
-    ],
-    [
-     56.2,
-     10.1
-    ],
-    [
-     71.2,
-     9.5
-    ],
-    [
-     90.1,
-     16.5
-    ],
-    [
-     16.6,
-     40.8
-    ],
-    [
-     33.3,
-     38.7
-    ],
-    [
-     53.2,
-     46.7
-    ],
-    [
-     68.0,
-     47.5
-    ],
-    [
-     83.2,
-     39.1
-    ],
-    [
-     7.3,
-     63.7
-    ],
-    [
-     39.8,
-     48.5
-    ],
-    [
-     44.2,
-     74.8
-    ],
-    [
-     90.1,
-     69.3
-    ],
-    [
-     83.0,
-     53.6
-    ],
-    [
-     21.0,
-     85.5
-    ],
-    [
-     44.3,
-     93.2
-    ],
-    [
-     58.0,
-     84.4
-    ],
-    [
-     72.9,
-     87.1
-    ],
-    [
-     86.7,
-     78.9
-    ]
-   ],
    "best": 4,
    "target": 3,
    "winner": 0,
@@ -1184,12 +665,21 @@
     "wins": 3,
     "ropes": [
      {
-      "ends": [
-       14,
-       9
+      "points": "hAMIKtIAsATgKdIA3AXCKdIACAekKdIANAiQKdIAYAl8KdIAjApyKdIAuAtoKdIA5AxoKdIAEA5eKdIAPA9eKdIAaBBUKeYAgBFAKVQBmBIiKcIBkhP6KFgCtBTIKJQC1hWCKGIC+BYyKGICEBjYJ4oCKBlgJ2ICGBryJuABHBtmJpoBFhzQJVQB/BwwJdwA4h18JNIAyB6+I9IAmh/iItIA",
+      "gone": true,
+      "screws": [
+       true,
+       false
       ],
-      "nailed": [
-       false,
+      "owner": "p0",
+      "name": "Asha",
+      "colour": 4
+     },
+     {
+      "points": "hAPmGdIAsAQOGtIA0gVKGtIA9AaQGtIAFgj0GtIALgliG9IAPArkG9IANguEHNIAJgxCHdIAAg0KHtIAwA3wHtIAag7qH9IA9g7uINIAbg8GItIAyA8oI9IABBBKJNIALBBOJV4BQBB6JmgBNhCSJ8wBBBCMKHYC3A+uKZQCvg/GKhICeA+2K3IB7A66LFQBOA6MLdIA",
+      "gone": true,
+      "screws": [
+       true,
        false
       ],
       "owner": "p4",
@@ -1197,64 +687,43 @@
       "colour": 2
      },
      {
-      "ends": [
-       3,
-       11
-      ],
-      "nailed": [
-       false,
+      "points": "HgqEA9IAeAqmBNIA3ArIBdIAQAvgBtIAmgsCCNIA/gsaCdIAWAw8CtIAqAxeC9IA+AyADNIAPg2sDdIAeg3ODtIArA36D9IA3g0cEdIAEA5IEtIALg50E9IATA6gFNIATA7MFdIAQg74FtIAGg4kGNIA8g08GSIBog1UGmgBPg1sG6QB2gxmHDACRAxWHYoCpAtaHmICGAssH8IBZAoSIKQBxAnQIPAAEAm2IdIASAicItIA",
+      "gone": true,
+      "screws": [
+       true,
        false
       ],
-      "owner": "p2",
-      "name": "Chloe",
-      "colour": 0
+      "owner": "p4",
+      "name": "Ella",
+      "colour": 2
      },
      {
-      "ends": [
-       15,
-       4
-      ],
-      "nailed": [
-       false,
+      "points": "dhuEA9IAdhuwBNIAdhvcBdwAdhv+BjYBYhsgCHwBOhtCCbgBCBtkCvQBuBpyC2ICVBqKDIAC3BmODRwCUBmSDtYBphiCD5AB8hdeEEoBKhcmEdwARBbkEdIAQBV6EtIAMhQGE9IAGhN0E9IADBKSE0AB6hCwE5oByA+wE/QBug6SE3YCmA1WE3YCngz8EvQBkAuEEqQBggoMEnIBpgmAEdwAtgjMENIA0AcOENIACAcyD9IAXgY4DtIA",
+      "gone": true,
+      "screws": [
+       true,
        false
       ],
       "owner": "p3",
       "name": "Dev",
-      "colour": 4
+      "colour": 3
      },
      {
-      "ends": [
-       16,
-       12
-      ],
-      "nailed": [
-       false,
-       true
+      "points": "jCPuDNIAYCLkDNIANCHkDNIACCDaDNIA3B7GDNIAsB2yDNIAhByeDNIAWBt2DNIALBpEDNIAChkIDNIA3hfCC9IAvBaGC9IAmhVUC9IAbhQiC9IAQhPwCtIAIBK0CtIA/hB4CtIA5g88CjYBzg7sCXIBtg2mCcwBvAxgCWICpAsQCYAClgq2CBICnAlcCIYBmAgCCA4B",
+      "gone": true,
+      "screws": [
+       true,
+       false
       ],
       "owner": "p1",
       "name": "Ben",
       "colour": 1
      },
      {
-      "ends": [
-       19,
-       13
-      ],
-      "nailed": [
-       false,
-       false
-      ],
-      "owner": "p3",
-      "name": "Dev",
-      "colour": 4
-     },
-     {
-      "ends": [
-       5,
-       0
-      ],
-      "nailed": [
-       false,
+      "points": "jCNAKdIAYCJoKdIANCGGKdIAEiCaKdIA5h6uKdIAuh2kKdIAjhyGKdIAYhtKKdIAShrwKNIAPBluKNIAdBiIJ9IAhBfUJtIA5BbaJdIAdhbCJNIARBagI9IAThZ0ItIAihZIIdIA+BY6INIAohc2H9IAahhkHtIAZBmwHdIAchouHdIA",
+      "gone": true,
+      "screws": [
+       true,
        false
       ],
       "owner": "p2",
@@ -1262,41 +731,42 @@
       "colour": 0
      },
      {
-      "ends": [
-       8,
-       17
-      ],
-      "nailed": [
+      "points": "vhS0LdIAoBSILNIAeBRcK9IAZBQwKtIAWhQEKdIAKBTYJ9IAChSsJtIA7BOAJdIAzhNUJNIAuhMoI9IAsBP8IdIAphPQINIAkhOkH9IAiBN4HtIAfhNCHdIAfhMWHNIAfhP0GtIAfhO+GdIAiBOcGNIAiBOEF0oBiBNYFlQBkhNAFcIBiBM8FFgCfhMQE4ACahMCEhwCYBP0EIYBQhPmDw4B",
+      "gone": true,
+      "screws": [
        true,
        false
       ],
-      "owner": "p0",
-      "name": "Asha",
-      "colour": 3
+      "owner": "p1",
+      "name": "Ben",
+      "colour": 1
      }
     ],
-    "order": [
-     1,
-     2,
-     3,
-     4,
-     5,
-     0,
-     6
-    ],
-    "lit": 7,
-    "moves": 4,
+    "left": 0,
+    "pulls": 1,
     "last": {
-     "rope": 6,
-     "by": "Asha",
-     "id": 4
-    }
+     "rope": 2,
+     "by": "Ella",
+     "id": 1
+    },
+    "deal": "4-0",
+    "keeper": "p4",
+    "hands": [
+     {
+      "id": "p4",
+      "rope": 2,
+      "point": 29,
+      "x": 21.2,
+      "y": 88.6,
+      "auto": false
+     }
+    ]
    },
+   "me": "p0",
+   "sideIndex": 0,
    "won": true,
    "rivals": [],
-   "mine": [
-    6
-   ],
+   "mine": [],
    "asks": {
     "again": {
      "asked": 0,
@@ -1350,72 +820,6 @@
     }
    ],
    "race": true,
-   "holes": [
-    [
-     84.3,
-     89.3
-    ],
-    [
-     73.0,
-     92.9
-    ],
-    [
-     38.5,
-     92.0
-    ],
-    [
-     8.9,
-     79.7
-    ],
-    [
-     92.6,
-     68.0
-    ],
-    [
-     72.0,
-     65.6
-    ],
-    [
-     26.1,
-     69.0
-    ],
-    [
-     6.2,
-     46.2
-    ],
-    [
-     91.5,
-     43.4
-    ],
-    [
-     60.0,
-     28.4
-    ],
-    [
-     36.6,
-     26.5
-    ],
-    [
-     16.1,
-     35.3
-    ],
-    [
-     79.3,
-     17.5
-    ],
-    [
-     59.2,
-     6.0
-    ],
-    [
-     29.6,
-     6.5
-    ],
-    [
-     14.5,
-     14.7
-    ]
-   ],
    "best": 4,
    "target": 3,
    "winner": null,
@@ -1427,25 +831,10 @@
      "wins": 0,
      "ropes": [
       {
-       "ends": [
-        14,
-        12
-       ],
-       "nailed": [
-        false,
-        false
-       ],
-       "owner": "p2",
-       "name": "Chloe",
-       "colour": 0
-      },
-      {
-       "ends": [
-        2,
-        15
-       ],
-       "nailed": [
-        false,
+       "points": "hAN8JNIAnAQOJNIAtAWgI9IAzAYoI9IA2gewItIA6AgkItIA7AmOIdIA8Ar4INIA4AtOINIA2gyaH9IAwA3cHtIApg4eHtIAjA9WHdIAaBCOHNIAOhG8G9IAFhL0GtIA8hIiGvoAsBNaGWgBeBSSGOABNhXeF2wCEhYMF4AC2hZYFv4BtheaFa4BnBjwFF4BbhlQFNIAaBqwE9IAdhsaE9IA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
        "owner": "p4",
@@ -1453,38 +842,21 @@
        "colour": 2
       },
       {
-       "ends": [
-        13,
-        0
-       ],
-       "nailed": [
-        false,
+       "points": "rhq0LdIAXhqSLNIA+hl6K9IAlhliKtIAHhlKKdIAnBg8KNIAEBguJ9IAcBc0JtIAxhY6JdIACBZUJNIAShVkI9IAjBSIItIAxBOsIdIA8hLQINwANBL+H0ABgBEiH6QBwhBGHv4B+g+IHXYCFA/KHHYCOA40HPQBNA2eG64BJgxOG14BIgsSG9IA9gnqGtIAyggIG9IAqAdYG9IApAbkG9IAtAWYHNIAAAWIHdIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p1",
-       "name": "Ben",
-       "colour": 1
+       "owner": "p3",
+       "name": "Dev",
+       "colour": 3
       },
       {
-       "ends": [
-        10,
-        9
-       ],
-       "nailed": [
-        false,
-        false
-       ],
-       "owner": "p1",
-       "name": "Ben",
-       "colour": 1
-      },
-      {
-       "ends": [
-        5,
-        1
-       ],
-       "nailed": [
-        false,
+       "points": "jCNAH9IAYCJKH9IANCFAH9IACCAYH9IA5h7cHtIAxB2WHtIAohwyHtIAlBuwHdIAkBoQHdIAlhlmHNIAuhioG9IA3hfWGtIAFhfwGdIAdhb2GNIA4BXyF9IAVBXuFtIA3BTWFdIAlhS0FNIAZBSIE9IARhRcEtIARhQwEdIAWhQEENIAjBTiDtIA3BTADdIAQBXGDF4BzBXCC2gBgBbcCrgBNBcyClgCOBicCYoCMhkaCRwCLBrUCIYBThusCHIBUhy2CNwAfh3UCNIAoB4QCdIAwh9qCdIA0CDiCdIA1CGCCtIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
        "owner": "p4",
@@ -1492,34 +864,58 @@
        "colour": 2
       },
       {
-       "ends": [
-        11,
-        3
-       ],
-       "nailed": [
-        false,
+       "points": "jCPcBdIAfiJQBdIAeiHEBNIAbCA4BNIAaB+iA9IAWh4qA9IAOB3aAtIADBzaAtIA6hoqA9IA5hnAA9IAFBmSBNIAahiWBdIA/BekBtIAwBfQB9IAthf8CNIABhgeCtIAahg2C9IAABk6DNIAvhkqDdIAkBr8DdIAdhu6DtIAcBxkD9IAfh3mD9IAlh5KENIAuB+GENIA5CC4ENIAECLqENIAKCNOEdIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p2",
-       "name": "Chloe",
-       "colour": 0
+       "owner": "p0",
+       "name": "Asha",
+       "colour": 4
+      },
+      {
+       "points": "TgyEA9IAigywBNIAvAzSBdIA5Az+BtIAAg0qCNIAFg1MCdIAIA14CtIAIA2kC9IADA3QDNIA7gz8DdwA0AweDywBqAxAEGgBdgxiEa4BRAyEEvQBCAySE2ICzAu0FIAChgvWFToCQAv4FhIC5goQGPQBggooGQgCKAo2GmwCzglYG4ACYAlSHPQB8ghMHYYBcAg8Hg4B",
+       "gone": false,
+       "screws": [
+        true,
+        false
+       ],
+       "owner": "p0",
+       "name": "Asha",
+       "colour": 4
+      },
+      {
+       "points": "hAPGEdIAsAT4EdIA0gU0EtIA9AZ6EtIAFgjKEtIAOAkkE9IAUAqSE9IAXgsUFNIAYgygFNIAZg02FdIAYA7gFdIAPA+eFhgBDhBmF3IBzBBCGJoBgBEyGeAB+BEOGoACehIcG4oC6BIqHEQCQhNCHRICahNuHhICkhOQHzoCYBOyIIoC/BLKIWwCrBK6IsIBNBK0I1QBgBGkJF4BzBBiJdIA5g8gJtIA7A7KJtIA3g1MJ9IA",
+       "gone": false,
+       "screws": [
+        true,
+        false
+       ],
+       "owner": "p3",
+       "name": "Dev",
+       "colour": 3
       }
      ],
-     "order": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5
-     ],
-     "lit": 4,
-     "moves": 3,
+     "left": 3,
+     "pulls": 1,
      "last": {
-      "rope": 5,
-      "by": "Chloe",
-      "id": 3
-     }
+      "rope": 3,
+      "by": "Asha",
+      "id": 1
+     },
+     "deal": "3-0",
+     "keeper": "p0",
+     "hands": [
+      {
+       "id": "p0",
+       "rope": 3,
+       "point": 27,
+       "x": 90.0,
+       "y": 44.3,
+       "auto": false
+      }
+     ]
     },
     {
      "team": "Blue Comets",
@@ -1527,99 +923,91 @@
      "wins": 0,
      "ropes": [
       {
-       "ends": [
-        14,
-        12
-       ],
-       "nailed": [
-        false,
+       "points": "hAN8JNIAnAQOJNIAtAWgI9IAzAYoI9IA2gewItIA6AgkItIA7AmOIdIA8Ar4INIA4AtOINIA2gyaH9IAwA3cHtIApg4eHtIAjA9WHdIAaBCOHNIAOhG8G9IAFhL0GtIA8hIiGvoAsBNaGWgBeBSSGOABNhXeF2wCEhYMF4AC2hZYFv4BtheaFa4BnBjwFF4BbhlQFNIAaBqwE9IAdhsaE9IA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p3",
-       "name": "Dev",
-       "colour": 4
+       "owner": "p1",
+       "name": "Ben",
+       "colour": 1
       },
       {
-       "ends": [
-        2,
-        15
-       ],
-       "nailed": [
-        false,
+       "points": "rhq0LdIAXhqSLNIA+hl6K9IAlhliKtIAHhlKKdIAnBg8KNIAEBguJ9IAcBc0JtIAxhY6JdIACBZUJNIAShVkI9IAjBSIItIAxBOsIdIA8hLQINwANBL+H0ABgBEiH6QBwhBGHv4B+g+IHXYCFA/KHHYCOA40HPQBNA2eG64BJgxOG14BIgsSG9IA9gnqGtIAyggIG9IAqAdYG9IApAbkG9IAtAWYHNIAAAWIHdIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p0",
-       "name": "Asha",
-       "colour": 3
+       "owner": "p1",
+       "name": "Ben",
+       "colour": 1
       },
       {
-       "ends": [
-        13,
-        0
-       ],
-       "nailed": [
-        false,
+       "points": "jCNAH9IAYCJKH9IANCFAH9IACCAYH9IA5h7cHtIAxB2WHtIAohwyHtIAlBuwHdIAkBoQHdIAlhlmHNIAuhioG9IA3hfWGtIAFhfwGdIAdhb2GNIA4BXyF9IAVBXuFtIA3BTWFdIAlhS0FNIAZBSIE9IARhRcEtIARhQwEdIAWhQEENIAjBTiDtIA3BTADdIAQBXGDF4BzBXCC2gBgBbcCrgBNBcyClgCOBicCYoCMhkaCRwCLBrUCIYBThusCHIBUhy2CNwAfh3UCNIAoB4QCdIAwh9qCdIA0CDiCdIA1CGCCtIA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p0",
-       "name": "Asha",
-       "colour": 3
+       "owner": "p2",
+       "name": "Chloe",
+       "colour": 0
       },
       {
-       "ends": [
-        10,
-        9
-       ],
-       "nailed": [
-        false,
+       "points": "jCPcBdIAfiJQBdIAeiHEBNIAbCA4BNIAaB+iA9IAWh4qA9IAOB3aAtIADBzaAtIA6hoqA9IA5hnAA9IAFBmSBNIAahiWBdIA/BekBtIAwBfQB9IAthf8CNIABhgeCtIAahg2C9IAABk6DNIAvhkqDdIAkBr8DdIAdhu6DtIAcBxkD9IAfh3mD9IAlh5KENIAuB+GENIA5CC4ENIAECLqENIAKCNOEdIA",
+       "gone": true,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p3",
-       "name": "Dev",
-       "colour": 4
+       "owner": "p2",
+       "name": "Chloe",
+       "colour": 0
       },
       {
-       "ends": [
-        7,
-        1
-       ],
-       "nailed": [
-        false,
+       "points": "TgyEA9IAigywBNIAvAzSBdIA5Az+BtIAAg0qCNIAFg1MCdIAIA14CtIAIA2kC9IADA3QDNIA7gz8DdwA0AweDywBqAxAEGgBdgxiEa4BRAyEEvQBCAySE2ICzAu0FIAChgvWFToCQAv4FhIC5goQGPQBggooGQgCKAo2GmwCzglYG4ACYAlSHPQB8ghMHYYBcAg8Hg4B",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p0",
-       "name": "Asha",
-       "colour": 3
+       "owner": "p2",
+       "name": "Chloe",
+       "colour": 0
       },
       {
-       "ends": [
-        11,
-        4
-       ],
-       "nailed": [
-        false,
+       "points": "hAPGEdIAsAT4EdIA0gU0EtIA9AZ6EtIAFgjKEtIAOAkkE9IAUAqSE9IAXgsUFNIAYgygFNIAZg02FdIAYA7gFdIAPA+eFhgBDhBmF3IBzBBCGJoBgBEyGeAB+BEOGoACehIcG4oC6BIqHEQCQhNCHRICahNuHhICkhOQHzoCYBOyIIoC/BLKIWwCrBK6IsIBNBK0I1QBgBGkJF4BzBBiJdIA5g8gJtIA7A7KJtIA3g1MJ9IA",
+       "gone": false,
+       "screws": [
+        true,
         false
        ],
-       "owner": "p3",
-       "name": "Dev",
-       "colour": 4
+       "owner": "p1",
+       "name": "Ben",
+       "colour": 1
       }
      ],
-     "order": [
-      0,
-      1,
-      2,
-      4,
-      5,
-      3
-     ],
-     "lit": 1,
-     "moves": 1,
+     "left": 5,
+     "pulls": 1,
      "last": {
-      "rope": 3,
-      "by": "Dev",
+      "rope": 0,
+      "by": "Ben",
       "id": 1
-     }
+     },
+     "deal": "3-0",
+     "keeper": "p1",
+     "hands": [
+      {
+       "id": "p1",
+       "rope": 0,
+       "point": 26,
+       "x": 70.3,
+       "y": 48.900000000000006,
+       "auto": false
+      }
+     ]
     }
    ]
   },
@@ -1630,188 +1018,115 @@
    "hasSubmitted": false,
    "score": 0,
    "race": true,
-   "holes": [
-    [
-     84.3,
-     89.3
-    ],
-    [
-     73.0,
-     92.9
-    ],
-    [
-     38.5,
-     92.0
-    ],
-    [
-     8.9,
-     79.7
-    ],
-    [
-     92.6,
-     68.0
-    ],
-    [
-     72.0,
-     65.6
-    ],
-    [
-     26.1,
-     69.0
-    ],
-    [
-     6.2,
-     46.2
-    ],
-    [
-     91.5,
-     43.4
-    ],
-    [
-     60.0,
-     28.4
-    ],
-    [
-     36.6,
-     26.5
-    ],
-    [
-     16.1,
-     35.3
-    ],
-    [
-     79.3,
-     17.5
-    ],
-    [
-     59.2,
-     6.0
-    ],
-    [
-     29.6,
-     6.5
-    ],
-    [
-     14.5,
-     14.7
-    ]
-   ],
    "best": 4,
    "target": 3,
    "winner": null,
    "skipped": false,
    "totalRounds": 5,
    "side": {
-    "team": "Blue Comets",
-    "teamColour": "blue",
+    "team": "Red Rockets",
+    "teamColour": "red",
     "wins": 0,
     "ropes": [
      {
-      "ends": [
-       14,
-       12
+      "points": "hAN8JNIAnAQOJNIAtAWgI9IAzAYoI9IA2gewItIA6AgkItIA7AmOIdIA8Ar4INIA4AtOINIA2gyaH9IAwA3cHtIApg4eHtIAjA9WHdIAaBCOHNIAOhG8G9IAFhL0GtIA8hIiGvoAsBNaGWgBeBSSGOABNhXeF2wCEhYMF4AC2hZYFv4BtheaFa4BnBjwFF4BbhlQFNIAaBqwE9IAdhsaE9IA",
+      "gone": true,
+      "screws": [
+       true,
+       false
       ],
-      "nailed": [
-       false,
+      "owner": "p4",
+      "name": "Ella",
+      "colour": 2
+     },
+     {
+      "points": "rhq0LdIAXhqSLNIA+hl6K9IAlhliKtIAHhlKKdIAnBg8KNIAEBguJ9IAcBc0JtIAxhY6JdIACBZUJNIAShVkI9IAjBSIItIAxBOsIdIA8hLQINwANBL+H0ABgBEiH6QBwhBGHv4B+g+IHXYCFA/KHHYCOA40HPQBNA2eG64BJgxOG14BIgsSG9IA9gnqGtIAyggIG9IAqAdYG9IApAbkG9IAtAWYHNIAAAWIHdIA",
+      "gone": true,
+      "screws": [
+       true,
        false
       ],
       "owner": "p3",
       "name": "Dev",
+      "colour": 3
+     },
+     {
+      "points": "jCNAH9IAYCJKH9IANCFAH9IACCAYH9IA5h7cHtIAxB2WHtIAohwyHtIAlBuwHdIAkBoQHdIAlhlmHNIAuhioG9IA3hfWGtIAFhfwGdIAdhb2GNIA4BXyF9IAVBXuFtIA3BTWFdIAlhS0FNIAZBSIE9IARhRcEtIARhQwEdIAWhQEENIAjBTiDtIA3BTADdIAQBXGDF4BzBXCC2gBgBbcCrgBNBcyClgCOBicCYoCMhkaCRwCLBrUCIYBThusCHIBUhy2CNwAfh3UCNIAoB4QCdIAwh9qCdIA0CDiCdIA1CGCCtIA",
+      "gone": true,
+      "screws": [
+       true,
+       false
+      ],
+      "owner": "p4",
+      "name": "Ella",
+      "colour": 2
+     },
+     {
+      "points": "jCPcBdIAfiJQBdIAeiHEBNIAbCA4BNIAaB+iA9IAWh4qA9IAOB3aAtIADBzaAtIA6hoqA9IA5hnAA9IAFBmSBNIAahiWBdIA/BekBtIAwBfQB9IAthf8CNIABhgeCtIAahg2C9IAABk6DNIAvhkqDdIAkBr8DdIAdhu6DtIAcBxkD9IAfh3mD9IAlh5KENIAuB+GENIA5CC4ENIAECLqENIAKCNOEdIA",
+      "gone": false,
+      "screws": [
+       true,
+       false
+      ],
+      "owner": "p0",
+      "name": "Asha",
       "colour": 4
      },
      {
-      "ends": [
-       2,
-       15
-      ],
-      "nailed": [
-       false,
+      "points": "TgyEA9IAigywBNIAvAzSBdIA5Az+BtIAAg0qCNIAFg1MCdIAIA14CtIAIA2kC9IADA3QDNIA7gz8DdwA0AweDywBqAxAEGgBdgxiEa4BRAyEEvQBCAySE2ICzAu0FIAChgvWFToCQAv4FhIC5goQGPQBggooGQgCKAo2GmwCzglYG4ACYAlSHPQB8ghMHYYBcAg8Hg4B",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p0",
       "name": "Asha",
-      "colour": 3
+      "colour": 4
      },
      {
-      "ends": [
-       13,
-       0
-      ],
-      "nailed": [
-       false,
-       false
-      ],
-      "owner": "p0",
-      "name": "Asha",
-      "colour": 3
-     },
-     {
-      "ends": [
-       10,
-       9
-      ],
-      "nailed": [
-       false,
+      "points": "hAPGEdIAsAT4EdIA0gU0EtIA9AZ6EtIAFgjKEtIAOAkkE9IAUAqSE9IAXgsUFNIAYgygFNIAZg02FdIAYA7gFdIAPA+eFhgBDhBmF3IBzBBCGJoBgBEyGeAB+BEOGoACehIcG4oC6BIqHEQCQhNCHRICahNuHhICkhOQHzoCYBOyIIoC/BLKIWwCrBK6IsIBNBK0I1QBgBGkJF4BzBBiJdIA5g8gJtIA7A7KJtIA3g1MJ9IA",
+      "gone": false,
+      "screws": [
+       true,
        false
       ],
       "owner": "p3",
       "name": "Dev",
-      "colour": 4
-     },
-     {
-      "ends": [
-       7,
-       1
-      ],
-      "nailed": [
-       false,
-       false
-      ],
-      "owner": "p0",
-      "name": "Asha",
       "colour": 3
-     },
-     {
-      "ends": [
-       11,
-       4
-      ],
-      "nailed": [
-       false,
-       false
-      ],
-      "owner": "p3",
-      "name": "Dev",
-      "colour": 4
      }
     ],
-    "order": [
-     0,
-     1,
-     2,
-     4,
-     5,
-     3
-    ],
-    "lit": 1,
-    "moves": 1,
+    "left": 3,
+    "pulls": 1,
     "last": {
      "rope": 3,
-     "by": "Dev",
+     "by": "Asha",
      "id": 1
-    }
+    },
+    "deal": "3-0",
+    "keeper": "p0",
+    "hands": [
+     {
+      "id": "p0",
+      "rope": 3,
+      "point": 27,
+      "x": 90.0,
+      "y": 44.3,
+      "auto": false
+     }
+    ]
    },
+   "me": "p0",
+   "sideIndex": 0,
    "won": false,
    "rivals": [
     {
-     "team": "Red Rockets",
-     "lit": 4,
+     "team": "Blue Comets",
+     "left": 5,
      "wins": 0
     }
    ],
    "mine": [
-    1,
-    2,
+    3,
     4
    ],
    "asks": {

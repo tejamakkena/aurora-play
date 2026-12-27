@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- The tray inside the iPhone app (RopeTray.swift), loaded from the app itself. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+#hand { position: absolute; width: 52px; height: 52px; margin: -26px; box-sizing: border-box; border-radius: 50%; border: 4px solid #fff; background: rgba(255, 255, 255, 0.25); pointer-events: none; }
+</style></head><body>
+<canvas id="tray"></canvas><div id="hand" hidden></div>
+<script src="sim.js"></script><script src="view.js"></script><script src="three.js"></script><script src="tray.js"></script>
+<script>
+(function () {
+  var hand = document.getElementById('hand'), canvas = document.getElementById('tray');
+  function tell(name, data) { window.webkit.messageHandlers.rope.postMessage(JSON.stringify({ name: name, data: data || {} })); }
+  canvas.addEventListener('ropehand', function (ev) {
+    hand.hidden = !ev.detail;
+    if (ev.detail) { hand.style.left = ev.detail[0] * 100 + '%'; hand.style.top = ev.detail[1] * 100 + '%'; }
+  });
+  window.rope = RopeTray.mount(canvas, tell);
+  tell('ready');
+}());
+</script></body></html>

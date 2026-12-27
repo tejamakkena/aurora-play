@@ -1,10 +1,10 @@
 import SwiftUI
 
-// MARK: - Knot Alone for one: a hundred levels
+// MARK: - Knot Alone for one: a hundred levels, and one rope a day
 //
-// There is no clock, no limit and no way to lose. Undo takes a move back and a
-// hint shows one, so nobody is ever stuck. What it asks for is the fewest
-// moves, for three stars. The first time, it opens on the first level and not
+// There is no clock, no limit and no way to lose. Undo takes a pull back, and
+// "Show me" plays a way out, so nobody is ever stuck. What it asks for is few
+// pulls, for three stars. The first time, it opens on the first level and not
 // on a menu.
 
 @MainActor
@@ -14,135 +14,135 @@ final class RopeSoloViewModel: ObservableObject {
 
     @Published private(set) var stage: Stage = .menu
     @Published private(set) var level: Int = 1
-    @Published private(set) var knot = RopeKnot()
-    /// The moves made so far. An undone move is not in here.
-    @Published private(set) var moves: [RopeMove] = []
-    @Published private(set) var hints: Int = 0
-    /// The move a hint shows, until the next move.
-    @Published private(set) var hint: RopeMove? = nil
+    /// Today's rope and not a level.
+    @Published private(set) var isToday = false
+    @Published private(set) var left: Int = 0
+    @Published private(set) var pulls: Int = 0
+    @Published private(set) var canUndo = false
+    /// The way out is being shown now, or was shown to the end.
+    @Published private(set) var isShowing = false
+    @Published private(set) var wasShown = false
+    @Published private(set) var isBroken = false
     @Published private(set) var levelStars: [Int] = RopeLevelStore.stars
-    /// Why the last touch did nothing, or what a hint says.
-    @Published private(set) var said: String? = nil
 
+    let tray = RopeTray()
     private var board: RopeBoard? = nil
-    private var before: [RopeKnot] = []
 
-    /// The fewest moves it can be done in.
-    var best: Int { board?.best ?? 0 }
-    var canGoBack: Bool { stage == .play && !moves.isEmpty }
+    /// The pulls to aim for, for three stars.
+    var goal: Int { board?.g ?? 0 }
+    var ropes: Int { board?.r.count ?? 0 }
     /// The first levels have nothing on screen but the ropes.
-    var showsTools: Bool { level >= 3 }
+    var showsTools: Bool { isToday || level >= 3 }
     var nextLevel: Int? { level < RopeLevels.count ? level + 1 : nil }
-    var stars: Int { RopeSoloViewModel.stars(moves: moves.count, best: best, hints: hints) }
+    var stars: Int { RopeSoloViewModel.stars(pulls: pulls, goal: goal) }
+    var streak: Int { RopeDailyStore.streak() }
 
-    static func stars(moves: Int, best: Int, hints: Int) -> Int {
-        if moves <= best && hints == 0 { return 3 }
-        return moves <= best + 2 && hints <= 1 ? 2 : 1
+    static func stars(pulls: Int, goal: Int) -> Int {
+        if pulls <= goal { return 3 }
+        return pulls <= goal + 2 ? 2 : 1
     }
 
-    init() {
-        if RopeLevelStore.next(levelStars) == 1 { play(1) }
+    /// `today`: straight to today's rope.
+    init(today: Bool = false) {
+        tray.onEvent = { [weak self] in self?.heard($0) }
+        if today { playToday() } else if RopeLevelStore.next(levelStars) == 1 { play(1) }
     }
 
-    /// Every level up to the first one not freed yet. A hint always shows a
-    /// way, so the next one is never out of reach.
-    func isOpen(_ level: Int) -> Bool { level <= (RopeLevelStore.next(levelStars) ?? RopeLevels.count) }
+    /// Two levels past the first one not cleared yet are open too, so one hard
+    /// level never stands in the way.
+    func isOpen(_ level: Int) -> Bool { level <= (RopeLevelStore.next(levelStars) ?? RopeLevels.count) + 2 }
 
     // MARK: Playing
 
     func play(_ number: Int) {
         guard let made = RopeLevels.board(number) else { return }
-        board = made
         level = number
-        hints = 0
-        deal()
+        isToday = false
+        lay(made)
+    }
+
+    func playToday() {
+        guard let made = RopeLevels.today() else { return }
+        isToday = true
+        lay(made)
+    }
+
+    private func lay(_ made: RopeBoard) {
+        board = made
         stage = .play
-        if number == 1 { hint = made.answer.first }          // the very first move is shown
+        left = made.r.count
+        pulls = 0
+        canUndo = false
+        isShowing = false
+        wasShown = false
+        tray.solo(made, inks: RopeInk.solo)
     }
 
-    /// Back to how it started, with no moves counted.
-    private func deal() {
-        guard let board else { return }
-        knot = board.start
-        moves = []
-        before = []
-        hint = nil
-        said = nil
+    private func heard(_ event: RopeTrayEvent) {
+        switch event.name {
+        case "pull": PhonePlayHaptics.tap()
+        case "gone": PhonePlayHaptics.rigid()
+        case "fail": isBroken = true
+        case "state":
+            left = event.int("left")
+            pulls = event.int("pulls")
+            canUndo = event.bool("undo")
+            isShowing = event.bool("showing")
+            wasShown = event.bool("shown")
+            if event.bool("won") && !wasShown && stage == .play { cleared() }
+        default: break
+        }
     }
 
-    func move(_ move: RopeMove) {
-        guard stage == .play, knot.can(move) else { return }
-        PhonePlayHaptics.thump()
-        before.append(knot)
-        knot = knot.moved(move)
-        moves.append(move)
-        hint = nil
-        said = nil
-        guard knot.isFree else { return }
+    private func cleared() {
         PhonePlayHaptics.success()
-        RopeLevelStore.record(level, stars: stars)
-        levelStars = RopeLevelStore.stars
+        if isToday {
+            RopeDailyStore.record(stars: stars)
+        } else {
+            RopeLevelStore.record(level, stars: stars)
+            levelStars = RopeLevelStore.stars
+        }
         stage = .free
     }
 
-    func stuck(_ rope: Int, _ end: Int) {
-        PhonePlayHaptics.warning()
-        if knot.nailed[rope][end] {
-            said = "That end is nailed down. Try the other one."
-        } else {
-            said = knot.over(rope).isEmpty ? "Let go over an empty hole." : "Another rope lies on it. Move that one first."
-        }
-    }
-
     func undo() {
-        guard canGoBack, let last = before.popLast() else { return }
+        guard canUndo else { return }
         PhonePlayHaptics.tap()
-        moves.removeLast()
-        knot = last
-        hint = nil
-        said = nil
+        tray.undo()
     }
 
     func startAgain() {
-        guard canGoBack else { return }
         PhonePlayHaptics.tap()
-        deal()
+        stage = .play
+        tray.again()
     }
 
-    /// Shows a move of a shortest way from here.
-    func showHint() {
-        guard stage == .play, hint == nil, let board else { return }
+    /// Plays a way out from the start. Clearing it yourself is still to do.
+    func showMe() {
         PhonePlayHaptics.tap()
-        // On the saved way there is nothing to work out.
-        let onTheWay: Bool = moves.count < board.answer.count && Array(board.answer.prefix(moves.count)) == moves
-        let next: RopeMove? = onTheWay ? board.answer[moves.count] : knot.shortest()?.first
-        if let next {
-            hints += 1
-            hint = next
-            said = "Move the end with the ring to the ringed hole."
-        } else {
-            // Far from the saved way it can take too long to work out. Undo
-            // leads back to it.
-            said = "It's a long way from here. Undo a move, then ask again."
-        }
+        tray.show()
     }
 
-    func toMenu() { stage = .menu }
+    func toMenu() {
+        isToday = false
+        stage = .menu
+    }
 
     // MARK: Words
 
-    /// The line over the ropes: what to do, or why something didn't move.
+    /// The line over the ropes.
     var line: String {
-        if stage == .free { return level == 1 ? "Free! Nothing crosses any more." : "Free!" }
-        if let said { return said }
-        if moves.isEmpty, let opening = RopeLevels.opening(level) { return opening }
-        return "\(knot.litCount) of \(knot.order.count) ropes lit."
+        if isBroken { return "This phone can't draw the ropes." }
+        if stage == .free { return pulls == 1 ? "All free in 1 pull!" : "All free in \(pulls) pulls!" }
+        if wasShown { return isShowing ? "Watch one way out." : "That's one way out. Start again and try it yourself." }
+        if pulls == 0 && !isToday, let opening = RopeLevels.opening(level) { return opening }
+        return left == ropes ? "Get every rope out of the knot." : "\(left) \(left == 1 ? "rope" : "ropes") to go."
     }
 
     #if DEBUG
-    /// Plays the answer, for CI's pictures.
-    func solve(_ count: Int = 99) {
-        for move in (board?.answer ?? []).prefix(count) { self.move(move) }
+    /// Cleared at once, for CI's pictures.
+    func finish() {
+        if let board { tray.finish(board) }
     }
     #endif
 }

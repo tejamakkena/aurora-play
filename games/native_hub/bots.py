@@ -271,43 +271,38 @@ def _policy_altered_memory(engine, bot_id):
     return None
 
 
-def _policy_shared_kolam(engine, bot_id):
-    """Shared Kolam: turns a letter of its own that the answer still needs,
-    about half the time, so the people at the table still have to think."""
-    if engine.phase != "turn" or random.random() < 0.5:
-        return None
-    board = engine.board
-    for j in board["answer"]:
-        at = board["groups"][j][0]
-        if engine.owner(j) == bot_id and engine.knots[at] == board["knots"][at]:
-            return ("turn", {"letter": "ABCDEFGH"[j]})
-    return None
-
-
 def _policy_knot_alone(engine, bot_id):
-    """Knot Alone: moves a rope of its own about half the time, by the shortest
-    answer while the table is still on it, else wherever it clears a crossing."""
-    from games.native_hub.engines.knot_alone import Knot
+    """Knot Alone: pulls a rope of its own about half the time, by the known
+    answer while the table is still on it, else its loose end to where the rope
+    would cross the fewest others."""
+    from games.native_hub.engines.knot_alone import HIGH, WIDE, crossings
     side = engine.side_of(bot_id)
-    if engine.phase != "free" or side is None or random.random() < 0.5:
+    if engine.phase != "free" or side is None or bot_id in side.hands or random.random() < 0.5:
         return None
-    knot, plan = side.knot, Knot(side.knot.board)
-    for move in plan.board.answer[:knot.moves]:
-        plan.move(*move)
-    best, choice = knot.crossings(), None
-    if (plan.ends, plan.order) == (knot.ends, knot.order):
-        choice = next((m for m in plan.board.answer[knot.moves:knot.moves + 1]
-                       if engine.owner(side, m[0]) == bot_id), None)
-    if choice is None:
-        for rope in [i for i in knot.order if engine.owner(side, i) == bot_id]:
-            for end, hole in [(end, hole) for end in (0, 1) for hole in knot.empty()]:
-                if knot.can(rope, end, hole):
-                    tried = Knot(knot.board)
-                    tried.ends, tried.order = [list(pair) for pair in knot.ends], list(knot.order)
-                    tried.move(rope, end, hole)
-                    if tried.crossings() < best:
-                        best, choice = tried.crossings(), (rope, end, hole)
-    return ("move", dict(zip(("rope", "end", "hole"), choice))) if choice else None
+    knot = side.knot
+    mine = [i for i, gone in enumerate(knot.gone) if not gone and engine.owner(side, i) == bot_id]
+    if not mine:
+        return None
+    following = knot.board.answer[knot.followed:knot.followed + 1] if knot.followed >= 0 else []
+    if following and following[0][0] in mine:
+        return "hold", dict(zip(("rope", "point", "x", "y"), following[0]))
+
+    def straight(rope, x, y):
+        """That rope, pulled straight from its screw to a spot, in short pieces."""
+        x0, y0 = knot.ropes[rope][-1 if loose(rope) == 0 else 0][:2]
+        return [(x0 + (x - x0) * i / 40, y0 + (y - y0) * i / 40) for i in range(41)]
+
+    def loose(rope):
+        return 0 if knot.board.screws[rope][1] else len(knot.ropes[rope]) - 1
+
+    def crossed(rope, x, y):
+        return sum(crossings(straight(rope, x, y), other) for i, other in enumerate(knot.ropes)
+                   if i != rope and not knot.gone[i])
+
+    rope = random.choice(mine)
+    spots = [(random.uniform(4, WIDE - 4), random.uniform(4, HIGH - 4)) for _ in range(12)]
+    x, y = min(spots, key=lambda spot: crossed(rope, *spot))
+    return "hold", {"rope": rope, "point": loose(rope), "x": x, "y": y}
 
 
 #: NOTE: emoji_movie is intentionally excluded -- bot emoji output would be
@@ -326,7 +321,6 @@ POLICIES = {
     "hot_takes": _policy_hot_takes,
     "twenty_questions": _policy_twenty_questions,
     "altered_memory": _policy_altered_memory,
-    "shared_kolam": _policy_shared_kolam,
     "knot_alone": _policy_knot_alone,
 }
 

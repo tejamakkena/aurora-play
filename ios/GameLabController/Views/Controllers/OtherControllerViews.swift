@@ -811,7 +811,7 @@ struct ResultsControllerView: View {
     /// Everyone wins or loses these together, so there is no "2nd".
     private var isCoop: Bool {
         if room.gameID == .knotAlone { return sorted.allSatisfy { $0.rank == 1 } }      // not a race
-        return [.defuse, .heistEscape, .sharedKolam].contains(room.gameID)
+        return [.defuse, .heistEscape].contains(room.gameID)
     }
     /// No winner by design (Truth or Dare, Would You Rather): the server
     /// sends an empty score for everyone, so nobody "came 4th".

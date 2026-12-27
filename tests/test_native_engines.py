@@ -55,9 +55,9 @@ ACTIONS = {
     "cipher_grid": [("give_clue", {"word": "animal", "count": 2}),
                     ("guess", {"index": 0}), ("end_turn", {})],
     "odd_one_out": [("call_vote", {}), ("vote", {"targetID": "p1"})],
-    "shared_kolam": [("turn", {"letter": "A"}), ("turn", {"letter": "B"})],
-    "knot_alone": [("move", {"rope": r, "end": e, "hole": h}) for r in range(4) for e in (0, 1) for h in (3, 7)]
-                  + [("ask", {"for": "skip"})],      # no clock: a stuck table votes its way on
+    "knot_alone": [("hold", {"rope": r, "point": 5, "x": 50, "y": 60}) for r in range(4)]
+                  + [("lay", {"ropes": {}, "gone": [0]}), ("drag", {"x": 40, "y": 60}), ("drop", {}),
+                     ("ask", {"for": "skip"})],      # no clock: a stuck table votes its way on
     "altered_memory": [("answer", {"option": "red"}), ("vote", {"targetID": "p1"})],
     "sealed_auction": [("bid", {"amount": 20})],
     "wavelength": [("give_clue", {"clue": "tea"}), ("set_dial", {"value": 60})],

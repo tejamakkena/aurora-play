@@ -3,10 +3,11 @@ name: iOS + tvOS → TestFlight
 on:
   push:
     branches: [main]
-    paths: ["ios/**"]          # only runs when Swift code changes
+    paths: ["ios/**", "static/play/js/ropes/**"]   # what is in the app: the Swift code, and the tray of ropes
   pull_request:
     paths:
       - "ios/**"
+      - "static/play/js/ropes/**"
       - ".github/workflows/ios-deploy.yml"   # build-check below is gated on
                                               # this event; without this line
                                               # a PR that only edits this file
@@ -328,7 +329,7 @@ jobs:
           xcrun simctl ui "$DEVICE" content_size accessibility-extra-extra-extra-large
           xcrun simctl launch "$DEVICE" "$BUNDLE"
           shoot phone-screens/phone-2-largest-text.png
-          # Altered Memory, Shared Kolam and Knot Alone, opened on made-up states (ios/Shared/DemoState.swift).
+          # Altered Memory and Knot Alone, opened on made-up states (ios/Shared/DemoState.swift).
           xcrun simctl ui "$DEVICE" content_size large
           demo() {
             xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
@@ -337,8 +338,7 @@ jobs:
             xcrun simctl io "$DEVICE" screenshot "phone-screens/$1.png"
           }
           for screen in altered altered-question altered-accuse altered-result shelf shelf-look \
-                        kolam kolam-lesson-2 kolam-lesson-3 kolam-done kolam-level kolam-today kolam-menu \
-                        ropes ropes-hint ropes-nailed ropes-expert ropes-done ropes-menu; do
+                        ropes ropes-woven ropes-expert ropes-done ropes-today ropes-menu; do
             SIMCTL_CHILD_RUMPUS_DEMO_PHONE="$screen" demo "one-phone-$screen"
           done
           with_tv() {
@@ -347,9 +347,19 @@ jobs:
               demo "with-tv-$1-$2"
           }
           for screen in look ask2 compare2 vote reveal; do with_tv altered_memory "$screen"; done
-          for screen in first look turn done; do with_tv shared_kolam "$screen"; done
           for screen in first free done race; do with_tv knot_alone "$screen"; done
           ls -la phone-screens
+          # The tray of ropes is a page inside the app. A picture of an empty
+          # one looks fine to a script, so ask the page: it has to draw, and a
+          # level played to its end has to be won.
+          xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
+          SIMCTL_CHILD_RUMPUS_DEMO_PHONE=ropes-done \
+            xcrun simctl launch --console-pty "$DEVICE" "$BUNDLE" > ropes.log 2>&1 &
+          sleep 25
+          xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
+          grep "\[ropes\]" ropes.log | cut -c1-200 | tail -20
+          if grep -q '"name":"fail"' ropes.log; then echo "::error::The ropes could not be drawn"; exit 1; fi
+          grep -q '"won":true' ropes.log || { echo "::error::The level was not won"; exit 1; }
 
       - name: Upload iPhone screenshots
         if: always()

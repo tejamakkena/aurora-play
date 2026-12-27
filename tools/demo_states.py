@@ -74,42 +74,30 @@ def altered_memory() -> dict:
     return out
 
 
-def shared_kolam() -> dict:
-    from games.native_hub.engines.shared_kolam import LETTERS, SharedKolamEngine
-
-    engine, save, out = _seat("shared_kolam", SharedKolamEngine, 7)
-    save("first")                                     # the board that teaches it
-    engine.round = 4                                  # a five by five board
-    engine.wins = 2
-    engine.start_round()
-    save("look")
-    engine.advance()
-    for j in engine.board["answer"]:
-        engine.handle_action(engine.owner(j), "turn", {"letter": LETTERS[j]})
-        if engine.phase == "turn":
-            save("turn")
-    save("done")
-    return out
-
-
 def knot_alone() -> dict:
     from games.native_hub.engines.knot_alone import KnotAloneEngine
 
     engine, save, out = _seat("knot_alone", KnotAloneEngine, 5)
 
-    def play(side, moves):
-        for rope, end, hole in moves:
-            engine.handle_action(engine.owner(side, rope), "move", {"rope": rope, "end": end, "hole": hole})
+    def out_of_it(side, ropes):
+        """Ropes that have wound in, and somebody's hand on one that hasn't."""
+        knot = side.knot
+        for rope in ropes:
+            knot.gone[rope] = True
+        rope = knot.gone.index(False)
+        end = 0 if knot.board.screws[rope][1] else len(knot.ropes[rope]) - 1
+        x, y, _ = knot.ropes[rope][end]
+        engine.handle_action(engine.owner(side, rope), "hold", {"rope": rope, "point": end, "x": x, "y": y})
 
     save("first")                                     # the knot that teaches it
     engine.round = 4                                  # seven ropes
     engine.sides[0].wins = 2
     engine.start_round()
     engine.advance()
-    knot = engine.sides[0].knot
-    play(engine.sides[0], knot.board.answer[:2])
+    out_of_it(engine.sides[0], [0, 1])
     save("free")
-    play(engine.sides[0], knot.board.answer[2:])
+    engine.sides[0].knot.gone = [True] * 7
+    engine._freed(engine.sides[0])
     save("done")
 
     engine.race = True                                # the same table as two teams
@@ -117,13 +105,13 @@ def knot_alone() -> dict:
     engine.sides = engine._teams([p.id for p in engine.room.players])
     engine.start_round()
     engine.advance()
-    for side, done in zip(engine.sides, (3, 1)):
-        play(side, side.knot.board.answer[:done])
+    for side, gone in zip(engine.sides, ([0, 1, 2], [3])):
+        out_of_it(side, gone)
     save("race")
     return out
 
 
-GAMES = {"altered_memory": altered_memory, "shared_kolam": shared_kolam, "knot_alone": knot_alone}
+GAMES = {"altered_memory": altered_memory, "knot_alone": knot_alone}
 
 
 def build(game: str) -> dict:

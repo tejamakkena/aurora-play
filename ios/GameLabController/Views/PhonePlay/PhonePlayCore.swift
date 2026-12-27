@@ -98,7 +98,6 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
     case arcade
     case mindGym
     case shelfOfDay
-    case kolamOfDay
     case ropes
 
     var id: String { rawValue }
@@ -106,7 +105,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
     /// Solo games sit in their own section of the home grid.
     var isSolo: Bool {
         switch self {
-        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay, .kolamOfDay, .ropes:
+        case .daily, .wordOfDay, .arcade, .mindGym, .shelfOfDay, .ropes:
             return true
         case .headsUp, .guessSong, .spy, .alteredMemory, .mafia, .truthOrDare, .wouldYouRather, .hotPotato, .pointAt:
             return false
@@ -124,7 +123,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .headsUp, .guessSong, .spy, .alteredMemory, .mafia, .truthOrDare, .wouldYouRather,
              .hotPotato, .pointAt:
             return true
-        case .wordOfDay, .shelfOfDay, .kolamOfDay:
+        case .wordOfDay, .shelfOfDay:
             // On the Today card with Mind Gym and Quick 5, not tiles of their own.
             return false
         case .daily:
@@ -150,7 +149,6 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "Puzzles & Arcade"
         case .mindGym:        return "Mind Gym"
         case .shelfOfDay:     return "Today's Shelf"
-        case .kolamOfDay:     return "Today's Kolam"
         case .ropes:          return "Knot Alone"
         }
     }
@@ -171,8 +169,7 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "2048, reflex games and puzzles. Beat your best."
         case .mindGym:        return "A ten-step brain workout, once a day."
         case .shelfOfDay:     return "Look, then spot what changed. Three shelves a day."
-        case .kolamOfDay:     return "Join every thread into one. Levels, and a new pattern each day."
-        case .ropes:          return "Drag the ropes apart until none cross. A hundred levels."
+        case .ropes:          return "Drag the ropes free, any way you like. A hundred levels."
         }
     }
 
@@ -192,7 +189,6 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "gamecontroller.fill"
         case .mindGym:        return "brain.head.profile"
         case .shelfOfDay:     return "square.grid.3x2.fill"
-        case .kolamOfDay:     return "circle.grid.3x3.fill"
         case .ropes:          return "scribble.variable"
         }
     }
@@ -213,7 +209,6 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return [PhonePlayDesign.cyan, PhonePlayDesign.indigo]
         case .mindGym:        return [PhonePlayDesign.indigo, PhonePlayDesign.cyan]
         case .shelfOfDay:     return [PhonePlayDesign.purple, PhonePlayDesign.cyan]
-        case .kolamOfDay:     return [PhonePlayDesign.pink, PhonePlayDesign.orange]
         case .ropes:          return [PhonePlayDesign.purple, PhonePlayDesign.pink]
         }
     }
@@ -234,7 +229,6 @@ enum PhonePlayGame: String, CaseIterable, Identifiable {
         case .arcade:         return "Solo"
         case .mindGym:        return "Solo"
         case .shelfOfDay:     return "Solo"
-        case .kolamOfDay:     return "Solo"
         case .ropes:          return "Solo"
         }
     }
@@ -446,7 +440,6 @@ final class PhonePlayViewModel: ObservableObject {
     @Published private(set) var spy: SpyViewModel? = nil
     @Published private(set) var alteredMemory: AlteredMemoryViewModel? = nil
     @Published private(set) var shelfOfDay: ShelfDailyViewModel? = nil
-    @Published private(set) var kolamOfDay: KolamSoloViewModel? = nil
     @Published private(set) var ropes: RopeSoloViewModel? = nil
     @Published private(set) var mafia: MafiaViewModel? = nil
     @Published private(set) var daily: DailyViewModel? = nil
@@ -470,7 +463,6 @@ final class PhonePlayViewModel: ObservableObject {
         case .spy:     spy = SpyViewModel()
         case .alteredMemory: alteredMemory = AlteredMemoryViewModel()
         case .shelfOfDay:    shelfOfDay = ShelfDailyViewModel()
-        case .kolamOfDay:    kolamOfDay = KolamSoloViewModel()
         case .ropes:         ropes = RopeSoloViewModel()
         case .mafia:   mafia = MafiaViewModel(speech: speech)
         case .daily:   daily = DailyViewModel()
@@ -494,6 +486,14 @@ final class PhonePlayViewModel: ObservableObject {
         } else if let game = PhonePlayGame(rawValue: id) {
             open(game)
         }
+    }
+
+    /// The Today card's rope: straight to it, and back home from there.
+    func openTodaysRope() {
+        closeGame()
+        ropes = RopeSoloViewModel(today: true)
+        PhonePlayHaptics.tap()
+        active = .ropes
     }
 
     /// An arcade tile on the home grid: straight into that game, and back
@@ -549,7 +549,6 @@ final class PhonePlayViewModel: ObservableObject {
         spy = nil
         alteredMemory = nil
         shelfOfDay = nil
-        kolamOfDay = nil
         ropes = nil
         mafia = nil
         daily = nil
@@ -570,31 +569,16 @@ final class PhonePlayViewModel: ObservableObject {
             open(.shelfOfDay)
             shelfOfDay?.lookSeconds = 600
             if name == "shelf-look" { shelfOfDay?.start() }
-        } else if name.hasPrefix("kolam") {
-            open(.kolamOfDay)
-            guard let game = kolamOfDay else { return }
-            switch name {
-            case "kolam-lesson-2": game.play(.level(2))
-            case "kolam-lesson-3": game.play(.level(3))
-            case "kolam-done":     game.play(.level(3)); game.solve()
-            case "kolam-level":    game.play(.level(28)); game.showHint()
-            case "kolam-today":    game.play(.today)
-            case "kolam-menu":
-                for level in 1...12 { game.play(.level(level)); game.solve() }
-                game.toMenu()
-            default: game.play(.level(1))        // what a new player sees first
-            }
         } else if name.hasPrefix("ropes") {
+            if name == "ropes-menu" { (1...12).forEach { RopeLevelStore.record($0, stars: $0 % 3 + 1) } }
             open(.ropes)
             guard let game = ropes else { return }
             switch name {
-            case "ropes-hint": game.play(24); game.solve(1); game.showHint()
-            case "ropes-nailed": game.play(58)
-            case "ropes-expert": game.play(98); game.solve(2)
-            case "ropes-done": game.play(41); game.solve()
-            case "ropes-menu":
-                for level in 1...12 { game.play(level); game.solve() }
-                game.toMenu()
+            case "ropes-woven": game.play(24)
+            case "ropes-expert": game.play(100)
+            case "ropes-done": game.play(41); game.finish()
+            case "ropes-today": game.playToday()
+            case "ropes-menu": game.toMenu()
             default: game.play(1)                // what a new player sees first
             }
         } else if name.hasPrefix("altered") {

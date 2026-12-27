@@ -178,7 +178,7 @@ struct TVResultsView: View {
 
     private var ending: Ending {
         guard !isChampion, let first = entries.first else { return .ranked }
-        if [.defuse, .heistEscape, .sharedKolam].contains(room.gameID)
+        if [.defuse, .heistEscape].contains(room.gameID)
             || (room.gameID == .knotAlone && entries.allSatisfy { $0.rank == first.rank }) {      // not a race
             return first.score > 0 ? .togetherWon : .togetherLost
         }
