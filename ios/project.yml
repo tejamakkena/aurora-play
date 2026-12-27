@@ -33,6 +33,10 @@ targets:
       - path: GameLabController
         excludes: ["*.plist", "*.entitlements"]
       - path: Shared
+      # Knot Alone's tray, the same files the browser phone uses, and its levels.
+      - path: ../static/play/js/ropes
+        type: folder
+        buildPhase: resources
 
     dependencies:
       - package: SocketIO

@@ -21,7 +21,7 @@ from flask_socketio import leave_room as socket_leave_room
 from games.native_hub import NAMESPACE
 from games.native_hub.bots import POLICIES as BOT_POLICIES
 from games.native_hub.broadcast import (
-    Broadcaster, broadcast_state, coalesces_actions, finish_game, push_error,
+    Broadcaster, broadcast_state, coalesces_actions, finish_game, push_error, push_frames,
     push_private, push_room, start_pump, start_reaper,
 )
 from games.native_hub.registry import engine_for
@@ -1164,6 +1164,7 @@ def register_native_events(socketio):
                 if sid not in room.tv_sids or (actor is not None and not room.solo):
                     push_error(socketio, sid, "Not in this room", "NOT_IN_ROOM")
                     return
+            phase = getattr(room.engine, "phase", None)
             try:
                 room.engine.handle_action(pid, verb, payload)
             except Exception:
@@ -1171,8 +1172,12 @@ def register_native_events(socketio):
                 return
             room.touch()
             over = room.engine.is_over()
+            light = (verb in room.engine.light_actions and not over
+                     and getattr(room.engine, "phase", None) == phase)
 
-        if over or not coalesces_actions(room.game_id):
+        if light:
+            push_frames(socketio, room)      # a finger is moving: only what moved goes round
+        elif over or not coalesces_actions(room.game_id):
             broadcast_state(socketio, room)
         else:
             # A fast game: the pump sends the board within one tick, so only

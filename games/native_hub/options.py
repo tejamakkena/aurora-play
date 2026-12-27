@@ -69,12 +69,18 @@ MENUS["ludo"] = [
      "choices": [["4", "All four home"], ["2", "First two home"], ["1", "First one home"]]},
 ]
 
-#: The co-op games. What each level changes is in duel.py and shared_kolam.py.
+#: The co-op games. What each level changes is in duel.py.
 _LEVELS = {"key": "level", "label": "Difficulty", "default": "normal",
            "choices": [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]}
 MENUS["defuse"] = [_LEVELS]
 MENUS["heist_escape"] = [_LEVELS]
-MENUS["shared_kolam"] = [_LEVELS]
+
+#: Knot Alone: one knot for the whole room, or two teams racing on the same one.
+MENUS["knot_alone"] = [
+    {"key": "mode", "label": "Mode", "default": "together",
+     "choices": [["together", "All together"], ["race", "Two teams race"]]},
+    _LEVELS,
+]
 
 MENUS["roulette"] = [
     {"key": "spins", "label": "Spins", "default": "15",

@@ -455,18 +455,18 @@ RULES: dict[str, dict] = {
         ],
         "controls": "Keep your phone to yourself while the shelf is up, then tap to answer and vote.",
     },
-    "shared_kolam": {
-        "title": "Shared Kolam",
-        "objective": "Together, join every thread into one.",
+    "knot_alone": {
+        "title": "Knot Alone",
+        "objective": "Pull the ropes apart until every one of them is free.",
         "rules": [
-            "Each colour is its own thread. Join them all into one thread and the board is done.",
-            "A lettered knot shows the colours beside it. Two colours: tapping it can join them.",
-            "One colour: tapping it can split that thread. A letter that shows twice moves in both places.",
-            "Each phone can tap only its own letters, so talk before you tap.",
-            "You share a few taps. Run out and the board starts again, and you lose 10 seconds.",
-            "Every board is a harder level. Finish more than half and the whole room wins.",
+            "Your ropes have your colour. Hold one anywhere and drag it anywhere.",
+            "Real ropes catch: one that goes under another only comes out the way it went in.",
+            "A rope that nothing crosses winds itself up. When they have all gone, the knot is free.",
+            "Everybody can pull at the same time.",
+            "Stuck? Ask to start the knot again or to skip it. More than half of you have to agree.",
+            "All together: free more than half the knots. Race: the first team to free the same knot takes the round.",
         ],
-        "controls": "Tap one of your letters.",
+        "controls": "Hold a rope and drag it. Let go when it lies where you want it.",
     },
     "sealed_auction": {
         "title": "Sealed Auction",

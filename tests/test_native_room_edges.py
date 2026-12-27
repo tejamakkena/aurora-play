@@ -506,6 +506,7 @@ class Engine:
     """The smallest game there is."""
 
     tick_hz, min_players, late_join, heavy_state = 0.0, 2, False, False
+    light_actions = frozenset()
 
     def __init__(self):
         self.over = self.late = False
@@ -537,6 +538,9 @@ class Engine:
 
     def stop(self):
         pass
+
+    def take_frames(self):
+        return []
 
     def on_player_leave(self, pid):
         raise RuntimeError("an engine that cannot cope")
@@ -672,6 +676,22 @@ def test_private_state_goes_only_to_a_phone_that_is_there(playing):
     playing.engine.private_state = lambda pid: 1 / 0
     broadcast.push_private(io, playing, "a")
     assert io.names() == ["private_state"]
+
+
+def test_frames_go_only_to_whom_they_are_for(playing):
+    io, engine = FakeIO(), playing.engine
+    playing.tv_sids.add("tv")
+    queued = [(["a", "gone", None], {"n": 1}), (["b"], {"n": 2})]
+    engine.take_frames = lambda: [queued.pop(0) for _ in range(len(queued))]
+    broadcast.push_frames(io, playing)
+    assert io.names() == ["game_frame"] * 3
+    broadcast.push_frames(io, playing)
+    assert io.names() == ["game_frame"] * 3, "each only once"
+    engine.take_frames = lambda: 1 / 0
+    broadcast.push_frames(io, playing)
+    playing.engine = None
+    broadcast.push_frames(io, playing)
+    assert io.names() == ["game_frame"] * 3
 
 
 def test_the_broadcaster_an_engine_holds(playing):
