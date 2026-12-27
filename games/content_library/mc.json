@@ -9667,5 +9667,324 @@
   ],
   "correct_answer": 1,
   "category": "Sports"
+ },
+ {
+  "question": "Which dog breed is named after a region in Croatia",
+  "options": [
+   "Pekingnese",
+   "Dalmatian",
+   "Chihuahua",
+   "Pomeranian"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "Wombats are native to which Country?",
+  "options": [
+   "Papua New Guinea",
+   "Australia",
+   "Palau",
+   "New Zealand"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "\"Decapods\" are an order of ten-footed crustaceans. Which of these are NOT decapods?",
+  "options": [
+   "Crabs",
+   "Lobsters",
+   "Shrimp",
+   "Krill"
+  ],
+  "correct_answer": 3,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the scientific name of the Common Chimpanzee?",
+  "options": [
+   "Panthera leo",
+   "Pan paniscus",
+   "Pan troglodytes",
+   "Gorilla gorilla"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the name of the copper-rich protein that creates the blue blood in the Antarctic octopus?",
+  "options": [
+   "Methionine",
+   "Iron",
+   "Cytochrome",
+   "Hemocyanin"
+  ],
+  "correct_answer": 3,
+  "category": "Nature"
+ },
+ {
+  "question": "To which biological phylum do all mammals, birds and reptiles belong?",
+  "options": [
+   "Echinodermata",
+   "Chordata",
+   "Annelida",
+   "Placazoa"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "Snakes and lizards are known to flick their tongue, this behavior is to?",
+  "options": [
+   "Threaten other species",
+   "Capture scent particles",
+   "Taste the sweet air",
+   "Attract female mates"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "Which animal was part of an Russian domestication experiment in 1959?",
+  "options": [
+   "Pigeons",
+   "Bears",
+   "Foxes",
+   "Alligators"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "How many teeth does an adult rabbit have?",
+  "options": [
+   "28",
+   "30",
+   "26",
+   "24"
+  ],
+  "correct_answer": 0,
+  "category": "Nature"
+ },
+ {
+  "question": "Which is the national animal of India?",
+  "options": [
+   "Horse",
+   "Lion",
+   "Tiger",
+   "Camel"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "Hippocampus is the Latin name for which marine creature?",
+  "options": [
+   "Seahorse",
+   "Whale",
+   "Octopus",
+   "Dolphin"
+  ],
+  "correct_answer": 0,
+  "category": "Nature"
+ },
+ {
+  "question": "A carnivorous animal eats flesh, what does a nucivorous animal eat?",
+  "options": [
+   "Nuts",
+   "Seaweed",
+   "Nothing",
+   "Fruit"
+  ],
+  "correct_answer": 0,
+  "category": "Nature"
+ },
+ {
+  "question": "Chronic Wasting Disease (CWD) exclusively infects members of which family of animals?",
+  "options": [
+   "Felids",
+   "Cervids",
+   "Canids",
+   "Hominids"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the world's longest venomous snake?",
+  "options": [
+   "King Cobra",
+   "Green Anaconda",
+   "Yellow Bellied Sea Snake",
+   "Inland Taipan"
+  ],
+  "correct_answer": 0,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the collective noun for rats?",
+  "options": [
+   "Drift",
+   "Pack",
+   "Race",
+   "Mischief"
+  ],
+  "correct_answer": 3,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the name for a male bee that comes from an unfertilized egg?",
+  "options": [
+   "Worker",
+   "Male",
+   "Drone",
+   "Soldier"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the scientific name of the Budgerigar?",
+  "options": [
+   "Nymphicus hollandicus",
+   "Pyrrhura molinae",
+   "Ara macao",
+   "Melopsittacus undulatus"
+  ],
+  "correct_answer": 3,
+  "category": "Nature"
+ },
+ {
+  "question": "Which of these animals is NOT a lizard?",
+  "options": [
+   "Green Iguana",
+   "Gila Monster",
+   "Tuatara",
+   "Komodo Dragon"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "By definition, where does an abyssopelagic animal live?",
+  "options": [
+   "Inside a tree",
+   "On top of a mountain",
+   "At the bottom of the ocean",
+   "In the desert"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "Which breed of dog is traditionally associated with firefighters?",
+  "options": [
+   "Great Dane",
+   "German Shepard",
+   "Dalmatians",
+   "Mastiff"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "Which of these animals are not real?",
+  "options": [
+   "Giant Squid",
+   "Nemean Lion",
+   "Sea Dragon",
+   "Tasmanian Devil"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "Which of these is a colony of polyps and not a jellyfish?",
+  "options": [
+   "Sea Wasp",
+   "Portuguese Man-of-War",
+   "Irukandji",
+   "Sea Nettle"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "What color/colour is a polar bear's skin?",
+  "options": [
+   "Green",
+   "Pink",
+   "Black",
+   "White"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "What was the name of the Ethiopian Wolf before they knew it was related to wolves?",
+  "options": [
+   "Ethiopian Coyote",
+   "Simien Jackel",
+   "Canis Simiensis",
+   "Amharic Fox"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "What color is a Steller's Jay?",
+  "options": [
+   "blue and grey",
+   "blue and white",
+   "blue and black",
+   "grey and black"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "Which of these species is not extinct?",
+  "options": [
+   "Japanese sea lion",
+   "Tasmanian tiger",
+   "Komodo dragon",
+   "Saudi gazelle"
+  ],
+  "correct_answer": 2,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the scientific name of the cheetah?",
+  "options": [
+   "Panthera onca",
+   "Acinonyx jubatus",
+   "Lynx rufus",
+   "Felis catus"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
+ },
+ {
+  "question": "Which of the following is true when alligators are behaving territorially?",
+  "options": [
+   "Open their jaws while making a clicking noise",
+   "They run full force at the threat",
+   "Slap their tails on the ground",
+   "They bellow while showing their tail and neck"
+  ],
+  "correct_answer": 3,
+  "category": "Nature"
+ },
+ {
+  "question": "What is the common term for bovine spongiform encephalopathy (BSE)?",
+  "options": [
+   "Weil's disease",
+   "Mad Cow disease",
+   "Milk fever",
+   "Foot-and-mouth disease"
+  ],
+  "correct_answer": 1,
+  "category": "Nature"
  }
 ]
