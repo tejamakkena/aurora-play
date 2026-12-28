@@ -9986,5 +9986,335 @@
   ],
   "correct_answer": 1,
   "category": "Nature"
+ },
+ {
+  "question": "What is the official name of Prince's backing band?",
+  "options": [
+   "The Wailers",
+   "The Heartbreakers",
+   "The Paupers",
+   "The Revolution"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
+ },
+ {
+  "question": "Who is the lead singer of The Lumineers?",
+  "options": [
+   "Jeremiah Fraites",
+   "Neyla Pekarek",
+   "Jay Van Dyke",
+   "Wesley Schultz"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
+ },
+ {
+  "question": "Who was the guitarist in the band \"The Doors\"?",
+  "options": [
+   "Eric Clapton",
+   "Jimi Hendrix",
+   "Robby Krieger",
+   "John Densmore"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "What song on ScHoolboy Q's album Black Face LP featured Kanye West?",
+  "options": [
+   "THat Part",
+   "Neva CHange",
+   "Blank Face",
+   "Big Body"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "Which 80s band is fronted by singer/guitarist Robert Smith?",
+  "options": [
+   "The Cure",
+   "Echo & the Bunnymen",
+   "The Smiths",
+   "New Order"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "Who is the lead singer of Bastille?",
+  "options": [
+   "Dan Smith",
+   "Will Farquarson",
+   "Kyle Simmons",
+   "Chris Wood"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "Pamina and Papageno are characters in what Mozart opera?",
+  "options": [
+   "The Impresario",
+   "The Goose of Cairo",
+   "The Marriage of Figaro",
+   "The Magic Flute"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
+ },
+ {
+  "question": "Which song previously recorded by Elvis Presley was covered by UB40 with a reggae beat?",
+  "options": [
+   "Can't Help Falling in Love",
+   "Jailhouse Rock",
+   "In the Ghetto",
+   "Wooden Heart"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "Who is the frontman of the band 30 Seconds to Mars?",
+  "options": [
+   "Matthew Bellamy",
+   "Gerard Way",
+   "Mike Shinoda",
+   "Jared Leto"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
+ },
+ {
+  "question": "What French artist/band is known for playing on the midi instrument \"Launchpad\"?",
+  "options": [
+   "Madeon",
+   "Disclosure",
+   "Daft Punk",
+   "David Guetta"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "Chino Moreno is the lead singer of which alternative metal band?",
+  "options": [
+   "Tool",
+   "Korn",
+   "Deftones",
+   "Type O Negative"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "'We Built This City' was a number one hit for which American rock band in 1985?",
+  "options": [
+   "Kansas",
+   "Jefferson Airplane",
+   "Starship",
+   "Aerosmith"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "The song \"Feel Good Inc.\" by British band Gorillaz features which hip hop group?",
+  "options": [
+   "Public Enemy",
+   "De La Soul",
+   "Cypress Hill",
+   "OutKast"
+  ],
+  "correct_answer": 1,
+  "category": "Music"
+ },
+ {
+  "question": "Which of these are NOT a Men at Work song?",
+  "options": [
+   "Basket Case",
+   "Who Can It Be Now?",
+   "Dr. Heckyll and Mr. Jive",
+   "Be Good Johnny"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "Which Coldplay album won the Grammy for Best Rock Album in the 2009 Grammy Awards?",
+  "options": [
+   "Viva La Vida Or Death And All His Friends",
+   "A Rush Of Blood To The Head",
+   "X&Y",
+   "Mylo Xyloto"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "From which album is the Gorillaz song, \"On Melancholy Hill\" featured in?",
+  "options": [
+   "The Fall",
+   "Demon Days",
+   "Plastic Beach",
+   "Humanz"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "\"Some people call me the space cowboy\" is the first line from what song?",
+  "options": [
+   "The Joker",
+   "Fandango",
+   "Fly Like an Eagle",
+   "Take The Money and Run"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "For which civil rights activist did Stevie Wonder write the song 'Happy Birthday' in 1980?",
+  "options": [
+   "Booker T. Washington",
+   "Rosa Parks",
+   "Nelson Mandella",
+   "Martin Luther King Jr"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
+ },
+ {
+  "question": "Pearl Jam was originally named after which sports figure?",
+  "options": [
+   "Mookie Blaylock",
+   "Danger Fourpence",
+   "Blue Moon Odom",
+   "Oil Can Boyd"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "The 2023 Beatles song \"Now and Then\" originated from an unfinished demo recorded by which Beatle?",
+  "options": [
+   "Ringo Starr",
+   "Paul McCartney",
+   "John Lennon",
+   "George Harrison"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "How many studio albums have the duo Daft Punk released?",
+  "options": [
+   "5",
+   "1",
+   "2",
+   "4"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
+ },
+ {
+  "question": "In 2015, David Hasselhof released a single called...",
+  "options": [
+   "Real Kung-Fury",
+   "True Fighter",
+   "Real Warrior",
+   "True Survivor"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
+ },
+ {
+  "question": "Which Beatle led the way across the zebra crossing on the Abbey Road album cover?",
+  "options": [
+   "John",
+   "Ringo",
+   "Paul",
+   "George"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "Which rock band released the album \"The Bends\" in March 1995?",
+  "options": [
+   "Nirvana",
+   "Radiohead",
+   "Coldplay",
+   "U2"
+  ],
+  "correct_answer": 1,
+  "category": "Music"
+ },
+ {
+  "question": "Brian May was the guitarist for which band?",
+  "options": [
+   "Pink Floyd",
+   "The Doors",
+   "Queen",
+   "Rolling Stones"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "Which of these Johns was murdered by gunshots outside the Dakota in New York in 1980?",
+  "options": [
+   "John Cascella",
+   "John Lennon",
+   "Johnny Thunders",
+   "John Denver"
+  ],
+  "correct_answer": 1,
+  "category": "Music"
+ },
+ {
+  "question": "Who was the oldest member of The Beatles?",
+  "options": [
+   "Ringo Starr",
+   "Paul McCartney",
+   "George Harrison",
+   "John Lennon"
+  ],
+  "correct_answer": 0,
+  "category": "Music"
+ },
+ {
+  "question": "The band Muse released their first album, Showbiz, in what year?",
+  "options": [
+   "1998",
+   "2001",
+   "1999",
+   "2000"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "What country did Shirley Bassey originate from?",
+  "options": [
+   "Canada",
+   "England",
+   "Wales",
+   "America"
+  ],
+  "correct_answer": 2,
+  "category": "Music"
+ },
+ {
+  "question": "Which Manchester nightclub was considered central to the 'Madchester' music scene in the late 80's?",
+  "options": [
+   "The Liar's Club",
+   "The Warehouse Project",
+   "LIV",
+   "The Haçienda"
+  ],
+  "correct_answer": 3,
+  "category": "Music"
  }
 ]
