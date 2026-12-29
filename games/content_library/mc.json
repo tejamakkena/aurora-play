@@ -10316,5 +10316,313 @@
   ],
   "correct_answer": 3,
   "category": "Music"
+ },
+ {
+  "question": "Which one of these is NOT a character in the video game Overwatch",
+  "options": [
+   "Garen",
+   "Reaper",
+   "Tracer",
+   "Hana Song"
+  ],
+  "correct_answer": 0,
+  "category": "Games"
+ },
+ {
+  "question": "In what year was \"Antichamber\" released?",
+  "options": [
+   "2011",
+   "2012",
+   "2013",
+   "2014"
+  ],
+  "correct_answer": 2,
+  "category": "Games"
+ },
+ {
+  "question": "What type of genre is the controversial 2015 game \"Hatred\"?",
+  "options": [
+   "Shoot 'Em Up",
+   "Simulation",
+   "MMORPG",
+   "Point & Click"
+  ],
+  "correct_answer": 0,
+  "category": "Games"
+ },
+ {
+  "question": "In Team Fortress 2, which class wields a shotgun?",
+  "options": [
+   "Everyone Listed",
+   "Soldier",
+   "Engineer",
+   "Heavy"
+  ],
+  "correct_answer": 0,
+  "category": "Games"
+ },
+ {
+  "question": "In the game \"Red Dead Redemption\", what is the name of John Marston's dog?",
+  "options": [
+   "Apollo",
+   "Rutus",
+   "Rufus",
+   "Finn"
+  ],
+  "correct_answer": 2,
+  "category": "Games"
+ },
+ {
+  "question": "In vanilla Minecraft, which of the following cannot be made into a block?",
+  "options": [
+   "Coal",
+   "Charcoal",
+   "String",
+   "Wheat"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
+ },
+ {
+  "question": "In \"Overwatch\", what is the name of Mercy's \"ultimate ability\"?",
+  "options": [
+   "Earthshatter",
+   "Rocket Barrage",
+   "Molten Core",
+   "Valkyrie"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "In World of Warcraft the default UI color that signifies Druid is what?",
+  "options": [
+   "Green",
+   "Brown",
+   "Blue",
+   "Orange"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "What was the first interactive movie video game?",
+  "options": [
+   "Dragon's Lair",
+   "Cube Quest",
+   "M.A.C.H. 3",
+   "Astron Belt"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "What is the name of the largest planet in Kerbal Space Program?",
+  "options": [
+   "Minmus",
+   "Jool",
+   "Eeloo",
+   "Kerbol"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
+ },
+ {
+  "question": "Which of 2 Valve Games are set in the same universe?",
+  "options": [
+   "Half-life and Counter Strike",
+   "Portal and Left 4 Dead",
+   "Half-life and Left 4 Dead",
+   "Half-life and Portal"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "The default playermodel of Garry's Mod is this Half Life 2 character.",
+  "options": [
+   "Isaac Kleiner",
+   "Gordon Freeman",
+   "Alyx Vance",
+   "G-Man"
+  ],
+  "correct_answer": 0,
+  "category": "Games"
+ },
+ {
+  "question": "Who is the main antagonist of Ori and the Blind Forest?",
+  "options": [
+   "Gumo",
+   "Nibel",
+   "Kuro",
+   "King Rammer XII"
+  ],
+  "correct_answer": 2,
+  "category": "Games"
+ },
+ {
+  "question": "Which of these features was added in the 1994 game \"Heretic\" that the original \"DOOM\" could not add due to limitations?",
+  "options": [
+   "Increased room sizes",
+   "Looking up and down",
+   "Highly-detailed textures",
+   "Unlimited weapons"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
+ },
+ {
+  "question": "Why were only only 300,000 copies of Uniracers were produced?",
+  "options": [
+   "No public information is available",
+   "DMA Designs was sued by Pixar, preventing more copies from being produced",
+   "It didn't sell well due to poor review scores",
+   "There was a disagreement between DMA Designs and Nintendo"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
+ },
+ {
+  "question": "What is the name the location-based augmented reality game developed by Niantic before Pokémon GO?",
+  "options": [
+   "Regress",
+   "Ingress",
+   "Digress",
+   "Aggress"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
+ },
+ {
+  "question": "Which Animal Crossing game was for the Nintendo Wii?",
+  "options": [
+   "Animal Crossing: City Folk",
+   "Animal Crossing: New Leaf",
+   "Animal Crossing: Wild World",
+   "Animal Crossing: Population Growing!"
+  ],
+  "correct_answer": 0,
+  "category": "Games"
+ },
+ {
+  "question": "The protagonist in the game \"Cave Story\" is named",
+  "options": [
+   "Arthur",
+   "Kazuma",
+   "Curly",
+   "Quote"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "In the game \"Super Hang-On\" which is the top speed WITH the use of turbo?",
+  "options": [
+   "280 km/h",
+   "320 km/h",
+   "324 km/h",
+   "286 km/h"
+  ],
+  "correct_answer": 2,
+  "category": "Games"
+ },
+ {
+  "question": "In the Nintendo DS game 'Ghost Trick: Phantom Detective', what is the name of the hitman seen at the start of the game?",
+  "options": [
+   "Cabanela",
+   "Missile",
+   "Nearsighted Jeego",
+   "One Step Ahead Tengo"
+  ],
+  "correct_answer": 2,
+  "category": "Games"
+ },
+ {
+  "question": "When was the Sega Genesis released in Japan?",
+  "options": [
+   "November 30, 1990",
+   "October 29, 1988",
+   "September 1, 1986",
+   "August 14, 1989"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
+ },
+ {
+  "question": "Which pop singer was brought in by SEGA to produce the music for \"Sonic the Hedgehog 3\"?",
+  "options": [
+   "George Michael",
+   "Prince",
+   "Vanilla Ice",
+   "Michael Jackson"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "GoldenEye 007 on the Nintendo 64 was planned to allow you to play as all previous Bond actors, with the exception of who?",
+  "options": [
+   "Sean Connery",
+   "George Lazenby",
+   "Timothy Dalton",
+   "Roger Moore"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
+ },
+ {
+  "question": "Given that all party members are maxed, who is the fastest party member in Super Mario RPG: Legend of The Seven Stars?",
+  "options": [
+   "Mario",
+   "Bowser",
+   "Geno",
+   "Peach"
+  ],
+  "correct_answer": 2,
+  "category": "Games"
+ },
+ {
+  "question": "Who's the Captain of the S.T.A.R.S. Bravo Team in Resident Evil 1?",
+  "options": [
+   "Richard Aiken",
+   "Albert Wesker",
+   "Rebecca Chambers",
+   "Enrico Marini"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "In the Portal series of games, who was the founder of Aperture Science?",
+  "options": [
+   "GLaDOs",
+   "Wallace Breen",
+   "Gordon Freeman",
+   "Cave Johnson"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "What are Sans and Papyrus named after in \"Undertale\"?",
+  "options": [
+   "Plants",
+   "Ancient writing paper",
+   "Companies",
+   "Fonts"
+  ],
+  "correct_answer": 3,
+  "category": "Games"
+ },
+ {
+  "question": "In which video game did Michael Fassbender star?",
+  "options": [
+   "Red Dead Redemption",
+   "Fable 3",
+   "Assassin's Creed 3",
+   "Call of Duty: Modern Warfare"
+  ],
+  "correct_answer": 1,
+  "category": "Games"
  }
 ]
