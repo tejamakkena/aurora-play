@@ -10624,5 +10624,313 @@
   ],
   "correct_answer": 1,
   "category": "Games"
+ },
+ {
+  "question": "What does the term GPU stand for?",
+  "options": [
+   "Graphite Producing Unit",
+   "Graphical Proprietary Unit",
+   "Graphics Processing Unit",
+   "Gaming Processor Unit"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "The acronym \"RIP\" stands for which of these?",
+  "options": [
+   "Routine Inspection Protocol",
+   "Regular Interval Processes",
+   "Routing Information Protocol",
+   "Runtime Instance Processes"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What type of sound chip does the Super Nintendo Entertainment System (SNES) have?",
+  "options": [
+   "PCM Sampler",
+   "ADPCM Sampler",
+   "Programmable Sound Generator (PSG)",
+   "FM Synthesizer"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "What amount of bits commonly equals one byte?",
+  "options": [
+   "8",
+   "1",
+   "64",
+   "2"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "What does the acronym CDN stand for in terms of networking?",
+  "options": [
+   "Compressed Data Network",
+   "Content Distribution Network",
+   "Content Delivery Network",
+   "Computational Data Network"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What internet protocol was documented in RFC 1459?",
+  "options": [
+   "HTTPS",
+   "FTP",
+   "IRC",
+   "HTTP"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "Originally used in PCM adapters, what frequency is the standard for sampling audio in the Compact Disc Digital Audio format?",
+  "options": [
+   "44.1 kHz",
+   "1.5 MHz",
+   "32.0 kHz",
+   "20.5 kHz"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "What was the first Android version specifically optimized for tablets?",
+  "options": [
+   "Froyo",
+   "Marshmellow",
+   "Honeycomb",
+   "Eclair"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What port does HTTP run on?",
+  "options": [
+   "23",
+   "53",
+   "443",
+   "80"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "The Harvard architecture for micro-controllers added which additional bus?",
+  "options": [
+   "Data",
+   "Instruction",
+   "Control",
+   "Address"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "Which of the following is NOT a computer science algorithm?",
+  "options": [
+   "Float Sort",
+   "Merge Sort",
+   "Bubble Sort",
+   "Quick Sort"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "What is known as \"the brain\" of the Computer?",
+  "options": [
+   "Motherboard",
+   "Keyboard",
+   "Graphics Processing Unit",
+   "Central Processing Unit"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "In programming, what do you call functions with the same name but different implementations?",
+  "options": [
+   "Overloading",
+   "Overriding",
+   "Inheriting",
+   "Abstracting"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "Unix Time is defined as the number of seconds that have elapsed since when?",
+  "options": [
+   "Midnight, January 1, 1970",
+   "Midnight, July 4, 1976",
+   "Midnight, July 4, 1980",
+   "Midnight on the creator of Unix's birthday"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "What is the name given to layer 4 of the Open Systems Interconnection (ISO) model?",
+  "options": [
+   "Transport",
+   "Data link",
+   "Network",
+   "Session"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "What was Bitcoin's block size limit in 2010?",
+  "options": [
+   "1GB",
+   "1 TB",
+   "1 KB",
+   "1 MB"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "HTML is what type of language?",
+  "options": [
+   "Scripting Language",
+   "Macro Language",
+   "Markup Language",
+   "Programming Language"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What does \"LCD\" stand for?",
+  "options": [
+   "Long Continuous Design",
+   "Last Common Difference",
+   "Liquid Crystal Display",
+   "Language Control Design"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "In CSS, which of these values CANNOT be used with the \"position\" property?",
+  "options": [
+   "center",
+   "absolute",
+   "relative",
+   "static"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "What does LTS stand for in the software market?",
+  "options": [
+   "Long Taco Service",
+   "Long Term Support",
+   "Ludicrous Transfer Speed",
+   "Ludicrous Turbo Speed"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "Approximately how many Apple I personal computers were created?",
+  "options": [
+   "200",
+   "100",
+   "500",
+   "1000"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "In computing, what does LAN stand for?",
+  "options": [
+   "Light Access Node",
+   "Local Area Network",
+   "Long Antenna Node",
+   "Land Address Navigation"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "What does the computer software acronym JVM stand for?",
+  "options": [
+   "Java Visual Machine",
+   "Java Virtual Machine",
+   "Java Vendor Machine",
+   "Just Virtual Machine"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "What was the name given to Android 4.3?",
+  "options": [
+   "Froyo",
+   "Jelly Bean",
+   "Lollipop",
+   "Nutella"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "What is the correct term for the metal object in between the CPU and the CPU fan within a computer system?",
+  "options": [
+   "Heat Sink",
+   "CPU Vent",
+   "Temperature Decipator",
+   "Heat Vent"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "How many bits are commonly in a single byte?",
+  "options": [
+   "Twelve bits",
+   "Fifteen bits",
+   "Eight bits",
+   "Six bits"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What is the main CPU is the Sega Mega Drive / Sega Genesis?",
+  "options": [
+   "Intel 8088",
+   "Zilog Z80",
+   "Yamaha YM2612",
+   "Motorola 68000"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "On a standard American QWERTY keyboard, what symbol will you enter if you hold the shift key and press 1?",
+  "options": [
+   "Exclamation Mark",
+   "Asterisk",
+   "Percent Sign",
+   "Dollar Sign"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
  }
 ]
