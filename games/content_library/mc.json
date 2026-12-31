@@ -10932,5 +10932,291 @@
   ],
   "correct_answer": 0,
   "category": "Technology"
+ },
+ {
+  "question": "Which of these elements on the Periodic Table is a Noble Gas?",
+  "options": [
+   "Colbalt",
+   "Potassium",
+   "Neon",
+   "Iodine"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "How many moons does the Earth have?",
+  "options": [
+   "1",
+   "0",
+   "2",
+   "3"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What produces the green colour of most plant leaves?",
+  "options": [
+   "Natural pigments",
+   "UV radiation",
+   "Light refraction",
+   "Chlorophyll"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "What is the standard atomic weight of a Plutonium nucleus?",
+  "options": [
+   "244",
+   "481",
+   "128",
+   "94"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What is the half-life of Uranium-235?",
+  "options": [
+   "Uranium-235 is a stable isotope",
+   "1,260,900,000 years",
+   "703,800,000 years",
+   "4,300,400,000 years"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "How many legs is it biologically impossible for a centipede to have?",
+  "options": [
+   "50",
+   "74",
+   "26",
+   "100"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "What does CPR, the emergency procedure to assist someone who has suffered cardiac arrest, stand for?",
+  "options": [
+   "Cancer pain release",
+   "Contraceptive prevalence rate",
+   "Chronic pain relief",
+   "Cardiopulmonary resuscitation"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "The biggest distinction between a eukaryotic cell and a prokaryotic cell is:",
+  "options": [
+   "The overall size",
+   "The presence or absence of a nucleus",
+   "The mode of reproduction",
+   "The presence or absence of certain organelles"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "Which of these is a stop codon in DNA?",
+  "options": [
+   "TAA",
+   "ACT",
+   "ACA",
+   "GTA"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Which NASA Space Shuttle broke apart during atmospheric re-entry on February 1, 2003?",
+  "options": [
+   "Columbia",
+   "Discovery",
+   "Endeavour",
+   "Challenger"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What is the study of the cells and tissues of plants and animals?",
+  "options": [
+   "Histology",
+   "Biochemistry",
+   "Microbiology",
+   "Anatomy"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What does the letter 'S' stand for in 'NASA'?",
+  "options": [
+   "Society",
+   "Science",
+   "Space",
+   "Star"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "What is radiation measured in?",
+  "options": [
+   "Gray",
+   "Kelvin",
+   "Watt",
+   "Decibel"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Which country first successfully farm-hatched and raised bluefin tuna in 1979?",
+  "options": [
+   "Philippines",
+   "USA",
+   "France",
+   "Japan"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following are cells of the adaptive immune system?",
+  "options": [
+   "White blood cells",
+   "Cytotoxic T cells",
+   "Natural killer cells",
+   "Dendritic cells"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "Which Landsat Satellite failed to reach orbit?",
+  "options": [
+   "Landsat 5",
+   "Landsat 3",
+   "Landsat 4",
+   "Landsat 6"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "Who made the discovery of X-rays?",
+  "options": [
+   "Thomas Alva Edison",
+   "Albert Einstein",
+   "Wilhelm Conrad Röntgen",
+   "James Watt"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "On the periodic table of elements, what is the symbol for Tin?",
+  "options": [
+   "Ni",
+   "Na",
+   "Ti",
+   "Sn"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "What is the colour of unoxidized blood?",
+  "options": [
+   "Red",
+   "Purple",
+   "Green",
+   "Blue"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following is NOT a passive electrical component?",
+  "options": [
+   "Transistor",
+   "Capacitor",
+   "Inductor",
+   "Resistor"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following blood vessels carries deoxygenated blood?",
+  "options": [
+   "Aorta",
+   "Pulmonary Artery",
+   "Coronary Artery",
+   "Pulmonary Vein"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
+ },
+ {
+  "question": "Which of these is a type of stretch/deep tendon reflex?",
+  "options": [
+   "Ankle jerk reflex",
+   "Gag reflex",
+   "Pupillary light reflex",
+   "Scratch reflex"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "What is the largest planet in the Solar System?",
+  "options": [
+   "Jupiter",
+   "Mars",
+   "Saturn",
+   "Earth"
+  ],
+  "correct_answer": 0,
+  "category": "Science"
+ },
+ {
+  "question": "Which of the following is the term for \"surgical complications resulting from surgical sponges left inside the patient's body?",
+  "options": [
+   "Jentacular",
+   "Gongoozler",
+   "Gossypiboma",
+   "Meupareunia"
+  ],
+  "correct_answer": 2,
+  "category": "Science"
+ },
+ {
+  "question": "The Sun consists of mostly which two elements?",
+  "options": [
+   "Carbon & Nitrogen",
+   "Hydrogen & Nitrogen",
+   "Carbon & Helium",
+   "Hydrogen & Helium"
+  ],
+  "correct_answer": 3,
+  "category": "Science"
+ },
+ {
+  "question": "Which portion of the Marijuana plant produces the psychoactive substance known as THC?",
+  "options": [
+   "Leaves",
+   "Female Flower",
+   "Root Ball",
+   "Male Flower"
+  ],
+  "correct_answer": 1,
+  "category": "Science"
  }
 ]
