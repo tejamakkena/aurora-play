@@ -11218,5 +11218,269 @@
   ],
   "correct_answer": 1,
   "category": "Science"
+ },
+ {
+  "question": "Which of the following card games revolves around numbers and basic math?",
+  "options": [
+   "Munchkin",
+   "Twister",
+   "Uno",
+   "Go Fish"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Who is the youngest person to receive a Nobel Prize?",
+  "options": [
+   "Lawrence Bragg",
+   "Werner Heisenberg",
+   "Yasser Arafat",
+   "Malala Yousafzai"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Antibiotics are generally taken to combat what?",
+  "options": [
+   "Migraines",
+   "Viruses",
+   "Muscular pains",
+   "Bacterial infections"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What was Mountain Dew's original slogan?",
+  "options": [
+   "Do The Dew",
+   "Get' that barefoot feelin' drinkin' Mountain Dew",
+   "Give Me A Dew",
+   "Yahoo! Mountain Dew... It'll tickle your innards!"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Which is the second largest native language spoken in Spain by numbers of speakers?",
+  "options": [
+   "Catalan",
+   "Spanish",
+   "French",
+   "Portuguese"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Which of the following buildings is example of a structure primarily built in the Art Deco architectural style?",
+  "options": [
+   "Westendstrasse 1",
+   "Taipei 101",
+   "Niagara Mohawk Building",
+   "One Detroit Center"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "Which one of these Swedish companies was founded in 1943?",
+  "options": [
+   "H & M",
+   "Clas Ohlson",
+   "Lindex",
+   "IKEA"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Where does water from Poland Spring water bottles come from?",
+  "options": [
+   "Hesse, Germany",
+   "Maine, United States",
+   "Bavaria, Poland",
+   "Masovia, Poland"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "The file hosting service, \"Google Drive\" was launched on what day?",
+  "options": [
+   "April 24, 2012",
+   "January 20, 2010",
+   "November 14, 2008",
+   "January 12, 2014"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "Out of these four buildings, which one is the tallest, with a height of 2,717 ft (828 m)?",
+  "options": [
+   "Lotte World Tower, South Korea",
+   "Ping An Finance Centre, China",
+   "Shanghai Tower, China",
+   "Burj Khalifa, United Arab Emirates"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "What is the profession of Elon Musk's mom, Maye Musk?",
+  "options": [
+   "Biologist",
+   "Model",
+   "Musician",
+   "Professor"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Terry Gilliam was an animator that worked with which British comedy group?",
+  "options": [
+   "The Penny Dreadfuls",
+   "Monty Python",
+   "The League of Gentlemen‎",
+   "The Goodies‎"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Who was the 1st President of Mexico?",
+  "options": [
+   "Vicente Guerrero",
+   "Benito Juárez",
+   "Miguel Hidalgo Y Costilla",
+   "Guadalupe Victoria"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "Which of these Marvel games was released on the Playstation 2?",
+  "options": [
+   "Wolverine: Adamantium Rage",
+   "Howard the Duck",
+   "Spider-Man 2",
+   "Silver Surfer"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is on display in the Madame Tussaud's museum in London?",
+  "options": [
+   "Designer clothing",
+   "Wax sculptures",
+   "Vintage cars",
+   "Unreleased film reels"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "What country has had prime ministers named Eden, Major, Peel, Law, Brown and Heath?",
+  "options": [
+   "Australia",
+   "Canada",
+   "United Kingdom",
+   "New Zealand"
+  ],
+  "correct_answer": 2,
+  "category": "General"
+ },
+ {
+  "question": "What is the weight of a Gold Bar in Fallout: New Vegas?",
+  "options": [
+   "32.50 Pounds",
+   "35 Pounds",
+   "30 Pounds",
+   "40 Pounds"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which of the following is an existing family in \"The Sims\"?",
+  "options": [
+   "The Goth Family",
+   "The Simoleon Family",
+   "The Family",
+   "The Proud Family"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "What is the defining characteristic of someone who is described as hirsute?",
+  "options": [
+   "Tall",
+   "Hairy",
+   "Rude",
+   "Funny"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "In the video-game franchise Kingdom Hearts, the main protagonist, carries a weapon with what shape?",
+  "options": [
+   "Cellphone",
+   "Pen",
+   "Sword",
+   "Key"
+  ],
+  "correct_answer": 3,
+  "category": "General"
+ },
+ {
+  "question": "According to the Book of Genesis in the Old Testament, how many days did it take God to create the world?",
+  "options": [
+   "Seven",
+   "Six",
+   "Twelve",
+   "One"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which of these anatomical terms refers to the tail end of the creature?",
+  "options": [
+   "Coronal",
+   "Caudal",
+   "Ventral",
+   "Proximal"
+  ],
+  "correct_answer": 1,
+  "category": "General"
+ },
+ {
+  "question": "Which restaurant's mascot is a clown?",
+  "options": [
+   "McDonald's",
+   "Burger King",
+   "Whataburger",
+   "Sonic"
+  ],
+  "correct_answer": 0,
+  "category": "General"
+ },
+ {
+  "question": "If you are caught \"Goldbricking\", what are you doing wrong?",
+  "options": [
+   "Stealing",
+   "Cheating",
+   "Slacking",
+   "Smoking"
+  ],
+  "correct_answer": 2,
+  "category": "General"
  }
 ]
