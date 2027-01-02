@@ -11482,5 +11482,269 @@
   ],
   "correct_answer": 2,
   "category": "General"
+ },
+ {
+  "question": "What programming language was GitHub written in?",
+  "options": [
+   "Python",
+   "Ruby",
+   "Lua",
+   "JavaScript"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "Which company was established on April 1st, 1976 by Steve Jobs, Steve Wozniak and Ronald Wayne?",
+  "options": [
+   "Apple",
+   "Commodore",
+   "Atari",
+   "Microsoft"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "Linus Torvalds created which of these?",
+  "options": [
+   "Python",
+   "Wikipedia",
+   "Microsoft Windows",
+   "Linux"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "Who is the original author of the realtime physics engine called PhysX?",
+  "options": [
+   "NovodeX",
+   "Ageia",
+   "Nvidia",
+   "AMD"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "Which of these is not a layer in the OSI model for data communications?",
+  "options": [
+   "Transport Layer",
+   "Application Layer",
+   "Physical Layer",
+   "Connection Layer"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "On Twitter, what was the original character limit for a Tweet?",
+  "options": [
+   "100",
+   "120",
+   "140",
+   "160"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What language does Node.js use?",
+  "options": [
+   "JavaScript",
+   "Joomla Source Code",
+   "Java Source",
+   "Java"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "Australia, Japan, and Southeast Asia are in which ITU Region?",
+  "options": [
+   "Region 3",
+   "Region 1",
+   "Region 2",
+   "Region 4"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "Whistler was the codename of this Microsoft Operating System.",
+  "options": [
+   "Windows 7",
+   "Windows XP",
+   "Windows 95",
+   "Windows 2000"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "The numbering system with a radix of 16 is more commonly referred to as",
+  "options": [
+   "Octal",
+   "Hexidecimal",
+   "Duodecimal",
+   "Binary"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "What was the first commerically available computer processor?",
+  "options": [
+   "Intel 486SX",
+   "Intel 4004",
+   "AMD AM386",
+   "TMS 1000"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "In computing, what does MIDI stand for?",
+  "options": [
+   "Musical Instrument Data Interface",
+   "Musical Interface of Digital Instruments",
+   "Musical Instrument Digital Interface",
+   "Modular Interface of Digital Instruments"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What does the International System of Quantities refer 1024 bytes as?",
+  "options": [
+   "Kibibyte",
+   "Kilobyte",
+   "Kylobyte",
+   "Kelobyte"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "What is the domain name for the country Tuvalu?",
+  "options": [
+   ".tu",
+   ".tt",
+   ".tv",
+   ".tl"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What does the \"MP\" stand for in MP3?",
+  "options": [
+   "Music Player",
+   "Moving Picture",
+   "Micro Point",
+   "Multi Pass"
+  ],
+  "correct_answer": 1,
+  "category": "Technology"
+ },
+ {
+  "question": "Which of these is not a key value of Agile software development?",
+  "options": [
+   "Individuals and interactions",
+   "Customer collaboration",
+   "Responding to change",
+   "Comprehensive documentation"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "Dutch computer scientist Mark Overmars is known for creating which game development engine?",
+  "options": [
+   "Torque 2D",
+   "Stencyl",
+   "Game Maker",
+   "Construct"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What was the name of the image that features as the default background wallpaper for Windows XP?",
+  "options": [
+   "Bliss",
+   "Azul",
+   "Tulips",
+   "Red moon desert"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "How long is an IPv6 address?",
+  "options": [
+   "128 bits",
+   "64 bits",
+   "32 bits",
+   "128 bytes"
+  ],
+  "correct_answer": 0,
+  "category": "Technology"
+ },
+ {
+  "question": "How many kilobytes in one gigabyte (in decimal)?",
+  "options": [
+   "1024",
+   "1000",
+   "1048576",
+   "1000000"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "Which of the following is the oldest of these computers by release date?",
+  "options": [
+   "Apple 3",
+   "Commodore 64",
+   "ZX Spectrum",
+   "TRS-80"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "What is the maximum value of a 32-bit signed binary integer?",
+  "options": [
+   "255",
+   "2048",
+   "9,223,372,036,854,775,807",
+   "2,147,483,647"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
+ },
+ {
+  "question": "The internet domain .fm is the country-code top-level domain for which Pacific Ocean island nation?",
+  "options": [
+   "Marshall Islands",
+   "Tuvalu",
+   "Micronesia",
+   "Fiji"
+  ],
+  "correct_answer": 2,
+  "category": "Technology"
+ },
+ {
+  "question": "What is the name of the default theme that is installed with Windows XP?",
+  "options": [
+   "Bliss",
+   "Neptune",
+   "Whistler",
+   "Luna"
+  ],
+  "correct_answer": 3,
+  "category": "Technology"
  }
 ]
